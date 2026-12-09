@@ -1,5 +1,7 @@
 import type { CodingSpec, Difficulty, Direction, DragSpec, PlaySpec, RhythmSpec, Rng, StopGoSpec, TraceSpec } from '@melina/shared';
 
+import { gradePuzzle, gradeSeek, puzzleRound, seekRound, solvePuzzle } from './play-find';
+
 /**
  * Coding and motor games (08/12/2026): «La coccinelle programmée», «Stop ou go!», «Le sentier de l’escargot»,
  * «Les graines à planter» and «Le tambour de la grenouille». Eight levels each. The motor games are scored on accuracy
@@ -547,8 +549,8 @@ function gradeRhythm(spec: RhythmSpec, answer: string): PlayGrade | null {
 
 // ───────────────────────── shared ─────────────────────────
 
-export const playBuilders: Record<'coding' | 'stop-go' | 'trace' | 'drag' | 'rhythm', (level: Difficulty, rng: Rng) => PlayRound> = {
-  coding: codingRound, 'stop-go': stopGoRound, trace: traceRound, drag: dragRound, rhythm: rhythmRound,
+export const playBuilders: Record<'coding' | 'stop-go' | 'trace' | 'drag' | 'rhythm' | 'puzzle' | 'seek', (level: Difficulty, rng: Rng) => PlayRound> = {
+  coding: codingRound, 'stop-go': stopGoRound, trace: traceRound, drag: dragRound, rhythm: rhythmRound, puzzle: puzzleRound, seek: seekRound,
 };
 
 /** Grades an answer from the public spec; null when the answer is not well formed. */
@@ -563,6 +565,8 @@ export function gradePlay(spec: PlaySpec, answer: string): PlayGrade | null {
     case 'trace': return gradeTrace(spec, answer);
     case 'drag': return gradeDrag(spec, answer);
     case 'rhythm': return gradeRhythm(spec, answer);
+    case 'puzzle': return gradePuzzle(spec, answer);
+    case 'seek': return gradeSeek(spec, answer);
   }
 }
 
@@ -574,6 +578,8 @@ export function solvePlay(spec: PlaySpec): string {
     case 'trace': return spec.path.map(([x, y]) => `${x}:${y}`).join(';');
     case 'drag': return spec.seeds.map((s) => `${s.id}:${spec.pots.find((p) => p.color === s.color)!.id}`).join(',');
     case 'rhythm': return spec.beats.join(',');
+    case 'puzzle': return solvePuzzle(spec);
+    case 'seek': return spec.targets.map((t) => t.id).join(',');
   }
 }
 
@@ -585,5 +591,7 @@ export function playDisplay(spec: PlaySpec): string {
     case 'trace': return `Suivre ${spec.name} jusqu’au bout.`;
     case 'drag': return 'Chaque graine dans le pot de sa couleur.';
     case 'rhythm': return 'Taper en même temps que le tambour.';
+    case 'puzzle': return 'Chaque pièce à sa place dans le cadre.';
+    case 'seek': return spec.targets.length === 1 ? 'Lila était dans la foule.' : `À trouver : ${spec.targets.map((t) => t.name).join(', ')}.`;
   }
 }

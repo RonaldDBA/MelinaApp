@@ -1,0 +1,73 @@
+/* «Le casse-tête du jardin» and «Cherche et trouve» (09/12/2026) */
+
+.puzzle-board {
+  border-radius: 40px;
+  background: #fbf6ea;
+  box-shadow: 0 14px 30px rgba(31, 45, 71, 0.2);
+  touch-action: none;
+  user-select: none;
+}
+.puzzle-frame { fill: #b98952; }
+.puzzle-hole { fill: #efe3c6; }
+.puzzle-ghost { opacity: 0.32; pointer-events: none; }
+.puzzle-outline { fill: none; stroke: #b59a6a; stroke-width: 2; stroke-dasharray: 6 5; pointer-events: none; }
+.puzzle-tray { fill: #efe3c6; }
+.puzzle-piece { cursor: grab; }
+.puzzle-piece.held { cursor: grabbing; filter: drop-shadow(0 8px 10px rgba(31, 45, 71, 0.35)); }
+.puzzle-piece.placed { cursor: default; }
+.puzzle-edge { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5; }
+.puzzle-piece.placed .puzzle-edge { stroke: rgba(255, 255, 255, 0.25); stroke-width: 1; }
+.puzzle-board[data-placed='0'] .puzzle-piece:not(.held) { filter: drop-shadow(0 3px 4px rgba(31, 45, 71, 0.25)); }
+
+.seek-board {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 40px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 14px 30px rgba(31, 45, 71, 0.25);
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+.seek-item {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.seek-item[data-found='true'] {
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #ffd84d);
+  animation: seek-found 0.7s ease-out;
+}
+.seek-item[data-miss='true'] { animation: seek-miss 0.35s ease-in-out; }
+@keyframes seek-found { 40% { scale: 1.35; } }
+@keyframes seek-miss { 25% { translate: -4% 0; } 75% { translate: 4% 0; } }
+
+.seek-list {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 26px 26px;
+  border-radius: 36px;
+  background: rgba(255, 253, 245, 0.95);
+  box-shadow: var(--panel-shadow);
+  font-family: 'Fredoka', sans-serif;
+}
+.seek-list h3 { margin: 0 0 14px; font-size: 38px; color: #2c5b3a; }
+.seek-list ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.seek-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 22px;
+  font-size: 32px;
+  color: #1f2d47;
+}
+.seek-list li[data-found='true'] { background: #e5f5dc; }
+.seek-list li[data-found='true'] span:nth-child(2) { text-decoration: line-through; text-decoration-thickness: 3px; }
+.seek-list li b { margin-left: auto; color: #2e8b3d; font-size: 40px; }
+.seek-thumb { flex: none; width: 78px; height: 78px; background-repeat: no-repeat; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seek-item[data-found='true'], .seek-item[data-miss='true'] { animation: none; }
+}

@@ -33,6 +33,8 @@ const catalogCards: Record<string, [description: string, illustration: string, c
   'game.motor-trace': ['Suis le sentier sans en sortir', '🐌', 'peach'],
   'game.motor-drag': ['Glisse chaque graine dans son pot', '🪴', 'aqua'],
   'game.motor-rhythm': ['Tape le rythme avec la grenouille', '🥁', 'honey'],
+  'game.logic-puzzle': ['Remets les pièces de l’image à leur place', '🧩', 'sky'],
+  'game.logic-seek': ['Trouve Lila et ses amis dans la foule', '🔍', 'leaf'],
   'game.preschool-shapes': ['Retrouve la même forme', '🔷', 'aqua'],
   'game.preschool-baskets': ['Écoute et trouve le bon panier', 'basket', 'honey'],
   'game.preschool-animals': ['Écoute et retrouve un animal', 'hedgehog', 'leaf'],
@@ -183,7 +185,7 @@ function HoldButton({ label, testId, onOpen, children }: { label: string; testId
  * Cards drawn with a tile of the clay atlases the games already use (09/12/2026: the flat emoji and icon pictures did
  * not match the rest of the home). [sheet, tile]; tiles are counted left to right, top to bottom.
  */
-const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2], clay: [4, 3] } as const;
+const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2], clay: [4, 3], find: [2, 1] } as const;
 type AtlasSheet = keyof typeof atlasSheets;
 const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.preschool-animals': ['animals', 11], // hedgehog
@@ -209,11 +211,13 @@ const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.math-workshop-equivalent-fractions': ['clay', 7], // 1/2 and 2/4 of a pie
   'game.language-workshop-tenses': ['clay', 8], // hourglass
   'game.preschool-count-flowers': ['clay', 9], // three tulips
+  'game.logic-puzzle': ['find', 0], // a clay jigsaw puzzle
+  'game.logic-seek': ['find', 1], // a magnifying glass over little animals
 };
 
 export function atlasTileStyle(sheet: AtlasSheet, tile: number) {
   const [columns, rows] = atlasSheets[sheet];
-  return { backgroundPosition: `${(tile % columns) * 100 / (columns - 1)}% ${Math.floor(tile / columns) * 100 / (rows - 1)}%` };
+  return { backgroundPosition: `${(tile % columns) * 100 / (columns - 1)}% ${rows > 1 ? Math.floor(tile / columns) * 100 / (rows - 1) : 50}%` };
 }
 
 function CardArt({ gameId, illustration }: { gameId: string; illustration: string }) {

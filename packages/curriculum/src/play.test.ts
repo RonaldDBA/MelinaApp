@@ -9,8 +9,8 @@ const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8] as Difficulty[];
 describe('coding and motor games', () => {
   for (const game of playGameDefinitions) {
     describe(game.title, () => {
-      it('has 8 described levels', () => {
-        expect(Object.keys(playSkills.find((s) => s.id === game.skills[0])!.levels)).toHaveLength(8);
+      it('has 8 described levels (10 for the puzzle and the seek-and-find game)', () => {
+        expect(Object.keys(playSkills.find((s) => s.id === game.skills[0])!.levels)).toHaveLength(['game.logic-puzzle', 'game.logic-seek'].includes(game.id) ? 10 : 8);
       });
       for (const level of LEVELS) {
         it(`level ${level}: the model answer passes, an empty answer does not, rounds vary`, () => {

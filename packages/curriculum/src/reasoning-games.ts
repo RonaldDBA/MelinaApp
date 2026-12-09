@@ -5,6 +5,7 @@ import {
   classifyAges, classifyLevels, deductionAges, deductionLevels, matrixAges, matrixLevels, patternAges, patternLevels, spatialAges, spatialLevels,
   type LogicRound,
 } from './logic';
+import { puzzleAges, puzzleLevels, seekAges, seekLevels } from './play-find';
 import {
   codingAges, codingLevels, dragAges, dragLevels, playBuilders, rhythmAges, rhythmLevels, stopGoAges, stopGoLevels, traceAges, traceLevels,
 } from './play';
@@ -84,7 +85,7 @@ export const isPlayGame = (gameId: string) => /^game\.(logic|motor)-/.test(gameI
  * The ones whose first level suits a 3-year-old (first level from 30–42 months): the only non-preschool games on the
  * first-games home. The others wait until the préscolaire year.
  */
-export const firstGamesPlay = new Set<string>(['game.logic-patterns', 'game.logic-sorting', 'game.logic-rotate', 'game.motor-stop-go', 'game.motor-trace', 'game.motor-drag', 'game.motor-rhythm']);
+export const firstGamesPlay = new Set<string>(['game.logic-patterns', 'game.logic-sorting', 'game.logic-rotate', 'game.motor-stop-go', 'game.motor-trace', 'game.motor-drag', 'game.motor-rhythm', 'game.logic-puzzle', 'game.logic-seek']);
 
 /**
  * First level of a play game for a player who has not played it yet: a little below what the grade usually manages
@@ -124,20 +125,32 @@ export const playGames: PlayGame[] = [
     skillTitle: 'Garder le rythme', skillDescription: 'Tape en même temps qu’un rythme, puis le continue seule.',
     levels: rhythmLevels, ages: rhythmAges, instruction: 'Regarde la grenouille et tape avec elle.',
   },
+  {
+    id: 'game.logic-puzzle', skill: 'logic.puzzle', kind: 'puzzle', title: 'Le casse-tête du jardin', description: 'Remets les pièces de l’image à leur place',
+    skillTitle: 'Casse-tête', skillDescription: 'Reconstitue une image : repère les couleurs, les bords et les formes des pièces (de 2 à 48 pièces).',
+    levels: puzzleLevels, ages: puzzleAges, instruction: 'Glisse chaque pièce à sa place dans le cadre.',
+  },
+  {
+    id: 'game.logic-seek', skill: 'logic.seek', kind: 'seek', title: 'Cherche et trouve', description: 'Trouve Lila et ses amis dans la foule',
+    skillTitle: 'Chercher et trouver', skillDescription: 'Cherche des animaux précis dans une foule de plus en plus grande, sans se laisser tromper par ceux qui se ressemblent.',
+    levels: seekLevels, ages: seekAges, instruction: 'Regarde bien la foule et touche les animaux demandés.',
+  },
 ];
 
 export const playSkills: SkillDefinition[] = playGames.map((g) => ({
   id: g.skill, version: 1, subject: 'cognitive', cycle: 1, grade: 0, title: g.skillTitle, titleFr: g.title, description: g.skillDescription,
   prerequisites: [], exerciseTypes: ['play'], levels: g.levels as SkillDefinition['levels'],
-  curriculumRef: g.kind === 'coding' ? REF : 'Coordination pratiquée dans le jeu; précision et contrôle seulement, jamais la vitesse. Les réglages sont des estimations à ajuster.',
+  curriculumRef: g.kind === 'coding' ? REF
+    : g.kind === 'puzzle' || g.kind === 'seek' ? 'Perception visuelle et organisation spatiale pratiquées dans le jeu; aucune limite de temps. Les âges sont des repères approximatifs à ajuster.'
+    : 'Coordination pratiquée dans le jeu; précision et contrôle seulement, jamais la vitesse. Les réglages sont des estimations à ajuster.',
   reviewStatus: 'to-validate',
 }));
 
 for (const g of playGames) logicAgeBands[g.skill] = g.ages;
 
 export const playGameDefinitions: GameDefinition[] = playGames.map((g): GameDefinition => ({
-  id: g.id, version: 1, title: g.title, description: g.description, collection: g.kind === 'coding' ? 'Logique' : 'Coordination', skills: [g.skill],
-  subject: 'cognitive', responseType: 'short-text', roundsPerSession: g.kind === 'stop-go' ? 2 : 3,
+  id: g.id, version: 1, title: g.title, description: g.description, collection: ['coding', 'puzzle', 'seek'].includes(g.kind) ? 'Logique' : 'Coordination', skills: [g.skill],
+  subject: 'cognitive', responseType: 'short-text', roundsPerSession: g.kind === 'stop-go' || g.kind === 'puzzle' ? 2 : 3,
   generate(skillId, difficulty, rng, seed, opts): ExerciseInstance {
     let round = playBuilders[g.kind](difficulty, rng);
     for (let i = 0; i < 6 && (opts.recentKeys ?? []).includes(round.key); i++) round = playBuilders[g.kind](difficulty, rng);
@@ -146,7 +159,7 @@ export const playGameDefinitions: GameDefinition[] = playGames.map((g): GameDefi
       questionKey: round.key, instruction: g.instruction, statement: round.spec.prompt, hint: round.hint,
       answerFormat: 'un geste', readingHint: 'un geste à l’écran', game: round.spec,
       expected: { type: 'play', pass: round.pass },
-      explanation: round.explanation, commonErrors: [], origin: 'Original — jeu de coordination écrit pour l’application.',
+      explanation: round.explanation, commonErrors: [], origin: g.kind === 'seek' ? 'Original — jeu de cherche-et-trouve écrit pour l’application.' : g.kind === 'puzzle' ? 'Original — casse-tête écrit pour l’application.' : 'Original — jeu de coordination écrit pour l’application.',
       retryMessage: 'On réessaie? Prends ton temps.',
     };
   },

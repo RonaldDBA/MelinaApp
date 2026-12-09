@@ -104,6 +104,15 @@ Local data             SQLite + files in data/art, all on the PC
   - **Story page fits its text** (09/12/2026): `MysteryStory.tsx` steps the book's type size down (full → `medium` →
     `long`) until the story fits. Before, five level-3 paragraphs at the full size pushed the last line and «Écouter» out
     of the book (7 texts: 3 old, 4 new). A scratch probe showed each of the 36 texts through the real screen.
+  - **Puzzle and seek-and-find art** (09/12/2026): `art/puzzle/*.webp` (10 clay pictures, 3:2 like the frame; generated at
+    3072 × 2048 in «high» quality and stored at **2400 × 1600**, four times the frame's 600 px, so pieces stay sharp on a
+    2× screen: checked on a 3840 × 2160 capture; about 7 MB for the ten) and `art/seek/beach.webp`, `snow.webp` (open ground for the crowd; the lawn is `lila-hide-garden.webp`) were
+    generated with the app's image settings and a story-scene sheet as the style reference (prompts held only scene
+    descriptions). `art/seek/sprites.webp` (8 × 6 cells of 256 px, transparent) is cut locally from the existing animal
+    sheets and Lila: sprite 0 is Lila, then the 40 animals in atlas order; the snowy owl and the beluga lost part of their
+    white outline and are kept out of the crowd. The two home cards use `home-find-cards.webp` (2 × 1, cream ground,
+    `darken`). The puzzle is one SVG: each piece is the picture clipped by its knob outline (`piecePath`). The crowd is
+    positioned in board units (1000 × 600) and drawn back to front.
   - **Level-4 animals** (09/12/2026): `preschool-animals-world.webp` (4 × 3, white ground) holds the 12 new animals of
     *Les amis du jardin*. It was generated with the app's image settings and the farm sheet as a style reference, then
     each animal was cut by its own outline and centred in its cell (some crossed into the next cell). `Preschool.tsx`

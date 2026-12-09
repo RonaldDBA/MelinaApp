@@ -49546,6 +49546,9 @@ function sizedToy(size, toy, withArticle = true) {
   return /^[aeiouéèhy]/i.test(words) ? `l\u2019${words}` : `le ${words}`;
 }
 
+// packages/shared/src/play.ts
+var PUZZLE_FRAME = { x: 30, y: 100, w: 600, h: 400 };
+
 // apps/server/src/app.ts
 var import_fastify = __toESM(require_fastify(), 1);
 var import_multipart = __toESM(require_multipart2(), 1);
@@ -52789,6 +52792,205 @@ function orderRound(level, rng) {
   throw new Error("order: no valid round");
 }
 
+// packages/curriculum/src/play-find.ts
+var puzzlePictures = ["orchard", "sugarshack", "lake", "autumn", "garden", "rink", "beach", "farm", "sea", "camp"];
+var puzzleAges = {
+  1: [30, 42],
+  2: [36, 48],
+  3: [42, 54],
+  4: [48, 60],
+  5: [54, 72],
+  6: [60, 84],
+  7: [72, 96],
+  8: [84, 108],
+  9: [96, 120],
+  10: [108, 132]
+};
+var puzzleLevels = {
+  1: "2 grandes pi\xE8ces, l\u2019image en mod\xE8le dans le cadre.",
+  2: "4 pi\xE8ces, avec le mod\xE8le.",
+  3: "6 pi\xE8ces, avec le mod\xE8le.",
+  4: "9 pi\xE8ces, avec le mod\xE8le.",
+  5: "12 pi\xE8ces, avec le mod\xE8le.",
+  6: "16 pi\xE8ces, avec le mod\xE8le.",
+  7: "20 pi\xE8ces : seulement le contour des pi\xE8ces dans le cadre.",
+  8: "24 pi\xE8ces, seulement le contour.",
+  9: "30 pi\xE8ces, cadre vide.",
+  10: "48 pi\xE8ces, cadre vide."
+};
+var PUZZLE_TABLE = {
+  1: [2, 1, "picture"],
+  2: [2, 2, "picture"],
+  3: [3, 2, "picture"],
+  4: [3, 3, "picture"],
+  5: [4, 3, "picture"],
+  6: [4, 4, "picture"],
+  7: [5, 4, "outline"],
+  8: [6, 4, "outline"],
+  9: [6, 5, "none"],
+  10: [8, 6, "none"]
+};
+var TRAY = { x: 665, y: 20, w: 320, h: 560 };
+function puzzleRound(level, rng) {
+  const [columns, rows, guide] = PUZZLE_TABLE[level] ?? PUZZLE_TABLE[10];
+  const picture = rng.pick(puzzlePictures);
+  const w = PUZZLE_FRAME.w / columns;
+  const h = PUZZLE_FRAME.h / rows;
+  const knob = () => rng.next() < 0.5 ? 1 : -1;
+  const across = Array.from({ length: rows * (columns - 1) }, knob);
+  const down = Array.from({ length: (rows - 1) * columns }, knob);
+  const half = [Math.min(w / 2, TRAY.w / 2), Math.min(h / 2, TRAY.h / 2)];
+  const start = rng.shuffle(Array.from({ length: columns * rows }, (_, i) => i)).map(() => [
+    Math.round(rng.int(TRAY.x + half[0], TRAY.x + TRAY.w - half[0])),
+    Math.round(rng.int(TRAY.y + half[1], TRAY.y + TRAY.h - half[1]))
+  ]);
+  const count = columns * rows;
+  return {
+    spec: {
+      game: "puzzle",
+      prompt: count === 2 ? "Mets les deux pi\xE8ces dans le cadre." : `Remets les ${count} pi\xE8ces dans le cadre.`,
+      picture,
+      columns,
+      rows,
+      guide,
+      across,
+      down,
+      start
+    },
+    pass: 0.34,
+    key: `puzzle-${level}-${picture}`,
+    explanation: "Toutes les pi\xE8ces sont \xE0 leur place : l\u2019image est compl\xE8te!",
+    hint: guide === "picture" ? "Regarde l\u2019image p\xE2le dans le cadre : pose la pi\xE8ce l\xE0 o\xF9 on voit la m\xEAme chose." : "Commence par les coins et les bords : ces pi\xE8ces ont un c\xF4t\xE9 tout droit."
+  };
+}
+function gradePuzzle(spec2, answer) {
+  const count = spec2.columns * spec2.rows;
+  if (!/^(\d+:(\d+|-))(,\d+:(\d+|-))*$/.test(answer)) return null;
+  const placed = /* @__PURE__ */ new Set();
+  let wrong = 0;
+  for (const drop of answer.split(",")) {
+    const [p, c] = drop.split(":");
+    const piece = Number(p);
+    if (piece >= count || c !== "-" && Number(c) >= count || placed.has(piece)) return null;
+    if (c === "-") continue;
+    if (Number(c) === piece) placed.add(piece);
+    else wrong++;
+  }
+  const complete = placed.size === count;
+  const score = complete ? count / (count + wrong) : 0;
+  return {
+    score,
+    passed: complete,
+    detail: !complete ? "Il manque encore des pi\xE8ces." : wrong === 0 ? "Chaque pi\xE8ce pos\xE9e du premier coup!" : `Image compl\xE8te (${wrong} essai${wrong > 1 ? "s" : ""} ailleurs).`
+  };
+}
+var seekNames = ["Lila", ...[...preschoolAnimals, ...preschoolExtraAnimals, ...preschoolWorldAnimals].map(([name, article]) => `${article}${name}`)];
+var HEDGEHOG = seekNames.indexOf("le h\xE9risson");
+var LEFT_OUT = /* @__PURE__ */ new Set([seekNames.indexOf("le harfang"), seekNames.indexOf("le b\xE9luga")]);
+var CROWD = seekNames.map((_, i) => i).filter((i) => i > 0 && i !== HEDGEHOG && !LEFT_OUT.has(i));
+var seekAges = { ...puzzleAges };
+var seekLevels = {
+  1: "Trouver Lila parmi 5 grands animaux.",
+  2: "Lila parmi 8 animaux.",
+  3: "Lila et un autre animal parmi 12.",
+  4: "Deux \xE0 trouver parmi 18.",
+  5: "Trois \xE0 trouver parmi 26, plus petits.",
+  6: "Trois parmi 36; des h\xE9rissons qui ressemblent \xE0 Lila; ils se cachent un peu les uns derri\xE8re les autres.",
+  7: "Trois parmi 50.",
+  8: "Quatre parmi 66.",
+  9: "Quatre parmi 85.",
+  10: "Cinq parmi 110, tout petits."
+};
+var SEEK_TABLE = {
+  1: [5, 150, 1, 0, false],
+  2: [8, 130, 1, 0, false],
+  3: [12, 115, 2, 0, false],
+  4: [18, 100, 2, 0, false],
+  5: [26, 86, 3, 0, false],
+  6: [36, 78, 3, 2, true],
+  7: [50, 68, 3, 3, true],
+  8: [66, 60, 4, 4, true],
+  9: [85, 54, 4, 5, true],
+  10: [110, 48, 5, 6, true]
+};
+var GROUND = { garden: 290, beach: 170, snow: 180 };
+var BOTTOM = 588;
+var area = (a, b) => {
+  const w = Math.min(a.x + a.size / 2, b.x + b.size / 2) - Math.max(a.x - a.size / 2, b.x - b.size / 2);
+  const h = Math.min(a.y, b.y) - Math.max(a.y - a.size, b.y - b.size);
+  return w > 0 && h > 0 ? w * h : 0;
+};
+var joinNames = (names2) => names2.length === 1 ? names2[0] : `${names2.slice(0, -1).join(", ")} et ${names2[names2.length - 1]}`;
+function seekRound(level, rng) {
+  const [count, base2, targetCount, lookalikes, overlap] = SEEK_TABLE[level] ?? SEEK_TABLE[10];
+  const place = rng.pick(["garden", "beach", "snow"]);
+  const top = GROUND[place];
+  const targetSprites = [0, ...rng.shuffle(CROWD).slice(0, targetCount - 1)];
+  const others = CROWD.filter((i) => !targetSprites.includes(i));
+  for (let guard = 0; guard < 400; guard++) {
+    const placed = [];
+    const sprites = [...targetSprites, ...Array.from({ length: lookalikes }, () => HEDGEHOG)];
+    while (sprites.length < count) sprites.push(rng.pick(others));
+    let failed = false;
+    for (const [n, sprite] of sprites.entries()) {
+      const target = n < targetCount;
+      let ok = false;
+      for (let t = 0; t < 300 && !ok; t++) {
+        const y = rng.int(Math.round(top + base2 * 0.55), BOTTOM);
+        const size = Math.round(base2 * (0.8 + 0.3 * (y - top) / (BOTTOM - top)));
+        const x = rng.int(Math.round(size / 2 + 8), Math.round(1e3 - size / 2 - 8));
+        const box = { x, y, size };
+        if (!overlap) ok = placed.every((p) => area(p, box) === 0 && Math.hypot(p.x - x, p.y - y) > (p.size + size) * 0.45);
+        else {
+          const front = (a, b) => b.y > a.y ? area(a, b) : 0;
+          ok = placed.every((p) => Math.hypot(p.x - x, p.y - y) > (p.size + size) * 0.22) && placed.filter((p) => p.target).every((p) => [...placed, box].reduce((sum, q) => sum + (q === p ? 0 : front(p, q)), 0) <= p.size * p.size / 3) && (!target || placed.reduce((sum, q) => sum + front(box, q), 0) <= size * size / 3);
+        }
+        if (ok) placed.push({ ...box, sprite, target, flip: rng.next() < 0.5 });
+      }
+      if (!ok) {
+        failed = true;
+        break;
+      }
+    }
+    if (failed) continue;
+    const order = placed.map((p, i) => ({ p, i })).sort((a, b) => a.p.y - b.p.y);
+    const ids = rng.shuffle(order.map((_, i) => i));
+    const items = order.map(({ p }, k) => ({ id: `a${ids[k]}`, sprite: p.sprite, x: p.x, y: p.y, size: p.size, ...p.flip ? { flip: true } : {} }));
+    const targets = targetSprites.map((sprite, n) => {
+      const k = order.findIndex((o) => o.i === n);
+      return { id: items[k].id, sprite, name: seekNames[sprite] };
+    });
+    return {
+      spec: { game: "seek", prompt: `Trouve ${joinNames(targets.map((t) => t.name))}!`, place, targets, items },
+      // the crowd is part of the key: two rounds with the same animals to find are still different pictures
+      pass: 0.34,
+      key: `seek-${level}-${place}-${targetSprites.join(".")}-${items.reduce((h, i) => (h * 31 + i.x * 7 + i.y * 3 + i.sprite) % 1000003, 7)}`,
+      explanation: targetCount === 1 ? "Tu as trouv\xE9 Lila dans la foule!" : "Tu as trouv\xE9 tout le monde dans la foule!",
+      hint: lookalikes ? "Attention aux h\xE9rissons : Lila est toute ronde, avec un museau rose. Cherche une rang\xE9e \xE0 la fois." : "Regarde bien partout, une partie de l\u2019image \xE0 la fois."
+    };
+  }
+  throw new Error("seek: no valid round");
+}
+function gradeSeek(spec2, answer) {
+  if (!/^(a\d+)(,a\d+)*$/.test(answer)) return null;
+  const known = new Set(spec2.items.map((i) => i.id));
+  const wanted = new Set(spec2.targets.map((t) => t.id));
+  const found = /* @__PURE__ */ new Set();
+  let wrong = 0;
+  for (const tap of answer.split(",")) {
+    if (!known.has(tap)) return null;
+    if (wanted.has(tap)) found.add(tap);
+    else wrong++;
+  }
+  const n = wanted.size;
+  const complete = found.size === n;
+  return {
+    score: complete ? n / (n + wrong) : 0,
+    passed: complete,
+    detail: !complete ? "Il reste des amis \xE0 trouver." : wrong === 0 ? "Trouv\xE9 du premier coup!" : `Trouv\xE9 (${wrong} autre${wrong > 1 ? "s" : ""} touch\xE9${wrong > 1 ? "s" : ""}).`
+  };
+}
+
 // packages/curriculum/src/play.ts
 var MOVES = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
 var DIRS = ["R", "L", "U", "D"];
@@ -53323,7 +53525,9 @@ var playBuilders = {
   "stop-go": stopGoRound,
   trace: traceRound,
   drag: dragRound,
-  rhythm: rhythmRound
+  rhythm: rhythmRound,
+  puzzle: puzzleRound,
+  seek: seekRound
 };
 function gradePlay(spec2, answer) {
   if (answer.length > 6e4) return null;
@@ -53340,6 +53544,10 @@ function gradePlay(spec2, answer) {
       return gradeDrag(spec2, answer);
     case "rhythm":
       return gradeRhythm(spec2, answer);
+    case "puzzle":
+      return gradePuzzle(spec2, answer);
+    case "seek":
+      return gradeSeek(spec2, answer);
   }
 }
 function playDisplay(spec2) {
@@ -53354,6 +53562,10 @@ function playDisplay(spec2) {
       return "Chaque graine dans le pot de sa couleur.";
     case "rhythm":
       return "Taper en m\xEAme temps que le tambour.";
+    case "puzzle":
+      return "Chaque pi\xE8ce \xE0 sa place dans le cadre.";
+    case "seek":
+      return spec2.targets.length === 1 ? "Lila \xE9tait dans la foule." : `\xC0 trouver : ${spec2.targets.map((t) => t.name).join(", ")}.`;
   }
 }
 
@@ -53474,7 +53686,7 @@ var logicGameDefinitions = logicGames.map((g) => ({
   }
 }));
 var isPlayGame = (gameId2) => /^game\.(logic|motor)-/.test(gameId2);
-var firstGamesPlay = /* @__PURE__ */ new Set(["game.logic-patterns", "game.logic-sorting", "game.logic-rotate", "game.motor-stop-go", "game.motor-trace", "game.motor-drag", "game.motor-rhythm"]);
+var firstGamesPlay = /* @__PURE__ */ new Set(["game.logic-patterns", "game.logic-sorting", "game.logic-rotate", "game.motor-stop-go", "game.motor-trace", "game.motor-drag", "game.motor-rhythm", "game.logic-puzzle", "game.logic-seek"]);
 var playStartLevel = (grade) => grade === null ? 1 : Math.max(1, Math.min(5, grade + 1));
 var playGames = [
   {
@@ -53536,6 +53748,30 @@ var playGames = [
     levels: rhythmLevels,
     ages: rhythmAges,
     instruction: "Regarde la grenouille et tape avec elle."
+  },
+  {
+    id: "game.logic-puzzle",
+    skill: "logic.puzzle",
+    kind: "puzzle",
+    title: "Le casse-t\xEAte du jardin",
+    description: "Remets les pi\xE8ces de l\u2019image \xE0 leur place",
+    skillTitle: "Casse-t\xEAte",
+    skillDescription: "Reconstitue une image : rep\xE8re les couleurs, les bords et les formes des pi\xE8ces (de 2 \xE0 48 pi\xE8ces).",
+    levels: puzzleLevels,
+    ages: puzzleAges,
+    instruction: "Glisse chaque pi\xE8ce \xE0 sa place dans le cadre."
+  },
+  {
+    id: "game.logic-seek",
+    skill: "logic.seek",
+    kind: "seek",
+    title: "Cherche et trouve",
+    description: "Trouve Lila et ses amis dans la foule",
+    skillTitle: "Chercher et trouver",
+    skillDescription: "Cherche des animaux pr\xE9cis dans une foule de plus en plus grande, sans se laisser tromper par ceux qui se ressemblent.",
+    levels: seekLevels,
+    ages: seekAges,
+    instruction: "Regarde bien la foule et touche les animaux demand\xE9s."
   }
 ];
 var playSkills = playGames.map((g) => ({
@@ -53550,7 +53786,7 @@ var playSkills = playGames.map((g) => ({
   prerequisites: [],
   exerciseTypes: ["play"],
   levels: g.levels,
-  curriculumRef: g.kind === "coding" ? REF : "Coordination pratiqu\xE9e dans le jeu; pr\xE9cision et contr\xF4le seulement, jamais la vitesse. Les r\xE9glages sont des estimations \xE0 ajuster.",
+  curriculumRef: g.kind === "coding" ? REF : g.kind === "puzzle" || g.kind === "seek" ? "Perception visuelle et organisation spatiale pratiqu\xE9es dans le jeu; aucune limite de temps. Les \xE2ges sont des rep\xE8res approximatifs \xE0 ajuster." : "Coordination pratiqu\xE9e dans le jeu; pr\xE9cision et contr\xF4le seulement, jamais la vitesse. Les r\xE9glages sont des estimations \xE0 ajuster.",
   reviewStatus: "to-validate"
 }));
 for (const g of playGames) logicAgeBands[g.skill] = g.ages;
@@ -53559,11 +53795,11 @@ var playGameDefinitions = playGames.map((g) => ({
   version: 1,
   title: g.title,
   description: g.description,
-  collection: g.kind === "coding" ? "Logique" : "Coordination",
+  collection: ["coding", "puzzle", "seek"].includes(g.kind) ? "Logique" : "Coordination",
   skills: [g.skill],
   subject: "cognitive",
   responseType: "short-text",
-  roundsPerSession: g.kind === "stop-go" ? 2 : 3,
+  roundsPerSession: g.kind === "stop-go" || g.kind === "puzzle" ? 2 : 3,
   generate(skillId3, difficulty, rng, seed, opts) {
     let round2 = playBuilders[g.kind](difficulty, rng);
     for (let i = 0; i < 6 && (opts.recentKeys ?? []).includes(round2.key); i++) round2 = playBuilders[g.kind](difficulty, rng);
@@ -53585,7 +53821,7 @@ var playGameDefinitions = playGames.map((g) => ({
       expected: { type: "play", pass: round2.pass },
       explanation: round2.explanation,
       commonErrors: [],
-      origin: "Original \u2014 jeu de coordination \xE9crit pour l\u2019application.",
+      origin: g.kind === "seek" ? "Original \u2014 jeu de cherche-et-trouve \xE9crit pour l\u2019application." : g.kind === "puzzle" ? "Original \u2014 casse-t\xEAte \xE9crit pour l\u2019application." : "Original \u2014 jeu de coordination \xE9crit pour l\u2019application.",
       retryMessage: "On r\xE9essaie? Prends ton temps."
     };
   }
@@ -60057,7 +60293,7 @@ function evaluate(instance, confirmedText) {
       break;
     }
     case "play": {
-      const spec2 = instance.game && ["coding", "stop-go", "trace", "drag", "rhythm"].includes(instance.game.game) ? instance.game : null;
+      const spec2 = instance.game && ["coding", "stop-go", "trace", "drag", "rhythm", "puzzle", "seek"].includes(instance.game.game) ? instance.game : null;
       const grade = spec2 ? gradePlay(spec2, raw) : null;
       normalized = grade ? `play-score:${grade.score.toFixed(2)}` : "play-invalid";
       correct = !!grade && grade.passed && grade.score >= exp.pass;
@@ -64730,7 +64966,7 @@ function startGameRound(c, body) {
   });
   return { ...roundView(c, id), sessionId };
 }
-var PLAY_SPECS = /* @__PURE__ */ new Set(["coding", "stop-go", "trace", "drag", "rhythm"]);
+var PLAY_SPECS = /* @__PURE__ */ new Set(["coding", "stop-go", "trace", "drag", "rhythm", "puzzle", "seek"]);
 function answerGameRound(c, id, body) {
   const { row, ex } = loadAssignment(c, id);
   if (row.input_mode !== "screen") throw new HttpError(400, "not-a-game-round", "Cet exercice n\u2019est pas une manche de jeu.");

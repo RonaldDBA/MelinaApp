@@ -218,6 +218,30 @@ able keeps climbing past the usual age; seven of them (`firstGamesPlay`) are als
   They are practice games: no IQ, «brain training» or transfer claim (research notes, §1).
 - «Pause-mouvement» (home, beside «Jeux»): three movement cards away from the screen, no points, nothing sent to the server.
 
+### Puzzle and seek-and-find (09/12/2026, guardian's request)
+
+Two more games of the same family (`play-find.ts`), with **10 levels** each so one game serves a 3-year-old and a
+10-year-old. Both are on the little ones' home too (`firstGamesPlay`). No clock in either.
+
+| Game | Skill | Level 1 → 10 |
+|---|---|---|
+| Le casse-tête du jardin (`game.logic-puzzle`) | `logic.puzzle` | 2 big pieces, the picture pale in the frame → 4, 6, 9, 12, 16 pieces with the picture; 20 and 24 with only the pieces' outlines; 30 and 48 with an empty frame |
+| Cherche et trouve (`game.logic-seek`) | `logic.seek` | Lila among 5 big animals → 2 to find among 12, 3 among 26; from level 6 hedgehogs that look like Lila and animals partly hidden behind others; 5 to find among 110 small animals |
+
+- **Puzzle:** 10 original clay pictures (orchard, sugar shack, lake, autumn path, vegetable garden, skating rink, beach,
+  farm, sea, campsite), a different one each round before any repeats. Real jigsaw knobs (random per edge). A piece snaps
+  only into its own cell; dropped elsewhere it stays where it was put. The server counts the drops onto a wrong cell:
+  the round is right when the picture is complete and the wrong drops are at most about twice the pieces
+  (score = pieces ÷ (pieces + wrong drops) ≥ 0.34).
+- **Seek-and-find:** an original game in the genre of crowd picture books (no character, art or layout of an existing
+  book). Lila, the app's own hedgehog, is always the first to find; the others are animals of *Les amis du jardin*
+  (vocabulary the little ones already know), shown with their picture and name in the «À trouver» list, so a
+  non-reader can play. Three places (lawn, beach, snowy park). The ones to find stay at least two-thirds visible.
+  A tap counts on the animal drawn on top at that point (transparent corners let the tap through). Right when everyone is
+  found and the wrong taps are at most about twice the number to find.
+- Age bands per level (`puzzleAges`, `seekAges`) are rough estimates, shown in the report as «Repère approximatif.» and
+  to be tuned on the children's own play.
+
 ## First games: changes after the audit (08/12/2026)
 
 - No prompt comes back in a 3-round session when a level has 3 or more answers (the last two are avoided; before, about half

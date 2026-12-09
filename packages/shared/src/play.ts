@@ -115,4 +115,40 @@ export interface RhythmSpec {
   tolerance: number;
 }
 
-export type PlaySpec = CodingSpec | StopGoSpec | TraceSpec | DragSpec | RhythmSpec;
+/** «Le casse-tête du jardin» (09/12/2026): put the pieces of a picture back in its frame. */
+export interface PuzzleSpec {
+  game: 'puzzle';
+  prompt: string;
+  /** picture under /art/puzzle/ (file name without extension) */
+  picture: string;
+  columns: number;
+  rows: number;
+  /** what the empty frame shows: the faded picture, only the pieces' outlines, or nothing */
+  guide: 'picture' | 'outline' | 'none';
+  /** knob of each inner edge (1 or -1): `across` = between two pieces of a row, rows × (columns − 1), row by row;
+   * `down` = between two rows, (rows − 1) × columns. 1 = the knob sticks out of the left / upper piece. */
+  across: number[];
+  down: number[];
+  /** where each piece waits, its centre on the 1000 × 600 board; piece i = row × columns + column */
+  start: Array<[number, number]>;
+}
+
+/** The puzzle frame on the 1000 × 600 board (the pictures are 3:2). */
+export const PUZZLE_FRAME = { x: 30, y: 100, w: 600, h: 400 } as const;
+
+/** «Cherche et trouve» (09/12/2026): find the asked animals in a crowd on a big lawn, beach or snowy park. */
+export interface SeekSpec {
+  game: 'seek';
+  prompt: string;
+  place: 'garden' | 'beach' | 'snow';
+  /** the ones to find, in the order of the list */
+  targets: Array<{ id: string; sprite: number; name: string }>;
+  /** everyone in the crowd (targets included), back to front; x, y = feet on the 1000 × 600 board; size = height */
+  items: Array<{ id: string; sprite: number; x: number; y: number; size: number; flip?: boolean }>;
+}
+
+/** Sprites of /art/seek/sprites.webp (8 columns, 256 px cells): Lila, then the 40 animals of «Les amis du jardin». */
+export const SEEK_COLUMNS = 8;
+export const SEEK_ROWS = 6;
+
+export type PlaySpec = CodingSpec | StopGoSpec | TraceSpec | DragSpec | RhythmSpec | PuzzleSpec | SeekSpec;

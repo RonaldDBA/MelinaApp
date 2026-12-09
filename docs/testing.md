@@ -1,5 +1,20 @@
 # Tests run
 
+## Puzzle and seek-and-find games (09/12/2026)
+
+**Tested (seen):** tsc clean; vitest, with `play-find.test.ts` (8 tests: the 10 levels of each game, knobs and start
+positions, the ones to find present once and at least two-thirds visible, the lookalike hedgehogs, server grading of
+right answers, a few wrong tries, guessing everywhere and malformed answers). New browser test
+`tests/e2e/find_games.py`: the puzzle at 2, 9 and 48 pieces and the seek-and-find game at levels 1, 6 and 10, played
+with real pointer gestures after one wrong move, each graded right by the server, everything on the stage, no console
+error. `family.py` now expects 23 cards on a 3-year-old's home and 19 clay tiles on a 2e année home.
+On the final build: vitest **592/592**, `find_games.py` PASS, `family.py` PASS, `run_e2e.py` **180/180** (now 47 cards on a
+home with no school year), `redesign.py`, `skill_report.py`, `reasoning_games.py` PASS, `layout_check.py` **17150/17150**.
+The puzzle pictures were also checked on a 2× screen (3840 × 2160 capture of a finished 16-piece puzzle): sharp.
+
+**Not tested:** how long the 48-piece puzzle takes a real child, and whether the level-10 crowd (animals about 45 px
+tall on a 1080p screen) is too small: both are estimates to tune.
+
 ## Shapes asked by their name (09/12/2026)
 
 **Tested (seen):** tsc clean; vitest with a new test in `games2.test.ts` (300 rounds per level: named rounds say «le»/«l’»

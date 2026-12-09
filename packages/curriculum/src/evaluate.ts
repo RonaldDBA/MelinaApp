@@ -96,7 +96,7 @@ export function evaluate(instance: ExerciseInstance, confirmedText: string): Eva
       break;
     }
     case 'play': {
-      const spec = instance.game && ['coding', 'stop-go', 'trace', 'drag', 'rhythm'].includes(instance.game.game) ? (instance.game as PlaySpec) : null;
+      const spec = instance.game && ['coding', 'stop-go', 'trace', 'drag', 'rhythm', 'puzzle', 'seek'].includes(instance.game.game) ? (instance.game as PlaySpec) : null;
       const grade = spec ? gradePlay(spec, raw) : null;
       normalized = grade ? `play-score:${grade.score.toFixed(2)}` : 'play-invalid';
       correct = !!grade && grade.passed && grade.score >= exp.pass;

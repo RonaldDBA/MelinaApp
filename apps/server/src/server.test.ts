@@ -96,6 +96,8 @@ function wrongForAudit(exercise: ExerciseInstance): string {
   if (game?.game === 'trace') return '0:0';
   if (game?.game === 'drag') return `${game.seeds[0]!.id}:-`;
   if (game?.game === 'rhythm') return '0';
+  if (game?.game === 'puzzle') return '0:-';
+  if (game?.game === 'seek') return game.items.find((i) => !game.targets.some((t) => t.id === i.id))!.id;
   if (expected.type === 'sequence') return expected.values.with(0, (expected.values[0]! + 1) % 10000).join(',');
   if (expected.type === 'number') return String((expected.value + 1) % 10000);
   throw new Error(`Missing failure case for ${exercise.exerciseId}`);

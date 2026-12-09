@@ -1690,7 +1690,7 @@ export function startGameRound(c: Ctx, body: { gameId?: unknown; sessionId?: unk
  * - 3 mistakes: incorrect answer, with a demonstration.
  */
 /** Rounds of the coding and motor games, graded from their own spec (`gradePlay`). */
-const PLAY_SPECS = new Set(['coding', 'stop-go', 'trace', 'drag', 'rhythm']);
+const PLAY_SPECS = new Set(['coding', 'stop-go', 'trace', 'drag', 'rhythm', 'puzzle', 'seek']);
 
 export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) {
   const { row, ex } = loadAssignment(c, id);
