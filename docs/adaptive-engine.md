@@ -34,6 +34,13 @@ Code in `packages/adaptive-engine/src/index.ts`. These are **deterministic** rul
       answer not found on the first try (an error or a correct answer with help), never below the official level. A
       3-up/1-down staircase settles around 80 % success (Levitt 1971; close to the "85 % rule", Wilson et al. 2019).
       Easier rounds (review, reinforcement) neither climb nor break the run.
+    - *Against guessing (guardian, 08/12/2026: a child must not get through by tapping everything until something works):* the run that
+      climbs depends on how many answers the level really shows (`climbAfter` in `learner.ts`, `choicesFor` in
+      `games.ts`, averaged over sample rounds): **5** in a row with 2 pictures, **4** with 3, **3** from 4 pictures or
+      typed / traced / played answers. A retry already counted as «not first try», so tapping everything brings the
+      level down. Simulated guesser over 30 rounds (unit test): with 2 pictures 91 % → 37 % ever touch level 2 for a
+      moment, with 3 pictures 55 % → 21 %, and fewer than 2 % ever reach level 3. The official level still needs a
+      second day, and the parents' report uses the same choice count (`choicesAt`: 8 of 10 with 2 choices).
     - `planRound` uses the staircase level as its base. Exploration above it only happens when it is still too easy
       (predicted ≥ 85 %), and the old «avant-goût» is off, because the staircase already starts at the proven level.
       The help alarm, the engine's reinforcement after errors and the parents' choice switch the staircase off.

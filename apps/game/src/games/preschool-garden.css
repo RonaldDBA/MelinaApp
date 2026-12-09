@@ -78,7 +78,7 @@
 .garden-palette button span { width: 71%; aspect-ratio: 1; border-radius: 50%; background: var(--paint); box-shadow: inset 0 0 0 2px #173d4838; }
 .garden-palette button[aria-pressed=true] { border-color: #145641; box-shadow: 0 0 0 2px #145641; }
 .garden-palette button:disabled, .garden-hide-choice:disabled { opacity: .54; cursor: default; }
-.garden-free-paint { min-height: 44px; border: 1px solid #b7cfbc; border-radius: 12px; padding: 4px 13px; color: #194a3e; background: #f3f7ed; font: inherit; cursor: pointer; }
+.garden-free-paint { min-height: 64px; border: 1px solid #b7cfbc; border-radius: 12px; padding: 4px 13px; color: #194a3e; background: #f3f7ed; font: inherit; cursor: pointer; }
 .garden-hide-stage {
   background: url('/art/lila-hide-garden.webp') center 55% / cover;
 }

@@ -38,17 +38,17 @@
     {
       "id": "lila.idle", "kind": "character", "title": "Lila (au repos)", "size": [1024, 1024], "transparent": true, "master": true,
       "brief": "Photographie de Lila, un vrai hérisson d’Europe (Erinaceus europaeus) femelle, adulte et en bonne santé : piquants brun clair aux pointes crème, museau et ventre au pelage clair, yeux sombres et brillants, nez humide. En entier, appuyée sur ses quatre pattes, dans une position calme de vrai animal, tournée de trois quarts vers la droite, le museau légèrement relevé, curieuse.",
-      "mustNot": ["vêtements ou accessoires", "posture humaine (debout sur les pattes arrière, pattes utilisées comme des bras)", "yeux ou expression de dessin animé", "autres animaux", "sol ou décor autour"], "fallback": "/art/hedgehog.png", "usedBy": ["tous les jeux"]
+      "mustNot": ["vêtements ou accessoires", "posture humaine (debout sur les pattes arrière, pattes utilisées comme des bras)", "yeux ou expression de dessin animé", "autres animaux", "sol ou décor autour"], "fallback": "/art/lila-guide-happy.webp", "usedBy": ["tous les jeux"]
     },
     {
       "id": "lila.happy", "kind": "character", "title": "Lila (contente)", "size": [1024, 1024], "transparent": true, "reference": "lila.idle",
       "brief": "La même hérissonne Lila que sur l’image de référence, identique en pelage, couleurs, proportions et marques, maintenant enjouée comme un vrai hérisson qui a trouvé quelque chose de bon : elle fait un petit pas rapide vers l’avant, le museau relevé en reniflant l’air, les piquants détendus, en entier sur ses quatre pattes.",
-      "mustNot": ["changement de pelage, de couleur ou de proportions", "posture humaine (debout sur les pattes arrière, pattes utilisées comme des bras)", "autres animaux", "sol ou décor autour"], "fallback": "/art/hedgehog.png", "usedBy": ["tous les jeux"]
+      "mustNot": ["changement de pelage, de couleur ou de proportions", "posture humaine (debout sur les pattes arrière, pattes utilisées comme des bras)", "autres animaux", "sol ou décor autour"], "fallback": "/art/lila-guide-happy.webp", "usedBy": ["tous les jeux"]
     },
     {
       "id": "lila.thinking", "kind": "character", "title": "Lila (attentive)", "size": [1024, 1024], "transparent": true, "reference": "lila.idle",
       "brief": "La même hérissonne Lila que sur l’image de référence, identique en pelage, couleurs, proportions et marques, maintenant immobile et attentive comme un vrai hérisson qui examine quelque chose : la tête légèrement penchée sur le côté, le museau bas en train de renifler, en entier sur ses quatre pattes.",
-      "mustNot": ["changement de pelage, de couleur ou de proportions", "patte sous le menton ou autre posture humaine", "autres animaux", "sol ou décor autour"], "fallback": "/art/hedgehog.png", "usedBy": ["tous les jeux"]
+      "mustNot": ["changement de pelage, de couleur ou de proportions", "patte sous le menton ou autre posture humaine", "autres animaux", "sol ou décor autour"], "fallback": "/art/lila-guide-attentive.webp", "usedBy": ["tous les jeux"]
     },
     {
       "id": "pond.water", "kind": "prop", "title": "Étang", "size": [1536, 512], "transparent": true, "drawnByCode": true,
@@ -143,7 +143,7 @@
     {
       "id": "lila.dance", "kind": "clip", "title": "Lila qui danse (clip de victoire)", "size": [1024, 1024], "transparent": false, "reference": "lila.idle",
       "brief": "Court clip de la même hérissonne Lila que sur l’image maîtresse, contente après une bonne réponse, qui bouge comme un vrai hérisson : elle fait de petits pas rapides sur place, tourne lentement d’un tour complet et relève le museau en reniflant l’air. Mouvement naturel et joyeux, sans aucune posture humaine. Fond uni, clair et neutre.",
-      "mustNot": ["son", "posture humaine (debout sur les pattes arrière, pattes utilisées comme des bras)", "vêtements ou accessoires", "autres animaux", "changements de plan", "texte ou sous-titres"], "fallback": "/art/hedgehog.png", "usedBy": ["tous les jeux (quand Melina donne une bonne réponse)"]
+      "mustNot": ["son", "posture humaine (debout sur les pattes arrière, pattes utilisées comme des bras)", "vêtements ou accessoires", "autres animaux", "changements de plan", "texte ou sous-titres"], "fallback": "/art/lila-guide-happy.webp", "usedBy": ["tous les jeux (quand Melina donne une bonne réponse)"]
     }
   ]
 }

@@ -84,8 +84,8 @@
         "1": "Suites croissantes par bonds de 1 ou de 2.",
         "2": "Suites par bonds de 5 ou de 10.",
         "3": "Suites décroissantes ou par bonds de 3.",
-        "4": "Bonds de 3, de 4 ou de 25, en passant par 100, dans les deux sens.",
-        "5": "Bonds de 20, de 50 ou de 100 jusqu’à 999, dans les deux sens.",
+        "4": "Bonds de 3, de 4, de 5, de 10 ou de 25, en passant par 100, dans les deux sens.",
+        "5": "Bonds de 20, de 50 ou de 100 jusqu’à 999, dans les deux sens (en 2e année, aussi de 2 et de 5).",
         "6": "Défi : bonds des tables (6, 7, 8, 9, 11, 12, 15) et grands bonds (250, 500) jusqu’à 9 999."
       },
       "curriculumRef": "PFEQ Mathématique, 1er cycle — Arithmétique : suites de nombres, régularités. Voir la Progression des apprentissages.",

@@ -164,6 +164,12 @@ export interface DayAnswer {
 export const CLIMB_AFTER = 3;
 
 /**
+ * Against guessing (08/12/2026): a child who taps anything gets 3 in a row 1 time in 8 with 2 pictures, 1 in 27 with 3.
+ * Levels with few choices ask for a longer run: 5 with 2 choices (1 in 32), 4 with 3 (1 in 81), 3 from 4 (1 in 64).
+ */
+export const climbAfter = (choices: number) => choices <= 2 ? 5 : choices === 3 ? 4 : CLIMB_AFTER;
+
+/**
  * SESSION STAIRCASE (research: adaptive "up-down" staircase, Levitt 1971; difficulty that follows the child, so she is
  * neither bored nor lost): within the same day, the play level goes up one step after `CLIMB_AFTER` first-try successes
  * in a row at that level, and down one step after an answer not found on the first try (never below the official level). A 3-up/1-down staircase
@@ -172,7 +178,8 @@ export const CLIMB_AFTER = 3;
  * PLAY, which no longer waits for tomorrow when she gets everything right today.
  * `start` = where today begins (the official level, or the level already proven and waiting for confirmation).
  */
-export function sessionLevel(answers: DayAnswer[], start: number, floor: number, maxLevel: number, up = CLIMB_AFTER, down = 1): { level: number; streak: number } {
+export function sessionLevel(answers: DayAnswer[], start: number, floor: number, maxLevel: number, up: number | ((level: number) => number) = CLIMB_AFTER, down = 1): { level: number; streak: number } {
+  const needed = typeof up === 'number' ? () => up : up;
   let level = Math.max(floor, Math.min(maxLevel, start));
   let streak = 0;
   let struggles = 0;
@@ -187,7 +194,7 @@ export function sessionLevel(answers: DayAnswer[], start: number, floor: number,
     } else if (a.difficulty >= level) {
       struggles = 0;
       streak += 1;
-      if (streak >= up && level < maxLevel) {
+      if (streak >= needed(level) && level < maxLevel) {
         level += 1;
         streak = 0;
       }
@@ -236,7 +243,7 @@ export function planRound(
         level: climbed,
         focus: [],
         reasonCode: 'learner-explore',
-        reason: `Elle réussit tout aujourd’hui : la séance monte au niveau ${climbed} (${CLIMB_AFTER} réussites de suite sans aide = un niveau de plus; niveau officiel ${officialLevel}, confirmé un autre jour).`,
+        reason: `Elle réussit tout aujourd’hui : la séance monte au niveau ${climbed} (plusieurs réussites de suite sans aide, davantage quand il n’y a que 2 ou 3 choix; niveau officiel ${officialLevel}, confirmé un autre jour).`,
         predicted: predict(m, climbed),
       }
     : { mode: 'standard', level: officialLevel, focus: [], reasonCode: 'learner-standard', reason: '', predicted: predict(m, officialLevel) };

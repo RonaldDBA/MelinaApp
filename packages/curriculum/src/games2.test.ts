@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { preschoolAnimalLevels, preschoolShapeLevels, type ChoiceSpec, type Difficulty, type SchoolLevel, type DominoSpec, type FrogJumpSpec, type HiddenWordsSpec, type NumberPathSpec, type NumberTrainSpec, type PlaySpec } from '@melina/shared';
 import { dominoFaceLabel, dominoFaceValue, evaluate, solvePlay, games, generateExercise, generateGameRound, gridForms, hasPaper, hiddenWordLevels, hiddenWordOccurrences, schoolPool, schoolWeeks, skills, tagsOf, toPublic, wordLevel } from './index';
+import textsData from '../../../content/french/texts.json';
 
 const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 37);
 const each = (gameId: string, fn: (ex: ReturnType<typeof generateGameRound>, d: Difficulty) => void) => {
@@ -257,7 +258,7 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       if (numbers.game?.game !== 'number-train' || !('terms' in numbers.game)) throw new Error('Expected numerical sequence');
       const terms = numbers.game.terms.map(value => value ?? Number(rightAnswer(numbers)));
       const step = terms[1]! - terms[0]!;
-      expect([2, 5, 10, 100]).toContain(Math.abs(step));
+      expect([2, 3, 4, 5, 10, 20, 25, 50, 100]).toContain(Math.abs(step));
       expect(terms.every((term, i) => term === terms[0]! + i * step && term >= 0 && term <= 1000)).toBe(true);
 
       const pattern = generateGameRound('game.number-train', 'math.workshop-patterns', 3, seed, [], options);
@@ -714,6 +715,10 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
     expect(new Set(seeds.slice(0, 40).map(seed => rightAnswer(exercise(5, seed, '2.4'))))).toEqual(new Set(['chambres blanches', 'pandas blancs']));
     expect(new Set(seeds.slice(0, 40).map(seed => rightAnswer(exercise(3, seed, '3.2'))))).toEqual(new Set(['chameaux', 'peaux', 'tableaux', 'traîneaux']));
     expect(exercise(1, 1000, '1.1').origin).not.toContain('Vocabulaire');
+    // level 4 has a single school word all year («un bisou»): the general -ou / -eu list fills in
+    const level4 = new Set(seeds.slice(0, 40).map(seed => rightAnswer(exercise(4, seed, schoolWeeks.at(-1)!.key))));
+    expect(level4.has('bisous')).toBe(true);
+    expect(level4.size).toBeGreaterThan(5);
   });
 
   it('generates three distinct spellings with one accepted answer across the school year', () => {
@@ -736,6 +741,29 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       expect(g.options).toHaveLength(3);
       expect(new Set(g.options).size).toBe(3);
       expect(g.options.filter((o) => evaluate(ex, o).result === 'correct')).toHaveLength(1);
+      // the wrong answers are the question's own (same kind of answer), not answers to other questions
+      const own = textsData.texts.flatMap((t) => t.questions).find((q) => q.q === ex.statement);
+      if (ex.skillId === 'fr.comprehension') expect(g.options.filter((o) => o !== own!.display).every((o) => own!.distractors.includes(o))).toBe(true);
     });
+    for (const q of textsData.texts.flatMap((t) => t.questions)) expect(q.distractors.length, q.q).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps the promise of the level text: frog jump level 2 without regrouping, varied apple crates at level 1', () => {
+    for (const seed of seeds) {
+      const g = generateGameRound('game.frog-jump', skills.find((s) => games.find((x) => x.id === 'game.frog-jump')!.skills[0] === s.id)!.id, 2, seed).game as FrogJumpSpec;
+      if (g.jump % 10 !== 0) {
+        const units = g.start % 10;
+        expect(g.op === '+' ? units + g.jump : units - g.jump, `${g.start} ${g.op} ${g.jump}`).toBeGreaterThanOrEqual(0);
+        expect(g.op === '+' ? units + g.jump : units - g.jump, `${g.start} ${g.op} ${g.jump}`).toBeLessThanOrEqual(9);
+      }
+    }
+    const crates = new Set(seeds.map((seed) => generateGameRound('game.apple-crates', 'math.grouping-tens', 1, seed).questionKey));
+    expect(crates.size).toBeGreaterThanOrEqual(5);
+    // the English workshops follow their stages: level 1 (familiar objects) and level 4 (order of actions) share nothing
+    for (const [game, skill] of [['game.language-workshop-listen-story', 'en.workshop-listen-story'], ['game.language-workshop-reply', 'en.workshop-reply']] as const) {
+      const at = (level: Difficulty) => new Set(seeds.slice(0, 80).map((seed) => JSON.stringify((generateGameRound(game, skill, level, seed).game as ChoiceSpec).options.slice().sort())));
+      const one = at(1);
+      expect([...at(4)].filter((key) => one.has(key)), game).toEqual([]);
+    }
   });
 });

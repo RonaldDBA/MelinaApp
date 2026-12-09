@@ -3,7 +3,8 @@ import { schoolLevel, type AlphabetRaceSpec, type Difficulty, type ExpectedAnswe
 export const FRENCH_ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const TARGETS: Record<SchoolLevel, number> = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 8, 6: 10 };
 const ALPHABET_END: Record<SchoolLevel, number> = { 1: 5, 2: 9, 3: 13, 4: 18, 5: 25, 6: 25 };
-const START_MAX: Record<SchoolLevel, number> = { 1: 0, 2: 0, 3: 3, 4: 7, 5: 9, 6: 15 };
+// the start letter varies at every level (levels 1–2 stay inside their small alphabet: A–F, A–J)
+const START_MAX: Record<SchoolLevel, number> = { 1: 2, 2: 5, 3: 3, 4: 7, 5: 9, 6: 15 };
 const RETRIES_PER_TARGET = 3;
 
 export function buildAlphabetRaceRound(difficulty: Difficulty, rng: Rng): {
@@ -12,7 +13,7 @@ export function buildAlphabetRaceRound(difficulty: Difficulty, rng: Rng): {
 } {
   const targetCount = TARGETS[schoolLevel(difficulty)];
   const maxStart = Math.min(START_MAX[schoolLevel(difficulty)], FRENCH_ALPHABET.length - targetCount - 1);
-  const startIndex = difficulty <= 2 ? 0 : rng.int(0, maxStart);
+  const startIndex = rng.int(0, maxStart);
   const previousLetter = FRENCH_ALPHABET[startIndex] as string;
   const sequence = Array.from({ length: targetCount }, (_, offset) => FRENCH_ALPHABET[startIndex + offset + 1] as string);
   const lanes = difficulty === 1 ? 2 : 3;

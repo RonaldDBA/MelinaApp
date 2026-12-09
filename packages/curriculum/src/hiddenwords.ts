@@ -1,3 +1,4 @@
+import { letters } from './letters';
 import { silentEnt, silentFinal } from './tags';
 import { schoolLevel, type Difficulty, type Rng, type SchoolLevel } from '@melina/shared';
 
@@ -29,7 +30,7 @@ export const LEVELS: Record<SchoolLevel, { size: number; count: number; dirs: Di
 /** Filler letters, weighted roughly like French; some accented, so the grid does not «give away» the accented words. */
 const FILL = 'eeeeeeaaaaassssiiiiinnnnrrrrttttuuuoooollllcccdddmmmppvqfbghjxyzéééèàç';
 
-export const letters = (w: string) => [...w.normalize('NFC')];
+export { letters };
 
 export interface Placement {
   word: string;

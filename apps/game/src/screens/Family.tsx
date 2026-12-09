@@ -3,7 +3,7 @@ import { req, type GameInfo, type ManagedStudent, type SkillReport } from '../ap
 import { SkillReportView } from '../components/SkillReport';
 import { BirthMonth } from './BirthMonth';
 import { speak } from '../audio';
-import { icon } from '../stage/art';
+import { art, icon } from '../stage/art';
 import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
 import { feedbackTitle, ParentFeedback } from './Feedback';
 
@@ -71,7 +71,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const editing=action==='edit'||action==='add';
   return <main className="garden-entry family-entry"><section className="family-panel" data-editing={!!action}>
     <header className="family-heading">
-      <img src={icon('hedgehog')} alt="" />
+      <img src={art('lila.happy')} alt="" />
       <div className="family-title-row"><h1>{!action?'Qui joue aujourd’hui ?':action==='add'?'Ajouter un enfant':action==='edit'?'Modifier le profil':action==='report'?'Progrès de '+name:action==='feedback'?feedbackTitle:'Changer de compte'}</h1>
         {!action&&<button type="button" className="family-listen" aria-label="Écouter la question" onClick={()=>speak('Qui joue aujourd’hui ? Touche ton animal.')}><img src={icon('speaker_high_volume')} alt=""/></button>}
       </div>

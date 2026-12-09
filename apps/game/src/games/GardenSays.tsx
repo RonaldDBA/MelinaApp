@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CommandsSpec, Rect } from '@melina/shared';
 import scene from '../../../../content/scenes/garden-says.json';
-import { englishVoiceInfo, isMuted, sfx, speakEnglish, waitForEnglishVoice } from '../audio';
+import { englishVoiceInfo, isMuted, subscribeMuted, sfx, speakEnglish, waitForEnglishVoice } from '../audio';
 import { art, icon, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, ResultPanel, useRounds } from './shell';
@@ -49,6 +49,7 @@ export function GardenSays({ onExit }: { onExit: () => void }) {
 function CommandRounds({ onExit }: { onExit: () => void }) {
   useArtCatalog();
   const rounds = useRounds('game.garden-says', 5, (r) => r.exercise.instruction);
+  const muted = useSyncExternalStore(subscribeMuted, isMuted); // no sound = she cannot hear the order: the objects wait
   const { round, status, busy } = rounds;
   const spec = round?.exercise.game as CommandsSpec | undefined;
   const outcome = round?.outcome ?? null;
@@ -130,7 +131,7 @@ function CommandRounds({ onExit }: { onExit: () => void }) {
         <>
           <button type="button" className={`listen-speaker ${rounds.shake ? 'shake' : ''}`} style={at(zones.speaker)} onClick={replay} data-testid="listen-again" aria-label="Écouter encore">
             <img src={icon('speaker_high_volume')} alt="" draggable={false} />
-            <span>{isMuted() ? 'Allume le son en haut à droite' : plays.current.n >= 1 ? 'Encore, plus lentement' : 'Écoute encore'}</span>
+            <span>{muted ? 'Allume le son en haut à droite' : plays.current.n >= 1 ? 'Encore, plus lentement' : 'Écoute encore'}</span>
           </button>
           {spec.items.map((id, i) => (
             <button
@@ -140,7 +141,7 @@ function CommandRounds({ onExit }: { onExit: () => void }) {
               data-option={id}
               aria-label={`Objet ${i + 1}`}
               style={{ ...at(layout.items[i] as Rect), animationDelay: `${i * 0.06}s` }}
-              disabled={busy}
+              disabled={busy || muted}
               onClick={() => void tap(id)}
             >
               <span className="listen-pic">{spec.pics[id]}</span>

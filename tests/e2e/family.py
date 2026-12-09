@@ -291,38 +291,52 @@ def exercise(base, database):
                         if game == "colors":
                             page.get_by_role("button", name=re.compile("^Toucher ")).click()
 
-                    for level, first_round in [(1, 2), (2, 1)]:
-                        for round_number in range(first_round, 4):
-                            expect(page.locator(".little-task")).to_have_attribute("data-level", str(level))
-                            expect(page.locator(".little-status-bar")).to_contain_text(f"Manche {round_number} sur 3")
-                            test_online = game == "colors" and level == 1 and round_number == 2
-                            if test_online:
-                                page.evaluate("""() => {
-                                    window.__melinaSavedVoices = window.__melinaTestVoices;
-                                    window.__melinaTestVoices = window.__melinaTestVoices.filter(v => !v.localService);
-                                    window.__melinaTestVoiceCalls = [];
-                                    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
-                                }""")
-                            if game == "colors" and round_number == 3:
-                                page.evaluate("window.__melinaAudioLog = []")
+                    # Play on until each promotion: 5 first-try rounds in a row with 2 pictures, 4 with 3 (against
+                    # guessing), so a climb can come in the middle of a session or at its end.
+                    answered = lambda response: response.url.endswith("/answer") and response.request.method == "POST"
+                    level, round_number, first_pass = 1, 2, True
+                    for _ in range(16):
+                        if level == 3 and round_number == 1:
+                            break
+                        expect(page.locator(".little-task")).to_have_attribute("data-level", str(level))
+                        expect(page.locator(".little-status-bar")).to_contain_text(f"Manche {round_number} sur 3")
+                        test_online = game == "colors" and first_pass
+                        first_pass = False
+                        if test_online:
+                            page.evaluate("""() => {
+                                window.__melinaSavedVoices = window.__melinaTestVoices;
+                                window.__melinaTestVoices = window.__melinaTestVoices.filter(v => !v.localService);
+                                window.__melinaTestVoiceCalls = [];
+                                speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+                            }""")
+                        if game == "colors" and round_number == 3:
+                            page.evaluate("window.__melinaAudioLog = []")
+                        with page.expect_response(answered) as replied:
                             solve_visible_round()
-                            if test_online:
-                                page.wait_for_function("() => window.__melinaTestVoiceCalls.some(call => call.text === 'Bravo !' && !call.local)")
-                                assert page.evaluate("window.__melinaTestVoiceCalls.every(call => !call.text.includes('Léo'))")
-                                page.evaluate("""() => {
-                                    window.__melinaTestVoices = window.__melinaSavedVoices;
-                                    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
-                                }""")
-                            if round_number == 3:
-                                expect(page.get_by_role("status").filter(has_text=f"Niveau {level + 1} !")).to_be_visible()
-                                expect(page.locator(".little-fireworks .little-burst")).to_have_count(10)
-                                if game == "colors":
-                                    page.wait_for_function("() => window.__melinaTestVoiceCalls.some(call => call.text === 'Super Léo !' && call.local)")
-                                    page.wait_for_function("() => window.__melinaAudioLog.filter(entry => entry.ev === 'sfx' && entry.what === 'win').length === 1")
-                        with page.expect_response(started):
-                            if game == "feelings":
-                                expect(page.locator(".garden-feelings-finale")).to_have_attribute("data-feeling", "joie")
-                            button("Rejouer").click()
+                        reached = replied.value.json()["round"]["practiceLevel"]
+                        if test_online:
+                            page.wait_for_function("() => window.__melinaTestVoiceCalls.some(call => call.text === 'Bravo !' && !call.local)")
+                            assert page.evaluate("window.__melinaTestVoiceCalls.every(call => !call.text.includes('Léo'))")
+                            page.evaluate("""() => {
+                                window.__melinaTestVoices = window.__melinaSavedVoices;
+                                speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+                            }""")
+                        if reached > level:
+                            expect(page.get_by_role("status").filter(has_text=f"Niveau {reached} !")).to_be_visible()
+                            expect(page.locator(".little-fireworks .little-burst")).to_have_count(10)
+                            if game == "colors" and round_number == 3:
+                                page.wait_for_function("() => window.__melinaTestVoiceCalls.some(call => call.text === 'Super Léo !' && call.local)")
+                                page.wait_for_function("() => window.__melinaAudioLog.filter(entry => entry.ev === 'sfx' && entry.what === 'win').length === 1")
+                            level = reached
+                        if round_number == 3:
+                            with page.expect_response(started):
+                                if game == "feelings":
+                                    expect(page.locator(".garden-feelings-finale")).to_have_attribute("data-feeling", "joie")
+                                button("Rejouer").click()
+                            round_number = 1
+                        else:
+                            round_number += 1
+                    assert level == 3, f"{game}: still at level {level} after 16 first-try rounds"
                     expect(page.locator(".little-task")).to_have_attribute("data-level", "3")
                     expect(page.locator(".little-status-bar")).to_contain_text("Niveau 3")
                     expect(page.locator(".little-task button[data-choice]")).to_have_count(3)

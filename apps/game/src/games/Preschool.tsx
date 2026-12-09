@@ -3,7 +3,7 @@ import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, pre
 import { APPLAUSE_MS, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
 import { celebratePlayerChampion } from '../components/PlayerLevelDance';
 import { currentPlayer } from '../player';
-import { icon } from '../stage/art';
+import { art, icon } from '../stage/art';
 import { GardenHintArt, PreschoolGarden } from './PreschoolGarden';
 import { PreschoolCelebration } from './PreschoolCelebration';
 import { NumberSample, NumberChoice } from './PreschoolNumbers';
@@ -185,7 +185,7 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
         </aside> : <p role="status" className="little-hint">{hint}</p>}
       </div>}
       {status === 'loading' && <p role="status">Un instant…</p>}
-      {status === 'error' && <div className="little-result"><p role="alert">{rounds.error}</p><button onClick={rounds.load}>Réessayer</button></div>}
+      {status === 'error' && <div className="little-result"><p role="alert">{rounds.error}</p><button onClick={rounds.load}><span className="btn-glyph" aria-hidden="true">🔄</span> Réessayer</button></div>}
       {status === 'result' && spec?.game === 'preschool' && <div className="little-result" data-correct={correct}>
         <h2 role="status">{milestone !== null && milestone > 0 ? `Niveau ${milestone} !`
           : correct ? (firstName ? `Bravo, ${firstName} !` : 'Bravo!') : 'On regarde ensemble.'}</h2>
@@ -196,14 +196,14 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
             <Picture activity={spec.activity} value={spec.sample} />
           </div>}
         {correct && answerFeedback && <p className="little-hint">{answerFeedback}</p>}
-        {correct && !gardenScene && <img className="little-cheering-lila" src={icon('hedgehog')} alt="" />}
+        {correct && !gardenScene && <img className="little-cheering-lila" src={art('lila.happy')} alt="" />}
         {!correct && <>{spec.activity !== 'hide' && <p className="little-hint">{round?.outcome?.explanation}</p>}
           <button type="button" onClick={() => next(end, endFeedback)}>Continuer <span aria-hidden="true">→</span></button></>}
       </div>}
       {status === 'end' && <div className="little-result little-end" data-testid="little-end" data-champion={champion}>
         {spec?.game === 'preschool' && spec.activity === 'feelings'
           ? <span className="garden-lila-portrait garden-feelings-finale" data-feeling="joie" aria-hidden="true" />
-          : <img className="little-animal" src={icon('hedgehog')} alt="" />}
+          : <img className="little-animal" src={art('lila.happy')} alt="" />}
         <h2 data-testid="little-end-title">{firstName ? `Bravo, ${firstName} !` : 'Bravo !'}</h2>
         <p className="little-end-line">Tu as fini les {total} manches.</p>
         <p className="little-end-stars" role="img" aria-label={`${firstTries} sur ${total} du premier coup`}>

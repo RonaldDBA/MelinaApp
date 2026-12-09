@@ -291,7 +291,7 @@ export interface MasteryState {
    * `level` climbs while she keeps proving higher levels before the confirmation (`climb` = independent successes in a
    * row at a level above `level`), so the next day confirms what she really showed, not just one level more.
    */
-  pendingAdvance?: { level: Difficulty; since: string; climb?: { level: Difficulty; n: number } | null } | null;
+  pendingAdvance?: { level: Difficulty; since: string; climb?: { level: Difficulty; n: number } | null; confirm?: { day: string; n: number } | null } | null;
 }
 
 export interface SelectionDecision {

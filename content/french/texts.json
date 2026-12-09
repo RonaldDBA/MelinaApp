@@ -27,7 +27,12 @@
               "grand pere"
             ]
           ],
-          "display": "Avec son grand-papa Léo."
+          "display": "Avec son grand-papa Léo.",
+          "distractors": [
+            "Avec sa maman.",
+            "Avec son amie Léa.",
+            "Avec son grand frère."
+          ]
         },
         {
           "id": "q2",
@@ -37,7 +42,12 @@
               "samedi"
             ]
           ],
-          "display": "Samedi."
+          "display": "Samedi.",
+          "distractors": [
+            "Dimanche.",
+            "Mercredi.",
+            "Lundi."
+          ]
         },
         {
           "id": "q3",
@@ -47,7 +57,12 @@
               "neige"
             ]
           ],
-          "display": "Sur la neige."
+          "display": "Sur la neige.",
+          "distractors": [
+            "Sur un bâton.",
+            "Sur des crêpes.",
+            "Sur la table."
+          ]
         },
         {
           "id": "q4",
@@ -63,7 +78,12 @@
               "joyeuse"
             ]
           ],
-          "display": "Elle est contente."
+          "display": "Elle est contente.",
+          "distractors": [
+            "Elle est triste.",
+            "Elle a peur.",
+            "Elle a froid."
+          ]
         }
       ]
     },
@@ -86,7 +106,12 @@
               "bruno"
             ]
           ],
-          "display": "Bruno."
+          "display": "Bruno.",
+          "distractors": [
+            "Léo.",
+            "Benoît.",
+            "Lucas."
+          ]
         },
         {
           "id": "q2",
@@ -96,7 +121,12 @@
               "dent"
             ]
           ],
-          "display": "Avec ses grandes dents."
+          "display": "Avec ses grandes dents.",
+          "distractors": [
+            "Avec ses pattes.",
+            "Avec une scie.",
+            "Avec sa queue."
+          ]
         },
         {
           "id": "q3",
@@ -109,7 +139,12 @@
               "maison"
             ]
           ],
-          "display": "Près du lac, dans une maison de bois et de boue."
+          "display": "Près du lac, dans une maison de bois et de boue.",
+          "distractors": [
+            "Dans un grand arbre.",
+            "Sous la neige, dans un trou.",
+            "Dans une rivière, sous un pont."
+          ]
         },
         {
           "id": "q4",
@@ -119,7 +154,12 @@
               "nage"
             ]
           ],
-          "display": "Il nage avec sa famille."
+          "display": "Il nage avec sa famille.",
+          "distractors": [
+            "Il coupe des branches.",
+            "Il dort tout seul.",
+            "Il mange des carottes."
+          ]
         }
       ]
     },
@@ -142,7 +182,12 @@
               "mardi"
             ]
           ],
-          "display": "Mardi."
+          "display": "Mardi.",
+          "distractors": [
+            "Lundi.",
+            "Samedi.",
+            "Vendredi."
+          ]
         },
         {
           "id": "q2",
@@ -152,7 +197,12 @@
               "dinosaure"
             ]
           ],
-          "display": "Un livre sur les dinosaures."
+          "display": "Un livre sur les dinosaures.",
+          "distractors": [
+            "Un livre sur les pirates.",
+            "Un livre sur les chats.",
+            "Un livre sur l'espace."
+          ]
         },
         {
           "id": "q3",
@@ -162,7 +212,12 @@
               "lea"
             ]
           ],
-          "display": "Léa."
+          "display": "Léa.",
+          "distractors": [
+            "Noah.",
+            "Madame Rose.",
+            "Hugo."
+          ]
         },
         {
           "id": "q4",
@@ -175,7 +230,12 @@
               "2 semaine"
             ]
           ],
-          "display": "Pour deux semaines."
+          "display": "Pour deux semaines.",
+          "distractors": [
+            "Pour deux jours.",
+            "Pour un mois.",
+            "Pour une semaine."
+          ]
         }
       ]
     },
@@ -201,7 +261,12 @@
               "maison"
             ]
           ],
-          "display": "Derrière sa maison."
+          "display": "Derrière sa maison.",
+          "distractors": [
+            "Devant l'école.",
+            "Au bord du lac.",
+            "Près du parc."
+          ]
         },
         {
           "id": "q2",
@@ -214,7 +279,12 @@
               "tomate"
             ]
           ],
-          "display": "Des carottes et des tomates."
+          "display": "Des carottes et des tomates.",
+          "distractors": [
+            "Des fraises et des pommes.",
+            "Des fleurs jaunes.",
+            "Des patates et des pois."
+          ]
         },
         {
           "id": "q3",
@@ -224,7 +294,12 @@
               "bleu"
             ]
           ],
-          "display": "Bleu."
+          "display": "Bleu.",
+          "distractors": [
+            "Rouge.",
+            "Vert.",
+            "Jaune."
+          ]
         },
         {
           "id": "q4",
@@ -234,7 +309,12 @@
               "voisin"
             ]
           ],
-          "display": "Avec ses voisins."
+          "display": "Avec ses voisins.",
+          "distractors": [
+            "Avec ses amis de l'école.",
+            "Avec sa grand-maman.",
+            "Avec le castor Bruno."
+          ]
         }
       ]
     },
@@ -258,7 +338,12 @@
               "janvier"
             ]
           ],
-          "display": "En janvier."
+          "display": "En janvier.",
+          "distractors": [
+            "En décembre.",
+            "En mars.",
+            "En février."
+          ]
         },
         {
           "id": "q2",
@@ -274,7 +359,12 @@
               "mitaine"
             ]
           ],
-          "display": "Ses patins, son casque ou ses mitaines."
+          "display": "Ses patins, son casque ou ses mitaines.",
+          "distractors": [
+            "Ses lunettes de soleil.",
+            "Ses bottes de pluie.",
+            "Son maillot de bain."
+          ]
         },
         {
           "id": "q3",
@@ -290,7 +380,12 @@
               "recommence"
             ]
           ],
-          "display": "Il se relève."
+          "display": "Il se relève.",
+          "distractors": [
+            "Il pleure et rentre chez lui.",
+            "Il appelle sa maman.",
+            "Il enlève ses patins."
+          ]
         },
         {
           "id": "q4",
@@ -300,7 +395,12 @@
               "maya"
             ]
           ],
-          "display": "Son amie Maya."
+          "display": "Son amie Maya.",
+          "distractors": [
+            "Son papa.",
+            "Son professeur.",
+            "Sa sœur Jade."
+          ]
         }
       ]
     },
@@ -326,7 +426,12 @@
               "mere"
             ]
           ],
-          "display": "Avec sa maman."
+          "display": "Avec sa maman.",
+          "distractors": [
+            "Avec son papa.",
+            "Avec son ami Hugo.",
+            "Avec sa tante."
+          ]
         },
         {
           "id": "q2",
@@ -342,7 +447,12 @@
               "fromage"
             ]
           ],
-          "display": "Des pommes, du pain ou du fromage."
+          "display": "Des pommes, du pain ou du fromage.",
+          "distractors": [
+            "Des carottes et du lait.",
+            "Des fleurs.",
+            "Des bananes et du jus."
+          ]
         },
         {
           "id": "q3",
@@ -352,7 +462,12 @@
               "violon"
             ]
           ],
-          "display": "Du violon."
+          "display": "Du violon.",
+          "distractors": [
+            "De la guitare.",
+            "Du piano.",
+            "De la flûte."
+          ]
         },
         {
           "id": "q4",
@@ -374,7 +489,12 @@
               "deux"
             ]
           ],
-          "display": "Deux dollars (2 $)."
+          "display": "Deux dollars (2 $).",
+          "distractors": [
+            "Cinq dollars (5 $).",
+            "Un dollar (1 $).",
+            "Dix dollars (10 $)."
+          ]
         }
       ]
     },
@@ -403,7 +523,12 @@
               "neige"
             ]
           ],
-          "display": "À cause de la tempête de neige."
+          "display": "À cause de la tempête de neige.",
+          "distractors": [
+            "À cause de la pluie.",
+            "C'est un jour de congé.",
+            "Parce que l'autobus est en panne."
+          ]
         },
         {
           "id": "q2",
@@ -413,7 +538,12 @@
               "caillou"
             ]
           ],
-          "display": "Deux cailloux noirs."
+          "display": "Deux cailloux noirs.",
+          "distractors": [
+            "Deux boutons rouges.",
+            "Deux carottes.",
+            "Deux biscuits."
+          ]
         },
         {
           "id": "q3",
@@ -423,7 +553,12 @@
               "froid"
             ]
           ],
-          "display": "Il a froid aux mains."
+          "display": "Il a froid aux mains.",
+          "distractors": [
+            "Il a faim.",
+            "Il veut regarder la télé.",
+            "Il est fatigué."
+          ]
         },
         {
           "id": "q4",
@@ -433,7 +568,12 @@
               "foulard"
             ]
           ],
-          "display": "Le foulard rouge de papa."
+          "display": "Le foulard rouge de papa.",
+          "distractors": [
+            "Le chapeau de maman.",
+            "Une carotte pour le nez.",
+            "Les mitaines de Théo."
+          ]
         }
       ]
     },
@@ -459,7 +599,12 @@
               "haie"
             ]
           ],
-          "display": "Sous une haie."
+          "display": "Sous une haie.",
+          "distractors": [
+            "Dans un arbre.",
+            "Sous une voiture.",
+            "Dans le parc."
+          ]
         },
         {
           "id": "q2",
@@ -469,7 +614,12 @@
               "pistache"
             ]
           ],
-          "display": "Pistache."
+          "display": "Pistache.",
+          "distractors": [
+            "Noisette.",
+            "Biscuit.",
+            "Caramel."
+          ]
         },
         {
           "id": "q3",
@@ -488,7 +638,12 @@
               "appel"
             ]
           ],
-          "display": "Ils appellent le numéro écrit sur le collier."
+          "display": "Ils appellent le numéro écrit sur le collier.",
+          "distractors": [
+            "Ils posent des affiches dans la rue.",
+            "Ils cherchent dans le parc.",
+            "Ils demandent aux voisins."
+          ]
         },
         {
           "id": "q4",
@@ -501,7 +656,12 @@
               "2 jour"
             ]
           ],
-          "display": "Depuis deux jours."
+          "display": "Depuis deux jours.",
+          "distractors": [
+            "Depuis une semaine.",
+            "Depuis ce matin.",
+            "Depuis un mois."
+          ]
         }
       ]
     },
@@ -531,7 +691,12 @@
               "lac"
             ]
           ],
-          "display": "Au camp du lac Vert."
+          "display": "Au camp du lac Vert.",
+          "distractors": [
+            "À la piscine du quartier.",
+            "Dans la cour de l'école.",
+            "Au bord de la mer."
+          ]
         },
         {
           "id": "q2",
@@ -541,7 +706,12 @@
               "cote"
             ]
           ],
-          "display": "Ils ne rament pas du même côté."
+          "display": "Ils ne rament pas du même côté.",
+          "distractors": [
+            "Leur canot a un trou.",
+            "Il y a trop de vent.",
+            "Ils ont perdu une rame."
+          ]
         },
         {
           "id": "q3",
@@ -554,7 +724,12 @@
               "un deux"
             ]
           ],
-          "display": "Compter à voix haute : « Un, deux! »"
+          "display": "Compter à voix haute : « Un, deux! »",
+          "distractors": [
+            "Changer de canot.",
+            "Ramer plus vite tout seul.",
+            "Demander de l'aide aux moniteurs."
+          ]
         },
         {
           "id": "q4",
@@ -570,7 +745,12 @@
               "seconde"
             ]
           ],
-          "display": "Deuxièmes."
+          "display": "Deuxièmes.",
+          "distractors": [
+            "Premiers.",
+            "Troisièmes.",
+            "Derniers."
+          ]
         },
         {
           "id": "q5",
@@ -580,7 +760,12 @@
               "ami"
             ]
           ],
-          "display": "Qu'elle a trouvé un nouvel ami."
+          "display": "Qu'elle a trouvé un nouvel ami.",
+          "distractors": [
+            "Qu'elle veut rentrer chez elle.",
+            "Que la course était trop longue.",
+            "Qu'elle n'aime pas les canots."
+          ]
         }
       ]
     },
@@ -607,7 +792,12 @@
               "automne"
             ]
           ],
-          "display": "Le rôle de l'automne."
+          "display": "Le rôle de l'automne.",
+          "distractors": [
+            "Le rôle de l'hiver.",
+            "Le rôle du printemps.",
+            "Le rôle de l'été."
+          ]
         },
         {
           "id": "q2",
@@ -623,7 +813,12 @@
               "sœur"
             ]
           ],
-          "display": "Devant sa grande sœur Inès."
+          "display": "Devant sa grande sœur Inès.",
+          "distractors": [
+            "Devant ses parents.",
+            "Devant son professeur.",
+            "Devant son chat."
+          ]
         },
         {
           "id": "q3",
@@ -639,7 +834,12 @@
               "nerveu"
             ]
           ],
-          "display": "Il a très peur."
+          "display": "Il a très peur.",
+          "distractors": [
+            "Il est très content.",
+            "Il est calme.",
+            "Il a sommeil."
+          ]
         },
         {
           "id": "q4",
@@ -652,7 +852,12 @@
               "respiration"
             ]
           ],
-          "display": "Le clin d'œil d'Inès et une grande respiration."
+          "display": "Le clin d'œil d'Inès et une grande respiration.",
+          "distractors": [
+            "Un verre d'eau.",
+            "Une chanson de ses parents.",
+            "Une histoire de son professeur."
+          ]
         },
         {
           "id": "q5",
@@ -662,7 +867,12 @@
               "applaud"
             ]
           ],
-          "display": "Elle applaudit."
+          "display": "Elle applaudit.",
+          "distractors": [
+            "Elle part sans rien dire.",
+            "Elle chante une chanson.",
+            "Elle reste silencieuse."
+          ]
         }
       ]
     },
@@ -713,7 +923,12 @@
               "comptoir"
             ]
           ],
-          "display": "Il voit qu'il a oublié sa boîte à lunch."
+          "display": "Il voit qu'il a oublié sa boîte à lunch.",
+          "distractors": [
+            "Il a chaud dans la classe.",
+            "Il a perdu son livre.",
+            "Il voit que son sac est déchiré."
+          ]
         },
         {
           "id": "q2",
@@ -723,7 +938,12 @@
               "faim"
             ]
           ],
-          "display": "Il a faim : il n'a rien à manger."
+          "display": "Il a faim : il n'a rien à manger.",
+          "distractors": [
+            "Il est malade.",
+            "Il a bu trop de lait.",
+            "Il a peur."
+          ]
         },
         {
           "id": "q3",
@@ -739,7 +959,12 @@
               "partag"
             ]
           ],
-          "display": "Une amie généreuse : elle partage son sandwich."
+          "display": "Une amie généreuse : elle partage son sandwich.",
+          "distractors": [
+            "Une amie timide : elle ne parle pas.",
+            "Une amie pressée : elle mange vite.",
+            "Une amie fâchée : elle garde tout pour elle."
+          ]
         },
         {
           "id": "q4",
@@ -752,7 +977,12 @@
               "encore"
             ]
           ],
-          "display": "Pour ne pas oublier sa boîte à lunch encore une fois."
+          "display": "Pour ne pas oublier sa boîte à lunch encore une fois.",
+          "distractors": [
+            "Pour trouver ses biscuits.",
+            "Parce que son sac est neuf.",
+            "Pour compter ses crayons."
+          ]
         }
       ]
     },
@@ -786,7 +1016,12 @@
               "manque"
             ]
           ],
-          "display": "Il n'a pas plu depuis deux semaines."
+          "display": "Il n'a pas plu depuis deux semaines.",
+          "distractors": [
+            "Il a fait trop froid.",
+            "Un lapin les a mangées.",
+            "Il y a trop d'ombre."
+          ]
         },
         {
           "id": "q2",
@@ -805,7 +1040,12 @@
               "lourd"
             ]
           ],
-          "display": "Elle a porté beaucoup d'arrosoirs pleins d'eau."
+          "display": "Elle a porté beaucoup d'arrosoirs pleins d'eau.",
+          "distractors": [
+            "Elle a joué au ballon.",
+            "Elle a nagé au lac.",
+            "Elle a fait du vélo."
+          ]
         },
         {
           "id": "q3",
@@ -821,7 +1061,12 @@
               "aid"
             ]
           ],
-          "display": "Pour la remercier de son aide."
+          "display": "Pour la remercier de son aide.",
+          "distractors": [
+            "Parce que c'est son anniversaire.",
+            "Parce que la tomate est petite.",
+            "Pour la goûter avant elle."
+          ]
         },
         {
           "id": "q4",
@@ -831,7 +1076,12 @@
               "ete"
             ]
           ],
-          "display": "En été."
+          "display": "En été.",
+          "distractors": [
+            "En hiver.",
+            "Au printemps.",
+            "En automne."
+          ]
         }
       ]
     }

@@ -730,6 +730,10 @@ def main():
             shot('24b-listen-question')
             right = snap['expected']['value']
             wrong = next(o for o in snap['game']['options'] if o != right)
+            # sound off in the app: she cannot hear the word, so the pictures wait (no guessing by tapping)
+            check(page.locator('.listen-card').first.is_disabled() and 'Allume le son' in page.locator('[data-testid=listen-again]').inner_text(),
+                  'Le potager qui écoute: with the sound off the pictures wait and the speaker asks to turn the sound on')
+            page.get_by_role('button', name='Activer le son').click()  # the browser itself stays muted (--mute-audio)
             page.locator(f'.listen-card[data-option="{wrong}"]').click()
             page.wait_for_timeout(700)
             lg2 = page.evaluate("() => ({ away: document.querySelectorAll('.listen-card.away').length, en: (window.__melinaAudioLog || []).filter((e) => e.ev === 'en').map((e) => e.what) })")

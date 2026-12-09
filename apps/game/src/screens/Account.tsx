@@ -145,7 +145,7 @@ function LoginScreen({ role, notice, onLogin }: { role: AuthUser['role']; notice
       <div className="garden-login">
         <div className="garden-login-art">
           <img className="garden-login-landscape" src={art('orchard.bg')} alt="" />
-          <img className="garden-login-mascot" src={icon('hedgehog')} alt="" />
+          <img className="garden-login-mascot" src={art('lila.happy')} alt="" />
           <span>{i18n.child.appTitle}</span>
         </div>
         <form className="garden-login-form" data-testid="login-form" onSubmit={(e) => {

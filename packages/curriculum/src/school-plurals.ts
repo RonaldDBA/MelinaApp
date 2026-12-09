@@ -74,6 +74,16 @@ const entries = schoolPlurals.map(plural => ({
 
 export const schoolPluralRule = new Map(schoolPlurals.map(entry => [splitArticle(entry.singular)[1], entry.rule]));
 
+/** How many school words fit this level and week (a single one: the general list fills in; level 4 had only «un bisou»). */
+export function schoolPluralPoolSize(level: Difficulty, weekKey: string | null | undefined): number {
+  const selectedWeek = schoolWeeks.findIndex(week => week.key === weekKey);
+  const eligible = entries.filter(entry => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));
+  const compatible = eligible.filter(entry => rulesByLevel[schoolLevel(level)].includes(entry.plural.rule)).length;
+  // level 3 also reviews the week's regular nouns (see schoolPluralFor)
+  const review = level === 3 ? eligible.filter(entry => entry.week === selectedWeek && entry.plural.rule === 's').length : 0;
+  return compatible + review;
+}
+
 export function schoolPluralFor(rng: Rng, level: Difficulty, weekKey: string | null | undefined, recentKeys: readonly string[]) {
   const selectedWeek = schoolWeeks.findIndex(week => week.key === weekKey);
   const eligible = entries.filter(entry => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));

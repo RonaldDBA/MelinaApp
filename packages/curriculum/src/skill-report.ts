@@ -1,6 +1,7 @@
 import type { SkillDefinition } from '@melina/shared';
 import { cycleTwoLevels, hasSchoolScope, schoolSkillLimit } from './school';
 import { logicAgeBands } from './reasoning-games';
+import { choicesFor, gameForSkill } from './games';
 
 /**
  * Per-skill report for parents: what the child masters in each game, the evidence behind it, and how that compares
@@ -55,11 +56,9 @@ export function levelAgeBand(skillId: string, level: number): readonly [number, 
 
 /** How many pictures a level offers: with 2, a guess is right half the time, so mastery asks for more answers. */
 export function choicesAt(skillId: string, level: number): number {
-  if (!skillId.startsWith(FIRST)) return 4; // typed or many-option answers: guessing is rare
-  const activity = skillId.slice(FIRST.length);
-  if (level <= 1) return 2;
-  if (activity === 'hide' && level === 2) return 2;
-  return 3;
+  // the pictures or answers the game really shows at that level (typed, traced or played answers: 99)
+  const game = gameForSkill(skillId);
+  return game ? choicesFor(game, skillId, level) : 99;
 }
 
 /** Mastery rule (§2.3): ≥ 5 of the last 6 independent answers (≥ 8 of 10 with 2 choices), on at least 2 days. */

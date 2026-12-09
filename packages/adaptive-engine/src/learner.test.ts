@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { almostTags, CLIMB_AFTER, comfortableLevel, CONQUER_STREAK, conqueredTags, learnProfile, planRound, predict, sessionLevel, strongTags, weakTags, type DayAnswer, type LearnEvent } from './learner';
+import { almostTags, CLIMB_AFTER, climbAfter, comfortableLevel, CONQUER_STREAK, conqueredTags, learnProfile, planRound, predict, sessionLevel, strongTags, weakTags, type DayAnswer, type LearnEvent } from './learner';
 
 const ev = (outcome: LearnEvent['outcome'], level: number, tags: string[], skillId = 'math.add-sub'): LearnEvent => ({ skillId, level, tags, outcome });
 
@@ -165,6 +165,59 @@ describe('session staircase: the play level follows her during the day', () => {
     expect(sessionLevel(helped, 2, 1, 6)).toEqual({ level: 1, streak: 2 });
     const easier: DayAnswer[] = Array(5).fill({ difficulty: 1, correct: true, help: 'none' });
     expect(sessionLevel(easier, 3, 1, 6).level).toBe(3); // a review at level 1 says nothing about level 4
+  });
+
+  it('a child who taps at random almost never climbs: longer runs when a level shows 2 or 3 pictures', () => {
+    expect([2, 3, 4, 6].map(climbAfter)).toEqual([5, 4, 3, 3]);
+    // simulated guesser over 30 rounds, 2 000 children: how many ever leave level 1, with the old and the new rule
+    const leaves = (choices: number, up: number) => {
+      let seed = 7;
+      const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      let count = 0;
+      for (let child = 0; child < 2000; child++) {
+        const answers: DayAnswer[] = [];
+        let climbed = false;
+        for (let round = 0; round < 30 && !climbed; round++) {
+          const level = sessionLevel(answers, 1, 1, 3, up, 2).level;
+          answers.push({ difficulty: level, correct: random() < 1 / choices, help: 'none' });
+          climbed = sessionLevel(answers, 1, 1, 3, up, 2).level > 1;
+        }
+        if (climbed) count++;
+      }
+      return count / 2000;
+    };
+    const old2 = leaves(2, CLIMB_AFTER);
+    const new2 = leaves(2, climbAfter(2));
+    expect(old2).toBeGreaterThan(0.7); // with 3 in a row, most guessers reached level 2 within 30 rounds
+    expect(new2).toBeLessThan(old2 / 2);
+    expect(leaves(3, climbAfter(3))).toBeLessThan(leaves(3, CLIMB_AFTER) / 2);
+    // measured: 2 pictures 91 % → 37 %, 3 pictures 55 % → 21 % ever reach level 2 for a moment; level 3 almost never
+    const reachesThree = (() => {
+      let seed = 11;
+      const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      let count = 0;
+      for (let child = 0; child < 2000; child++) {
+        const answers: DayAnswer[] = [];
+        for (let round = 0; round < 30; round++) {
+          const level = sessionLevel(answers, 1, 1, 3, (l) => climbAfter(l === 1 ? 2 : 3), 2).level;
+          answers.push({ difficulty: level, correct: random() < 1 / (level === 1 ? 2 : 3), help: 'none' });
+        }
+        if (answers.some(a => a.difficulty === 3)) count++;
+      }
+      return count / 2000;
+    })();
+    expect(reachesThree).toBeLessThan(0.02);
+    // a run that depends on the level: 5 at level 1 (2 pictures), then 4 at level 2 (3 pictures)
+    const perLevel = (level: number) => climbAfter(level === 1 ? 2 : 3);
+    const right: DayAnswer[] = [];
+    const levels: number[] = [];
+    for (let i = 0; i < 9; i++) {
+      const level = sessionLevel(right, 1, 1, 3, perLevel).level;
+      levels.push(level);
+      right.push({ difficulty: level, correct: true, help: 'none' });
+    }
+    expect(levels).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 2]);
+    expect(sessionLevel(right, 1, 1, 3, perLevel).level).toBe(3);
   });
 
   it('starts the day at the level already proven (pending), and stops at the skill maximum', () => {

@@ -54,5 +54,15 @@ describe('alphabet race API', () => {
     expect(completed.statusCode).toBe(200);
     expect(completed.json().round.outcome.result).toBe('correct');
     expect(ctx.db.prepare('SELECT normalized_answer FROM attempts ORDER BY id DESC LIMIT 1').get()).toEqual({ normalized_answer: 'alphabet-race-errors:0' });
+
+    // a wrong lane at level 1 still finishes the race, but it is not «first try»: tapping lanes at random does not climb
+    const next = (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.alphabet-race' } })).json();
+    const nextSpec = next.exercise.game as typeof spec;
+    const letters = Array.from({ length: nextSpec.targetCount }, (_, i) => String.fromCharCode(nextSpec.previousLetter.charCodeAt(0) + i + 1));
+    const slip = nextSpec.targets[0]!.waves[0]!.find((choice) => choice.letter !== letters[0])!.id;
+    const rest = nextSpec.targets.map((target, step) => target.waves[step === 0 ? 1 : 0]!.find((choice) => choice.letter === letters[step])!.id);
+    const slipped = await app.inject({ method: 'POST', url: `/api/game-rounds/${next.id}/answer`, headers: H, payload: { answer: [slip, ...rest].join(',') } });
+    expect(slipped.json().round.outcome).toMatchObject({ result: 'correct', help: 'hint' });
   });
+
 });

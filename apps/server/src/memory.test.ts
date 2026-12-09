@@ -77,7 +77,7 @@ describe('memory game API', () => {
     }
   });
 
-  it('resumes the session and advances practice after three independent wins despite earlier help', async () => {
+  it('resumes the session and advances practice after five independent wins (2 pairs) despite earlier help', async () => {
     const app = await makeApp();
     const start = async () => (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.garden-pairs' } })).json();
     async function finish(roundId: string, assisted: boolean) {
@@ -96,7 +96,8 @@ describe('memory game API', () => {
     expect(second.sessionProgress).toEqual({ completed: 1, independent: 1 });
     expect(await start()).toMatchObject({ id: second.id, sessionId: first.sessionId, sessionProgress: second.sessionProgress });
     await finish(second.id, false);
-    await finish((await start()).id, false);
+    // 2 pairs: random flips often finish within budget, so the run is 5 (like 2 pictures), not 3
+    for (let i = 0; i < 3; i++) await finish((await start()).id, false);
     const next = await start();
     expect(next.exercise.difficulty).toBe(2);
     expect(next.sessionId).not.toBe(first.sessionId);

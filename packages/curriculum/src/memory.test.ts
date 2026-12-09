@@ -35,7 +35,7 @@ describe('Les paires du jardin', () => {
   it('sets a gentle error budget and does not use a timer in the skill progression', () => {
     for (const [difficulty, pairs] of levels) {
       const round = buildMemoryRound(difficulty, createRng(500 + difficulty));
-      expect(round.expected.maxMistakes).toBe(Math.max(1, Math.floor(pairs / 2)));
+      expect(round.expected.maxMistakes).toBe(Math.max(1, pairs - 1)); // a good memory always fits, random flips rarely
       expect(JSON.stringify(round.spec)).not.toMatch(/time|timer|seconds/i);
     }
   });

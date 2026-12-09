@@ -63,7 +63,12 @@ export interface Evidence {
   help: HelpLevel;
   difficulty: Difficulty;
   at: Date;
+  /** pictures or answers the round showed (2 or 3 = a lucky tap is likely): longer runs before a level-up */
+  choices?: number;
 }
+
+/** Extra first-try successes asked when the round shows only 2 or 3 choices (against guessing). */
+const guessExtra = (choices?: number) => (choices === undefined || choices > 3 ? 0 : choices <= 2 ? 2 : 1);
 
 /**
  * Updates mastery with ONE valid piece of learning evidence.
@@ -123,10 +128,16 @@ export function applyEvidence(prev: MasteryState, ev: Evidence, p: EngineParams 
       // and 2 errors in a row bring it back down one level.
       // A level-up is only confirmed in a session on ANOTHER day (research recommendation: mastery is confirmed
       // after an interval). On the same day, the learning model keeps giving «avant-goûts» of the next level.
-      const need = s.level === 1 ? p.advanceAfterIndependentStreak : p.advanceStreakAbove;
+      const need = (s.level === 1 ? p.advanceAfterIndependentStreak : p.advanceStreakAbove) + guessExtra(ev.choices);
       const pending = s.pendingAdvance;
       // confirm only with evidence from a day AFTER the pending level-up (not with a sheet done before it)
-      if (pending && dayKey(ev.at) > dayKey(new Date(pending.since)) && ev.difficulty >= s.level) {
+      // with 2 or 3 choices, confirming on the other day takes 2 or 3 first-try successes in a row that day (not one lucky tap)
+      const confirmDay = dayKey(ev.at);
+      const confirmed = pending?.confirm?.day === confirmDay ? pending.confirm.n + 1 : 1;
+      if (pending && dayKey(ev.at) > dayKey(new Date(pending.since)) && ev.difficulty >= s.level && confirmed < 1 + guessExtra(ev.choices)) {
+        s.pendingAdvance = { ...pending, confirm: { day: confirmDay, n: confirmed } };
+        reasons.push(`Réussite ${confirmed} sur ${1 + guessExtra(ev.choices)} pour confirmer le niveau ${pending.level} (peu de choix : on vérifie que ce n’est pas la chance).`);
+      } else if (pending && dayKey(ev.at) > dayKey(new Date(pending.since)) && ev.difficulty >= s.level) {
         // confirms up to the level of THIS answer (at least one level more): a level-1 answer does not confirm level 5;
         // the rest stays pending, and a harder success later the same day confirms it
         const reached = Math.min(pending.level, Math.max(s.level + 1, ev.difficulty)) as Difficulty;
@@ -165,7 +176,7 @@ export function applyEvidence(prev: MasteryState, ev: Evidence, p: EngineParams 
     } else {
       // A success with help does not count toward advancing nor push the review far away.
       s.independentStreak = 0;
-      if (s.pendingAdvance?.climb) s.pendingAdvance = { ...s.pendingAdvance, climb: null };
+      if (s.pendingAdvance?.climb || s.pendingAdvance?.confirm) s.pendingAdvance = { ...s.pendingAdvance, climb: null, confirm: null };
       s.nextReviewAt = dayStart(ev.at, 1);
       reasons.push(`Réussite avec aide (${ev.help === 'hint' ? 'indice' : 'adulte'}) — poids moindre, pas de montée de niveau.`);
     }

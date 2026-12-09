@@ -4,7 +4,7 @@ import {
   type PreschoolSpec,
 } from '@melina/shared';
 import { isMuted, speak, stopSpeaking } from '../audio';
-import { icon } from '../stage/art';
+import { art, icon } from '../stage/art';
 import './preschool-play.css';
 
 const toyTiles: Record<string, string> = { ballon: '0 0', bateau: '100% 0', ourson: '0 100%', cube: '100% 100%' };
@@ -142,7 +142,7 @@ function Sounds({ spec, choose, wrong, busy, reveal, muted = false, introText, i
       {reveal ? <><PlayProp name={spec.sample} /><p>{soundSources[spec.sample]}</p></> : <>
         <SoundIndicator playing={playing} />
         <button type="button" className="play-primary" disabled={muted || introducing || playing || busy}
-          onClick={listen}>{heard ? 'Réécouter le son' : 'Écouter le son'}</button>
+          onClick={listen}><img src={icon('speaker_high_volume')} alt="" /> {heard ? 'Réécouter le son' : 'Écouter le son'}</button>
         {failed && <p role="alert">Le son n’a pas démarré. Réessaie.</p>}
         {muted && <p>Active le son pour jouer.</p>}
       </>}
@@ -199,8 +199,8 @@ function Dance({ spec, choose, wrong, busy, reveal, muted = false, level = 1 }: 
         <Movement value={phase === 'ready' || phase === 'done' ? 'statue' : phase} />
         <p role="status">{phase === 'ready' ? 'Fais de la place autour de toi.' : phase === 'done' ? 'Bravo, la danse est finie !' : movementLabels[phase]}</p>
         {phase === 'ready' || phase === 'done'
-          ? <button type="button" className="play-primary" disabled={muted} onClick={() => danceStep(0)}>Lancer la danse</button>
-          : <button type="button" className="play-secondary" onClick={stopDance}>Arrêter la danse</button>}
+          ? <button type="button" className="play-primary" disabled={muted} onClick={() => danceStep(0)}><span className="btn-glyph" aria-hidden="true">▶️</span> Lancer la danse</button>
+          : <button type="button" className="play-secondary" onClick={stopDance}><span className="btn-glyph" aria-hidden="true">⏹️</span> Arrêter la danse</button>}
       </> : <>
         <SoundIndicator playing={audio.playing} />
         <button type="button" className="play-primary" disabled={muted || audio.playing || busy}
@@ -218,7 +218,7 @@ function Dance({ spec, choose, wrong, busy, reveal, muted = false, level = 1 }: 
     {!reveal && <button type="button" className="play-secondary" disabled={busy} onClick={() => {
       stopDance();
       setFree(!free);
-    }}>{free ? 'Reprendre le défi' : 'Danser librement'}</button>}
+    }}><span className="btn-glyph" aria-hidden="true">{free ? '🎯' : '💃'}</span> {free ? 'Reprendre le défi' : 'Danser librement'}</button>}
   </div>;
 }
 
@@ -250,7 +250,7 @@ function Teamwork({ spec, choose, wrong, busy, reveal, correct, roundIndex = 0, 
           disabled={parentTurn || busy || wrong.includes(value)} choose={choose} />)}
       </div>
       <button type="button" className="play-secondary" disabled={busy}
-        onClick={() => setPartnerMode?.(!partnerMode)}>{partnerMode ? 'Jouer avec Lila' : 'Jouer avec un parent'}</button>
+        onClick={() => setPartnerMode?.(!partnerMode)}>{partnerMode ? <img src={art('lila.happy')} alt="" /> : <span className="btn-glyph" aria-hidden="true">🧑‍🧒</span>} {partnerMode ? 'Jouer avec Lila' : 'Jouer avec un parent'}</button>
     </>}
   </div>;
 }

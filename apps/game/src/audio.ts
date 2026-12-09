@@ -33,6 +33,15 @@ export function setMuted(m: boolean) {
     stopSpeaking();
     sfx.hush(); // the celebration in progress stops too (before, applause and whistle went on for up to 5 s after muting)
   }
+  muteListeners.forEach((fn) => fn());
+}
+const muteListeners = new Set<() => void>();
+/** For `useSyncExternalStore(subscribeMuted, isMuted)`: screens that must react when the sound is switched. */
+export function subscribeMuted(fn: () => void) {
+  muteListeners.add(fn);
+  return () => {
+    muteListeners.delete(fn);
+  };
 }
 
 // ------------------------------------------------------------------ effects

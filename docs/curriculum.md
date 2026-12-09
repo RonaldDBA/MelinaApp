@@ -229,6 +229,36 @@ able keeps climbing past the usual age; seven of them (`firstGamesPlay`) are als
 - Icons on «Écouter le signal», «Donner le panier» and «Couper le son»; hiding spots and paint pots are now at least 64 px.
 - Not changed: the first games still stop at level 3; the 8-level reasoning games above are what lets a 3–5 year old go on.
 
+## Against guessing, and the older games checked again (08/12/2026)
+
+Guardian, 08/12/2026: the games must not let a child advance by tapping everything until something works. What was
+already there and what changed:
+
+- **Already there:** a retry or a wrong answer never counts as «first try»; the session level goes down after one;
+  the official level needs a second day; answers must be one of the options shown (checked on the server).
+- **Longer runs when there are few choices** (`climbAfter`, `choicesFor`, `roundChoices`): 5 first-try successes in a
+  row with 2 pictures, 4 with 3, 3 otherwise, both for today's level and for the official one; on the other day, 3, 2 or 1
+  successes in a row confirm it. A simulated child tapping at random almost never reaches level 3 (under 2 %).
+- **A lucky tap weighs less** in every game with a few choices (it was only the English picture game and 1-step orders).
+- **La course des lettres:** a wrong lane at levels 1–2 is no longer «first try»; levels 1–2 start on different letters
+  (always after A before, so every round was the same).
+- **Les paires du jardin:** the mistake budget is now «pairs − 1». A child who remembers what she saw always fits;
+  random flips rarely do from 4 pairs. The old budget (pairs ÷ 2) let a perfect memory fail 4 times in 10 at 5 pairs.
+- **L’histoire mystère:** each of the 50 questions has its own wrong answers of the same kind (a day for «Quel jour», a
+  person for «Qui»). Before, the wrong answers were answers to other questions, so their type gave the right one away.
+- **La pêche aux mots** level 4 in 2e année had one word all year («un bisou»): the general -ou / -eu list now fills in.
+- **Les caisses de pommes** level 1: 10 to 50 fruits (it was 20 or 30 only). **Le saut de la grenouille** level 2 is
+  really «sans regroupement» now. **Le train des nombres** levels 4–5 in 2e année: the steps the level text promises
+  (3, 4, 25 / 20, 50, 100) plus the school's 2, 5 and 10; the text says so.
+- **English while the sound is off:** the picture cards and objects wait (before, she could tap without hearing).
+- **English workshops:** the 5 stages written on each level («Objets familiers», «Actions et lieux», «Détails dans un
+  récit», «Ordre des actions», «Réécouter pour vérifier»; «Saluer et se présenter»… «Révision») are now real: each level
+  draws from its own stage and reviews the one before. 23 scenes and 18 dialogues (12 and 12 before), all original.
+- **Little ones:** a picture on every grown-up button (listen, start/stop the dance, free dance, play with Lila or a
+  parent, free painting, try again) and 64 px targets.
+- **Not changed, to decide:** English levels 3–6 of *Le potager qui écoute* and *La jardinière dit* are open from 1re
+  année, although Cycle One ESL is oral and the research note aligns only levels 1–2 with school.
+
 ## 2e cycle workshops: 3e and 4e année (08/12/2026)
 
 Six workshops follow the *Progression des apprentissages* of the 2e cycle. They are **open from 2e année** (shown as «défi

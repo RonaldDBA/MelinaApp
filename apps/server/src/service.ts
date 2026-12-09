@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
+import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, climbAfter, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
 import { ageInMonths, buildSkillLines, firstGamesPlay, gradePlay, isPlayGame, playStartLevel, preschoolHint, schoolSkillLimit, type ReportAttempt } from '@melina/curriculum';
 import { readHandwriting, ReadingError } from '@melina/ai';
-import { evaluate, games, generateExercise, generateGameRound, getGame, getMission, gradeAlphabetRaceTrace, gradeMemoryTrace, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
+import { choicesFor, roundChoices, evaluate, gameForSkill, games, generateExercise, generateGameRound, getGame, getMission, gradeAlphabetRaceTrace, gradeMemoryTrace, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
 import { imageLimits, kindForResponse, selectSamples, sniffImage, stripMetadata, type SampleCandidate } from '@melina/handwriting';
 import type {
   AssignmentStatus,
@@ -352,9 +352,8 @@ const toEvent = (r: LearnRow): LearnEvent => {
     tags: ex ? tagsOf(ex) : [],
     outcome: r.result !== 'correct' ? 'wrong' : r.help === 'none' ? 'first' : 'retry',
     day: localDay(String(r.created_at)),
-    // picture choice by ear (English): a lucky tap counts as weaker evidence (guessing floor)
-    ...(ex?.game?.game === 'listen-pick' ? { guess: 1 / ex.game.options.length } : {}),
-    ...(ex?.game?.game === 'commands' && ex.game.steps === 1 ? { guess: 1 / ex.game.items.length } : {}),
+    // a choice among a few pictures or answers: a lucky tap counts as weaker evidence (guessing floor), in every game
+    ...(ex && roundChoices(ex.game) < 99 ? { guess: 1 / roundChoices(ex.game) } : {}),
   };
 };
 const LEARN_SQL = `SELECT t.rowid AS rowid, t.skill_id, t.difficulty, t.result, t.help, t.created_at, a.snapshot_json
@@ -449,7 +448,14 @@ export function todayLevel(c: Ctx, skillId: string): number {
   const before = rows.length ? json<MasteryState>(String(rows[0]?.mastery_before_json), current) : current;
   const start = Math.max(before.level, before.pendingAdvance?.level ?? 0);
   const answers = rows.map((r) => ({ difficulty: Number(r.difficulty), correct: r.result === 'correct', help: String(r.help) as 'none' | 'hint' | 'adult' }));
-  return sessionLevel(answers, start, current.level, skillMax(skillId)).level;
+  return sessionLevel(answers, start, current.level, skillMax(skillId), climbRule(gameForSkill(skillId), skillId)).level;
+}
+
+/** Longer runs of first-try successes where a level shows only 2 or 3 choices (against tapping at random). */
+function climbRule(gameId: string | null, skillId?: string) {
+  if (!gameId) return undefined;
+  const skill = skillId ?? getGame(gameId).skills[0]!;
+  return (level: number) => climbAfter(choicesFor(gameId, skill, level));
 }
 
 // A game can alternate skills and share skills with the workshops. Mastery stays per skill.
@@ -464,10 +470,11 @@ function gamePractice(c: Ctx, gameId: string | null, maximum: Difficulty, skillI
   }));
   // reasoning and motor games start a little below the grade's usual level (playStartLevel), the others at 1
   const start = gameId && isPlayGame(gameId) ? playStartLevel(schoolScope(c).grade) : 1;
-  const practice = sessionLevel(answers, start, 1, maximum, undefined, preschool ? 2 : 1);
+  const up = climbRule(gameId ?? (skillId ? gameForSkill(skillId) : null), skillId);
+  const practice = sessionLevel(answers, start, 1, maximum, up, preschool ? 2 : 1);
   // the level before the last answer: a level-up is celebrated only when that answer raised it (not when a parent
   // chose an easier round below the practice level)
-  const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, undefined, preschool ? 2 : 1).level;
+  const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, up, preschool ? 2 : 1).level;
   const lastMiss = answers.findLastIndex(answer => !answer.correct || answer.help !== 'none');
   return { level: practice.level, previous, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
 }
@@ -1745,9 +1752,12 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
   }
 
   // A completed memory board counts as a success. The mistake budget only affects progression.
-  const help: HelpLevel = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false ? 'none' : 'hint';
+  // The alphabet race finishes despite a wrong lane, but at levels 1–2 (2 or 3 lanes) a wrong lane means she did not
+  // know it first try; from level 3 one slip is allowed (3 lanes, 5 letters or more: luck cannot get through).
+  const raceSlip = alphabetRaceGrade ? alphabetRaceGrade.mistakes > (ex.difficulty <= 2 ? 0 : 1) : false;
+  const help: HelpLevel = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false && !raceSlip ? 'none' : 'hint';
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
-  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty as Difficulty, at: c.now() }, engineParams(c), evidenceLimit(c, before, ex));
+  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty as Difficulty, at: c.now(), choices: roundChoices(ex.game) }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c); // to know whether a weak point stopped being weak
   const attemptId = randomUUID();
   const reviewId = randomUUID();

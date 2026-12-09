@@ -49615,8 +49615,8 @@ var skills_default = {
         "1": "Suites croissantes par bonds de 1 ou de 2.",
         "2": "Suites par bonds de 5 ou de 10.",
         "3": "Suites d\xE9croissantes ou par bonds de 3.",
-        "4": "Bonds de 3, de 4 ou de 25, en passant par 100, dans les deux sens.",
-        "5": "Bonds de 20, de 50 ou de 100 jusqu\u2019\xE0 999, dans les deux sens.",
+        "4": "Bonds de 3, de 4, de 5, de 10 ou de 25, en passant par 100, dans les deux sens.",
+        "5": "Bonds de 20, de 50 ou de 100 jusqu\u2019\xE0 999, dans les deux sens (en 2e ann\xE9e, aussi de 2 et de 5).",
         "6": "D\xE9fi : bonds des tables (6, 7, 8, 9, 11, 12, 15) et grands bonds (250, 500) jusqu\u2019\xE0 9 999."
       },
       curriculumRef: "PFEQ Math\xE9matique, 1er cycle \u2014 Arithm\xE9tique : suites de nombres, r\xE9gularit\xE9s. Voir la Progression des apprentissages.",
@@ -50728,22 +50728,54 @@ var workshopTemplates = topics.map((topic) => ({
 }));
 
 // packages/curriculum/src/language-workshop/english.ts
-var scenes = [
-  ["Mia has a blue bag. She puts a book in her bag.", "Quel objet Mia met-elle dans son sac ?", "Un livre", "Un crayon", "Une balle"],
-  ["Tom opens his lunch box. He takes out an apple.", "Quel fruit Tom sort-il de sa bo\xEEte ?", "Une pomme", "Une poire", "Une banane"],
-  ["Sara has two pencils. She gives one pencil to Ben.", "Qu\u2019est-ce que Sara donne \xE0 Ben ?", "Un crayon", "Un livre", "Un sac"],
-  ["It is raining. Liam puts on his boots.", "Qu\u2019est-ce que Liam met \xE0 ses pieds ?", "Des bottes", "Des chaussettes", "Des sandales"],
-  ["The dog runs to the door. Then it sits down.", "Que fait le chien \xE0 la fin ?", "Il s\u2019assoit", "Il dort", "Il court"],
-  ["A red ball is under the chair. Ella picks it up.", "O\xF9 se trouve la balle au d\xE9but ?", "Sous la chaise", "Sur la chaise", "Pr\xE8s de la porte"],
-  ["Ben has a small plant. First he puts it by the window. Then he gives it water.", "Que fait Ben apr\xE8s avoir plac\xE9 la plante ?", "Il l\u2019arrose", "Il ouvre la fen\xEAtre", "Il change le pot"],
-  ["The class goes outside. Mia has a ball, but she leaves it in the classroom.", "O\xF9 Mia laisse-t-elle sa balle ?", "Dans la classe", "Dans la cour", "Dans son sac"],
-  ["Leo sees two birds in the tree. One bird flies away. The other bird stays in the tree.", "Combien d\u2019oiseaux restent dans l\u2019arbre ?", "Un", "Deux", "Aucun"],
-  ["Emma draws a green leaf. Her friend draws a yellow flower. They put both pictures on the wall.", "Que dessine l\u2019amie d\u2019Emma ?", "Une fleur jaune", "Une feuille verte", "Une fleur rouge"],
-  ["Nora wants to play outside. It starts to rain, so she plays with her blocks inside.", "Pourquoi Nora joue-t-elle \xE0 l\u2019int\xE9rieur ?", "Il pleut", "Elle a faim", "Il fait nuit"],
-  ["At school, Sam cannot find his pencil. Ava gives him a pencil. Sam says thank you.", "Qui donne un crayon \xE0 Sam ?", "Ava", "Sam", "La personne qui enseigne"]
-];
+var scenes = {
+  // 1. Objets familiers: one sentence, one object, colour or animal
+  1: [
+    ["Mia has a blue bag. She puts a book in her bag.", "Quel objet Mia met-elle dans son sac ?", "Un livre", "Un crayon", "Une balle"],
+    ["Tom opens his lunch box. He takes out an apple.", "Quel fruit Tom sort-il de sa bo\xEEte ?", "Une pomme", "Une poire", "Une banane"],
+    ["Sara has two pencils. She gives one pencil to Ben.", "Qu\u2019est-ce que Sara donne \xE0 Ben ?", "Un crayon", "Un livre", "Un sac"],
+    ["Look! A cat is on the bed.", "Quel animal est sur le lit ?", "Un chat", "Un chien", "Un lapin"],
+    ["Noah has a big red ball.", "De quelle couleur est la balle de Noah ?", "Rouge", "Bleue", "Verte"],
+    ["Ben has a yellow hat.", "De quelle couleur est le chapeau de Ben ?", "Jaune", "Rouge", "Noir"]
+  ],
+  // 2. Actions et lieux: where she is, what she does
+  2: [
+    ["It is raining. Liam puts on his boots.", "Qu\u2019est-ce que Liam met \xE0 ses pieds ?", "Des bottes", "Des chaussettes", "Des sandales"],
+    ["A red ball is under the chair. Ella picks it up.", "O\xF9 se trouve la balle au d\xE9but ?", "Sous la chaise", "Sur la chaise", "Pr\xE8s de la porte"],
+    ["The children are in the park. They play on the swings.", "O\xF9 sont les enfants ?", "Au parc", "\xC0 l\u2019\xE9cole", "\xC0 la maison"],
+    ["Zoe is in the bathroom. She is washing her hands.", "Que fait Zo\xE9 ?", "Elle se lave les mains", "Elle mange", "Elle dessine"]
+  ],
+  // 3. Détails dans un récit: two or three sentences, one detail to keep
+  3: [
+    ["The class goes outside. Mia has a ball, but she leaves it in the classroom.", "O\xF9 Mia laisse-t-elle sa balle ?", "Dans la classe", "Dans la cour", "Dans son sac"],
+    ["Leo sees two birds in the tree. One bird flies away. The other bird stays in the tree.", "Combien d\u2019oiseaux restent dans l\u2019arbre ?", "Un", "Deux", "Aucun"],
+    ["Emma draws a green leaf. Her friend draws a yellow flower. They put both pictures on the wall.", "Que dessine l\u2019amie d\u2019Emma ?", "Une fleur jaune", "Une feuille verte", "Une fleur rouge"],
+    ["At school, Sam cannot find his pencil. Ava gives him a pencil. Sam says thank you.", "Qui donne un crayon \xE0 Sam ?", "Ava", "Sam", "La personne qui enseigne"]
+  ],
+  // 4. Ordre des actions: first, then, last
+  4: [
+    ["The dog runs to the door. Then it sits down.", "Que fait le chien \xE0 la fin ?", "Il s\u2019assoit", "Il dort", "Il court"],
+    ["Ben has a small plant. First he puts it by the window. Then he gives it water.", "Que fait Ben apr\xE8s avoir plac\xE9 la plante ?", "Il l\u2019arrose", "Il ouvre la fen\xEAtre", "Il change le pot"],
+    ["First, Lily brushes her teeth. Then she puts on her pyjamas. Then she goes to bed.", "Que fait Lily en premier ?", "Elle se brosse les dents", "Elle met son pyjama", "Elle va au lit"],
+    ["Max puts on his coat. Next, he takes his bag. Last, he opens the door.", "Que fait Max en dernier ?", "Il ouvre la porte", "Il met son manteau", "Il prend son sac"],
+    ["First, Ana makes a snowball. Then she throws it to her dad.", "Que fait Ana avec la boule de neige ?", "Elle la lance \xE0 son papa", "Elle la mange", "Elle la met dans son sac"]
+  ],
+  // 5. Réécouter pour vérifier: «but», «not», a small count — the kind of detail heard wrong the first time
+  5: [
+    ["Nora wants to play outside. It starts to rain, so she plays with her blocks inside.", "Pourquoi Nora joue-t-elle \xE0 l\u2019int\xE9rieur ?", "Il pleut", "Elle a faim", "Il fait nuit"],
+    ["Jack has three apples. He eats one apple and gives one apple to his sister.", "Combien de pommes reste-t-il \xE0 Jack ?", "Une", "Deux", "Trois"],
+    ["Mia likes cats, but she does not like dogs. Her brother likes dogs.", "Quel animal Mia n\u2019aime-t-elle pas ?", "Les chiens", "Les chats", "Les oiseaux"],
+    ["On Monday, Leo goes to the library. On Friday, he goes to the pool.", "O\xF9 va L\xE9o le vendredi ?", "\xC0 la piscine", "\xC0 la biblioth\xE8que", "Au parc"]
+  ]
+};
+var stageOf = (level) => Math.min(5, Math.max(1, level));
+var poolFor = (byStage, level) => {
+  const stage = stageOf(level);
+  if (stage === 5) return Object.values(byStage).flat();
+  return stage === 1 ? byStage[1] : [...byStage[stage], ...byStage[stage], ...byStage[stage - 1]];
+};
 var listenStory = (rng, level) => {
-  const [say, question, answer, ...wrong] = rng.pick(level <= 2 ? scenes.slice(0, 7) : scenes);
+  const [say, question, answer, ...wrong] = rng.pick(poolFor(scenes, level));
   return {
     tag: "listen-details",
     prompt: question,
@@ -50754,22 +50786,42 @@ var listenStory = (rng, level) => {
     explanation: `R\xE9ponse : ${answer}. Tu as entendu : \xAB ${say} \xBB`
   };
 };
-var dialogues = [
-  ["How are you?", "I\u2019m fine, thank you", "My name is Alex", "See you tomorrow", "Quelqu\u2019un te demande comment tu vas."],
-  ["What\u2019s your name?", "My name is Alex", "I\u2019m fine, thank you", "It\u2019s a pencil", "Quelqu\u2019un te demande ton pr\xE9nom."],
-  ["It\u2019s time to go home. See you tomorrow!", "See you tomorrow", "Good morning", "Yes, please", "Quelqu\u2019un te dit au revoir jusqu\u2019\xE0 demain."],
-  ["Would you like some water?", "Yes, please", "I\u2019m seven", "You\u2019re welcome", "On t\u2019offre de l\u2019eau et tu en veux."],
-  ["Thank you for your help!", "You\u2019re welcome", "I\u2019m seven", "Yes, please", "Quelqu\u2019un te remercie pour ton aide."],
-  ["Can I borrow a pencil, please?", "Here you go", "I\u2019m fine, thank you", "I\u2019m seven", "Quelqu\u2019un veut emprunter un crayon et tu peux le lui pr\xEAter."],
-  ["How old are you?", "I\u2019m seven", "See you tomorrow", "My name is Alex", "Quelqu\u2019un te demande ton \xE2ge. Imagine que tu as sept ans."],
-  ["What colour is the sky today?", "It\u2019s blue", "It\u2019s a bird", "I like apples", "Devant un dessin du ciel bleu, quelqu\u2019un te demande sa couleur."],
-  ["Which fruit do you like?", "I like apples", "I\u2019m seven", "I see a dog", "Quelqu\u2019un veut savoir quel fruit tu aimes."],
-  ["Do you need help with your bag?", "Yes, please", "My name is Alex", "I like apples", "On te propose de l\u2019aide et tu veux l\u2019accepter."],
-  ["Good morning, class!", "Good morning", "Thank you for your help", "I\u2019m seven", "La classe entend une salutation du matin."],
-  ["I\u2019m sorry I dropped your book.", "That\u2019s okay", "Here you go", "I\u2019m seven", "Quelqu\u2019un s\u2019excuse d\u2019avoir \xE9chapp\xE9 ton livre."]
-];
+var dialogues = {
+  // 1. Saluer et se présenter
+  1: [
+    ["How are you?", "I\u2019m fine, thank you", "My name is Alex", "See you tomorrow", "Quelqu\u2019un te demande comment tu vas."],
+    ["What\u2019s your name?", "My name is Alex", "I\u2019m fine, thank you", "It\u2019s a pencil", "Quelqu\u2019un te demande ton pr\xE9nom."],
+    ["How old are you?", "I\u2019m seven", "See you tomorrow", "My name is Alex", "Quelqu\u2019un te demande ton \xE2ge. Imagine que tu as sept ans."],
+    ["Good morning, class!", "Good morning", "Thank you for your help", "I\u2019m seven", "La classe entend une salutation du matin."],
+    ["It\u2019s time to go home. See you tomorrow!", "See you tomorrow", "Good morning", "Yes, please", "Quelqu\u2019un te dit au revoir jusqu\u2019\xE0 demain."],
+    ["Nice to meet you!", "Nice to meet you too", "I like apples", "It\u2019s blue", "Un nouvel ami te dit qu\u2019il est content de te rencontrer."]
+  ],
+  // 2. Offrir et remercier
+  2: [
+    ["Would you like some water?", "Yes, please", "I\u2019m seven", "You\u2019re welcome", "On t\u2019offre de l\u2019eau et tu en veux."],
+    ["Thank you for your help!", "You\u2019re welcome", "I\u2019m seven", "Yes, please", "Quelqu\u2019un te remercie pour ton aide."],
+    ["Can I borrow a pencil, please?", "Here you go", "I\u2019m fine, thank you", "I\u2019m seven", "Quelqu\u2019un veut emprunter un crayon et tu peux le lui pr\xEAter."],
+    ["I\u2019m sorry I dropped your book.", "That\u2019s okay", "Here you go", "I\u2019m seven", "Quelqu\u2019un s\u2019excuse d\u2019avoir \xE9chapp\xE9 ton livre."]
+  ],
+  // 3. Reconnaître une question
+  3: [
+    ["What colour is the sky today?", "It\u2019s blue", "It\u2019s a bird", "I like apples", "Devant un dessin du ciel bleu, quelqu\u2019un te demande sa couleur."],
+    ["Which fruit do you like?", "I like apples", "I\u2019m seven", "I see a dog", "Quelqu\u2019un veut savoir quel fruit tu aimes."],
+    ["What do you see in the picture?", "I see a dog", "I\u2019m seven", "Good morning", "Sur l\u2019image, il y a un chien."],
+    ["Where is your bag?", "It\u2019s on my chair", "It\u2019s blue", "Yes, please", "Ton sac est sur ta chaise."]
+  ],
+  // 4. Répondre dans une situation familière
+  4: [
+    ["Do you need help with your bag?", "Yes, please", "My name is Alex", "I like apples", "On te propose de l\u2019aide et tu veux l\u2019accepter."],
+    ["Do you want to play with me?", "Yes, let\u2019s play", "I\u2019m fine, thank you", "It\u2019s a pencil", "Un ami t\u2019invite \xE0 jouer et tu as envie de jouer."],
+    ["Are you hungry?", "Yes, I am", "My name is Alex", "See you tomorrow", "C\u2019est l\u2019heure de la collation et tu as faim."],
+    ["Is this your pencil?", "Yes, thank you", "I\u2019m seven", "It\u2019s blue", "Quelqu\u2019un te tend ton crayon, que tu avais perdu."]
+  ],
+  // 5. Révision des échanges: everything above
+  5: []
+};
 var reply = (rng, level) => {
-  const [say, answer, wrong1, wrong2, context] = rng.pick(level <= 2 ? dialogues.slice(0, 7) : dialogues);
+  const [say, answer, wrong1, wrong2, context] = rng.pick(poolFor(dialogues, level));
   return {
     tag: "everyday-reply",
     prompt: "\xC9coute et choisis une r\xE9ponse que tu pourrais dire.",
@@ -53329,7 +53381,12 @@ var texts_default = {
               "grand pere"
             ]
           ],
-          display: "Avec son grand-papa L\xE9o."
+          display: "Avec son grand-papa L\xE9o.",
+          distractors: [
+            "Avec sa maman.",
+            "Avec son amie L\xE9a.",
+            "Avec son grand fr\xE8re."
+          ]
         },
         {
           id: "q2",
@@ -53339,7 +53396,12 @@ var texts_default = {
               "samedi"
             ]
           ],
-          display: "Samedi."
+          display: "Samedi.",
+          distractors: [
+            "Dimanche.",
+            "Mercredi.",
+            "Lundi."
+          ]
         },
         {
           id: "q3",
@@ -53349,7 +53411,12 @@ var texts_default = {
               "neige"
             ]
           ],
-          display: "Sur la neige."
+          display: "Sur la neige.",
+          distractors: [
+            "Sur un b\xE2ton.",
+            "Sur des cr\xEApes.",
+            "Sur la table."
+          ]
         },
         {
           id: "q4",
@@ -53365,7 +53432,12 @@ var texts_default = {
               "joyeuse"
             ]
           ],
-          display: "Elle est contente."
+          display: "Elle est contente.",
+          distractors: [
+            "Elle est triste.",
+            "Elle a peur.",
+            "Elle a froid."
+          ]
         }
       ]
     },
@@ -53388,7 +53460,12 @@ var texts_default = {
               "bruno"
             ]
           ],
-          display: "Bruno."
+          display: "Bruno.",
+          distractors: [
+            "L\xE9o.",
+            "Beno\xEEt.",
+            "Lucas."
+          ]
         },
         {
           id: "q2",
@@ -53398,7 +53475,12 @@ var texts_default = {
               "dent"
             ]
           ],
-          display: "Avec ses grandes dents."
+          display: "Avec ses grandes dents.",
+          distractors: [
+            "Avec ses pattes.",
+            "Avec une scie.",
+            "Avec sa queue."
+          ]
         },
         {
           id: "q3",
@@ -53411,7 +53493,12 @@ var texts_default = {
               "maison"
             ]
           ],
-          display: "Pr\xE8s du lac, dans une maison de bois et de boue."
+          display: "Pr\xE8s du lac, dans une maison de bois et de boue.",
+          distractors: [
+            "Dans un grand arbre.",
+            "Sous la neige, dans un trou.",
+            "Dans une rivi\xE8re, sous un pont."
+          ]
         },
         {
           id: "q4",
@@ -53421,7 +53508,12 @@ var texts_default = {
               "nage"
             ]
           ],
-          display: "Il nage avec sa famille."
+          display: "Il nage avec sa famille.",
+          distractors: [
+            "Il coupe des branches.",
+            "Il dort tout seul.",
+            "Il mange des carottes."
+          ]
         }
       ]
     },
@@ -53444,7 +53536,12 @@ var texts_default = {
               "mardi"
             ]
           ],
-          display: "Mardi."
+          display: "Mardi.",
+          distractors: [
+            "Lundi.",
+            "Samedi.",
+            "Vendredi."
+          ]
         },
         {
           id: "q2",
@@ -53454,7 +53551,12 @@ var texts_default = {
               "dinosaure"
             ]
           ],
-          display: "Un livre sur les dinosaures."
+          display: "Un livre sur les dinosaures.",
+          distractors: [
+            "Un livre sur les pirates.",
+            "Un livre sur les chats.",
+            "Un livre sur l'espace."
+          ]
         },
         {
           id: "q3",
@@ -53464,7 +53566,12 @@ var texts_default = {
               "lea"
             ]
           ],
-          display: "L\xE9a."
+          display: "L\xE9a.",
+          distractors: [
+            "Noah.",
+            "Madame Rose.",
+            "Hugo."
+          ]
         },
         {
           id: "q4",
@@ -53477,7 +53584,12 @@ var texts_default = {
               "2 semaine"
             ]
           ],
-          display: "Pour deux semaines."
+          display: "Pour deux semaines.",
+          distractors: [
+            "Pour deux jours.",
+            "Pour un mois.",
+            "Pour une semaine."
+          ]
         }
       ]
     },
@@ -53503,7 +53615,12 @@ var texts_default = {
               "maison"
             ]
           ],
-          display: "Derri\xE8re sa maison."
+          display: "Derri\xE8re sa maison.",
+          distractors: [
+            "Devant l'\xE9cole.",
+            "Au bord du lac.",
+            "Pr\xE8s du parc."
+          ]
         },
         {
           id: "q2",
@@ -53516,7 +53633,12 @@ var texts_default = {
               "tomate"
             ]
           ],
-          display: "Des carottes et des tomates."
+          display: "Des carottes et des tomates.",
+          distractors: [
+            "Des fraises et des pommes.",
+            "Des fleurs jaunes.",
+            "Des patates et des pois."
+          ]
         },
         {
           id: "q3",
@@ -53526,7 +53648,12 @@ var texts_default = {
               "bleu"
             ]
           ],
-          display: "Bleu."
+          display: "Bleu.",
+          distractors: [
+            "Rouge.",
+            "Vert.",
+            "Jaune."
+          ]
         },
         {
           id: "q4",
@@ -53536,7 +53663,12 @@ var texts_default = {
               "voisin"
             ]
           ],
-          display: "Avec ses voisins."
+          display: "Avec ses voisins.",
+          distractors: [
+            "Avec ses amis de l'\xE9cole.",
+            "Avec sa grand-maman.",
+            "Avec le castor Bruno."
+          ]
         }
       ]
     },
@@ -53560,7 +53692,12 @@ var texts_default = {
               "janvier"
             ]
           ],
-          display: "En janvier."
+          display: "En janvier.",
+          distractors: [
+            "En d\xE9cembre.",
+            "En mars.",
+            "En f\xE9vrier."
+          ]
         },
         {
           id: "q2",
@@ -53576,7 +53713,12 @@ var texts_default = {
               "mitaine"
             ]
           ],
-          display: "Ses patins, son casque ou ses mitaines."
+          display: "Ses patins, son casque ou ses mitaines.",
+          distractors: [
+            "Ses lunettes de soleil.",
+            "Ses bottes de pluie.",
+            "Son maillot de bain."
+          ]
         },
         {
           id: "q3",
@@ -53592,7 +53734,12 @@ var texts_default = {
               "recommence"
             ]
           ],
-          display: "Il se rel\xE8ve."
+          display: "Il se rel\xE8ve.",
+          distractors: [
+            "Il pleure et rentre chez lui.",
+            "Il appelle sa maman.",
+            "Il enl\xE8ve ses patins."
+          ]
         },
         {
           id: "q4",
@@ -53602,7 +53749,12 @@ var texts_default = {
               "maya"
             ]
           ],
-          display: "Son amie Maya."
+          display: "Son amie Maya.",
+          distractors: [
+            "Son papa.",
+            "Son professeur.",
+            "Sa s\u0153ur Jade."
+          ]
         }
       ]
     },
@@ -53628,7 +53780,12 @@ var texts_default = {
               "mere"
             ]
           ],
-          display: "Avec sa maman."
+          display: "Avec sa maman.",
+          distractors: [
+            "Avec son papa.",
+            "Avec son ami Hugo.",
+            "Avec sa tante."
+          ]
         },
         {
           id: "q2",
@@ -53644,7 +53801,12 @@ var texts_default = {
               "fromage"
             ]
           ],
-          display: "Des pommes, du pain ou du fromage."
+          display: "Des pommes, du pain ou du fromage.",
+          distractors: [
+            "Des carottes et du lait.",
+            "Des fleurs.",
+            "Des bananes et du jus."
+          ]
         },
         {
           id: "q3",
@@ -53654,7 +53816,12 @@ var texts_default = {
               "violon"
             ]
           ],
-          display: "Du violon."
+          display: "Du violon.",
+          distractors: [
+            "De la guitare.",
+            "Du piano.",
+            "De la fl\xFBte."
+          ]
         },
         {
           id: "q4",
@@ -53676,7 +53843,12 @@ var texts_default = {
               "deux"
             ]
           ],
-          display: "Deux dollars (2 $)."
+          display: "Deux dollars (2 $).",
+          distractors: [
+            "Cinq dollars (5 $).",
+            "Un dollar (1 $).",
+            "Dix dollars (10 $)."
+          ]
         }
       ]
     },
@@ -53705,7 +53877,12 @@ var texts_default = {
               "neige"
             ]
           ],
-          display: "\xC0 cause de la temp\xEAte de neige."
+          display: "\xC0 cause de la temp\xEAte de neige.",
+          distractors: [
+            "\xC0 cause de la pluie.",
+            "C'est un jour de cong\xE9.",
+            "Parce que l'autobus est en panne."
+          ]
         },
         {
           id: "q2",
@@ -53715,7 +53892,12 @@ var texts_default = {
               "caillou"
             ]
           ],
-          display: "Deux cailloux noirs."
+          display: "Deux cailloux noirs.",
+          distractors: [
+            "Deux boutons rouges.",
+            "Deux carottes.",
+            "Deux biscuits."
+          ]
         },
         {
           id: "q3",
@@ -53725,7 +53907,12 @@ var texts_default = {
               "froid"
             ]
           ],
-          display: "Il a froid aux mains."
+          display: "Il a froid aux mains.",
+          distractors: [
+            "Il a faim.",
+            "Il veut regarder la t\xE9l\xE9.",
+            "Il est fatigu\xE9."
+          ]
         },
         {
           id: "q4",
@@ -53735,7 +53922,12 @@ var texts_default = {
               "foulard"
             ]
           ],
-          display: "Le foulard rouge de papa."
+          display: "Le foulard rouge de papa.",
+          distractors: [
+            "Le chapeau de maman.",
+            "Une carotte pour le nez.",
+            "Les mitaines de Th\xE9o."
+          ]
         }
       ]
     },
@@ -53761,7 +53953,12 @@ var texts_default = {
               "haie"
             ]
           ],
-          display: "Sous une haie."
+          display: "Sous une haie.",
+          distractors: [
+            "Dans un arbre.",
+            "Sous une voiture.",
+            "Dans le parc."
+          ]
         },
         {
           id: "q2",
@@ -53771,7 +53968,12 @@ var texts_default = {
               "pistache"
             ]
           ],
-          display: "Pistache."
+          display: "Pistache.",
+          distractors: [
+            "Noisette.",
+            "Biscuit.",
+            "Caramel."
+          ]
         },
         {
           id: "q3",
@@ -53790,7 +53992,12 @@ var texts_default = {
               "appel"
             ]
           ],
-          display: "Ils appellent le num\xE9ro \xE9crit sur le collier."
+          display: "Ils appellent le num\xE9ro \xE9crit sur le collier.",
+          distractors: [
+            "Ils posent des affiches dans la rue.",
+            "Ils cherchent dans le parc.",
+            "Ils demandent aux voisins."
+          ]
         },
         {
           id: "q4",
@@ -53803,7 +54010,12 @@ var texts_default = {
               "2 jour"
             ]
           ],
-          display: "Depuis deux jours."
+          display: "Depuis deux jours.",
+          distractors: [
+            "Depuis une semaine.",
+            "Depuis ce matin.",
+            "Depuis un mois."
+          ]
         }
       ]
     },
@@ -53833,7 +54045,12 @@ var texts_default = {
               "lac"
             ]
           ],
-          display: "Au camp du lac Vert."
+          display: "Au camp du lac Vert.",
+          distractors: [
+            "\xC0 la piscine du quartier.",
+            "Dans la cour de l'\xE9cole.",
+            "Au bord de la mer."
+          ]
         },
         {
           id: "q2",
@@ -53843,7 +54060,12 @@ var texts_default = {
               "cote"
             ]
           ],
-          display: "Ils ne rament pas du m\xEAme c\xF4t\xE9."
+          display: "Ils ne rament pas du m\xEAme c\xF4t\xE9.",
+          distractors: [
+            "Leur canot a un trou.",
+            "Il y a trop de vent.",
+            "Ils ont perdu une rame."
+          ]
         },
         {
           id: "q3",
@@ -53856,7 +54078,12 @@ var texts_default = {
               "un deux"
             ]
           ],
-          display: "Compter \xE0 voix haute : \xAB Un, deux! \xBB"
+          display: "Compter \xE0 voix haute : \xAB Un, deux! \xBB",
+          distractors: [
+            "Changer de canot.",
+            "Ramer plus vite tout seul.",
+            "Demander de l'aide aux moniteurs."
+          ]
         },
         {
           id: "q4",
@@ -53872,7 +54099,12 @@ var texts_default = {
               "seconde"
             ]
           ],
-          display: "Deuxi\xE8mes."
+          display: "Deuxi\xE8mes.",
+          distractors: [
+            "Premiers.",
+            "Troisi\xE8mes.",
+            "Derniers."
+          ]
         },
         {
           id: "q5",
@@ -53882,7 +54114,12 @@ var texts_default = {
               "ami"
             ]
           ],
-          display: "Qu'elle a trouv\xE9 un nouvel ami."
+          display: "Qu'elle a trouv\xE9 un nouvel ami.",
+          distractors: [
+            "Qu'elle veut rentrer chez elle.",
+            "Que la course \xE9tait trop longue.",
+            "Qu'elle n'aime pas les canots."
+          ]
         }
       ]
     },
@@ -53909,7 +54146,12 @@ var texts_default = {
               "automne"
             ]
           ],
-          display: "Le r\xF4le de l'automne."
+          display: "Le r\xF4le de l'automne.",
+          distractors: [
+            "Le r\xF4le de l'hiver.",
+            "Le r\xF4le du printemps.",
+            "Le r\xF4le de l'\xE9t\xE9."
+          ]
         },
         {
           id: "q2",
@@ -53925,7 +54167,12 @@ var texts_default = {
               "s\u0153ur"
             ]
           ],
-          display: "Devant sa grande s\u0153ur In\xE8s."
+          display: "Devant sa grande s\u0153ur In\xE8s.",
+          distractors: [
+            "Devant ses parents.",
+            "Devant son professeur.",
+            "Devant son chat."
+          ]
         },
         {
           id: "q3",
@@ -53941,7 +54188,12 @@ var texts_default = {
               "nerveu"
             ]
           ],
-          display: "Il a tr\xE8s peur."
+          display: "Il a tr\xE8s peur.",
+          distractors: [
+            "Il est tr\xE8s content.",
+            "Il est calme.",
+            "Il a sommeil."
+          ]
         },
         {
           id: "q4",
@@ -53954,7 +54206,12 @@ var texts_default = {
               "respiration"
             ]
           ],
-          display: "Le clin d'\u0153il d'In\xE8s et une grande respiration."
+          display: "Le clin d'\u0153il d'In\xE8s et une grande respiration.",
+          distractors: [
+            "Un verre d'eau.",
+            "Une chanson de ses parents.",
+            "Une histoire de son professeur."
+          ]
         },
         {
           id: "q5",
@@ -53964,7 +54221,12 @@ var texts_default = {
               "applaud"
             ]
           ],
-          display: "Elle applaudit."
+          display: "Elle applaudit.",
+          distractors: [
+            "Elle part sans rien dire.",
+            "Elle chante une chanson.",
+            "Elle reste silencieuse."
+          ]
         }
       ]
     },
@@ -54015,7 +54277,12 @@ var texts_default = {
               "comptoir"
             ]
           ],
-          display: "Il voit qu'il a oubli\xE9 sa bo\xEEte \xE0 lunch."
+          display: "Il voit qu'il a oubli\xE9 sa bo\xEEte \xE0 lunch.",
+          distractors: [
+            "Il a chaud dans la classe.",
+            "Il a perdu son livre.",
+            "Il voit que son sac est d\xE9chir\xE9."
+          ]
         },
         {
           id: "q2",
@@ -54025,7 +54292,12 @@ var texts_default = {
               "faim"
             ]
           ],
-          display: "Il a faim : il n'a rien \xE0 manger."
+          display: "Il a faim : il n'a rien \xE0 manger.",
+          distractors: [
+            "Il est malade.",
+            "Il a bu trop de lait.",
+            "Il a peur."
+          ]
         },
         {
           id: "q3",
@@ -54041,7 +54313,12 @@ var texts_default = {
               "partag"
             ]
           ],
-          display: "Une amie g\xE9n\xE9reuse : elle partage son sandwich."
+          display: "Une amie g\xE9n\xE9reuse : elle partage son sandwich.",
+          distractors: [
+            "Une amie timide : elle ne parle pas.",
+            "Une amie press\xE9e : elle mange vite.",
+            "Une amie f\xE2ch\xE9e : elle garde tout pour elle."
+          ]
         },
         {
           id: "q4",
@@ -54054,7 +54331,12 @@ var texts_default = {
               "encore"
             ]
           ],
-          display: "Pour ne pas oublier sa bo\xEEte \xE0 lunch encore une fois."
+          display: "Pour ne pas oublier sa bo\xEEte \xE0 lunch encore une fois.",
+          distractors: [
+            "Pour trouver ses biscuits.",
+            "Parce que son sac est neuf.",
+            "Pour compter ses crayons."
+          ]
         }
       ]
     },
@@ -54088,7 +54370,12 @@ var texts_default = {
               "manque"
             ]
           ],
-          display: "Il n'a pas plu depuis deux semaines."
+          display: "Il n'a pas plu depuis deux semaines.",
+          distractors: [
+            "Il a fait trop froid.",
+            "Un lapin les a mang\xE9es.",
+            "Il y a trop d'ombre."
+          ]
         },
         {
           id: "q2",
@@ -54107,7 +54394,12 @@ var texts_default = {
               "lourd"
             ]
           ],
-          display: "Elle a port\xE9 beaucoup d'arrosoirs pleins d'eau."
+          display: "Elle a port\xE9 beaucoup d'arrosoirs pleins d'eau.",
+          distractors: [
+            "Elle a jou\xE9 au ballon.",
+            "Elle a nag\xE9 au lac.",
+            "Elle a fait du v\xE9lo."
+          ]
         },
         {
           id: "q3",
@@ -54123,7 +54415,12 @@ var texts_default = {
               "aid"
             ]
           ],
-          display: "Pour la remercier de son aide."
+          display: "Pour la remercier de son aide.",
+          distractors: [
+            "Parce que c'est son anniversaire.",
+            "Parce que la tomate est petite.",
+            "Pour la go\xFBter avant elle."
+          ]
         },
         {
           id: "q4",
@@ -54133,7 +54430,12 @@ var texts_default = {
               "ete"
             ]
           ],
-          display: "En \xE9t\xE9."
+          display: "En \xE9t\xE9.",
+          distractors: [
+            "En hiver.",
+            "Au printemps.",
+            "En automne."
+          ]
         }
       ]
     }
@@ -55805,217 +56107,8 @@ var COMMAND_TAG_LABELS = {
   "en-trois-etapes": "anglais : trois \xE9tapes"
 };
 
-// packages/curriculum/src/hiddenwords.ts
-var STEP = { h: [0, 1], v: [1, 0], d: [1, 1] };
-var LEVELS = {
-  1: { size: 6, count: 3, dirs: ["h", "v"] },
-  2: { size: 8, count: 4, dirs: ["h", "v"] },
-  3: { size: 10, count: 5, dirs: ["h", "v", "d"] },
-  4: { size: 11, count: 6, dirs: ["h", "v", "d"] },
-  5: { size: 12, count: 7, dirs: ["h", "v", "d"] },
-  6: { size: 12, count: 8, dirs: ["h", "v", "d"] }
-  // «Défi»: the whole year's list, dictation
-};
-var FILL = "eeeeeeaaaaassssiiiiinnnnrrrrttttuuuoooollllcccdddmmmppvqfbghjxyz\xE9\xE9\xE9\xE8\xE0\xE7";
+// packages/curriculum/src/letters.ts
 var letters = (w) => [...w.normalize("NFC")];
-function occurrences(grid, w, dirs) {
-  const ls = letters(w);
-  const n = grid.length;
-  let count = 0;
-  for (const d of dirs) {
-    const [dr, dc] = STEP[d];
-    for (let r = 0; r < n; r++)
-      for (let c = 0; c < n; c++) {
-        let ok = true;
-        for (let k = 0; k < ls.length && ok; k++) ok = grid[r + dr * k]?.[c + dc * k] === ls[k];
-        if (ok) count++;
-      }
-  }
-  return count;
-}
-function buildGrid(rng, words, size, dirs) {
-  for (let attempt = 0; attempt < 300; attempt++) {
-    const cells2 = Array.from({ length: size }, () => Array(size).fill(null));
-    const placements = [];
-    let failed = false;
-    for (const w of [...words].sort((a, b) => letters(b).length - letters(a).length)) {
-      const ls = letters(w);
-      let placed = false;
-      for (let t = 0; t < 200 && !placed; t++) {
-        const dir = rng.pick(dirs);
-        const [dr, dc] = STEP[dir];
-        const maxR = size - 1 - dr * (ls.length - 1);
-        const maxC = size - 1 - dc * (ls.length - 1);
-        if (maxR < 0 || maxC < 0) continue;
-        const row = rng.int(0, maxR);
-        const col = rng.int(0, maxC);
-        if (ls.every((ch, k) => {
-          const cur = cells2[row + dr * k][col + dc * k];
-          return cur === null || cur === ch;
-        })) {
-          ls.forEach((ch, k) => cells2[row + dr * k][col + dc * k] = ch);
-          placements.push({ word: w, row, col, dir });
-          placed = true;
-        }
-      }
-      if (!placed) {
-        failed = true;
-        break;
-      }
-    }
-    if (failed) continue;
-    const grid = cells2.map((row) => row.map((ch) => ch ?? FILL[Math.floor(rng.next() * FILL.length)]));
-    if (words.every((w) => occurrences(grid, w, ["h", "v", "d"]) === 1)) return { grid, placements };
-  }
-  throw new Error("could not build the grid");
-}
-var TRICKY = ["eau", "ain", "ein", "eil", "ai", "ei", "oi", "ou", "eu", "au", "on", "an", "en", "in", "ch", "gn", "\xE9", "\xE8", "\xEA", "\xE0", "\xE2", "\xE7", "\xF4", "\xEE", "\xFB"];
-function blanksFor(entry, difficulty) {
-  const ls = letters(entry.word);
-  const all3 = ls.map((_, i) => i);
-  if (difficulty >= 5) return all3;
-  if (difficulty === 4) return all3.filter((i) => i > 0);
-  if (entry.blanks?.length && difficulty <= 2) {
-    const out = /* @__PURE__ */ new Set();
-    for (const [from = 0, to = from] of entry.blanks) for (let i = from; i <= to; i++) out.add(i);
-    return [...out].filter((i) => i < ls.length).sort((a, b) => a - b);
-  }
-  const w = ls.join("");
-  if (difficulty === 3) {
-    const out = /* @__PURE__ */ new Set();
-    for (const t of TRICKY) {
-      for (let from = 0, at = w.indexOf(t); at >= 0; from = at + 1, at = w.indexOf(t, from)) {
-        const k = letters(w.slice(0, at)).length;
-        letters(t).forEach((_, j) => out.add(k + j));
-      }
-    }
-    if (silentFinal(entry.word)) out.add(ls.length - 1);
-    ls.forEach((ch, i) => i > 0 && ch === ls[i - 1] && "bcdfglmnprst".includes(ch) && out.add(i));
-    out.delete(0);
-    if (out.size < 2) [Math.floor(ls.length / 2), Math.floor(ls.length / 2) - 1].forEach((i) => i > 0 && out.add(i));
-    return [...out].sort((a, b) => a - b);
-  }
-  const g = TRICKY.find((t) => w.indexOf(t) > 0) ?? TRICKY.find((t) => w.includes(t));
-  if (g) {
-    const at = letters(w.slice(0, w.indexOf(g))).length;
-    const len = letters(g).length;
-    return Array.from({ length: difficulty === 1 ? Math.min(len, 2) : len }, (_, k) => at + k);
-  }
-  const mid = Math.floor(ls.length / 2);
-  return difficulty === 1 ? [mid] : [mid - 1, mid];
-}
-var CONFUSABLE = {
-  e: ["\xE9", "\xE8"],
-  \u00E9: ["e", "\xE8"],
-  \u00E8: ["\xE9", "e"],
-  \u00EA: ["e", "\xE8"],
-  a: ["\xE0", "o"],
-  \u00E0: ["a", "\xE2"],
-  \u00E2: ["a", "\xE0"],
-  c: ["\xE7", "s"],
-  \u00E7: ["c", "s"],
-  s: ["z", "c"],
-  z: ["s"],
-  o: ["\xF4", "a"],
-  \u00F4: ["o"],
-  i: ["\xEE", "y"],
-  \u00EE: ["i"],
-  u: ["\xF9", "o"],
-  \u00FB: ["u"],
-  m: ["n"],
-  n: ["m"],
-  b: ["d", "p"],
-  d: ["b", "p"],
-  p: ["q", "b"],
-  q: ["p"],
-  g: ["j"],
-  j: ["g"],
-  l: ["i"],
-  r: ["l"],
-  t: ["d"],
-  f: ["v"],
-  v: ["f"],
-  h: ["n"],
-  x: ["s"],
-  y: ["i"]
-};
-function letterBank(rng, hidden) {
-  const bank = new Set(hidden);
-  for (const h of hidden) for (const c of CONFUSABLE[h] ?? []) bank.add(c);
-  const extra = rng.shuffle([..."aeioulnrstm\xE9"]);
-  for (const x of extra) {
-    if (bank.size >= 8) break;
-    bank.add(x);
-  }
-  return rng.shuffle([...bank].slice(0, Math.max(12, hidden.length)));
-}
-function pickWords(rng, pool, difficulty, focus = /* @__PURE__ */ new Set(), avoid = /* @__PURE__ */ new Set()) {
-  const { size, count } = LEVELS[schoolLevel(difficulty)];
-  const fits = pool.filter((w) => letters(w.word).length <= size);
-  const dist = (w) => Math.abs(w.level - difficulty);
-  const inFocus = (w) => focus.has(w.word);
-  const rank = (list) => rng.shuffle(list).map((w, i) => ({ w, k: dist(w) * 10 + (avoid.has(w.word) ? 25 : 0) + i / 1e3 })).sort((a, b) => a.k - b.k).map((x) => x.w);
-  const focusFits = fits.filter(inFocus);
-  const useFocus = focusFits.some((w) => dist(w) <= 1);
-  const base2 = useFocus ? focusFits : fits;
-  const ranked = rank(base2);
-  const best = ranked.filter((w) => dist(w) === dist(ranked[0]) && avoid.has(w.word) === avoid.has(ranked[0].word));
-  const target = rng.pick(best.length ? best : ranked);
-  const ordered = [...useFocus ? rank(focusFits) : [], ...rank(fits)].filter((w) => w.word !== target.word);
-  const chosen = [target];
-  for (const w of ordered) {
-    if (chosen.length >= count) break;
-    if (chosen.some((c) => c.word === w.word || c.word.includes(w.word) || w.word.includes(c.word))) continue;
-    chosen.push(w);
-  }
-  return { chosen: rng.shuffle(chosen), target };
-}
-var VOW = "aeiouy\xE9\xE8\xEA\xEB\xE0\xE2\xEE\xEF\xF4\xFB\xF9\xFC";
-var graphemeHint = [
-  { g: "eau", hint: "Le son \xAB o \xBB s\u2019\xE9crit ici avec trois lettres : e, a, u." },
-  { g: "eil", hint: "Le son \xAB eil \xBB comme dans soleil." },
-  { g: "ain", hint: "Le son \xAB in \xBB s\u2019\xE9crit ici avec trois lettres : a, i, n.", nasal: true },
-  { g: "ein", hint: "Le son \xAB in \xBB s\u2019\xE9crit ici avec trois lettres : e, i, n.", nasal: true },
-  { g: "ai", hint: "Le son \xAB \xE8 \xBB s\u2019\xE9crit ici avec deux lettres : a et i." },
-  { g: "ei", hint: "Le son \xAB \xE8 \xBB s\u2019\xE9crit ici avec deux lettres : e et i." },
-  { g: "oi", hint: "Le son \xAB wa \xBB s\u2019\xE9crit o et i." },
-  { g: "ou", hint: "Le son \xAB ou \xBB s\u2019\xE9crit o et u." },
-  { g: "eu", hint: "Le son \xAB eu \xBB s\u2019\xE9crit e et u." },
-  { g: "ch", hint: "Le son \xAB ch \xBB s\u2019\xE9crit c et h." },
-  { g: "in", hint: "Le son \xAB in \xBB s\u2019\xE9crit i et n.", nasal: true },
-  { g: "on", hint: "Le son \xAB on \xBB s\u2019\xE9crit o et n.", nasal: true },
-  { g: "an", hint: "Le son \xAB an \xBB s\u2019\xE9crit ici a et n.", nasal: true },
-  { g: "en", hint: "Le son \xAB an \xBB s\u2019\xE9crit ici e et n.", nasal: true },
-  { g: "au", hint: "Le son \xAB o \xBB s\u2019\xE9crit ici a et u." },
-  { g: "qu", hint: "Le son \xAB k \xBB s\u2019\xE9crit ici q et u." },
-  { g: "gn", hint: "Le son \xAB gn \xBB s\u2019\xE9crit g et n." },
-  { g: "\xE9", hint: "Regarde bien l\u2019accent : \xE9." },
-  { g: "\xE8", hint: "Regarde bien l\u2019accent : \xE8." },
-  { g: "\xEA", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xEA." },
-  { g: "\xE2", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xE2." },
-  { g: "\xEE", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xEE." },
-  { g: "\xF4", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xF4." },
-  { g: "\xFB", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xFB." }
-];
-function soundHint(word, hidden) {
-  const ls = letters(word);
-  const w = ls.join("");
-  for (const { g, hint, nasal } of graphemeHint) {
-    for (let at = w.indexOf(g); at >= 0; at = w.indexOf(g, at + 1)) {
-      const k = letters(w.slice(0, at)).length;
-      const len = letters(g).length;
-      if (!Array.from({ length: len }, (_, j) => k + j).some((i) => hidden.includes(i))) continue;
-      const next = ls[k + len];
-      const isNasal = next === void 0 || !(VOW + "nm").includes(next);
-      if (nasal && (!isNasal || word === "monsieur")) continue;
-      if (g === "en" && k + len === ls.length - 1 && silentEnt(word)) continue;
-      if ((g === "ai" || g === "ei") && next === "n" && !(VOW + "n").includes(ls[k + len + 1] ?? "")) continue;
-      return hint;
-    }
-  }
-  const dbl = ls.findIndex((ch, i) => i > 0 && ch === ls[i - 1] && "bcdfglmnprst".includes(ch) && (hidden.includes(i) || hidden.includes(i - 1)));
-  return dbl > 0 ? "Il y a deux lettres pareilles coll\xE9es." : null;
-}
 
 // packages/curriculum/src/schoolwords.ts
 var GRID_WORD = /^[a-zàâçéèêëîïôûùü]+$/;
@@ -56217,6 +56310,13 @@ var entries = schoolPlurals.map((plural2) => ({
   week: Math.max(...plural2.sourceWords.map((word) => sourceWeek.get(word) ?? Infinity))
 }));
 var schoolPluralRule = new Map(schoolPlurals.map((entry) => [splitArticle(entry.singular)[1], entry.rule]));
+function schoolPluralPoolSize(level, weekKey) {
+  const selectedWeek = schoolWeeks.findIndex((week) => week.key === weekKey);
+  const eligible = entries.filter((entry) => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));
+  const compatible = eligible.filter((entry) => rulesByLevel[schoolLevel(level)].includes(entry.plural.rule)).length;
+  const review = level === 3 ? eligible.filter((entry) => entry.week === selectedWeek && entry.plural.rule === "s").length : 0;
+  return compatible + review;
+}
 function schoolPluralFor(rng, level, weekKey, recentKeys) {
   const selectedWeek = schoolWeeks.findIndex((week) => week.key === weekKey);
   const eligible = entries.filter((entry) => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));
@@ -56646,6 +56746,217 @@ function pickPreferred(make, seed, avoidKeys, prefer) {
     if (attempt + 1 >= tries && best) break;
   }
   return best ?? fallback;
+}
+
+// packages/curriculum/src/hiddenwords.ts
+var STEP = { h: [0, 1], v: [1, 0], d: [1, 1] };
+var LEVELS = {
+  1: { size: 6, count: 3, dirs: ["h", "v"] },
+  2: { size: 8, count: 4, dirs: ["h", "v"] },
+  3: { size: 10, count: 5, dirs: ["h", "v", "d"] },
+  4: { size: 11, count: 6, dirs: ["h", "v", "d"] },
+  5: { size: 12, count: 7, dirs: ["h", "v", "d"] },
+  6: { size: 12, count: 8, dirs: ["h", "v", "d"] }
+  // «Défi»: the whole year's list, dictation
+};
+var FILL = "eeeeeeaaaaassssiiiiinnnnrrrrttttuuuoooollllcccdddmmmppvqfbghjxyz\xE9\xE9\xE9\xE8\xE0\xE7";
+function occurrences(grid, w, dirs) {
+  const ls = letters(w);
+  const n = grid.length;
+  let count = 0;
+  for (const d of dirs) {
+    const [dr, dc] = STEP[d];
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        let ok = true;
+        for (let k = 0; k < ls.length && ok; k++) ok = grid[r + dr * k]?.[c + dc * k] === ls[k];
+        if (ok) count++;
+      }
+  }
+  return count;
+}
+function buildGrid(rng, words, size, dirs) {
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const cells2 = Array.from({ length: size }, () => Array(size).fill(null));
+    const placements = [];
+    let failed = false;
+    for (const w of [...words].sort((a, b) => letters(b).length - letters(a).length)) {
+      const ls = letters(w);
+      let placed = false;
+      for (let t = 0; t < 200 && !placed; t++) {
+        const dir = rng.pick(dirs);
+        const [dr, dc] = STEP[dir];
+        const maxR = size - 1 - dr * (ls.length - 1);
+        const maxC = size - 1 - dc * (ls.length - 1);
+        if (maxR < 0 || maxC < 0) continue;
+        const row = rng.int(0, maxR);
+        const col = rng.int(0, maxC);
+        if (ls.every((ch, k) => {
+          const cur = cells2[row + dr * k][col + dc * k];
+          return cur === null || cur === ch;
+        })) {
+          ls.forEach((ch, k) => cells2[row + dr * k][col + dc * k] = ch);
+          placements.push({ word: w, row, col, dir });
+          placed = true;
+        }
+      }
+      if (!placed) {
+        failed = true;
+        break;
+      }
+    }
+    if (failed) continue;
+    const grid = cells2.map((row) => row.map((ch) => ch ?? FILL[Math.floor(rng.next() * FILL.length)]));
+    if (words.every((w) => occurrences(grid, w, ["h", "v", "d"]) === 1)) return { grid, placements };
+  }
+  throw new Error("could not build the grid");
+}
+var TRICKY = ["eau", "ain", "ein", "eil", "ai", "ei", "oi", "ou", "eu", "au", "on", "an", "en", "in", "ch", "gn", "\xE9", "\xE8", "\xEA", "\xE0", "\xE2", "\xE7", "\xF4", "\xEE", "\xFB"];
+function blanksFor(entry, difficulty) {
+  const ls = letters(entry.word);
+  const all3 = ls.map((_, i) => i);
+  if (difficulty >= 5) return all3;
+  if (difficulty === 4) return all3.filter((i) => i > 0);
+  if (entry.blanks?.length && difficulty <= 2) {
+    const out = /* @__PURE__ */ new Set();
+    for (const [from = 0, to = from] of entry.blanks) for (let i = from; i <= to; i++) out.add(i);
+    return [...out].filter((i) => i < ls.length).sort((a, b) => a - b);
+  }
+  const w = ls.join("");
+  if (difficulty === 3) {
+    const out = /* @__PURE__ */ new Set();
+    for (const t of TRICKY) {
+      for (let from = 0, at = w.indexOf(t); at >= 0; from = at + 1, at = w.indexOf(t, from)) {
+        const k = letters(w.slice(0, at)).length;
+        letters(t).forEach((_, j) => out.add(k + j));
+      }
+    }
+    if (silentFinal(entry.word)) out.add(ls.length - 1);
+    ls.forEach((ch, i) => i > 0 && ch === ls[i - 1] && "bcdfglmnprst".includes(ch) && out.add(i));
+    out.delete(0);
+    if (out.size < 2) [Math.floor(ls.length / 2), Math.floor(ls.length / 2) - 1].forEach((i) => i > 0 && out.add(i));
+    return [...out].sort((a, b) => a - b);
+  }
+  const g = TRICKY.find((t) => w.indexOf(t) > 0) ?? TRICKY.find((t) => w.includes(t));
+  if (g) {
+    const at = letters(w.slice(0, w.indexOf(g))).length;
+    const len = letters(g).length;
+    return Array.from({ length: difficulty === 1 ? Math.min(len, 2) : len }, (_, k) => at + k);
+  }
+  const mid = Math.floor(ls.length / 2);
+  return difficulty === 1 ? [mid] : [mid - 1, mid];
+}
+var CONFUSABLE = {
+  e: ["\xE9", "\xE8"],
+  \u00E9: ["e", "\xE8"],
+  \u00E8: ["\xE9", "e"],
+  \u00EA: ["e", "\xE8"],
+  a: ["\xE0", "o"],
+  \u00E0: ["a", "\xE2"],
+  \u00E2: ["a", "\xE0"],
+  c: ["\xE7", "s"],
+  \u00E7: ["c", "s"],
+  s: ["z", "c"],
+  z: ["s"],
+  o: ["\xF4", "a"],
+  \u00F4: ["o"],
+  i: ["\xEE", "y"],
+  \u00EE: ["i"],
+  u: ["\xF9", "o"],
+  \u00FB: ["u"],
+  m: ["n"],
+  n: ["m"],
+  b: ["d", "p"],
+  d: ["b", "p"],
+  p: ["q", "b"],
+  q: ["p"],
+  g: ["j"],
+  j: ["g"],
+  l: ["i"],
+  r: ["l"],
+  t: ["d"],
+  f: ["v"],
+  v: ["f"],
+  h: ["n"],
+  x: ["s"],
+  y: ["i"]
+};
+function letterBank(rng, hidden) {
+  const bank = new Set(hidden);
+  for (const h of hidden) for (const c of CONFUSABLE[h] ?? []) bank.add(c);
+  const extra = rng.shuffle([..."aeioulnrstm\xE9"]);
+  for (const x of extra) {
+    if (bank.size >= 8) break;
+    bank.add(x);
+  }
+  return rng.shuffle([...bank].slice(0, Math.max(12, hidden.length)));
+}
+function pickWords(rng, pool, difficulty, focus = /* @__PURE__ */ new Set(), avoid = /* @__PURE__ */ new Set()) {
+  const { size, count } = LEVELS[schoolLevel(difficulty)];
+  const fits = pool.filter((w) => letters(w.word).length <= size);
+  const dist = (w) => Math.abs(w.level - difficulty);
+  const inFocus = (w) => focus.has(w.word);
+  const rank = (list) => rng.shuffle(list).map((w, i) => ({ w, k: dist(w) * 10 + (avoid.has(w.word) ? 25 : 0) + i / 1e3 })).sort((a, b) => a.k - b.k).map((x) => x.w);
+  const focusFits = fits.filter(inFocus);
+  const useFocus = focusFits.some((w) => dist(w) <= 1);
+  const base2 = useFocus ? focusFits : fits;
+  const ranked = rank(base2);
+  const best = ranked.filter((w) => dist(w) === dist(ranked[0]) && avoid.has(w.word) === avoid.has(ranked[0].word));
+  const target = rng.pick(best.length ? best : ranked);
+  const ordered = [...useFocus ? rank(focusFits) : [], ...rank(fits)].filter((w) => w.word !== target.word);
+  const chosen = [target];
+  for (const w of ordered) {
+    if (chosen.length >= count) break;
+    if (chosen.some((c) => c.word === w.word || c.word.includes(w.word) || w.word.includes(c.word))) continue;
+    chosen.push(w);
+  }
+  return { chosen: rng.shuffle(chosen), target };
+}
+var VOW = "aeiouy\xE9\xE8\xEA\xEB\xE0\xE2\xEE\xEF\xF4\xFB\xF9\xFC";
+var graphemeHint = [
+  { g: "eau", hint: "Le son \xAB o \xBB s\u2019\xE9crit ici avec trois lettres : e, a, u." },
+  { g: "eil", hint: "Le son \xAB eil \xBB comme dans soleil." },
+  { g: "ain", hint: "Le son \xAB in \xBB s\u2019\xE9crit ici avec trois lettres : a, i, n.", nasal: true },
+  { g: "ein", hint: "Le son \xAB in \xBB s\u2019\xE9crit ici avec trois lettres : e, i, n.", nasal: true },
+  { g: "ai", hint: "Le son \xAB \xE8 \xBB s\u2019\xE9crit ici avec deux lettres : a et i." },
+  { g: "ei", hint: "Le son \xAB \xE8 \xBB s\u2019\xE9crit ici avec deux lettres : e et i." },
+  { g: "oi", hint: "Le son \xAB wa \xBB s\u2019\xE9crit o et i." },
+  { g: "ou", hint: "Le son \xAB ou \xBB s\u2019\xE9crit o et u." },
+  { g: "eu", hint: "Le son \xAB eu \xBB s\u2019\xE9crit e et u." },
+  { g: "ch", hint: "Le son \xAB ch \xBB s\u2019\xE9crit c et h." },
+  { g: "in", hint: "Le son \xAB in \xBB s\u2019\xE9crit i et n.", nasal: true },
+  { g: "on", hint: "Le son \xAB on \xBB s\u2019\xE9crit o et n.", nasal: true },
+  { g: "an", hint: "Le son \xAB an \xBB s\u2019\xE9crit ici a et n.", nasal: true },
+  { g: "en", hint: "Le son \xAB an \xBB s\u2019\xE9crit ici e et n.", nasal: true },
+  { g: "au", hint: "Le son \xAB o \xBB s\u2019\xE9crit ici a et u." },
+  { g: "qu", hint: "Le son \xAB k \xBB s\u2019\xE9crit ici q et u." },
+  { g: "gn", hint: "Le son \xAB gn \xBB s\u2019\xE9crit g et n." },
+  { g: "\xE9", hint: "Regarde bien l\u2019accent : \xE9." },
+  { g: "\xE8", hint: "Regarde bien l\u2019accent : \xE8." },
+  { g: "\xEA", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xEA." },
+  { g: "\xE2", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xE2." },
+  { g: "\xEE", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xEE." },
+  { g: "\xF4", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xF4." },
+  { g: "\xFB", hint: "N\u2019oublie pas l\u2019accent circonflexe sur le \xFB." }
+];
+function soundHint(word, hidden) {
+  const ls = letters(word);
+  const w = ls.join("");
+  for (const { g, hint, nasal } of graphemeHint) {
+    for (let at = w.indexOf(g); at >= 0; at = w.indexOf(g, at + 1)) {
+      const k = letters(w.slice(0, at)).length;
+      const len = letters(g).length;
+      if (!Array.from({ length: len }, (_, j) => k + j).some((i) => hidden.includes(i))) continue;
+      const next = ls[k + len];
+      const isNasal = next === void 0 || !(VOW + "nm").includes(next);
+      if (nasal && (!isNasal || word === "monsieur")) continue;
+      if (g === "en" && k + len === ls.length - 1 && silentEnt(word)) continue;
+      if ((g === "ai" || g === "ei") && next === "n" && !(VOW + "n").includes(ls[k + len + 1] ?? "")) continue;
+      return hint;
+    }
+  }
+  const dbl = ls.findIndex((ch, i) => i > 0 && ch === ls[i - 1] && "bcdfglmnprst".includes(ch) && (hidden.includes(i) || hidden.includes(i - 1)));
+  return dbl > 0 ? "Il y a deux lettres pareilles coll\xE9es." : null;
 }
 
 // packages/curriculum/src/generators.ts
@@ -57328,7 +57639,10 @@ function buildMemoryRound(difficulty, rng) {
   const pairs = selected.map((_, pair) => shuffled.flatMap((card, i) => card.pair === pair ? [cards[i].id] : []));
   return {
     spec: { game: "memory", cards, pairCount },
-    expected: { type: "memory", pairs, maxMistakes: Math.max(1, Math.floor(pairCount / 2)) }
+    // budget = pairs − 1: a child who remembers what she saw always stays within it (simulated), random tapping
+    // almost never does from 4 pairs (12 % at 4, 4 % at 5, under 1 % at 6 and 8). The old pairs / 2 let a perfect
+    // memory fail 4 times in 10 at 5 pairs.
+    expected: { type: "memory", pairs, maxMistakes: Math.max(1, pairCount - 1) }
   };
 }
 function gradeMemoryTrace(spec2, expected, answer) {
@@ -57361,12 +57675,12 @@ function gradeMemoryTrace(spec2, expected, answer) {
 var FRENCH_ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 var TARGETS = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 8, 6: 10 };
 var ALPHABET_END = { 1: 5, 2: 9, 3: 13, 4: 18, 5: 25, 6: 25 };
-var START_MAX = { 1: 0, 2: 0, 3: 3, 4: 7, 5: 9, 6: 15 };
+var START_MAX = { 1: 2, 2: 5, 3: 3, 4: 7, 5: 9, 6: 15 };
 var RETRIES_PER_TARGET = 3;
 function buildAlphabetRaceRound(difficulty, rng) {
   const targetCount = TARGETS[schoolLevel(difficulty)];
   const maxStart = Math.min(START_MAX[schoolLevel(difficulty)], FRENCH_ALPHABET.length - targetCount - 1);
-  const startIndex = difficulty <= 2 ? 0 : rng.int(0, maxStart);
+  const startIndex = rng.int(0, maxStart);
   const previousLetter = FRENCH_ALPHABET[startIndex];
   const sequence = Array.from({ length: targetCount }, (_, offset) => FRENCH_ALPHABET[startIndex + offset + 1]);
   const lanes = difficulty === 1 ? 2 : 3;
@@ -57627,7 +57941,7 @@ var appleCrates = {
         packed = rng.int(difficulty === 4 ? 4 : 5, 7);
         loose = nonMultiple(rng, difficulty === 4 ? 18 : 21, (10 - packed) * 10 - 1);
       }
-    } else if (difficulty === 1) loose = rng.pick([20, 30]);
+    } else if (difficulty === 1) loose = rng.int(1, 5) * 10;
     else if (difficulty === 2) loose = nonMultiple(rng, 12, 29);
     else if (difficulty === 3) {
       packed = rng.int(2, 6);
@@ -57744,7 +58058,7 @@ var numberTrain = {
       start = step < 0 ? rng.int(55, 95) : rng.int(1, 30);
       if (step === -5) start = rng.int(11, 19) * 5;
     } else if (opts.schoolGrade === 2 && difficulty <= 5) {
-      step = rng.pick(difficulty === 4 ? [2, 5, 10, -2, -5, -10] : [2, 5, 10, -2, -5, -10, 100, -100]);
+      step = rng.pick(difficulty === 4 ? [3, -3, 4, -4, 25, -25, 5, -5, 10, -10] : [20, -20, 50, -50, 100, -100, 2, -2, 5, -5]);
       const maximum = difficulty === 4 ? 500 : 1e3;
       const limit = step * 5;
       start = rng.int(Math.max(0, -limit), Math.min(maximum, maximum - limit));
@@ -57806,6 +58120,10 @@ var frogJump = {
     } else if (difficulty === 2) {
       jump = rng.pick([10, 10, 20, rng.int(6, 9)]);
       start = op === "+" ? rng.int(12, 60) : rng.int(jump + 6, 79);
+      if (jump < 10) {
+        const tens2 = Math.floor(start / 10) * 10;
+        start = op === "+" ? tens2 + rng.int(0, 9 - jump) : tens2 + rng.int(jump, 9);
+      }
     } else if (difficulty === 3) {
       jump = rng.int(11, 28);
       start = op === "+" ? rng.int(18, 70) : rng.int(jump + 9, 98);
@@ -57864,8 +58182,12 @@ var wordFishing = {
   responseType: "word",
   roundsPerSession: 3,
   generate(skillId3, difficulty, rng, seed, opts) {
-    const pool = words_default.plural.filter((w2) => w2.level === difficulty);
-    const school = opts.schoolGrade === 2 || opts.schoolGrade == null && opts.schoolWeek ? schoolPluralFor(rng, difficulty, opts.schoolWeek, opts.recentKeys ?? []) : void 0;
+    const recent = opts.recentKeys ?? [];
+    const level = words_default.plural.filter((w2) => w2.level === difficulty);
+    const fresh = level.filter((w2) => !recent.includes(`wf-${splitArticle(w2.singular)[1].replace(/ /g, "_")}`));
+    const pool = fresh.length ? fresh : level;
+    const schoolSize = opts.schoolGrade === 2 || opts.schoolGrade == null && opts.schoolWeek ? schoolPluralPoolSize(difficulty, opts.schoolWeek) : 0;
+    const school = schoolSize >= 2 || schoolSize === 1 && rng.int(0, 3) === 0 ? schoolPluralFor(rng, difficulty, opts.schoolWeek, recent) : void 0;
     const w = school ?? rng.pick(pool.length ? pool : words_default.plural);
     const [, sing] = splitArticle(w.singular);
     const [article, plural2] = splitArticle(w.plural);
@@ -57931,7 +58253,7 @@ var mysteryStory = {
       origin: "Texte original \xE9crit pour l\u2019application.",
       retryMessage: "Pas tout \xE0 fait. Relis l\u2019histoire."
     };
-    const others = [...rng.shuffle(text.questions.filter((x) => x.id !== q.id)), ...rng.shuffle(texts_default.texts.filter((t) => t.id !== text.id).flatMap((t) => t.questions))].map((x) => x.display).filter((d, i, arr) => d !== q.display && arr.indexOf(d) === i && evaluate(partial, d).result !== "correct");
+    const others = rng.shuffle([...q.distractors]).filter((d, i, arr) => d !== q.display && arr.indexOf(d) === i && evaluate(partial, d).result !== "correct");
     const options2 = rng.shuffle([q.display, ...others.slice(0, 2)]);
     return { ...partial, game: { game: "mystery-story", prompt: q.q, options: options2 } };
   }
@@ -58174,6 +58496,30 @@ function getGame(id) {
   if (!g) throw new Error(`Unknown game: ${id}`);
   return g;
 }
+var choiceCache = /* @__PURE__ */ new Map();
+function roundChoices(game) {
+  if (!game) return 99;
+  if ("options" in game && Array.isArray(game.options) && game.options.length) return game.options.length;
+  if (game.game === "commands" && game.steps === 1) return game.items.length;
+  if (game.game === "memory" && game.pairCount <= 2) return 2;
+  return 99;
+}
+function choicesFor(gameId2, skillId3, level) {
+  const key = `${gameId2}|${skillId3}|${level}`;
+  const known = choiceCache.get(key);
+  if (known !== void 0) return known;
+  const counts = [];
+  try {
+    for (let seed = 11; seed < 19; seed++) {
+      counts.push(roundChoices(generateGameRound(gameId2, skillId3, level, seed).game));
+    }
+  } catch {
+  }
+  const result = counts.length ? Math.min(...counts) : 99;
+  choiceCache.set(key, result);
+  return result;
+}
+var gameForSkill = (skillId3) => games.find((g) => g.skills.includes(skillId3))?.id ?? null;
 function generateGameRound(gameId2, skillId3, difficulty, seed, avoidKeys = [], opts = {}) {
   const g = getGame(gameId2);
   if (!g.skills.includes(skillId3)) throw new Error(`Game ${gameId2} does not train ${skillId3}`);
@@ -58523,11 +58869,8 @@ function levelAgeBand(skillId3, level) {
   return firstGameAges[skillId3.slice(FIRST.length)]?.[level] ?? null;
 }
 function choicesAt(skillId3, level) {
-  if (!skillId3.startsWith(FIRST)) return 4;
-  const activity = skillId3.slice(FIRST.length);
-  if (level <= 1) return 2;
-  if (activity === "hide" && level === 2) return 2;
-  return 3;
+  const game = gameForSkill(skillId3);
+  return game ? choicesFor(game, skillId3, level) : 99;
 }
 function masteryWindow(skillId3, level) {
   return choicesAt(skillId3, level) <= 2 ? { size: 10, need: 8 } : { size: 6, need: 5 };
@@ -58951,7 +59294,7 @@ var specs_default = {
       master: true,
       brief: "Photographie de Lila, un vrai h\xE9risson d\u2019Europe (Erinaceus europaeus) femelle, adulte et en bonne sant\xE9 : piquants brun clair aux pointes cr\xE8me, museau et ventre au pelage clair, yeux sombres et brillants, nez humide. En entier, appuy\xE9e sur ses quatre pattes, dans une position calme de vrai animal, tourn\xE9e de trois quarts vers la droite, le museau l\xE9g\xE8rement relev\xE9, curieuse.",
       mustNot: ["v\xEAtements ou accessoires", "posture humaine (debout sur les pattes arri\xE8re, pattes utilis\xE9es comme des bras)", "yeux ou expression de dessin anim\xE9", "autres animaux", "sol ou d\xE9cor autour"],
-      fallback: "/art/hedgehog.png",
+      fallback: "/art/lila-guide-happy.webp",
       usedBy: ["tous les jeux"]
     },
     {
@@ -58963,7 +59306,7 @@ var specs_default = {
       reference: "lila.idle",
       brief: "La m\xEAme h\xE9rissonne Lila que sur l\u2019image de r\xE9f\xE9rence, identique en pelage, couleurs, proportions et marques, maintenant enjou\xE9e comme un vrai h\xE9risson qui a trouv\xE9 quelque chose de bon : elle fait un petit pas rapide vers l\u2019avant, le museau relev\xE9 en reniflant l\u2019air, les piquants d\xE9tendus, en entier sur ses quatre pattes.",
       mustNot: ["changement de pelage, de couleur ou de proportions", "posture humaine (debout sur les pattes arri\xE8re, pattes utilis\xE9es comme des bras)", "autres animaux", "sol ou d\xE9cor autour"],
-      fallback: "/art/hedgehog.png",
+      fallback: "/art/lila-guide-happy.webp",
       usedBy: ["tous les jeux"]
     },
     {
@@ -58975,7 +59318,7 @@ var specs_default = {
       reference: "lila.idle",
       brief: "La m\xEAme h\xE9rissonne Lila que sur l\u2019image de r\xE9f\xE9rence, identique en pelage, couleurs, proportions et marques, maintenant immobile et attentive comme un vrai h\xE9risson qui examine quelque chose : la t\xEAte l\xE9g\xE8rement pench\xE9e sur le c\xF4t\xE9, le museau bas en train de renifler, en entier sur ses quatre pattes.",
       mustNot: ["changement de pelage, de couleur ou de proportions", "patte sous le menton ou autre posture humaine", "autres animaux", "sol ou d\xE9cor autour"],
-      fallback: "/art/hedgehog.png",
+      fallback: "/art/lila-guide-attentive.webp",
       usedBy: ["tous les jeux"]
     },
     {
@@ -59191,7 +59534,7 @@ var specs_default = {
       reference: "lila.idle",
       brief: "Court clip de la m\xEAme h\xE9rissonne Lila que sur l\u2019image ma\xEEtresse, contente apr\xE8s une bonne r\xE9ponse, qui bouge comme un vrai h\xE9risson : elle fait de petits pas rapides sur place, tourne lentement d\u2019un tour complet et rel\xE8ve le museau en reniflant l\u2019air. Mouvement naturel et joyeux, sans aucune posture humaine. Fond uni, clair et neutre.",
       mustNot: ["son", "posture humaine (debout sur les pattes arri\xE8re, pattes utilis\xE9es comme des bras)", "v\xEAtements ou accessoires", "autres animaux", "changements de plan", "texte ou sous-titres"],
-      fallback: "/art/hedgehog.png",
+      fallback: "/art/lila-guide-happy.webp",
       usedBy: ["tous les jeux (quand Melina donne une bonne r\xE9ponse)"]
     }
   ]
@@ -60279,7 +60622,9 @@ function comfortableLevel(m, maxLevel2) {
   return Math.max(1, Math.min(maxLevel2, Math.floor(m.theta + 1e-9)));
 }
 var CLIMB_AFTER = 3;
+var climbAfter = (choices) => choices <= 2 ? 5 : choices === 3 ? 4 : CLIMB_AFTER;
 function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER, down = 1) {
+  const needed = typeof up === "number" ? () => up : up;
   let level = Math.max(floor, Math.min(maxLevel2, start));
   let streak = 0;
   let struggles = 0;
@@ -60293,7 +60638,7 @@ function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER, down =
     } else if (a.difficulty >= level) {
       struggles = 0;
       streak += 1;
-      if (streak >= up && level < maxLevel2) {
+      if (streak >= needed(level) && level < maxLevel2) {
         level += 1;
         streak = 0;
       }
@@ -60311,7 +60656,7 @@ function planRound(profile, skillId3, officialLevel, maxLevel2, roll, labels = {
     level: climbed,
     focus: [],
     reasonCode: "learner-explore",
-    reason: `Elle r\xE9ussit tout aujourd\u2019hui : la s\xE9ance monte au niveau ${climbed} (${CLIMB_AFTER} r\xE9ussites de suite sans aide = un niveau de plus; niveau officiel ${officialLevel}, confirm\xE9 un autre jour).`,
+    reason: `Elle r\xE9ussit tout aujourd\u2019hui : la s\xE9ance monte au niveau ${climbed} (plusieurs r\xE9ussites de suite sans aide, davantage quand il n\u2019y a que 2 ou 3 choix; niveau officiel ${officialLevel}, confirm\xE9 un autre jour).`,
     predicted: predict(m, climbed)
   } : { mode: "standard", level: officialLevel, focus: [], reasonCode: "learner-standard", reason: "", predicted: predict(m, officialLevel) };
   if (!m || m.n < 4) return standard;
@@ -60465,6 +60810,7 @@ function initialState(skillId3) {
     lastChangeReason: "Aucun historique."
   };
 }
+var guessExtra = (choices) => choices === void 0 || choices > 3 ? 0 : choices <= 2 ? 2 : 1;
 function applyEvidence(prev, ev, p = defaultParams, maxLevel2 = 3) {
   const s = { ...prev, recent: [...prev.recent], lastLevelChange: null };
   s.evidenceCount += 1;
@@ -60504,9 +60850,14 @@ function applyEvidence(prev, ev, p = defaultParams, maxLevel2 = 3) {
       }
       s.nextReviewAt = dayStart(ev.at, days);
       reasons.push(`R\xE9ussite autonome (+${round(gain * levelWeight)}); r\xE9vision dans ${days} jour(s).`);
-      const need = s.level === 1 ? p.advanceAfterIndependentStreak : p.advanceStreakAbove;
+      const need = (s.level === 1 ? p.advanceAfterIndependentStreak : p.advanceStreakAbove) + guessExtra(ev.choices);
       const pending = s.pendingAdvance;
-      if (pending && dayKey(ev.at) > dayKey(new Date(pending.since)) && ev.difficulty >= s.level) {
+      const confirmDay = dayKey(ev.at);
+      const confirmed = pending?.confirm?.day === confirmDay ? pending.confirm.n + 1 : 1;
+      if (pending && dayKey(ev.at) > dayKey(new Date(pending.since)) && ev.difficulty >= s.level && confirmed < 1 + guessExtra(ev.choices)) {
+        s.pendingAdvance = { ...pending, confirm: { day: confirmDay, n: confirmed } };
+        reasons.push(`R\xE9ussite ${confirmed} sur ${1 + guessExtra(ev.choices)} pour confirmer le niveau ${pending.level} (peu de choix : on v\xE9rifie que ce n\u2019est pas la chance).`);
+      } else if (pending && dayKey(ev.at) > dayKey(new Date(pending.since)) && ev.difficulty >= s.level) {
         const reached = Math.min(pending.level, Math.max(s.level + 1, ev.difficulty));
         s.level = reached;
         s.pendingAdvance = reached < pending.level ? { level: pending.level, since: pending.since, climb: null } : null;
@@ -60536,7 +60887,7 @@ function applyEvidence(prev, ev, p = defaultParams, maxLevel2 = 3) {
       }
     } else {
       s.independentStreak = 0;
-      if (s.pendingAdvance?.climb) s.pendingAdvance = { ...s.pendingAdvance, climb: null };
+      if (s.pendingAdvance?.climb || s.pendingAdvance?.confirm) s.pendingAdvance = { ...s.pendingAdvance, climb: null, confirm: null };
       s.nextReviewAt = dayStart(ev.at, 1);
       reasons.push(`R\xE9ussite avec aide (${ev.help === "hint" ? "indice" : "adulte"}) \u2014 poids moindre, pas de mont\xE9e de niveau.`);
     }
@@ -61033,9 +61384,8 @@ var toEvent = (r) => {
     tags: ex ? tagsOf(ex) : [],
     outcome: r.result !== "correct" ? "wrong" : r.help === "none" ? "first" : "retry",
     day: localDay(String(r.created_at)),
-    // picture choice by ear (English): a lucky tap counts as weaker evidence (guessing floor)
-    ...ex?.game?.game === "listen-pick" ? { guess: 1 / ex.game.options.length } : {},
-    ...ex?.game?.game === "commands" && ex.game.steps === 1 ? { guess: 1 / ex.game.items.length } : {}
+    // a choice among a few pictures or answers: a lucky tap counts as weaker evidence (guessing floor), in every game
+    ...ex && roundChoices(ex.game) < 99 ? { guess: 1 / roundChoices(ex.game) } : {}
   };
 };
 var LEARN_SQL = `SELECT t.rowid AS rowid, t.skill_id, t.difficulty, t.result, t.help, t.created_at, a.snapshot_json
@@ -61101,7 +61451,12 @@ function todayLevel(c, skillId3) {
   const before = rows.length ? json(String(rows[0]?.mastery_before_json), current) : current;
   const start = Math.max(before.level, before.pendingAdvance?.level ?? 0);
   const answers = rows.map((r) => ({ difficulty: Number(r.difficulty), correct: r.result === "correct", help: String(r.help) }));
-  return sessionLevel(answers, start, current.level, skillMax(skillId3)).level;
+  return sessionLevel(answers, start, current.level, skillMax(skillId3), climbRule(gameForSkill(skillId3), skillId3)).level;
+}
+function climbRule(gameId2, skillId3) {
+  if (!gameId2) return void 0;
+  const skill2 = skillId3 ?? getGame(gameId2).skills[0];
+  return (level) => climbAfter(choicesFor(gameId2, skill2, level));
 }
 function gamePractice(c, gameId2, maximum, skillId3, preschool = false) {
   const rows = all(c, `SELECT difficulty, result, help FROM attempts
@@ -61113,8 +61468,9 @@ function gamePractice(c, gameId2, maximum, skillId3, preschool = false) {
     help: row.help
   }));
   const start = gameId2 && isPlayGame(gameId2) ? playStartLevel(schoolScope(c).grade) : 1;
-  const practice = sessionLevel(answers, start, 1, maximum, void 0, preschool ? 2 : 1);
-  const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, void 0, preschool ? 2 : 1).level;
+  const up = climbRule(gameId2 ?? (skillId3 ? gameForSkill(skillId3) : null), skillId3);
+  const practice = sessionLevel(answers, start, 1, maximum, up, preschool ? 2 : 1);
+  const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, up, preschool ? 2 : 1).level;
   const lastMiss = answers.findLastIndex((answer) => !answer.correct || answer.help !== "none");
   return { level: practice.level, previous, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
 }
@@ -62178,9 +62534,10 @@ function answerGameRound(c, id, body) {
       }
     };
   }
-  const help = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false ? "none" : "hint";
+  const raceSlip = alphabetRaceGrade ? alphabetRaceGrade.mistakes > (ex.difficulty <= 2 ? 0 : 1) : false;
+  const help = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false && !raceSlip ? "none" : "hint";
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
-  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty, at: c.now() }, engineParams(c), evidenceLimit(c, before, ex));
+  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty, at: c.now(), choices: roundChoices(ex.game) }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c);
   const attemptId = randomUUID();
   const reviewId = randomUUID();

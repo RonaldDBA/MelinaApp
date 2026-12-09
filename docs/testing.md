@@ -1,5 +1,33 @@
 # Tests run
 
+## Against guessing; older games checked again; 3D Lila; English stages (08/12/2026)
+
+**Tested (seen):**
+- `tsc` clean; vitest **556/556** (31 files, 3 full runs).
+- `learner.test.ts`: a simulated child tapping at random for 30 rounds touches level 2 for a moment 37 % of the time with 2
+  pictures (91 % with the old 3-in-a-row) and 21 % with 3 pictures (55 % before); fewer than 2 % ever reach level 3.
+  With a run that depends on the level, it climbs after 5 (2 pictures) then 4 (3 pictures).
+- `engine.test.ts`: with 2 choices the official level needs 5 first-try successes, then 3 in a row on another day (a retry
+  restarts the count); with 4 choices still 3, then 1.
+- `alphabet-race`: a wrong lane at level 1 finishes the race but counts as «hint» (server test); levels 1–2 start on
+  different letters (curriculum test). `memory`: budget «pairs − 1», and 5 first-try boards to climb from 2 pairs.
+- `games2.test.ts`: every *Histoire mystère* question has 3 own wrong answers and the round uses only those; frog jump
+  level 2 never crosses a ten; apple crates level 1 has 5+ different rounds; word fishing level 4 in 2e année has more
+  than 5 words; the English workshops' level 1 and level 4 share no round.
+- `server.test.ts`: the per-game ladder tests now follow the choice-aware runs (16 had assumed 3 in a row).
+- Browser (built app, headless, muted): `run_e2e.py` **180/180** (new: the English pictures wait while the app's sound is
+  off), `family.py` (the little ones' promotions now come after 5 / 4 rounds, sometimes mid-session), `reasoning_games.py`
+  (the 3D Lila is the guide; screenshot checked), `redesign.py`, `skill_report.py`, `garden_pairs.py`,
+  `alphabet_race.py`, `layout_check.py` 19690/19690.
+- Fixed on the way: an import cycle (hiddenwords → tags → school-plurals → schoolwords → hiddenwords) that broke
+  `skill-report.test.ts` once `skill-report.ts` imported `games.ts`; `letters()` now lives in `letters.ts`.
+
+**Seen once, not reproduced:** «the model learns from the rounds…» failed in one full run, then passed 12 times alone and
+in 2 more full runs (it draws rounds at random).
+
+**Not tested:** `smoke_copy.py` (needs a copy of the family database; not made); the new rules with Melina and Ethan;
+real tablets; English speech (speech is off in tests).
+
 ## Reasoning, coding and motor games; first games audit; 3e and 4e année (08/12/2026)
 
 **Tested (seen):**

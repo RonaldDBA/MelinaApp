@@ -531,6 +531,7 @@
   width: 200px;
   height: 200px;
   flex: none;
+  object-fit: contain; /* the 3D Lila is taller than wide */
   filter: drop-shadow(0 10px 8px rgba(20, 60, 20, 0.35));
   animation: bob 3s ease-in-out infinite;
 }

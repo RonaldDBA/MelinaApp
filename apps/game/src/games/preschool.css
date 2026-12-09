@@ -50,7 +50,7 @@
 .little-status-bar p { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; }
 .little-status-bar span:first-child { font-weight: 700; }
 .little-sound {
-  min-height: 44px;
+  min-height: 64px;
   margin-inline-start: auto;
   padding-inline: 12px;
   border: 1px solid #aec4ae;

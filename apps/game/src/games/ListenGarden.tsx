@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { ListenPickSpec, Rect } from '@melina/shared';
 import scene from '../../../../content/scenes/listen-garden.json';
 import words from '../../../../content/english/words.json';
-import { englishVoiceInfo, isMuted, speakEnglish, waitForEnglishVoice } from '../audio';
+import { englishVoiceInfo, isMuted, subscribeMuted, speakEnglish, waitForEnglishVoice } from '../audio';
 import { art, icon, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, ResultPanel, useChoices, useRounds } from './shell';
@@ -55,6 +55,7 @@ export function EnglishVoiceGate({ children, onExit }: { children: ReactNode; on
 function ListenRounds({ onExit }: { onExit: () => void }) {
   useArtCatalog();
   const rounds = useRounds('game.listen-garden', 5, (r) => r.exercise.instruction);
+  const muted = useSyncExternalStore(subscribeMuted, isMuted); // no sound = she cannot hear the word: the pictures wait
   const { round, status } = rounds;
   const spec = round?.exercise.game as ListenPickSpec | undefined;
   const outcome = round?.outcome ?? null;
@@ -97,7 +98,7 @@ function ListenRounds({ onExit }: { onExit: () => void }) {
         <>
           <button type="button" className={`listen-speaker ${rounds.shake ? 'shake' : ''}`} style={at(zones.speaker)} onClick={replay} data-testid="listen-again" aria-label="Écouter encore">
             <img src={icon('speaker_high_volume')} alt="" draggable={false} />
-            <span>{isMuted() ? 'Allume le son en haut à droite' : plays.current.n >= 1 ? 'Encore, plus lentement' : 'Écoute encore'}</span>
+            <span>{muted ? 'Allume le son en haut à droite' : plays.current.n >= 1 ? 'Encore, plus lentement' : 'Écoute encore'}</span>
           </button>
           {spec.options.map((o, i) => (
             <button
@@ -107,7 +108,7 @@ function ListenRounds({ onExit }: { onExit: () => void }) {
               data-option={o}
               aria-label={`Image ${i + 1}`}
               style={{ ...at(layout[i] as Rect), animationDelay: `${i * 0.08}s` }}
-              disabled={wrong.includes(o) || rounds.busy}
+              disabled={wrong.includes(o) || rounds.busy || muted}
               onClick={() => void choose(o)}
             >
               <span className={/^\d+$/.test(spec.pics[o] ?? '') ? 'listen-pic numeral' : 'listen-pic'}>{spec.pics[o]}</span>

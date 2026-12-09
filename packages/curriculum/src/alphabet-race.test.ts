@@ -3,6 +3,13 @@ import type { Difficulty } from '@melina/shared';
 import { evaluate, generateGameRound, toPublic } from './index';
 
 describe('La course des lettres', () => {
+  it('starts levels 1 and 2 on different letters, not always after A (no identical rounds in a session)', () => {
+    for (const difficulty of [1, 2] as Difficulty[]) {
+      const starts = new Set(Array.from({ length: 30 }, (_, seed) => (generateGameRound('game.alphabet-race', 'fr.alphabet-order', difficulty, seed).game as { previousLetter: string }).previousLetter));
+      expect(starts.size).toBeGreaterThan(2);
+    }
+  });
+
   it('builds answerable routes at all six levels without exposing the grading key', () => {
     for (const difficulty of [1, 2, 3, 4, 5, 6] as Difficulty[]) {
       for (let seed = 1; seed <= 60; seed++) {

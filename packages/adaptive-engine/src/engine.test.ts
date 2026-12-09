@@ -33,6 +33,30 @@ describe('applyEvidence', () => {
     expect(b.independentStreak).toBe(0);
   });
 
+  it('with 2 choices, a lucky run is not enough: 5 to get ready, 3 in a row the other day to confirm', () => {
+    const two = (correct: boolean, when = at, help: Evidence['help'] = 'none'): Evidence => ({ correct, help, difficulty: 1, at: when, choices: 2 });
+    let s = initialState('x');
+    for (let i = 0; i < 4; i++) s = applyEvidence(s, two(true));
+    expect(s.pendingAdvance ?? null).toBeNull(); // 3 used to be enough
+    s = applyEvidence(s, two(true));
+    expect(s.pendingAdvance?.level).toBe(2);
+    s = applyEvidence(s, two(true, tomorrow));
+    s = applyEvidence(s, two(true, tomorrow));
+    expect(s.level).toBe(1); // 2 of 3
+    s = applyEvidence(s, two(true, tomorrow, 'hint'));
+    s = applyEvidence(s, two(true, tomorrow));
+    s = applyEvidence(s, two(true, tomorrow));
+    expect(s.level).toBe(1); // a retry restarts the count
+    s = applyEvidence(s, two(true, tomorrow));
+    expect(s.level).toBe(2);
+    // 4 or more choices (or a typed answer): the usual 3, then 1 the other day
+    let f = initialState('y');
+    for (let i = 0; i < 3; i++) f = applyEvidence(f, { ...ev(true), choices: 4 });
+    expect(f.pendingAdvance?.level).toBe(2);
+    f = applyEvidence(f, { ...ev(true), at: tomorrow, choices: 4 });
+    expect(f.level).toBe(2);
+  });
+
   it('advancing requires enough independent evidence, confirmed on another day', () => {
     let s = initialState('x');
     s = applyEvidence(s, ev(true));

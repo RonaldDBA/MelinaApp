@@ -11,7 +11,7 @@ import { logicGameDefinitions, playGameDefinitions } from './reasoning-games';
 import { buildAlphabetRaceRound } from './alphabet-race';
 import { blanksFor, buildGrid, letterBank, letters, LEVELS, pickWords, soundHint } from './hiddenwords';
 import { schoolPool } from './schoolwords';
-import { schoolPluralFor } from './school-plurals';
+import { schoolPluralFor, schoolPluralPoolSize } from './school-plurals';
 import { pickPreferred } from './pick';
 import { pluralDistractors, pluralRule, splitArticle } from './plural';
 import { workshopGames, workshopRound } from './math-workshop';
@@ -137,7 +137,7 @@ export const appleCrates: GameDefinition = {
         packed = rng.int(difficulty === 4 ? 4 : 5, 7);
         loose = nonMultiple(rng, difficulty === 4 ? 18 : 21, (10 - packed) * 10 - 1);
       }
-    } else if (difficulty === 1) loose = rng.pick([20, 30]);
+    } else if (difficulty === 1) loose = rng.int(1, 5) * 10; // 10 to 50 (was only 20 or 30: the same 2 rounds again and again)
     else if (difficulty === 2) loose = nonMultiple(rng, 12, 29);
     else if (difficulty === 3) {
       packed = rng.int(2, 6);
@@ -253,7 +253,8 @@ export const numberTrain: GameDefinition = {
       start = step < 0 ? rng.int(55, 95) : rng.int(1, 30);
       if (step === -5) start = rng.int(11, 19) * 5;
     } else if (opts.schoolGrade === 2 && difficulty <= 5) {
-      step = rng.pick(difficulty === 4 ? [2, 5, 10, -2, -5, -10] : [2, 5, 10, -2, -5, -10, 100, -100]);
+      // the level text's steps (3, 4, 25 / 20, 50, 100) plus the school's 2, 5 and 10
+      step = rng.pick(difficulty === 4 ? [3, -3, 4, -4, 25, -25, 5, -5, 10, -10] : [20, -20, 50, -50, 100, -100, 2, -2, 5, -5]);
       const maximum = difficulty === 4 ? 500 : 1000;
       const limit = step * 5;
       start = rng.int(Math.max(0, -limit), Math.min(maximum, maximum - limit));
@@ -313,6 +314,11 @@ export const frogJump: GameDefinition = {
     } else if (difficulty === 2) {
       jump = rng.pick([10, 10, 20, rng.int(6, 9)]);
       start = op === '+' ? rng.int(12, 60) : rng.int(jump + 6, 79);
+      // level 2 is «sans regroupement»: a jump of 6 to 9 stays inside the ten (52 + 7, 68 − 6), never 57 + 8
+      if (jump < 10) {
+        const tens = Math.floor(start / 10) * 10;
+        start = op === '+' ? tens + rng.int(0, 9 - jump) : tens + rng.int(jump, 9);
+      }
     } else if (difficulty === 3) {
       jump = rng.int(11, 28);
       start = op === '+' ? rng.int(18, 70) : rng.int(jump + 9, 98);
@@ -378,9 +384,15 @@ export const wordFishing: GameDefinition = {
   responseType: 'word',
   roundsPerSession: 3,
   generate(skillId, difficulty, rng, seed, opts) {
-    const pool = words.plural.filter((w) => w.level === difficulty);
-    const school = opts.schoolGrade === 2 || (opts.schoolGrade == null && opts.schoolWeek)
-      ? schoolPluralFor(rng, difficulty, opts.schoolWeek, opts.recentKeys ?? [])
+    const recent = opts.recentKeys ?? [];
+    const level = words.plural.filter((w) => w.level === difficulty);
+    const fresh = level.filter((w) => !recent.includes(`wf-${splitArticle(w.singular)[1].replace(/ /g, '_')}`));
+    const pool = fresh.length ? fresh : level;
+    // the school week's words first; when the school list has a single word for this level (level 4: only «un bisou»
+    // all year), the general list fills in 3 rounds in 4, so a session is not the same word again and again
+    const schoolSize = opts.schoolGrade === 2 || (opts.schoolGrade == null && opts.schoolWeek) ? schoolPluralPoolSize(difficulty, opts.schoolWeek) : 0;
+    const school = schoolSize >= 2 || (schoolSize === 1 && rng.int(0, 3) === 0)
+      ? schoolPluralFor(rng, difficulty, opts.schoolWeek, recent)
       : undefined;
     const w = school ?? rng.pick(pool.length ? pool : words.plural);
     const [, sing] = splitArticle(w.singular);
@@ -447,9 +459,9 @@ export const mysteryStory: GameDefinition = {
       origin: 'Texte original écrit pour l’application.',
       retryMessage: 'Pas tout à fait. Relis l’histoire.',
     };
-    // Distractors: answers to other questions (from the same text first), never one that is also correct.
-    const others = [...rng.shuffle(text.questions.filter((x) => x.id !== q.id)), ...rng.shuffle(texts.texts.filter((t) => t.id !== text.id).flatMap((t) => t.questions))]
-      .map((x) => x.display)
+    // Distractors of the SAME kind as the answer (a day for «Quel jour», a person for «Qui»…), written for each question:
+    // answers to other questions gave the answer away by their type alone. Never one that is also correct.
+    const others = rng.shuffle([...q.distractors])
       .filter((d, i, arr) => d !== q.display && arr.indexOf(d) === i && evaluate(partial, d).result !== 'correct');
     const options = rng.shuffle([q.display, ...others.slice(0, 2)]);
     return { ...partial, game: { game: 'mystery-story', prompt: q.q, options } };
@@ -726,6 +738,38 @@ export function getGame(id: string): GameDefinition {
   if (!g) throw new Error(`Unknown game: ${id}`);
   return g;
 }
+
+const choiceCache = new Map<string, number>();
+/**
+ * How many pictures or answers a round of this game shows at this level (the fewest over a few rounds: a level
+ * that mixes 2-choice and 4-choice questions counts as 2); 99 when the
+ * answer is typed, traced or played (no guessing among a few choices). Used to ask for longer runs against guessing.
+ */
+export function roundChoices(game: ExerciseInstance['game']): number {
+  if (!game) return 99;
+  if ('options' in game && Array.isArray(game.options) && game.options.length) return game.options.length;
+  if (game.game === 'commands' && game.steps === 1) return game.items.length;
+  if (game.game === 'memory' && game.pairCount <= 2) return 2; // 2 pairs: random flips often finish within budget
+  return 99;
+}
+
+export function choicesFor(gameId: string, skillId: string, level: number): number {
+  const key = `${gameId}|${skillId}|${level}`;
+  const known = choiceCache.get(key);
+  if (known !== undefined) return known;
+  const counts: number[] = [];
+  try {
+    for (let seed = 11; seed < 19; seed++) {
+      counts.push(roundChoices(generateGameRound(gameId, skillId, level as Difficulty, seed).game));
+    }
+  } catch { /* unknown game or level: no rule */ }
+  const result = counts.length ? Math.min(...counts) : 99; // the easiest-to-guess rounds decide
+  choiceCache.set(key, result);
+  return result;
+}
+
+/** The game that trains a skill (the first one listed), for rules that only know the skill. */
+export const gameForSkill = (skillId: string) => games.find(g => g.skills.includes(skillId))?.id ?? null;
 
 export function generateGameRound(gameId: string, skillId: string, difficulty: Difficulty, seed: number, avoidKeys: string[] = [], opts: GameOptions = {}): ExerciseInstance {
   const g = getGame(gameId);

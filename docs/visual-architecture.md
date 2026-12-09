@@ -144,6 +144,10 @@ To just try out the screen, at no cost: `IMAGE_PROVIDER=mock` generates test sha
 - The style guide (`content/art/specs.json`, «Verger de Lila — photographie») asks for **realistic photography**: natural morning light, real textures, no drawing, stylized 3D or toy-like look, and animals without clothes or human postures.
 - All cards were rewritten as photos of real things (McIntosh apple, harvest crate, cotton gingham tablecloth…).
 - **Lila** is a real European hedgehog, always on all fours. The poses became **standing** (curious, snout raised), **happy** (quick little step, sniffing the air) and **attentive** (head tilted, sniffing the ground). The old «arms raised» and «paw on chin» were removed because they are human postures.
+- **Built-in Lila (08/12/2026):** while no photo is approved in the studio, `lila.idle`, `lila.happy` and
+  `lila.thinking` fall back to the original 3D Lila of the first games (`lila-guide-happy.webp`,
+  `lila-guide-attentive.webp`, cut from `lila-hide-scenes.webp`) instead of the emoji hedgehog. The guide of every
+  game, the little ones' cheering and end screens, the login and the «Qui joue aujourd'hui ?» heading now show her.
 - The default request (`packages/art/src/prompt.ts`) starts with «Photographie de…» (or «Clip vidéo…») depending on the card type; since the translation, the default request is in French.
 
 ### 10.2 New pieces in the catalogue (2b)

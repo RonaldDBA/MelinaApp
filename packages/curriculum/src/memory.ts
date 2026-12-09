@@ -30,7 +30,10 @@ export function buildMemoryRound(difficulty: Difficulty, rng: Rng): { spec: Memo
   const pairs = selected.map((_, pair) => shuffled.flatMap((card, i) => (card.pair === pair ? [cards[i]!.id] : [])) as [string, string]);
   return {
     spec: { game: 'memory', cards, pairCount },
-    expected: { type: 'memory', pairs, maxMistakes: Math.max(1, Math.floor(pairCount / 2)) },
+    // budget = pairs − 1: a child who remembers what she saw always stays within it (simulated), random tapping
+    // almost never does from 4 pairs (12 % at 4, 4 % at 5, under 1 % at 6 and 8). The old pairs / 2 let a perfect
+    // memory fail 4 times in 10 at 5 pairs.
+    expected: { type: 'memory', pairs, maxMistakes: Math.max(1, pairCount - 1) },
   };
 }
 

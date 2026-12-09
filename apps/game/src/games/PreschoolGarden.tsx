@@ -63,7 +63,7 @@ function PaintGarden({ spec, wrong, busy, choose, reveal }: Props) {
         setSelected('');
         setPaint('');
         setFree(!free);
-      }}>{free ? 'Reprendre le défi' : 'Peinture libre'}</button>
+      }}><span className="btn-glyph" aria-hidden="true">{free ? '🎯' : '🎨'}</span> {free ? 'Reprendre le défi' : 'Peinture libre'}</button>
     </>}
   </div>;
 }

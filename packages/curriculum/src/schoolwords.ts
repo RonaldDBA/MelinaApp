@@ -1,6 +1,7 @@
 import data from '../../../content/french/school-words.json';
 import type { Difficulty } from '@melina/shared';
-import { letters, type WordEntry } from './hiddenwords';
+import type { WordEntry } from './hiddenwords';
+import { letters } from './letters';
 
 /**
  * The « Les mots à savoir écrire » list from Melina's school (content/french/school-words.json), by theme and week.

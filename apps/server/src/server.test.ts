@@ -6,8 +6,8 @@ import { buildApp } from './app';
 import { loadConfig } from './config';
 import { openDatabase } from './db';
 import { bootstrap, listGames, learnerProfile, recoverFiles, type Ctx } from './service';
-import { almostTags, conqueredTags, initialState as initialStateFor } from '@melina/adaptive-engine';
-import { evaluate, firstGamesPlay, games, isPlayGame, solvePlay, soundAlikes } from '@melina/curriculum';
+import { almostTags, climbAfter, conqueredTags, initialState as initialStateFor } from '@melina/adaptive-engine';
+import { choicesFor, evaluate, firstGamesPlay, games, isPlayGame, solvePlay, soundAlikes } from '@melina/curriculum';
 import type { ExerciseInstance, PlaySpec } from '@melina/shared';
 
 process.env.MELINA_SKIP_ENV_FILE = '1';
@@ -1344,19 +1344,31 @@ it.each(games.filter(game => game.id !== 'game.apple-crates'))(
       const r = await app.inject({ method: 'POST', url: `/api/game-rounds/${id}/answer`, headers: H, payload: { answer: expectedOf(id) } });
       expect(r.json().round.outcome).toMatchObject({ result: 'correct', help: 'none' });
     };
-    for (let i = 0; i < 3; i++) {
-      const round = await start();
-      expect(round.exercise.difficulty).toBe(1);
-      await solve(round.id);
+    // a longer run where level 1 shows only 2 or 3 choices (against guessing); the engine may explore one level up
+    // after 4 first-try answers, never before 3
+    const climb = climbAfter(choicesFor(game.id, game.skills[0]!, 1));
+    let solved = 0;
+    let harder = await start();
+    while (harder.exercise.difficulty === 1) {
+      expect(solved).toBeLessThan(climb);
+      await solve(harder.id);
+      solved += 1;
+      harder = await start();
     }
+    expect(solved).toBeGreaterThanOrEqual(3);
     const status = () => listGames(ctx).find(g => g.id === game.id)!;
-    expect(status()).toMatchObject({ level: 2, officialLevel: 1 });
-    const harder = await start();
+    expect(status().officialLevel).toBe(1);
     expect(harder.exercise.difficulty).toBeGreaterThanOrEqual(2);
     await solve(harder.id);
     clock = new Date(clock.getTime() + 86400000);
-    const review = await start();
-    await solve(review.id);
+    // another day: 1 first-try success confirms, 2 or 3 in a row when the rounds show only 3 or 2 choices
+    let confirmations = 0;
+    while (status().officialLevel < 2) {
+      expect(confirmations).toBeLessThan(3);
+      const review = await start();
+      await solve(review.id);
+      confirmations += 1;
+    }
     expect(status().officialLevel).toBeGreaterThanOrEqual(2);
     await app.close();
   },
@@ -1376,11 +1388,12 @@ it.each(games)('$id resumes after a restart, preserves a retry, and lowers pract
     expect(res.statusCode).toBe(200);
     return res.json();
   };
-  for (let i = 0; i < 3; i++) {
+  const climb = climbAfter(choicesFor(game.id, game.skills[0]!, 1));
+  for (let i = 0; i < climb; i++) {
     const round = await start();
     const result = (await answer(round.id, expectedOf(round.id))).round;
     expect(result.outcome).toMatchObject({ result: 'correct', help: 'none' });
-    if (preschool) expect(result.practiceLevel).toBe(i === 2 ? 2 : 1);
+    if (preschool) expect(result.practiceLevel).toBe(i === climb - 1 ? 2 : 1);
   }
   const harder = await start();
   expect(harder.exercise.difficulty).toBeGreaterThan(1);
@@ -1459,9 +1472,10 @@ it.each(games.filter(game => game.id.startsWith('game.preschool-')))(
         practiceLevel: next, outcome: { help: 'hint', result: 'correct' },
       });
     };
+    // the run that climbs depends on the number of pictures (5 with 2, 4 with 3, 3 from 4): against guessing
     for (const difficulty of [1, 2, 3]) {
-      await independent(difficulty, difficulty);
-      await independent(difficulty, difficulty);
+      const run = climbAfter(choicesFor(game.id, game.skills[0]!, difficulty));
+      for (let i = 1; i < run; i++) await independent(difficulty, difficulty);
       await independent(difficulty, Math.min(3, difficulty + 1));
     }
     await assisted(3, 3);
