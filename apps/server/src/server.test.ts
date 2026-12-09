@@ -7,8 +7,8 @@ import { loadConfig } from './config';
 import { openDatabase } from './db';
 import { bootstrap, listGames, learnerProfile, recoverFiles, type Ctx } from './service';
 import { almostTags, climbAfter, conqueredTags, initialState as initialStateFor } from '@melina/adaptive-engine';
-import { choicesFor, evaluate, firstGamesPlay, games, isPlayGame, solvePlay, soundAlikes } from '@melina/curriculum';
-import type { ExerciseInstance, PlaySpec } from '@melina/shared';
+import { choicesFor, evaluate, firstGamesPlay, games, isPlayGame, skills, solvePlay, soundAlikes } from '@melina/curriculum';
+import { maxLevel, type ExerciseInstance, type PlaySpec } from '@melina/shared';
 
 process.env.MELINA_SKIP_ENV_FILE = '1';
 const fixtures = join(__dirname, '../../../tests/fixtures');
@@ -1440,7 +1440,7 @@ it.each(games)('$id resumes after a restart, preserves a retry, and lowers pract
 });
 
 it.each(games.filter(game => game.id.startsWith('game.preschool-')))(
-  '$id reaches level three, stays capped and recovers one step at a time',
+  '$id reaches its top level, stays capped and recovers one step at a time',
   async game => {
     const app = await makeApp();
     const profile = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H,
@@ -1473,20 +1473,22 @@ it.each(games.filter(game => game.id.startsWith('game.preschool-')))(
       });
     };
     // the run that climbs depends on the number of pictures (5 with 2, 4 with 3, 3 from 4): against guessing
-    for (const difficulty of [1, 2, 3]) {
+    // 3 levels for most first games; the animals have a 4th (40 animals, 09/12/2026)
+    const top = maxLevel(skills.find(skill => skill.id === game.skills[0])!);
+    for (let difficulty = 1; difficulty <= top; difficulty++) {
       const run = climbAfter(choicesFor(game.id, game.skills[0]!, difficulty));
       for (let i = 1; i < run; i++) await independent(difficulty, difficulty);
-      await independent(difficulty, Math.min(3, difficulty + 1));
+      await independent(difficulty, Math.min(top, difficulty + 1));
     }
-    await assisted(3, 3);
-    await independent(3, 3);
-    await assisted(3, 3);
-    await assisted(3, 2);
-    await assisted(2, 2);
-    await assisted(2, 1);
+    await assisted(top, top);
+    await independent(top, top);
+    await assisted(top, top);
+    await assisted(top, top - 1);
+    await assisted(top - 1, top - 1);
+    await assisted(top - 1, top - 2);
     const catalog = (await app.inject({ method: 'GET', url: '/api/games', headers })).json();
-    expect(catalog.find((entry: { id: string }) => entry.id === game.id)).toMatchObject({ level: 1 });
-    await start(1);
+    expect(catalog.find((entry: { id: string }) => entry.id === game.id)).toMatchObject({ level: top - 2 });
+    await start(top - 2);
     await app.close();
   },
 );

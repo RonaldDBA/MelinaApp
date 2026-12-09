@@ -7,7 +7,7 @@ type Activity = PreschoolSpec['activity'];
 const activities = {
   shapes: { title: 'Les formes du jardin', description: 'Retrouve la même forme', items: preschoolShapeLevels[2], prompt: 'Touche la même forme.' },
   baskets: { title: 'Les petits paniers', description: 'Écoute et trouve le bon panier', items: ['1', '2', '3', '4'], prompt: 'Écoute et touche un panier.' },
-  animals: { title: 'Les amis du jardin', description: 'Écoute et retrouve un animal', items: preschoolAnimalLevels[2].map(([name]) => name), prompt: 'Retrouve cet animal.' },
+  animals: { title: 'Les amis du jardin', description: 'Écoute et retrouve un animal', items: preschoolAnimalLevels[3].map(([name]) => name), prompt: 'Retrouve cet animal.' },
   'count-flowers': { ...preschoolNumberCards['count-flowers'], items: ['1', '2', '3', '4'], prompt: 'Compte les fleurs. Touche le bon nombre.' },
   'match-butterflies': { ...preschoolNumberCards['match-butterflies'], items: ['1', '2', '3', '4'], prompt: 'Regarde les papillons en haut. Touche le groupe qui en a autant.' },
 };
@@ -22,7 +22,7 @@ const newNames = Object.keys(additionalCards) as AdditionalActivity[];
 const skill = (name: Activity) => `cognitive.preschool-${name}`;
 const quantities = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes', 'quatre pommes'];
 export const preschoolAnimalHint = 'Écoute le nom de l’animal, puis regarde les images.';
-const animalArticles = new Map<string, string>(preschoolAnimalLevels[2]);
+const animalArticles = new Map<string, string>(preschoolAnimalLevels[3]);
 
 function rotatingVisualChoices(activity: 'animals' | 'shapes', rng: Rng, available: readonly string[], count: number, recentKeys: readonly string[]) {
   const recent = recentKeys.filter(key => key.startsWith(`preschool:${activity}:`)).map(key => key.split(':'));
@@ -74,7 +74,7 @@ export const preschoolSkills: SkillDefinition[] = names.map(name => ({
   prerequisites: [], exerciseTypes: [],
   levels: name === 'baskets'
     ? { 1: 'Une ou deux pommes', 2: 'De une à trois pommes', 3: 'Jusqu’à quatre pommes, disposées autrement' }
-    : name === 'animals' ? { 1: '12 animaux familiers', 2: '20 animaux de la ferme et du jardin', 3: '28 animaux, dont ceux des bois du Québec' }
+    : name === 'animals' ? { 1: '12 animaux familiers', 2: '20 animaux de la ferme et du jardin', 3: '28 animaux, dont ceux des bois du Québec', 4: '40 animaux : la faune du Québec, l’éléphant, la girafe et le lion' }
       : isPreschoolNumberActivity(name) ? { 1: 'Quantités de un à deux', 2: 'Quantités de un à trois', 3: 'Quantités de un à quatre, disposées autrement' }
         : { 1: 'Rond, carré et triangle', 2: 'Ajouter le rectangle et l’ovale', 3: 'Ajouter le losange et l’étoile, varier la taille et l’orientation' },
   curriculumRef: 'Repères du développement à 3 ans · CDC et Head Start (36 à 48 mois)', reviewStatus: 'to-validate',
@@ -87,7 +87,7 @@ const existingGames: GameDefinition[] = names.map(activity => {
     skills: [skill(activity)], subject: 'cognitive', responseType: 'word', roundsPerSession: 3,
     generate(skillId, difficulty, rng, seed, opts) {
       const levelIndex = difficulty === 1 ? 0 : difficulty === 2 ? 1 : 2;
-      const available = activity === 'animals' ? preschoolAnimalLevels[levelIndex].map(([name]) => name)
+      const available = activity === 'animals' ? preschoolAnimalLevels[Math.min(difficulty, 4) - 1]!.map(([name]) => name)
         : activity === 'shapes' ? preschoolShapeLevels[levelIndex]
           : isPreschoolNumberActivity(activity) || activity === 'baskets' ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
       const count = difficulty === 1 ? 2 : 3;

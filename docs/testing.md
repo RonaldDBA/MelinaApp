@@ -1,5 +1,15 @@
 # Tests run
 
+## Level 4 of «Les amis du jardin» (09/12/2026)
+
+**Tested (seen):** vitest **561/561**. `games2.test.ts` now rotates the 40 animals of level 4 and checks each spoken
+article; the server test «reaches its top level, stays capped and recovers» uses each first game's own top level (4 for
+the animals). Scratch browser probe (temporary database, headless, sound off): a 3-year-old answered 20 rounds through
+the API and climbed 1 → 2 → 3 → 4; the game screen then showed «Touche le béluga.», «Touche l’éléphant.» with the new
+pictures (6 of 12 rounds had a level-4 animal). `family.py` and `redesign.py` PASS.
+
+**Not tested:** `run_e2e.py` and `layout_check.py`.
+
 ## Clay pictures on the game cards (09/12/2026)
 
 **Tested (seen):** a scratch probe (temporary database, headless) opened the homes of a 3-, 5- and 9-year-old and listed

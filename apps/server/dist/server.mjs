@@ -49414,10 +49414,25 @@ var preschoolExtraAnimals = [
   ["orignal", "l\u2019"],
   ["mouffette", "la "]
 ];
+var preschoolWorldAnimals = [
+  ["ours", "l\u2019"],
+  ["loup", "le "],
+  ["chevreuil", "le "],
+  ["suisse", "le "],
+  ["huard", "le "],
+  ["bernache", "la "],
+  ["harfang", "le "],
+  ["b\xE9luga", "le "],
+  ["phoque", "le "],
+  ["\xE9l\xE9phant", "l\u2019"],
+  ["girafe", "la "],
+  ["lion", "le "]
+];
 var preschoolAnimalLevels = [
   [...preschoolAnimals.slice(0, 8), ...preschoolExtraAnimals.slice(0, 4)],
   [...preschoolAnimals.slice(0, 12), ...preschoolExtraAnimals.slice(0, 8)],
-  [...preschoolAnimals, ...preschoolExtraAnimals]
+  [...preschoolAnimals, ...preschoolExtraAnimals],
+  [...preschoolAnimals, ...preschoolExtraAnimals, ...preschoolWorldAnimals]
 ];
 
 // packages/shared/src/preschool-shapes.ts
@@ -51730,7 +51745,7 @@ function playRound(activity, difficulty, rng, recent) {
 var activities = {
   shapes: { title: "Les formes du jardin", description: "Retrouve la m\xEAme forme", items: preschoolShapeLevels[2], prompt: "Touche la m\xEAme forme." },
   baskets: { title: "Les petits paniers", description: "\xC9coute et trouve le bon panier", items: ["1", "2", "3", "4"], prompt: "\xC9coute et touche un panier." },
-  animals: { title: "Les amis du jardin", description: "\xC9coute et retrouve un animal", items: preschoolAnimalLevels[2].map(([name]) => name), prompt: "Retrouve cet animal." },
+  animals: { title: "Les amis du jardin", description: "\xC9coute et retrouve un animal", items: preschoolAnimalLevels[3].map(([name]) => name), prompt: "Retrouve cet animal." },
   "count-flowers": { ...preschoolNumberCards["count-flowers"], items: ["1", "2", "3", "4"], prompt: "Compte les fleurs. Touche le bon nombre." },
   "match-butterflies": { ...preschoolNumberCards["match-butterflies"], items: ["1", "2", "3", "4"], prompt: "Regarde les papillons en haut. Touche le groupe qui en a autant." }
 };
@@ -51742,7 +51757,7 @@ var newNames = Object.keys(additionalCards);
 var skill = (name) => `cognitive.preschool-${name}`;
 var quantities = ["aucune pomme", "une pomme", "deux pommes", "trois pommes", "quatre pommes"];
 var preschoolAnimalHint = "\xC9coute le nom de l\u2019animal, puis regarde les images.";
-var animalArticles = new Map(preschoolAnimalLevels[2]);
+var animalArticles = new Map(preschoolAnimalLevels[3]);
 function rotatingVisualChoices(activity, rng, available, count, recentKeys) {
   const recent = recentKeys.filter((key) => key.startsWith(`preschool:${activity}:`)).map((key) => key.split(":"));
   const recentlyShown = new Set(recent.slice(0, 2).flatMap(([, , target, options2]) => [target, ...options2?.split(".") ?? []]));
@@ -51788,7 +51803,7 @@ var preschoolSkills = names.map((name) => ({
   description: activities[name].description,
   prerequisites: [],
   exerciseTypes: [],
-  levels: name === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Jusqu\u2019\xE0 quatre pommes, dispos\xE9es autrement" } : name === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec" } : isPreschoolNumberActivity(name) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
+  levels: name === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Jusqu\u2019\xE0 quatre pommes, dispos\xE9es autrement" } : name === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec", 4: "40 animaux : la faune du Qu\xE9bec, l\u2019\xE9l\xE9phant, la girafe et le lion" } : isPreschoolNumberActivity(name) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
   curriculumRef: "Rep\xE8res du d\xE9veloppement \xE0 3 ans \xB7 CDC et Head Start (36 \xE0 48 mois)",
   reviewStatus: "to-validate"
 }));
@@ -51806,7 +51821,7 @@ var existingGames = names.map((activity) => {
     roundsPerSession: 3,
     generate(skillId3, difficulty, rng, seed, opts) {
       const levelIndex = difficulty === 1 ? 0 : difficulty === 2 ? 1 : 2;
-      const available = activity === "animals" ? preschoolAnimalLevels[levelIndex].map(([name]) => name) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) || activity === "baskets" ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
+      const available = activity === "animals" ? preschoolAnimalLevels[Math.min(difficulty, 4) - 1].map(([name]) => name) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) || activity === "baskets" ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
       const count = difficulty === 1 ? 2 : 3;
       const { options: options2, sample } = activity === "shapes" || activity === "animals" ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? []) : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
       const animalName = `${animalArticles.get(sample) ?? ""}${sample}`;

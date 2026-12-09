@@ -228,6 +228,10 @@ able keeps climbing past the usual age; seven of them (`firstGamesPlay`) are als
 - No «Niveau N!» after a round a parent chose below the practice level (`practiceBefore` from the server).
 - Icons on «Écouter le signal», «Donner le panier» and «Couper le son»; hiding spots and paint pots are now at least 64 px.
 - Not changed: the first games still stop at level 3; the 8-level reasoning games above are what lets a 3–5 year old go on.
+- **Exception, 09/12/2026 (guardian's choice):** *Les amis du jardin* has a **level 4** with 12 more animals (40 in all):
+  l’ours, le loup, le chevreuil, le suisse, le huard, la bernache, le harfang, le béluga, le phoque, l’éléphant, la girafe,
+  le lion. Levels 1–3 did not change, so a level already earned stays the same. The names are said by the local voice
+  (no recording needed). Pictures: `preschool-animals-world.webp`.
 
 ## Against guessing, and the older games checked again (08/12/2026)
 
@@ -296,6 +300,11 @@ Common mistakes identified: tens/ones reversal, forgotten zero, forgotten incomp
 
 ## Known limitations
 
+- **Small content banks at the top level** (audit of 09/12/2026, 400 rounds per game at its last level): most math,
+  logic and motor games make new rounds without end, but these repeat a few items: *Le mystère* comprehension (8 different
+  rounds), *La pêche aux mots* (12), the shapes workshop (16), spelling (17), the English reply (18), solids (21), the
+  English story (23), vocabulary (26), agreement (36) and the French stories (40). A child who stays at the top sees the
+  same items again.
 - The number ranges follow the 1er cycle expectation (< 1000) and must be **validated against the PDA and with the school**.
 - The short answer uses keywords. Opinion answers ("Pourquoi?") are not included yet and would need a rubric with human review.
 - There is no audio dictation, sentence production, or geometry, measurement, time, money and charts yet (see `docs/roadmap.md`).

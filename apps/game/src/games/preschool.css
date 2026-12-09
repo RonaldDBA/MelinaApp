@@ -110,6 +110,7 @@
   background-size: 400% 300%;
   mix-blend-mode: normal;
 }
+.little-animal-tile[data-sheet=world] { background-image: url('/art/preschool-animals-world.webp'); background-size: 400% 300%; }
 .little-shape { display: block; width: clamp(43px, 14vmin, 86px); aspect-ratio: 1; background: #2c7261; }
 .little-shape[data-shape=rond] { border-radius: 50%; }
 .little-shape[data-shape=triangle] { clip-path: polygon(50% 0, 100% 100%, 0 100%); }

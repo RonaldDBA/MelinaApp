@@ -101,6 +101,10 @@ Local data             SQLite + files in data/art, all on the PC
     sheet as a style reference (the prompt held only object descriptions). The fraction tile was retouched to show 1/2
     and 2/4, and every object was re-centred in its own cell. Tiles 10 and 11 (a sunflower, two dice) are spares. No card
     shows an emoji any more.
+  - **Level-4 animals** (09/12/2026): `preschool-animals-world.webp` (4 × 3, white ground) holds the 12 new animals of
+    *Les amis du jardin*. It was generated with the app's image settings and the farm sheet as a style reference, then
+    each animal was cut by its own outline and centred in its cell (some crossed into the next cell). `Preschool.tsx`
+    picks the sheet with `data-sheet` (farm, extra, world).
   - **How the voice says a name** (`spokenName.ts`, 09/12/2026): the parents can write the first name as it sounds
     («Prononciation (facultatif)» in the profile form, with an «Écouter» button; stored as `prefs.spoken`). Ethan is
     said «Étan» by default (à la française, guardian's choice). When the spoken name differs from the written one, the

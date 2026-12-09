@@ -13,8 +13,16 @@ export const preschoolExtraAnimals = [
   ['raton laveur', 'le '], ['castor', 'le '], ['orignal', 'l’'], ['mouffette', 'la '],
 ] as const;
 
+/** Order of the 4 × 3 atlas preschool-animals-world.webp (level 4, 09/12/2026): Québec wildlife, then three favourites. */
+export const preschoolWorldAnimals = [
+  ['ours', 'l’'], ['loup', 'le '], ['chevreuil', 'le '], ['suisse', 'le '],
+  ['huard', 'le '], ['bernache', 'la '], ['harfang', 'le '], ['béluga', 'le '],
+  ['phoque', 'le '], ['éléphant', 'l’'], ['girafe', 'la '], ['lion', 'le '],
+] as const;
+
 export const preschoolAnimalLevels = [
   [...preschoolAnimals.slice(0, 8), ...preschoolExtraAnimals.slice(0, 4)],
   [...preschoolAnimals.slice(0, 12), ...preschoolExtraAnimals.slice(0, 8)],
   [...preschoolAnimals, ...preschoolExtraAnimals],
+  [...preschoolAnimals, ...preschoolExtraAnimals, ...preschoolWorldAnimals],
 ] as const;

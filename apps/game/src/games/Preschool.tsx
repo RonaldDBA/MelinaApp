@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, preschoolNumberWords, preschoolQuantity, preschoolShapes, soundSources, type PreschoolSpec } from '@melina/shared';
+import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, preschoolWorldAnimals, preschoolNumberWords, preschoolQuantity, preschoolShapes, soundSources, type PreschoolSpec } from '@melina/shared';
 import { APPLAUSE_MS, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
 import { celebratePlayerChampion, DANCE_MS } from '../components/PlayerLevelDance';
 import { currentPlayer } from '../player';
@@ -26,10 +26,11 @@ function EndStar({ earned }: { earned: boolean }) {
 function Picture({ activity, value, sample = false, level = 1 }: { activity: PreschoolSpec['activity']; value: string; sample?: boolean; level?: number }) {
   if (activity === 'shapes') return <span aria-hidden="true" className="little-shape" data-shape={value} />;
   if (activity === 'animals') {
-    const extraTile = preschoolExtraAnimals.findIndex(([name]) => name === value);
-    const tile = extraTile >= 0 ? extraTile : preschoolAnimals.findIndex(([name]) => name === value);
-    return <span className="little-animal little-animal-tile" data-extra={extraTile >= 0} aria-hidden="true"
-      style={{ backgroundPosition: `${tile % 4 * 100 / 3}% ${Math.floor(tile / 4) * (extraTile >= 0 ? 50 : 100 / 3)}%` }} />;
+    // three sheets: farm and garden (4 × 4), woodland (4 × 3), Québec wildlife and favourites (4 × 3)
+    const [sheet, tile] = ([['world', preschoolWorldAnimals], ['extra', preschoolExtraAnimals], ['farm', preschoolAnimals]] as const)
+      .map(([name, list]) => [name, list.findIndex(([animal]) => animal === value)] as const).find(([, index]) => index >= 0) ?? ['farm', 0];
+    return <span className="little-animal little-animal-tile" data-sheet={sheet} data-extra={sheet === 'extra'} aria-hidden="true"
+      style={{ backgroundPosition: `${tile % 4 * 100 / 3}% ${Math.floor(tile / 4) * (sheet === 'farm' ? 100 / 3 : 50)}%` }} />;
   }
 
   return <span className="little-quantity" aria-hidden="true" data-tray={!sample} data-scattered={!sample && level >= 3}>
