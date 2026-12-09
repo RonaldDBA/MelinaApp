@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  marketFoods, marketOrder, movementLabels, playPropArt, preschoolAnimals, sizeLabels, soundSources,
+  marketFoods, marketOrder, movementLabels, playPropArt, preschoolAnimals, sizedToy, soundSources,
   type PreschoolSpec,
 } from '@melina/shared';
 import { isMuted, speak, stopSpeaking } from '../audio';
@@ -204,7 +204,7 @@ function Dance({ spec, choose, wrong, busy, reveal, muted = false, level = 1 }: 
       </> : <>
         <SoundIndicator playing={audio.playing} />
         <button type="button" className="play-primary" disabled={muted || audio.playing || busy}
-          onClick={() => audio.play(spec.sample, () => setHeard(true))}>{heard ? 'Réécouter le signal' : 'Écouter le signal'}</button>
+          onClick={() => audio.play(spec.sample, () => setHeard(true))}><img src={icon('speaker_high_volume')} alt="" /> {heard ? 'Réécouter le signal' : 'Écouter le signal'}</button>
       </>}
       {!reveal && audio.failed && <p role="alert">Le son n’a pas démarré. Réessaie.</p>}
       {!reveal && muted && <p>Active le son pour danser.</p>}
@@ -294,7 +294,7 @@ function Market({ spec, choose, wrong, busy, reveal, correct }: PreschoolPlayPro
             } else {
               choose(order);
             }
-          }}>Donner le panier</button>
+          }}><img src={icon('basket')} alt="" /> Donner le panier</button>
         <button type="button" className="play-secondary" disabled={busy} onClick={() => {
           setFree(!free);
           setPicked([]);
@@ -308,10 +308,10 @@ function Market({ spec, choose, wrong, busy, reveal, correct }: PreschoolPlayPro
 function Sizes({ spec, choose, wrong, busy, reveal, level = 1 }: PreschoolPlayProps) {
   const toy = spec.scene ?? 'ballon';
   return <div className="preschool-play" data-play="sizes" data-level={level} data-reveal={reveal}>
-    {reveal ? <div className="play-scene play-size-result"><PlayProp name={toy} size={spec.sample} /><p>{sizeLabels[spec.sample]} {toy}</p></div>
+    {reveal ? <div className="play-scene play-size-result"><PlayProp name={toy} size={spec.sample} /><p>{sizedToy(spec.sample, toy, false)}</p></div>
       : <div className="play-choices play-sizes" role="group" aria-label="Compare les tailles">
         {spec.options.map(value => <PlayCard key={value} value={value} asset={toy} size={value}
-          label={`${sizeLabels[value]} ${toy}`} disabled={busy || wrong.includes(value)} choose={choose} />)}
+          label={sizedToy(value, toy, false)} disabled={busy || wrong.includes(value)} choose={choose} />)}
       </div>}
   </div>;
 }

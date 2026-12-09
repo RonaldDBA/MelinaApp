@@ -191,6 +191,66 @@ The offline world map uses public-domain Natural Earth data for [land](https://w
 
 The neighbourhood is fictitious. Historical dossiers are original educational summaries. Additional date checks include the [siege of Louisbourg](https://parcs.canada.ca/lhn-nhs/ns/louisbourg/decouvrir-discover/histoire-history), the [St. Lawrence Seaway](https://tc.canada.ca/fr/services-generaux/consultations/examen-voie-maritime-saint-laurent) and [Québec agricultural land protection](https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/agriculture-pecheries-alimentation/consultation-publique/RA_mandat-LPTAA-mecanismes-juridiques-innovants_MAPAQ.pdf).
 
+## Reasoning, coding and motor games (08/12/2026)
+
+Research basis: `reports/Reasoning games engagement and cycle 2.md`. Ten games, each with **8 levels**, so a child who is
+able keeps climbing past the usual age; seven of them (`firstGamesPlay`) are also on the little ones' home from 3 years old.
+
+| Game | Skill | What changes from level 1 to 8 |
+|---|---|---|
+| Les colliers du jardin (`game.logic-patterns`) | `logic.patterns` | AB necklace, 2 choices → three rules at once (shape ABC, colour AB, a growing number) |
+| L’intrus du potager (`game.logic-sorting`) | `logic.classify` | odd one out by colour → rules with «pas» and «ou» («ni rouge ni rond») |
+| Le carré qui manque (`game.logic-matrix`) | `logic.matrices` | 2×2 square, each row repeats → 3×3 square, shape and colour once per row and column |
+| Les formes qui tournent (`game.logic-rotate`) | `logic.spatial` | same shape turned, among different shapes → 6-square piece, four turned choices, three of them mirrored |
+| Le détective du jardin (`game.logic-detective`) | `logic.deduction` | «Qui est-ce?» with 3 pictures and one clue → four animals in a line, three order clues, one with «pas» |
+| La coccinelle programmée (`game.logic-coding`) | `logic.coding` | 4-square row → a staircase: repeat a group of arrows (level 6: fix a buggy program) |
+| Stop ou go! (`game.motor-stop-go`) | `motor.stop-go` | tap every jumping frog → the rule changes with each picture |
+| Le sentier de l’escargot (`game.motor-trace`) | `motor.tracing` | wide straight line → a figure eight on a narrow path (width 60 → 22 px) |
+| Les graines à planter (`game.motor-drag`) | `motor.drag` | one seed, one big pot → six seeds, small swinging pots |
+| Le tambour de la grenouille (`game.motor-rhythm`) | `motor.rhythm` | 4 slow beats with the frog → a syncopated rhythm to continue alone |
+
+- Generators: `packages/curriculum/src/logic.ts` and `play.ts`; definitions in `reasoning-games.ts`. Every round has exactly one
+  right answer (unit tests in `logic.test.ts` and `play.test.ts`); the motor games are graded on the server from the taps
+  (`gradePlay`) from the taps' order and timing; long answers are stored only as `play-score:x.xx`, and **the report
+  never shows a reaction time or a speed ranking** (only levels mastered).
+- Start level: `playStartLevel(grade)` (préscolaire or unknown → 1, 2e année → 3); the usual staircase then moves the child.
+- The report compares these skills with **approximate age bands** (`logicAgeBands`), always followed by «Repère approximatif.»
+  They are practice games: no IQ, «brain training» or transfer claim (research notes, §1).
+- «Pause-mouvement» (home, beside «Jeux»): three movement cards away from the screen, no points, nothing sent to the server.
+
+## First games: changes after the audit (08/12/2026)
+
+- No prompt comes back in a 3-round session when a level has 3 or more answers (the last two are avoided; before, about half
+  of the sessions went A-B-A). Test: `games2.test.ts` «never ask the same thing twice».
+- *Les petits paniers* level 3: up to **4** apples (it was the same as level 2). *Où est Lila?* level 2: **3** places to tell
+  apart, «derrière» only as a wrong choice (level 3 asks it).
+- «le bateau **moyen**», «l’ourson moyen»: `sizedToy()` puts «moyen» after the noun.
+- No «Niveau N!» after a round a parent chose below the practice level (`practiceBefore` from the server).
+- Icons on «Écouter le signal», «Donner le panier» and «Couper le son»; hiding spots and paint pots are now at least 64 px.
+- Not changed: the first games still stop at level 3; the 8-level reasoning games above are what lets a 3–5 year old go on.
+
+## 2e cycle workshops: 3e and 4e année (08/12/2026)
+
+Six workshops follow the *Progression des apprentissages* of the 2e cycle. They are **open from 2e année** (shown as «défi
+3e–4e année»), so a child who is ready can go on; `cycleTwoLevels` in `school.ts` gives the school year of each level.
+
+| Workshop | Levels (school year) |
+|---|---|
+| Les tables de multiplication | ×2, 5, 10 · ×3, 4 · ×6 to 9 (3e) · missing factor · 2-digit × 1-digit (4e) |
+| Diviser | sharing · division facts ÷2, 5, 10 · ÷3 to 9 (3e) · with a remainder · 2-digit ÷ 1-digit (4e) |
+| Les grands nombres | place value to 999 · to 9 999 (3e) · to 99 999 · comparing · rounding to the hundred or thousand (4e) |
+| Les nombres décimaux | tenths · hundredths · comparing · money · adding (4e) |
+| Les fractions équivalentes | reading · equivalent · same denominator (3e) · fraction of a set · same numerator (4e) |
+| Les temps des verbes | présent / futur proche · passé composé · imparfait (3e) · futur simple · all five (4e) |
+
+- Generators: `math-workshop/cycle2.ts` (French notation: «45 300», «2,75 $») and `language-workshop/tenses.ts` (regular -er
+  verbs only, no «je» so the elision never gives the answer away; the prompt names the tense, because «Hier, il jouait» or
+  «Ce soir, il joue» are good French too and a time word alone would allow two answers).
+- Report: a level above the child's year says «Au-delà de ce qui est travaillé en 2e année dans ce jeu» and names the year;
+  in 3e or 4e année the year's own levels are «Au niveau attendu» or «À consolider».
+- The 2e année language workshops stay open in 3e and 4e année (review) and are hidden from 5e année.
+- To validate with the school: the exact split of each topic between 3e and 4e année.
+
 ## Grading
 
 | Type | Rule |

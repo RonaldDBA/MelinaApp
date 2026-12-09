@@ -6,7 +6,7 @@ import { playHints, playLevels, playRound } from './preschool-play';
 type Activity = PreschoolSpec['activity'];
 const activities = {
   shapes: { title: 'Les formes du jardin', description: 'Retrouve la même forme', items: preschoolShapeLevels[2], prompt: 'Touche la même forme.' },
-  baskets: { title: 'Les petits paniers', description: 'Écoute et trouve le bon panier', items: ['1', '2', '3'], prompt: 'Écoute et touche un panier.' },
+  baskets: { title: 'Les petits paniers', description: 'Écoute et trouve le bon panier', items: ['1', '2', '3', '4'], prompt: 'Écoute et touche un panier.' },
   animals: { title: 'Les amis du jardin', description: 'Écoute et retrouve un animal', items: preschoolAnimalLevels[2].map(([name]) => name), prompt: 'Retrouve cet animal.' },
   'count-flowers': { ...preschoolNumberCards['count-flowers'], items: ['1', '2', '3', '4'], prompt: 'Compte les fleurs. Touche le bon nombre.' },
   'match-butterflies': { ...preschoolNumberCards['match-butterflies'], items: ['1', '2', '3', '4'], prompt: 'Regarde les papillons en haut. Touche le groupe qui en a autant.' },
@@ -20,7 +20,7 @@ type AdditionalActivity = keyof typeof additionalCards;
 const names = Object.keys(activities) as ExistingActivity[];
 const newNames = Object.keys(additionalCards) as AdditionalActivity[];
 const skill = (name: Activity) => `cognitive.preschool-${name}`;
-const quantities = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes'];
+const quantities = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes', 'quatre pommes'];
 export const preschoolAnimalHint = 'Écoute le nom de l’animal, puis regarde les images.';
 const animalArticles = new Map<string, string>(preschoolAnimalLevels[2]);
 
@@ -41,7 +41,7 @@ function rotatingVisualChoices(activity: 'animals' | 'shapes', rng: Rng, availab
 function visualChoices(activity: Activity, rng: Rng, available: readonly string[], count: number, recentKeys: readonly string[]) {
   const recent = recentKeys.filter(key => key.startsWith(`preschool:${activity}:`))
     .map(key => key.split(':')[2]);
-  const avoid = recent.slice(0, 1);
+  const avoid = recent.slice(0, available.length >= 3 ? 2 : 1);
   // Allow an occasional repeat with only two quantities so the answer never alternates mechanically.
   const fresh = available.length === 2 && recent[0] !== recent[1]
     ? available : available.filter(item => !avoid.includes(item));
@@ -73,7 +73,7 @@ export const preschoolSkills: SkillDefinition[] = names.map(name => ({
   title: activities[name].title, titleFr: activities[name].title, description: activities[name].description,
   prerequisites: [], exerciseTypes: [],
   levels: name === 'baskets'
-    ? { 1: 'Une ou deux pommes', 2: 'De une à trois pommes', 3: 'Compter des pommes disposées autrement' }
+    ? { 1: 'Une ou deux pommes', 2: 'De une à trois pommes', 3: 'Jusqu’à quatre pommes, disposées autrement' }
     : name === 'animals' ? { 1: '12 animaux familiers', 2: '20 animaux de la ferme et du jardin', 3: '28 animaux, dont ceux des bois du Québec' }
       : isPreschoolNumberActivity(name) ? { 1: 'Quantités de un à deux', 2: 'Quantités de un à trois', 3: 'Quantités de un à quatre, disposées autrement' }
         : { 1: 'Rond, carré et triangle', 2: 'Ajouter le rectangle et l’ovale', 3: 'Ajouter le losange et l’étoile, varier la taille et l’orientation' },
@@ -89,7 +89,7 @@ const existingGames: GameDefinition[] = names.map(activity => {
       const levelIndex = difficulty === 1 ? 0 : difficulty === 2 ? 1 : 2;
       const available = activity === 'animals' ? preschoolAnimalLevels[levelIndex].map(([name]) => name)
         : activity === 'shapes' ? preschoolShapeLevels[levelIndex]
-          : isPreschoolNumberActivity(activity) ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
+          : isPreschoolNumberActivity(activity) || activity === 'baskets' ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
       const count = difficulty === 1 ? 2 : 3;
       const { options, sample } = activity === 'shapes' || activity === 'animals'
         ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? [])

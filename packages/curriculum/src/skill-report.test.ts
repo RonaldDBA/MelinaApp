@@ -74,4 +74,33 @@ describe('per-skill report', () => {
     expect(ageInMonths(today, null, 3, '2026-11-20T12:00:00Z')).toBe(43); // 3 years = 36–47 months: 42, plus one month
     expect(ageInMonths(today, null, null, null)).toBeNull();
   });
+
+  it('places 2e cycle workshops by the school year of each level, open from 2e année', () => {
+    const id = 'math.workshop-multiply';
+    const days = ['2026-12-01', '2026-12-02'];
+    const twoLevels = [...answers(id, 1, 6, 6, days), ...answers(id, 2, 6, 6, days)];
+    // a 2e année child who masters the 3e année tables is «au-delà», with the year named
+    const ahead = buildSkillLines(all, twoLevels, 92, 2, max)[0]!;
+    expect(ahead).toMatchObject({ highestMastered: 2, comparison: 'beyond', label: 'Au-delà de ce qui est travaillé en 2e année dans ce jeu' });
+    expect(ahead.reference).toContain('3e année');
+    // in 3e année the same levels are what is expected; in 4e année levels 4 and 5 are the year's own
+    expect(buildSkillLines(all, twoLevels, 104, 3, max)[0]).toMatchObject({ comparison: 'usual', label: 'Au niveau attendu en 3e année' });
+    const fourth = buildSkillLines(all, twoLevels, 116, 4, max)[0]!;
+    expect(fourth).toMatchObject({ comparison: 'not-yet', label: 'À consolider en 4e année' });
+    expect(fourth.reference).toBe('En 4e année, on travaille les niveaux 4 à 5 de ce jeu.');
+    // played in 2e année without a level mastered yet: no expectation for that year
+    expect(buildSkillLines(all, answers(id, 1, 2, 1, days), 92, 2, max)[0]!.comparison).toBe('none');
+    expect(buildSkillLines(all, answers('math.workshop-decimals', 1, 2, 1, days), 104, 3, max)[0]!.reference).toContain('4e année');
+  });
+
+  it('compares the reasoning games with approximate age bands, never with a school year', () => {
+    const id = 'logic.patterns';
+    const days = ['2026-12-01', '2026-12-02'];
+    const line = buildSkillLines(all, [...answers(id, 1, 6, 6, days), ...answers(id, 2, 6, 6, days)], 40, 0, max)[0]!;
+    expect(line.highestMastered).toBe(2);
+    expect(['usual', 'beyond']).toContain(line.comparison);
+    expect(line.reference).toMatch(/Repère approximatif\.$/);
+    expect(line.levels[0]!.ageText).toMatch(/^Habituellement réussi /);
+    expect(buildSkillLines(all, answers(id, 1, 6, 6, days), null, 2, max)[0]!.comparison).toBe('none');
+  });
 });

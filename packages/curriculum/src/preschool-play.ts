@@ -1,5 +1,5 @@
 import {
-  marketFoods, marketOrder, movementLabels, soundSources,
+  marketFoods, marketOrder, movementLabels, sizedToy, soundSources,
   type PreschoolPlayActivity, type PreschoolSpec, type Rng,
 } from '@melina/shared';
 
@@ -46,7 +46,9 @@ function chooseTarget(options: string[], rng: Rng, recent: readonly string[], le
   if (newTargets.length) return rng.pick(newTargets);
   const last = keys[0]?.[2];
   if (options.length === 2 && last !== keys[1]?.[2]) return rng.pick(options);
-  const fresh = options.filter(value => value !== last);
+  // with three or more answers, none of the last two comes back (a 3-round session never asks the same thing twice)
+  const avoid = new Set(keys.slice(0, options.length >= 3 ? 2 : 1).map(key => key[2]));
+  const fresh = options.filter(value => !avoid.has(value));
   return rng.pick(fresh.length ? fresh : options);
 }
 
@@ -129,10 +131,10 @@ export function playRound(activity: PreschoolPlayActivity, difficulty: number, r
       const toys = level === 1 ? ['ballon', 'ourson'] : level === 2 ? ['ballon', 'ourson', 'bateau'] : ['ballon', 'ourson', 'bateau', 'cube'];
       const sizes = level === 1 ? ['petit', 'grand'] : ['petit', 'moyen', 'grand'];
       const answer = chooseTarget(level === 3 ? sizes : ['petit', 'grand'], rng, recent, level, level === 3 ? ['moyen'] : []);
-      const lastToy = recent[0]?.split(':')[3];
-      const toy = rng.pick(toys.filter(item => item !== lastToy));
+      const lastToys = recent.slice(0, toys.length >= 3 ? 2 : 1).map(key => key.split(':')[3]);
+      const toy = rng.pick(toys.filter(item => !lastToys.includes(item)));
       choices = rng.shuffle(sizes);
-      cue = { answer, scene: toy, prompt: `Montre le ${answer} ${toy}.`, explanation: `C’est le ${answer} ${toy}.` };
+      cue = { answer, scene: toy, prompt: `Montre ${sizedToy(answer, toy)}.`, explanation: `C’est ${sizedToy(answer, toy)}.` };
       break;
     }
   }

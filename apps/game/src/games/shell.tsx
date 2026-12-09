@@ -176,8 +176,9 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
             const mc = o.masteryChange;
             const up = mc && mc.levelAfter > mc.levelBefore ? mc.levelAfter : null;
             const practiceLevel = r.round.practiceLevel;
-            const raised = practiceLevel === undefined ? up
-              : practiceLevel > (r.round.exercise.difficulty ?? 1) ? practiceLevel : null;
+            // a round a parent chose below the practice level is not a level-up: compare with the level before the answer
+            const before = Math.max(r.round.exercise.difficulty ?? 1, r.round.practiceBefore ?? 0);
+            const raised = practiceLevel === undefined ? up : practiceLevel > before ? practiceLevel : null;
             setMilestone(raised ?? (o.conquered ? -1 : null)); // -1 = weak spot overcome (also a big celebration)
             if (raised !== null) {
               promotedLevel.current = raised;

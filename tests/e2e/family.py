@@ -138,7 +138,8 @@ def exercise(base, database):
             expect(page.get_by_role("heading", name="Le jardin de " + name)).to_be_visible()
             if name == "Léo":
                 page.set_viewport_size({"width": 390, "height": 740})
-                expect(page.locator(".card-game")).to_have_count(14)
+                # 14 preschool games + 7 reasoning and motor games whose first level suits a 3-year-old
+                expect(page.locator(".card-game")).to_have_count(21)
                 expect(page.locator('[data-game="game.preschool-feelings"] .card-art-lila')).to_have_attribute("data-feeling", "joie")
                 for game in ("shapes", "baskets", "animals"):
                     page.locator(f'[data-game="game.preschool-{game}"]').click()
@@ -548,9 +549,11 @@ def exercise(base, database):
                     db.commit()
                 button("Retour à l’accueil").click()
                 games = page.get_by_role("region", name="Jeux", exact=True)
-                expect(games.locator(".card-game")).to_have_count(39)
-                expect(games.locator('[data-game^="game.math-workshop-"]')).to_have_count(18)
-                expect(games.locator('[data-game^="game.language-workshop-"]')).to_have_count(8)
+                # 39 school games + 6 of 3e–4e année (open from 2e année) + 10 reasoning, coding and motor games
+                expect(games.locator(".card-game")).to_have_count(55)
+                expect(games.locator('[data-game^="game.logic-"], [data-game^="game.motor-"]')).to_have_count(10)
+                expect(games.locator('[data-game^="game.math-workshop-"]')).to_have_count(23)
+                expect(games.locator('[data-game^="game.language-workshop-"]')).to_have_count(9)
                 expect(games.get_by_text("Conseillé", exact=True)).to_have_count(1)
                 expect(button("Plus de jeux de maths")).to_have_count(0)
                 expect(games.get_by_role("button", name="Les caisses de pommes")).to_be_visible()
@@ -587,7 +590,9 @@ def exercise(base, database):
                             const {left, top, bottom} = card.getBoundingClientRect();
                             return [Math.round(left), Math.round(top), Math.round(bottom)];
                         })""")
-                        assert len({left for left, _, _ in bounds}) == 3 and len({top for _, top, _ in bounds}) == 3
+                        # rows compared within 2 px: sub-pixel heights above the grid round the tops of one row differently
+                        rows = sorted({top for _, top, _ in bounds})
+                        assert len({left for left, _, _ in bounds}) == 3 and len([t for i, t in enumerate(rows) if i == 0 or t - rows[i - 1] > 2]) == 3, f"Grid at {width}×{height}: {bounds}"
                         assert all(top >= 0 and bottom <= height for _, top, bottom in bounds), f"Cards at {width}×{height}: {bounds}"
                 page.set_viewport_size({"width": 1280, "height": 800})
                 game_ids = games.locator(".card-game").evaluate_all("cards => cards.map(card => card.dataset.game)")

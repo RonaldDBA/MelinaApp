@@ -2,10 +2,16 @@
 
 import type { PreschoolPlayActivity } from './preschool-play';
 import type { PreschoolNumberActivity } from './preschool-numbers';
+import type { LogicSpec, PlaySpec } from './play';
 
 export type Subject = 'french' | 'mathematics' | 'english' | 'cognitive' | 'social-studies';
 /** Levels 1 to 5; each skill says how far it goes (keys of `levels`, see `maxLevel`). */
-export type Difficulty = 1 | 2 | 3 | 4 | 5 | 6; // 6 = « Défi », au-delà de la 2e année
+/** Up to 10 (the database allows 1–10): school skills stop at 6 («Défi»); reasoning and motor ladders go further. */
+export type Difficulty = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+/** Levels of the school skills (6 = «Défi», beyond 2e année). */
+export type SchoolLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** A level clamped to the school range, for tables that stop at 6. */
+export const schoolLevel = (level: number): SchoolLevel => Math.max(1, Math.min(6, Math.trunc(level))) as SchoolLevel;
 export type ResponseType = 'number' | 'word' | 'sequence' | 'short-text';
 export type HelpLevel = 'none' | 'hint' | 'adult';
 export type TranscriptionSource = 'manual' | 'ai' | 'ai-corrected';
@@ -22,7 +28,7 @@ export interface SkillDefinition {
   description: string; // observable description (parent panel)
   prerequisites: string[];
   exerciseTypes: string[];
-  levels: Record<'1' | '2' | '3', string> & Partial<Record<'4' | '5' | '6', string>>;
+  levels: Record<'1' | '2' | '3', string> & Partial<Record<'4' | '5' | '6' | '7' | '8' | '9' | '10', string>>;
   curriculumRef: string;
   reviewStatus: 'draft' | 'to-validate' | 'validated';
   inspiredBy?: string;
@@ -30,7 +36,7 @@ export interface SkillDefinition {
 
 /** Last level of a skill (3 by default; some go up to 5). */
 export function maxLevel(skill: Pick<SkillDefinition, 'levels'>): Difficulty {
-  return Math.max(...Object.keys(skill.levels).map(Number).filter((n) => n >= 1 && n <= 6)) as Difficulty;
+  return Math.max(...Object.keys(skill.levels).map(Number).filter((n) => n >= 1 && n <= 10)) as Difficulty;
 }
 
 /** Optional visual, drawn by the interface (no external images). */
@@ -207,7 +213,7 @@ export interface PreschoolSpec {
   variation?: number;
 }
 
-export type GameSpec = AppleCratesSpec | NumberTrainSpec | FrogJumpSpec | ChoiceSpec | NumberPathSpec | HiddenWordsSpec | DominoSpec | ListenPickSpec | CommandsSpec | MemorySpec | AlphabetRaceSpec | MathWorkshopSpec | LanguageWorkshopSpec | SocialStudiesSpec | PreschoolSpec;
+export type GameSpec = AppleCratesSpec | NumberTrainSpec | FrogJumpSpec | ChoiceSpec | NumberPathSpec | HiddenWordsSpec | DominoSpec | ListenPickSpec | CommandsSpec | MemorySpec | AlphabetRaceSpec | MathWorkshopSpec | LanguageWorkshopSpec | SocialStudiesSpec | PreschoolSpec | LogicSpec | PlaySpec;
 
 /** Part of the exercise that may be shown to the child before confirmation. */
 export interface PublicExercise {
@@ -246,7 +252,9 @@ export type ExpectedAnswer =
   | { type: 'word'; value: string; accentsMatter: boolean; alternatives?: string[] }
   | { type: 'short-text'; variants: string[][]; display: string }
   | { type: 'memory'; pairs: Array<[string, string]>; maxMistakes: number }
-  | { type: 'alphabet-race'; sequence: string[]; correctIds: string[][]; maxMistakes: number; crashAt: number };
+  | { type: 'alphabet-race'; sequence: string[]; correctIds: string[][]; maxMistakes: number; crashAt: number }
+  /** reasoning and motor games graded from their own round (see `gradePlay`): passed when the score reaches `pass` */
+  | { type: 'play'; pass: number };
 
 export interface EvaluationResult {
   result: AttemptResult;

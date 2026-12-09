@@ -177,3 +177,6 @@
   .play-sound-waves[data-playing=true] i, .play-move[data-move] .play-dancer, .play-market-scene[data-delivered=true] > .play-prop,
   .play-garden-stage[data-action], .play-team-scene[data-water=true] .play-garden-stage::after { animation: none; }
 }
+
+/* icons on the spoken-action buttons, for children who do not read yet (08/12/2026) */
+.play-primary img, .little-sound img { width: 1.3em; height: 1.3em; vertical-align: -0.28em; margin-right: 0.25em; }

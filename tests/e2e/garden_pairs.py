@@ -49,7 +49,7 @@ def main():
             page.reload()
             page.locator('.student-admin-card').filter(has_text='Melina').get_by_role('button', name='Entrer dans son jardin').click()
             page.locator('[data-game="game.garden-pairs"]').wait_for(timeout=10000)
-            home = page.evaluate("""() => { const cards=[...document.querySelectorAll('.card-game')]; const paper=document.querySelector('.paper'); const b=cards.find(x=>x.dataset.game==='game.garden-pairs').getBoundingClientRect(); const p=paper?.getBoundingClientRect(); return {coreCount:cards.filter(card=>!card.dataset.game.includes('-workshop-')).length, gameBottom:b.bottom, paperTop:p?.top}; }""")
+            home = page.evaluate("""() => { const cards=[...document.querySelectorAll('.card-game')]; const paper=document.querySelector('.paper'); const b=cards.find(x=>x.dataset.game==='game.garden-pairs').getBoundingClientRect(); const p=paper?.getBoundingClientRect(); return {coreCount:cards.filter(card=>!/-workshop-|^game\.(logic|motor)-/.test(card.dataset.game)).length, gameBottom:b.bottom, paperTop:p?.top}; }""")
             assert home['coreCount'] == 12, home
             assert home['paperTop'] is None or home['gameBottom'] <= home['paperTop'] + 1, home
 

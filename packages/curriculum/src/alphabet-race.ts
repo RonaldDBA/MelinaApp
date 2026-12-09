@@ -1,22 +1,22 @@
-import type { AlphabetRaceSpec, Difficulty, ExpectedAnswer, Rng } from '@melina/shared';
+import { schoolLevel, type AlphabetRaceSpec, type Difficulty, type ExpectedAnswer, type Rng, type SchoolLevel } from '@melina/shared';
 
 export const FRENCH_ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
-const TARGETS: Record<Difficulty, number> = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 8, 6: 10 };
-const ALPHABET_END: Record<Difficulty, number> = { 1: 5, 2: 9, 3: 13, 4: 18, 5: 25, 6: 25 };
-const START_MAX: Record<Difficulty, number> = { 1: 0, 2: 0, 3: 3, 4: 7, 5: 9, 6: 15 };
+const TARGETS: Record<SchoolLevel, number> = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 8, 6: 10 };
+const ALPHABET_END: Record<SchoolLevel, number> = { 1: 5, 2: 9, 3: 13, 4: 18, 5: 25, 6: 25 };
+const START_MAX: Record<SchoolLevel, number> = { 1: 0, 2: 0, 3: 3, 4: 7, 5: 9, 6: 15 };
 const RETRIES_PER_TARGET = 3;
 
 export function buildAlphabetRaceRound(difficulty: Difficulty, rng: Rng): {
   spec: AlphabetRaceSpec;
   expected: Extract<ExpectedAnswer, { type: 'alphabet-race' }>;
 } {
-  const targetCount = TARGETS[difficulty];
-  const maxStart = Math.min(START_MAX[difficulty], FRENCH_ALPHABET.length - targetCount - 1);
+  const targetCount = TARGETS[schoolLevel(difficulty)];
+  const maxStart = Math.min(START_MAX[schoolLevel(difficulty)], FRENCH_ALPHABET.length - targetCount - 1);
   const startIndex = difficulty <= 2 ? 0 : rng.int(0, maxStart);
   const previousLetter = FRENCH_ALPHABET[startIndex] as string;
   const sequence = Array.from({ length: targetCount }, (_, offset) => FRENCH_ALPHABET[startIndex + offset + 1] as string);
   const lanes = difficulty === 1 ? 2 : 3;
-  const pool = FRENCH_ALPHABET.slice(0, ALPHABET_END[difficulty] + 1);
+  const pool = FRENCH_ALPHABET.slice(0, ALPHABET_END[schoolLevel(difficulty)] + 1);
   const correctIds: string[][] = [];
   const targets = sequence.map((target, step) => {
     const waves = Array.from({ length: RETRIES_PER_TARGET }, (_, waveIndex) => {

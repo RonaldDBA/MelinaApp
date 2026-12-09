@@ -257,6 +257,7 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
   app.put('/api/game-progress', async (req) => svc.saveGameState(cx(req), req.body));
 
   app.get('/api/games', async (req) => svc.listGames(cx(req)));
+  app.get('/api/garden-days', async (req) => svc.gardenDays(cx(req)));
   app.post('/api/game-rounds', async (req) => svc.startGameRound(cx(req), body(req)));
   app.post('/api/game-rounds/:id/answer', async (req) => svc.answerGameRound(cx(req), id(req), body(req)));
 

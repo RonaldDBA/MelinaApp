@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { preschoolAnimalLevels, preschoolShapeLevels, type ChoiceSpec, type Difficulty, type DominoSpec, type FrogJumpSpec, type HiddenWordsSpec, type NumberPathSpec, type NumberTrainSpec } from '@melina/shared';
-import { dominoFaceLabel, dominoFaceValue, evaluate, games, generateExercise, generateGameRound, gridForms, hasPaper, hiddenWordLevels, hiddenWordOccurrences, schoolPool, schoolWeeks, skills, tagsOf, toPublic, wordLevel } from './index';
+import { preschoolAnimalLevels, preschoolShapeLevels, type ChoiceSpec, type Difficulty, type SchoolLevel, type DominoSpec, type FrogJumpSpec, type HiddenWordsSpec, type NumberPathSpec, type NumberTrainSpec, type PlaySpec } from '@melina/shared';
+import { dominoFaceLabel, dominoFaceValue, evaluate, solvePlay, games, generateExercise, generateGameRound, gridForms, hasPaper, hiddenWordLevels, hiddenWordOccurrences, schoolPool, schoolWeeks, skills, tagsOf, toPublic, wordLevel } from './index';
 
 const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 37);
 const each = (gameId: string, fn: (ex: ReturnType<typeof generateGameRound>, d: Difficulty) => void) => {
@@ -19,12 +19,13 @@ const rightAnswer = (ex: ReturnType<typeof generateGameRound>): string => {
   if (e.type === 'word') return e.value;
   if (e.type === 'memory') return e.pairs.map((pair) => pair.join(',')).join(',');
   if (e.type === 'alphabet-race') return e.correctIds.map((ids) => ids[0]).join(',');
+  if (e.type === 'play') return solvePlay(ex.game as PlaySpec);
   return e.display;
 };
 
 describe('levels 4 and 5 (every skill goes up to 5)', () => {
   it('describes all published levels, including the extension where available', () => {
-    for (const s of skills) expect(Object.keys(s.levels).sort(), s.id).toEqual(s.id.startsWith('cognitive.preschool-') ? ['1','2','3'] : s.id.includes('.workshop-') || s.subject === 'social-studies' ? ['1','2','3','4','5'] : ['1','2','3','4','5','6']);
+    for (const s of skills) expect(Object.keys(s.levels).sort(), s.id).toEqual(/^(logic|motor)\./.test(s.id) ? ['1','2','3','4','5','6','7','8'] : s.id.startsWith('cognitive.preschool-') ? ['1','2','3'] : s.id.includes('.workshop-') || s.subject === 'social-studies' ? ['1','2','3','4','5'] : ['1','2','3','4','5','6']);
   });
 
   it('offers only a few large visual choices and quantities of at most three in the first games', () => {
@@ -35,7 +36,7 @@ describe('levels 4 and 5 (every skill goes up to 5)', () => {
           const spec = exercise.game;
           if (spec?.game !== 'preschool') throw new Error('Missing visual choices');
           const optionsCount = spec.activity === 'market' ? difficulty + 1
-            : difficulty === 1 || (spec.activity === 'hide' && difficulty === 2) ? 2 : 3;
+            : difficulty === 1 ? 2 : 3;
           expect(new Set(spec.options).size).toBe(optionsCount);
           if (spec.activity === 'market') expect(spec.options.every(order => new Set(order.split('+')).size === difficulty)).toBe(true);
           expect(spec.options.filter(option => evaluate(exercise, option).result === 'correct')).toEqual([spec.sample]);
@@ -48,8 +49,8 @@ describe('levels 4 and 5 (every skill goes up to 5)', () => {
             expect(toPublic({ ...exercise, instruction: old, statement: old })).toMatchObject({ instruction: statement, statement });
           }
           if (spec.activity === 'baskets') {
-            expect(spec.options.every(option => Number(option) <= (difficulty === 1 ? 2 : 3))).toBe(true);
-            const quantity = { '1': 'une pomme', '2': 'deux pommes', '3': 'trois pommes' }[spec.sample];
+            expect(spec.options.every(option => Number(option) <= difficulty + 1)).toBe(true);
+            const quantity = { '1': 'une pomme', '2': 'deux pommes', '3': 'trois pommes', '4': 'quatre pommes' }[spec.sample];
             const prompt = `Touche le panier avec ${quantity}.`;
             expect(exercise.statement).toBe(prompt);
             const publicExercise = toPublic({ ...exercise, hint: `Il y a ${quantity}.`, statement: 'Touche le panier qui a autant de pommes.' });
@@ -85,6 +86,27 @@ describe('levels 4 and 5 (every skill goes up to 5)', () => {
             seen.push(rightAnswer(exercise));
           }
           if (level !== 1) expect(seen, `${activity} ${level}`).toEqual(expect.arrayContaining(levels[level]));
+        }
+      }
+    }
+  });
+
+  it('first games at levels 2 and 3 never ask the same thing twice in a 3-round session', () => {
+    // audit 08/12/2026: with only the previous round avoided, about half of the sessions went A-B-A
+    for (const game of games.filter(g => g.id.startsWith('game.preschool-'))) {
+      for (const level of [2, 3] as const) {
+        for (const seed of seeds.slice(0, 25)) {
+          const recentKeys: string[] = [];
+          for (let warm = 0; warm < 4; warm++) {
+            recentKeys.unshift(generateGameRound(game.id, game.skills[0]!, level, seed * 7 + warm, recentKeys, { recentKeys }).questionKey);
+          }
+          const asked: string[] = [];
+          for (let index = 0; index < 3; index++) {
+            const exercise = generateGameRound(game.id, game.skills[0]!, level, seed + 100 + index, recentKeys, { recentKeys });
+            recentKeys.unshift(exercise.questionKey);
+            asked.push(`${exercise.statement} → ${rightAnswer(exercise)}`);
+          }
+          expect(new Set(asked).size, `${game.id} level ${level}: ${asked.join(', ')}`).toBe(3);
         }
       }
     }
@@ -360,10 +382,10 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
   });
 
   it('Le chemin des nombres: coherent path, limits per level, change of ten and right answer accepted', () => {
-    const keys: Record<Difficulty, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
+    const keys: Record<SchoolLevel, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
     let backward = 0;
     each('game.number-path', (ex, d) => {
-      keys[d].add(ex.questionKey);
+      keys[d as SchoolLevel].add(ex.questionKey);
       const g = ex.game as NumberPathSpec;
       const exp = ex.expected as { type: 'sequence'; values: number[] };
       const holes = g.cells.map((c, i) => (c.value === null ? i : -1)).filter((i) => i >= 0);
@@ -419,16 +441,16 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       for (const e of ex.commonErrors) expect(evaluate(ex, e.match).result).toBe('incorrect');
     });
     expect(backward).toBeGreaterThan(30); // level 2 has backward paths
-    for (const d of [1, 2, 3] as const) expect(keys[d].size).toBeGreaterThan(60); // real variety
+    for (const d of [1, 2, 3] as const) expect(keys[d as SchoolLevel].size).toBeGreaterThan(60); // real variety
   });
 
   it('Les mots cachés: square grid, each word exactly once, directions per level, coherent final test', () => {
-    const keys: Record<Difficulty, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
+    const keys: Record<SchoolLevel, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
     let diagonal = 0;
     each('game.hidden-words', (ex, d) => {
-      keys[d].add(ex.questionKey);
+      keys[d as SchoolLevel].add(ex.questionKey);
       const g = ex.game as HiddenWordsSpec;
-      const lv = hiddenWordLevels[d];
+      const lv = hiddenWordLevels[d as SchoolLevel];
       expect(g.grid).toHaveLength(lv.size);
       for (const row of g.grid) {
         expect(row).toHaveLength(lv.size);
@@ -457,7 +479,7 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       expect(evaluate(ex, target.toUpperCase()).result).toBe('correct');
     });
     expect(diagonal).toBeGreaterThan(20); // level 3 really uses the diagonal
-    for (const d of [1, 2, 3] as const) expect(keys[d].size).toBeGreaterThan(15);
+    for (const d of [1, 2, 3] as const) expect(keys[d as SchoolLevel].size).toBeGreaterThan(15);
   });
 
   it('School list: 31 weeks transcribed; only forms that fit in the grid', () => {
@@ -481,7 +503,7 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       for (const s of seeds.slice(0, 60)) {
         const ex = generateGameRound('game.hidden-words', 'fr.spelling', d, s);
         const g = ex.game as HiddenWordsSpec;
-        const lv = hiddenWordLevels[d];
+        const lv = hiddenWordLevels[d as SchoolLevel];
         expect(g.grid).toHaveLength(lv.size);
         expect(g.words).toHaveLength(lv.count);
         for (const w of g.words) expect(hiddenWordOccurrences(g.grid, w.word, ['h', 'v', 'd'])).toBe(1);
@@ -524,7 +546,7 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
         for (const s of seeds.slice(0, 40)) {
           const ex = generateGameRound('game.hidden-words', 'fr.spelling', d, s, [], { schoolWeek: key });
           const g = ex.game as HiddenWordsSpec;
-          expect(g.words).toHaveLength(hiddenWordLevels[d].count);
+          expect(g.words).toHaveLength(hiddenWordLevels[d as SchoolLevel].count);
           for (const w of g.words) {
             expect(allowed.has(w.word)).toBe(true);
             expect(hiddenWordOccurrences(g.grid, w.word, g.directions)).toBe(1);
@@ -540,10 +562,10 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
   });
 
   it('Les dominos des nombres: only one piece shows the same number, in another representation, within the level limits', () => {
-    const keys: Record<Difficulty, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
-    const kinds: Record<Difficulty, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
+    const keys: Record<SchoolLevel, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
+    const kinds: Record<SchoolLevel, Set<string>> = { 1: new Set<string>(), 2: new Set<string>(), 3: new Set<string>(), 4: new Set<string>(), 5: new Set<string>(), 6: new Set<string>() };
     each('game.dominoes', (ex, d) => {
-      keys[d].add(ex.questionKey);
+      keys[d as SchoolLevel].add(ex.questionKey);
       const g = ex.game as DominoSpec;
       const target = dominoFaceValue(g.table.open);
       expect(g.pieces).toHaveLength(4);
@@ -556,7 +578,7 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       // the right piece uses ANOTHER representation than the open end (it is not just copying)
       expect(right.left.kind).not.toBe(g.table.open.kind);
       for (const p of g.pieces) expect(p.left.kind).toBe(right.left.kind);
-      kinds[d].add(`${g.table.open.kind}>${right.left.kind}`);
+      kinds[d as SchoolLevel].add(`${g.table.open.kind}>${right.left.kind}`);
       const vals = g.pieces.map((p) => dominoFaceValue(p.left));
       if (d === 1) {
         expect(vals.every((v) => v >= 1 && v <= 9)).toBe(true);
@@ -584,7 +606,7 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
     });
     for (const d of [1, 2, 3] as const) {
       expect(kinds[d].size).toBe(2); // both directions appear (e.g. dots→digit and digit→dots)
-      expect(keys[d].size).toBeGreaterThan(d === 1 ? 15 : 60);
+      expect(keys[d as SchoolLevel].size).toBeGreaterThan(d === 1 ? 15 : 60);
     }
   });
 

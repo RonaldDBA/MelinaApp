@@ -22,6 +22,16 @@ const catalogCards: Record<string, [description: string, illustration: string, c
   'game.garden-pairs': ['Retrouve les images pareilles', 'sparkles', 'rose'],
   'game.alphabet-race': ['Suis l’ordre de l’alphabet', '/art/race/car-formula.png', 'sky'],
   'game.explore-quartier': ['Lis des cartes et découvre l’histoire', '/art/world-land.png', 'aqua'],
+  'game.logic-patterns': ['Trouve la perle qui continue le collier', '📿', 'rose'],
+  'game.logic-sorting': ['Trouve celui qui ne va pas avec les autres', '🥕', 'leaf'],
+  'game.logic-matrix': ['Complète le carré magique', '🧩', 'plum'],
+  'game.logic-rotate': ['Tourne les formes dans ta tête', '🔄', 'sky'],
+  'game.logic-detective': ['Écoute les indices et trouve qui c’est', '🕵️', 'honey'],
+  'game.logic-coding': ['Programme la coccinelle avec des flèches', '🐞', 'rose'],
+  'game.motor-stop-go': ['Touche les grenouilles, pas les fleurs', '🐸', 'leaf'],
+  'game.motor-trace': ['Suis le sentier sans en sortir', '🐌', 'peach'],
+  'game.motor-drag': ['Glisse chaque graine dans son pot', '🪴', 'aqua'],
+  'game.motor-rhythm': ['Tape le rythme avec la grenouille', '🥁', 'honey'],
   'game.preschool-shapes': ['Retrouve la même forme', '🔷', 'aqua'],
   'game.preschool-baskets': ['Écoute et trouve le bon panier', 'basket', 'honey'],
   'game.preschool-animals': ['Écoute et retrouve un animal', 'hedgehog', 'leaf'],
@@ -37,6 +47,13 @@ const catalogCards: Record<string, [description: string, illustration: string, c
   'game.language-workshop-listen-story': ['Écoute et retrouve le détail', 'speaker_high_volume', 'sky'],
   'game.language-workshop-reply': ['Écoute une question et réponds', '💬', 'aqua'],
   'game.math-workshop-numbers': ['Compare et décompose', 'abacus', 'sky'],
+  // 2e cycle (3e and 4e année), open from 2e année
+  'game.math-workshop-multiply': ['Les tables, de 2 à 9', '✖️', 'honey'],
+  'game.math-workshop-divide': ['Partage, puis divise', '➗', 'leaf'],
+  'game.math-workshop-big-numbers': ['Jusqu’à 100 000', '🏔️', 'sky'],
+  'game.math-workshop-decimals': ['Dixièmes, centièmes et argent', '🪙', 'peach'],
+  'game.math-workshop-equivalent-fractions': ['Des fractions qui se valent', '🍰', 'rose'],
+  'game.language-workshop-tenses': ['Hier, aujourd’hui, demain', '⏳', 'plum'],
   'game.math-workshop-estimation': ['Trouve une valeur proche', 'basket', 'peach'],
   'game.math-workshop-operations': ['Choisis le bon calcul', '🔢', 'leaf'],
   'game.math-workshop-patterns': ['Repère ce qui se répète', 'pear', 'rose'],
@@ -87,8 +104,11 @@ const distinctIllustrations: Record<string, number> = {
   'game.math-workshop-calculator': 8, 'game.math-workshop-shapes': 9, 'game.math-workshop-mental': 10,
 };
 
+const cycleTwoGames = new Set(['game.math-workshop-multiply', 'game.math-workshop-divide', 'game.math-workshop-big-numbers',
+  'game.math-workshop-decimals', 'game.math-workshop-equivalent-fractions', 'game.language-workshop-tenses']);
+
 const subjectLabels: Record<string, string> = {
-  math: 'Mathématiques', fr: 'Français', en: 'Anglais', cognitive: 'Mémoire', social: 'Univers social',
+  math: 'Mathématiques', fr: 'Français', en: 'Anglais', cognitive: 'Mémoire', social: 'Univers social', logic: 'Logique', motor: 'Coordination',
 };
 
 const subjectOf = (game: GameInfo) => game.skills[0]?.split('.')[0] ?? '';
@@ -209,6 +229,21 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
   const home = useRef<HTMLElement>(null);
   const retrying = useRef(false);
 
+  const [gardenDays, setGardenDays] = useState(0);
+  useEffect(() => { api.gardenDays().then(r => setGardenDays(r.days)).catch(() => undefined); }, []);
+  // a gentle word after a long while at the screen (about 15 min for the little ones, 25 for the others): never a lock
+  const [longPlay, setLongPlay] = useState(false);
+  useEffect(() => {
+    const key = 'melina.session.start';
+    const start = Number(sessionStorage.getItem(key)) || Date.now();
+    sessionStorage.setItem(key, String(start));
+    const check = () => setLongPlay(Date.now() - start > (games?.some(game => game.id.startsWith('game.preschool-')) ? 15 : 25) * 60_000);
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => window.clearInterval(timer);
+  }, [games]);
+  const openMoveBreak = () => onGame({ id: 'game.move-break', title: 'Pause-mouvement' } as GameInfo);
+
   const loadGames = useCallback(() => {
     setLoadFailed(false);
     api.games().then(items => {
@@ -305,6 +340,10 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
         </div>}
         {!games && !loadFailed && <p className="home-loading" role="status">Chargement des jeux…</p>}
         {games && visibleGames.length === 0 && <p className="home-loading">Aucun jeu pour l’instant.</p>}
+        {longPlay && <div className="home-rest" role="status" data-testid="home-rest">
+          <span>Tu joues depuis un bon moment. Ton corps aimerait bouger un peu!</span>
+          <button type="button" className="home-action" onClick={openMoveBreak}>🤸 Pause-mouvement</button>
+        </div>}
 
         {path.length >= 2 && <section className="home-today" aria-label="Aujourd’hui">
           <div className="home-path">
@@ -326,6 +365,7 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
             <h2 id="home-garden-title">Mon jardin</h2>
             <p className="home-garden-count"><img src={art('garden.sunflower')} alt="" /><strong>{flowers}</strong> {flowers === 1 ? 'fleur' : 'fleurs'}</p>
             <p>Chaque fleur gagnée reste dans ton jardin. Elle ne fane jamais.</p>
+            {gardenDays > 0 && <p className="home-garden-days" data-testid="garden-days">🌞 <strong>{gardenDays}</strong> {gardenDays === 1 ? 'jour' : 'jours'} au jardin</p>}
           </aside>
         </section>}
 
@@ -333,12 +373,17 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
           <header className="home-catalog-head">
             <h2 id="home-games-title">Jeux</h2>
             <span>{visibleGames.length} {visibleGames.length === 1 ? 'jeu' : 'jeux'}</span>
+            {/* a movement break away from the screen: no points, nothing recorded */}
+            <button type="button" className="home-action move-break-btn" data-testid="move-break"
+              onClick={openMoveBreak}>🤸 Pause-mouvement</button>
           </header>
           <div className={`garden-game-grid${little ? ' little-game-grid' : ''}`}>
             {visibleGames.map(game => {
               const [description, illustration, color] = catalogCards[game.id] ?? [game.description, 'sparkles', 'leaf'];
               const subtitle = (grade === 2 && gradeTwoDescriptions[game.id]) || description;
-              const subject = game.id.startsWith('game.preschool-') ? 'Préscolaire' : subjectLabels[game.skills[0]?.split('.')[0] ?? ''];
+              const baseSubject = game.id.startsWith('game.preschool-') ? 'Préscolaire' : subjectLabels[game.skills[0]?.split('.')[0] ?? ''];
+              // 2e cycle games say so while the child is in 2e année (a challenge, not an expectation)
+              const subject = grade != null && grade < 3 && cycleTwoGames.has(game.id) ? `${baseSubject} · défi 3e–4e année` : baseSubject;
               const max = Math.max(game.level, game.maxLevel ?? (little ? 3 : game.level));
               const card = <button type="button" key={game.id} className={`card-game tone-${color}`} data-game={game.id}
                 aria-labelledby={`${game.id}-title`} aria-describedby={`${game.id}-description ${game.id}-progress`}

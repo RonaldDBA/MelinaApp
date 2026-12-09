@@ -44,4 +44,7 @@ export function toPublic(i: ExerciseInstance): PublicExercise {
   };
 }
 export { schoolSkillLimit } from './school';
+export { isPlayGame, firstGamesPlay, playStartLevel, logicAgeBands, logicGames } from './reasoning-games';
+export { tileName } from './logic';
+export { gradePlay, solvePlay, playDisplay, parseProgram, runProgram, blockCount } from './play';
 export { buildSkillLines, comparisonLabel, ageInMonths, ageBandText, levelAgeBand, choicesAt, masteryWindow, gradeName, type ReportAttempt, type SkillLine, type LevelLine, type Comparison } from './skill-report';

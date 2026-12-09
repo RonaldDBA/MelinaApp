@@ -10,7 +10,7 @@ import { NumberSample, NumberChoice } from './PreschoolNumbers';
 import { useChoices, useRounds } from './shell';
 import './preschool.css';
 
-const appleCounts = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes'];
+const appleCounts = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes', 'quatre pommes'];
 const end = 'Tu as fini! On rejoue?';
 // the end screen speaks for itself: «Bravo» with the player's name (recorded voice or local voice), then the end line
 const endFeedback = { celebrate: false, quiet: true };
@@ -157,7 +157,7 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
         setMuted(!muted);
         setSoundMuted(!muted);
         if (muted && isChoice && !playSoundAfterIntro) speak(statement);
-      }}>{muted ? 'Activer le son' : 'Couper le son'}</button>
+      }}><img src={icon(muted ? 'muted_speaker' : 'speaker_high_volume')} alt="" /> {muted ? 'Activer le son' : 'Couper le son'}</button>
     </div>
     <section className="little-board" aria-label={title} data-celebrating={celebrating}>
       {isChoice && <div className="little-task" data-activity={spec.activity} data-level={level} data-guided={wrong.length > 0}>

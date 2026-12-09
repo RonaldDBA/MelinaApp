@@ -4,6 +4,8 @@ import type { ExerciseTemplate } from '../generators';
 import { estimation, groupingAndSharing, mentalMath, numberSense, operationsAndParts } from './arithmetic';
 import { calculator, calendar, clock, data, patternsAndFractions, probability, reasoning, temperature } from './applications';
 import { geometry, measure, orientation, solidShapes } from './spatial';
+import { bigNumbers, decimals, division, equivalentFractions, multiplication } from './cycle2';
+import { cycleTwoLevels } from '../school';
 import type { ItemGenerator, MathItem } from './item';
 
 const domains = {
@@ -40,6 +42,13 @@ const topics: Topic[] = [
   { id: 'temperature', title: 'Lire un thermomètre', domain: 'measure', stages: ['Repérer les graduations de cinq degrés', 'Lire les degrés intermédiaires', 'Comparer deux températures', 'Mesurer un changement', 'Choisir la bonne méthode de lecture'], generate: temperature },
   { id: 'calendar', title: 'Se repérer dans le calendrier', domain: 'measure', stages: ['Trouver une date', 'Lire le jour de la semaine', 'Compter les jours qui passent', 'Franchir un changement de rangée', 'Se déplacer d’une semaine'], generate: calendar },
   { id: 'data', title: 'Lire les tableaux et les graphiques', domain: 'data', stages: ['Lire un tableau ou un diagramme simple', 'Relier un vote à une catégorie', 'Utiliser la légende d’un pictogramme', 'Comparer des valeurs', 'Calculer l’écart entre deux résultats'], generate: data },
+  // 2e cycle (3e and 4e année): open from 2e année too, so a child who is ready can go on; the report says which
+  // school year each level belongs to (cycleTwoLevels in school.ts)
+  { id: 'multiply', title: 'Les tables de multiplication', domain: 'number', stages: ['Tables de 2, 5 et 10', 'Tables de 3 et 4', 'Tables de 6 à 9', 'Trouver un facteur manquant', 'Multiplier un nombre à deux chiffres'], generate: multiplication },
+  { id: 'divide', title: 'Diviser', domain: 'number', stages: ['Partager également', 'Divisions des tables de 2, 5 et 10', 'Divisions des tables de 3 à 9', 'Diviser avec un reste', 'Diviser un nombre à deux chiffres'], generate: division },
+  { id: 'big-numbers', title: 'Les grands nombres', domain: 'number', stages: ['Valeur de position jusqu’à 999', 'Nombres jusqu’à 9 999', 'Valeur de position jusqu’à 99 999', 'Comparer de grands nombres', 'Arrondir à la centaine ou au millier'], generate: bigNumbers },
+  { id: 'decimals', title: 'Les nombres décimaux', domain: 'number', stages: ['Les dixièmes', 'Les centièmes', 'Comparer des nombres décimaux', 'L’argent : dollars et cents', 'Additionner des nombres décimaux'], generate: decimals },
+  { id: 'equivalent-fractions', title: 'Les fractions équivalentes', domain: 'number', stages: ['Lire une fraction', 'Trouver une fraction équivalente', 'Comparer avec le même dénominateur', 'Fraction d’un ensemble', 'Comparer avec le même numérateur'], generate: equivalentFractions },
   { id: 'probability', title: 'Prévoir et combiner', domain: 'data', stages: ['Certain, possible et impossible', 'Comparer deux possibilités', 'Trouver toutes les combinaisons', 'Organiser les choix dans un tableau', 'Vérifier le nombre de possibilités'], generate: probability },
 ];
 
@@ -55,11 +64,12 @@ export function workshopRound(topicId: string, rng: Rng, difficulty: Difficulty,
 }
 
 export const workshopSkills: SkillDefinition[] = topics.map(topic => ({
-  id: skillKey(topic.id), version: 1, subject: 'mathematics', cycle: 1, grade: 2,
+  id: skillKey(topic.id), version: 1, subject: 'mathematics',
+  ...(cycleTwoLevels[skillKey(topic.id)] ? { cycle: 2, grade: 3 } : { cycle: 1, grade: 2 }),
   title: topic.title, titleFr: topic.title, description: topic.stages.join(' · '), prerequisites: [],
   exerciseTypes: [paperKey(topic.id)],
   levels: { 1: topic.stages[0], 2: topic.stages[1], 3: topic.stages[2], 4: topic.stages[3], 5: topic.stages[4] },
-  curriculumRef: `Progression québécoise, 1er cycle · ${domains[topic.domain]}`,
+  curriculumRef: `Progression québécoise, ${cycleTwoLevels[skillKey(topic.id)] ? '2e cycle (3e et 4e année)' : '1er cycle'} · ${domains[topic.domain]}`,
   reviewStatus: 'to-validate',
   inspiredBy: 'Notions de l’aide-mémoire de mathématique de 2e année; exercices originaux.',
 }));

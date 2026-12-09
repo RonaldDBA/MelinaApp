@@ -1,5 +1,6 @@
 import type { SkillDefinition } from '@melina/shared';
-import { hasSchoolScope, schoolSkillLimit } from './school';
+import { cycleTwoLevels, hasSchoolScope, schoolSkillLimit } from './school';
+import { logicAgeBands } from './reasoning-games';
 
 /**
  * Per-skill report for parents: what the child masters in each game, the evidence behind it, and how that compares
@@ -43,7 +44,11 @@ const firstGameAges: Record<string, Record<number, readonly [number, number]>> =
 
 const FIRST = 'cognitive.preschool-';
 
+/** Reasoning, coding and motor skills: their ladders carry research age bands (approximate, to be confirmed). */
+const playSkill = (skillId: string) => /^(logic|motor)\./.test(skillId);
+
 export function levelAgeBand(skillId: string, level: number): readonly [number, number] | null {
+  if (playSkill(skillId)) return logicAgeBands[skillId]?.[level] ?? null;
   if (!skillId.startsWith(FIRST)) return null;
   return firstGameAges[skillId.slice(FIRST.length)]?.[level] ?? null;
 }
@@ -177,7 +182,16 @@ export function comparisonLabel(skillId: string, comparison: Comparison, grade: 
 }
 
 function compare(skill: SkillDefinition, mastered: number, ageMonths: number | null, grade: number | null, max: number): { comparison: Comparison; reference: string } {
-  if (skill.id.startsWith(FIRST)) {
+  if (skill.id.startsWith(FIRST) || playSkill(skill.id)) {
+    const result = compareByAge(skill, mastered, ageMonths, max);
+    // the reasoning and motor bands come from research summaries, not from a school programme
+    return playSkill(skill.id) && result.comparison !== 'none' ? { ...result, reference: `${result.reference} Repère approximatif.` } : result;
+  }
+  return compareBySchool(skill, mastered, grade, max);
+}
+
+function compareByAge(skill: SkillDefinition, mastered: number, ageMonths: number | null, max: number): { comparison: Comparison; reference: string } {
+  {
     if (ageMonths === null) return { comparison: 'none', reference: 'Âge inconnu : pas de comparaison.' };
     const bands = Array.from({ length: max }, (_, i) => levelAgeBand(skill.id, i + 1));
     // the level usually reached at this age: the highest one whose band has started
@@ -191,7 +205,12 @@ function compare(skill: SkillDefinition, mastered: number, ageMonths: number | n
     if (mastered >= usual) return { comparison: 'usual', reference: `Niveau ${usual} habituellement réussi ${ageBandText(usualBand)}.` };
     return { comparison: 'not-yet', reference: `Niveau ${usual} habituellement réussi ${ageBandText(usualBand)}.` };
   }
+}
+
+function compareBySchool(skill: SkillDefinition, mastered: number, grade: number | null, max: number): { comparison: Comparison; reference: string } {
   if (grade === null) return { comparison: 'none', reference: 'Année scolaire inconnue : pas de comparaison.' };
+  const years = cycleTwoLevels[skill.id];
+  if (years) return compareCycleTwo(years, mastered, grade);
   const limit = schoolSkillLimit(grade, skill.id, max as never);
   const before = grade > 0 ? schoolSkillLimit(grade - 1, skill.id, max as never) : null;
   if (!hasSchoolScope(skill.id)) return { comparison: 'none', reference: 'Jeu sans repère scolaire (habileté pratiquée, pas une matière notée).' };
@@ -200,6 +219,23 @@ function compare(skill: SkillDefinition, mastered: number, ageMonths: number | n
   const first = (before ?? 0) + 1;
   if (mastered >= Math.min(first, limit)) return { comparison: 'usual', reference: `Les niveaux travaillés ${gradeName(grade)} vont de ${Math.min(first, limit)} à ${limit}.` };
   return { comparison: 'not-yet', reference: `Les niveaux travaillés ${gradeName(grade)} vont de ${Math.min(first, limit)} à ${limit}.` };
+}
+
+/** 2e cycle workshops: each level belongs to 3e or 4e année, and they are open from 2e année (§ grade 3–4 extension). */
+function compareCycleTwo(years: readonly number[], mastered: number, grade: number): { comparison: Comparison; reference: string } {
+  const levelsOf = (year: number) => years.flatMap((y, i) => y === year ? [i + 1] : []);
+  const span = (levels: number[]) => levels.length === 1 ? `le niveau ${levels[0]}` : `les niveaux ${levels[0]} à ${levels[levels.length - 1]}`;
+  const masteredYear = mastered ? years[mastered - 1]! : 0;
+  if (masteredYear > grade) {
+    return { comparison: 'beyond', reference: `Le niveau ${mastered} correspond à la ${masteredYear}e année (Progression des apprentissages).` };
+  }
+  const own = levelsOf(grade);
+  if (!own.length) {
+    return grade < years[0]! ? { comparison: 'none', reference: `Contenu de ${years[0]}e année : un défi pour aller plus loin, sans attente ${gradeName(grade)}.` }
+      : { comparison: 'usual', reference: `Les niveaux de ce jeu sont travaillés avant la ${grade}e année.` };
+  }
+  const reference = `En ${grade}e année, on travaille ${span(own)} de ce jeu.`;
+  return { comparison: mastered >= own[0]! ? 'usual' : 'not-yet', reference };
 }
 
 /** Age in months today: from the birth month when known, otherwise from the age confirmed when the profile was made. */

@@ -364,7 +364,7 @@
 .garden-home-little .card-bottom { margin: auto 6px 0; padding: 8px 0 2px; justify-content: space-between; }
 .little-tile-listen { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; }
 @media (max-width: 1100px) { .garden-home .little-game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.little-tile-stars { display: inline-flex; gap: 4px; }
+.little-tile-stars { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 4px; }
 .little-tile-stars svg { width: 26px; height: 26px; fill: #e5e8ef; stroke: #c9cfdb; stroke-width: 1; }
 .little-tile-stars svg[data-on=true] { fill: #f5b70a; stroke: #c98d00; }
 .home-hold { position: relative; overflow: hidden; }
@@ -392,3 +392,12 @@
   .path-step { transition: none; }
   .home-hold[data-holding=true]::after { transition: none; }
 }
+
+/* «Pause-mouvement» beside the games count (08/12/2026) */
+.home-catalog-head:has(.move-break-btn) { justify-content: flex-start; align-items: center; }
+.home-catalog-head .move-break-btn { margin-left: auto; min-height: 44px; padding: 6px 16px; font-size: .95rem; white-space: nowrap; }
+.home-catalog-head:has(.move-break-btn) { flex-wrap: wrap; }
+@media (max-width: 420px) { .home-catalog-head .move-break-btn { margin-left: 0; } }
+/* days in the garden (never resets) and the gentle «bouger un peu» word after a long while (08/12/2026) */
+.home-garden-days { margin: 6px 0 0; font-weight: 600; }
+.home-rest { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #fff6dc; border: 1px solid #ead39a; }

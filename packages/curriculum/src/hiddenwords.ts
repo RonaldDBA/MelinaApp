@@ -1,5 +1,5 @@
 import { silentEnt, silentFinal } from './tags';
-import type { Difficulty, Rng } from '@melina/shared';
+import { schoolLevel, type Difficulty, type Rng, type SchoolLevel } from '@melina/shared';
 
 /**
  * « Les mots cachés »: the word-search grid and the spelling test at the end of the round.
@@ -17,7 +17,7 @@ export interface WordEntry {
 export type Dir = 'h' | 'v' | 'd';
 const STEP: Record<Dir, [number, number]> = { h: [0, 1], v: [1, 0], d: [1, 1] };
 
-export const LEVELS: Record<Difficulty, { size: number; count: number; dirs: Dir[] }> = {
+export const LEVELS: Record<SchoolLevel, { size: number; count: number; dirs: Dir[] }> = {
   1: { size: 6, count: 3, dirs: ['h', 'v'] },
   2: { size: 8, count: 4, dirs: ['h', 'v'] },
   3: { size: 10, count: 5, dirs: ['h', 'v', 'd'] },
@@ -174,7 +174,7 @@ export function pickWords(
   focus: Set<string> = new Set(),
   avoid: Set<string> = new Set(),
 ): { chosen: WordEntry[]; target: WordEntry } {
-  const { size, count } = LEVELS[difficulty];
+  const { size, count } = LEVELS[schoolLevel(difficulty)];
   const fits = pool.filter((w) => letters(w.word).length <= size);
   const dist = (w: WordEntry) => Math.abs(w.level - difficulty);
   const inFocus = (w: WordEntry) => focus.has(w.word);

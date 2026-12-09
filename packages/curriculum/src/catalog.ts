@@ -8,6 +8,7 @@ import { workshopSkills } from './math-workshop';
 import { languageSkills } from './language-workshop';
 import { socialSkills } from './social-studies';
 import { preschoolSkills } from './preschool';
+import { logicSkills, playSkills } from './reasoning-games';
 
 export const skills: SkillDefinition[] = [
   ...(mathSkills.skills as SkillDefinition[]),
@@ -18,6 +19,8 @@ export const skills: SkillDefinition[] = [
   ...languageSkills,
   ...socialSkills,
   ...preschoolSkills,
+  ...logicSkills,
+  ...playSkills,
 ];
 
 export const missions: MissionDefinition[] = [gardenMission as MissionDefinition];

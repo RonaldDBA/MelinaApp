@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { evaluate, games, generateExercise, hasPaper, skills, templates, toPublic } from './index';
-import type { Difficulty } from '@melina/shared';
+import { evaluate, games, generateExercise, hasPaper, skills, solvePlay, templates, toPublic } from './index';
+import type { Difficulty, PlaySpec } from '@melina/shared';
 
 describe('catalog', () => {
   it('has at least six skills, all with a generator (paper or game); the English skills are screen-only', () => {
@@ -22,7 +22,7 @@ describe('catalog', () => {
           // the expected answer must be graded as correct
           const exp = ex.expected;
           const answer =
-            exp.type === 'number' ? String(exp.value) : exp.type === 'sequence' ? exp.values.join(', ') : exp.type === 'word' ? exp.value : exp.type === 'memory' ? exp.pairs.flat().join(',') : exp.type === 'alphabet-race' ? exp.correctIds.map((ids) => ids[0]).join(',') : exp.display;
+            exp.type === 'number' ? String(exp.value) : exp.type === 'sequence' ? exp.values.join(', ') : exp.type === 'word' ? exp.value : exp.type === 'memory' ? exp.pairs.flat().join(',') : exp.type === 'play' ? solvePlay(ex.game as PlaySpec) : exp.type === 'alphabet-race' ? exp.correctIds.map((ids) => ids[0]).join(',') : exp.display;
           expect(evaluate(ex, answer).result, `${ex.questionKey} -> ${answer}`).toBe('correct');
         }
         expect(keys.size, `${s.id} level ${d}`).toBeGreaterThan(s.id.startsWith('math.workshop-') ? 1 : 3);

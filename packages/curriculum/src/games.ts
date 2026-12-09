@@ -1,4 +1,4 @@
-import { createRng, type Difficulty, type ExerciseInstance, type ResponseType, type Rng, type Subject } from '@melina/shared';
+import { createRng, schoolLevel, type Difficulty, type ExerciseInstance, type ResponseType, type Rng, type Subject } from '@melina/shared';
 import texts from '../../../content/french/texts.json';
 import words from '../../../content/french/words.json';
 import { bigSequence, buildCountingPath, countingErrors, countingExplanation, countingHint, holeValues } from './counting';
@@ -7,6 +7,7 @@ import { evaluate } from './evaluate';
 import { buildListenRound, listenExplanation } from './english';
 import { buildCommandRound } from './commands';
 import { buildMemoryRound } from './memory';
+import { logicGameDefinitions, playGameDefinitions } from './reasoning-games';
 import { buildAlphabetRaceRound } from './alphabet-race';
 import { blanksFor, buildGrid, letterBank, letters, LEVELS, pickWords, soundHint } from './hiddenwords';
 import { schoolPool } from './schoolwords';
@@ -509,7 +510,7 @@ export const hiddenWords: GameDefinition = {
   responseType: 'word',
   roundsPerSession: 3,
   generate(skillId, difficulty, rng, seed, opts) {
-    const { size, dirs } = LEVELS[difficulty];
+    const { size, dirs } = LEVELS[schoolLevel(difficulty)];
     // level 6 «Défi»: the whole year's list, even the weeks the class has not reached yet
     const { pool, focus } = schoolPool(difficulty >= 6 ? null : opts.schoolWeek);
     // key «hw-word.word…-target»: the words of the latest rounds go to the back of the line
@@ -718,7 +719,7 @@ export const alphabetRace: GameDefinition = {
   },
 };
 
-export const games: GameDefinition[] = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays, gardenPairs, alphabetRace, socialGame, ...workshopGames, ...languageGames, ...preschoolGames];
+export const games: GameDefinition[] = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays, gardenPairs, alphabetRace, socialGame, ...workshopGames, ...languageGames, ...preschoolGames, ...logicGameDefinitions, ...playGameDefinitions];
 
 export function getGame(id: string): GameDefinition {
   const g = games.find((x) => x.id === id);

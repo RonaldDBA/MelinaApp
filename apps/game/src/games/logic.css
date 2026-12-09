@@ -1,0 +1,224 @@
+/* Reasoning games (LogicGame.tsx): board, clues and picture options on the 1920×1080 stage. */
+
+.logic-tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.logic-gap-box {
+  fill: #fffbe6;
+  stroke: #f2b632;
+  stroke-width: 5;
+  stroke-dasharray: 12 8;
+}
+.logic-gap-mark {
+  fill: #c98a00;
+  font: 700 54px 'Fredoka', sans-serif;
+}
+.logic-empty-box {
+  fill: #f1f5f9;
+  stroke: #cbd5e1;
+  stroke-width: 3;
+}
+
+.question-card.logic-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font-size: 40px;
+  line-height: 1.15;
+  text-align: center;
+}
+.logic-listen {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border: 0;
+  border-radius: 50%;
+  background: #e8f2ff;
+  cursor: pointer;
+}
+.logic-listen img {
+  width: 48px;
+  height: 48px;
+}
+
+.logic-board {
+  display: grid;
+  place-items: center;
+}
+.logic-grid {
+  display: grid;
+  padding: 22px;
+  border-radius: 36px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 30px rgba(31, 45, 71, 0.18);
+}
+.logic-cell {
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  border: 4px solid #e2e8f0;
+}
+.logic-cell.logic-bead {
+  border-radius: 50%;
+}
+.logic-cell-gap {
+  border-color: #f2b632;
+  animation: logic-glow 1.6s ease-in-out infinite;
+}
+@keyframes logic-glow {
+  50% {
+    box-shadow: 0 0 0 10px rgba(242, 182, 50, 0.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logic-cell-gap {
+    animation: none;
+  }
+}
+.logic-analogy .logic-grid {
+  grid-auto-flow: row;
+}
+.logic-analogy-arrow {
+  display: none;
+}
+
+.logic-clues {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 26px 40px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  border-radius: 36px;
+  background: #fffdf5;
+  box-shadow: 0 12px 26px rgba(31, 45, 71, 0.18);
+  font: 700 40px/1.2 'Andika', sans-serif;
+  color: #1f2a37;
+}
+.logic-clues li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.logic-clues span {
+  flex: none;
+  font-size: 44px;
+}
+
+.logic-venn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.logic-venn-item {
+  width: 150px;
+  height: 150px;
+  padding: 8px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 10px 22px rgba(31, 45, 71, 0.18);
+}
+.logic-venn-sets {
+  width: 900px;
+  height: 260px;
+}
+.logic-venn-sets ellipse {
+  stroke-width: 6;
+  fill-opacity: 0.35;
+}
+.logic-venn-sets .set-a {
+  fill: #ffd6cc;
+  stroke: #e0533d;
+}
+.logic-venn-sets .set-b {
+  fill: #cfe1fb;
+  stroke: #3a7bd5;
+}
+.logic-venn-sets text {
+  font: 700 36px 'Andika', sans-serif;
+  fill: #1f2a37;
+}
+
+.logic-options {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 28px;
+}
+.logic-option {
+  z-index: 4;
+  flex: 0 1 280px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px 12px;
+  border-radius: 34px;
+  border: 8px solid #fff;
+  border-bottom-width: 14px;
+  border-bottom-color: #c4d8ee;
+  background: #eaf4ff;
+  box-shadow: 0 12px 24px rgba(31, 45, 71, 0.2);
+  font: 700 28px/1.15 'Andika', sans-serif;
+  color: #1f2a37;
+  cursor: pointer;
+  transition: transform 0.12s, opacity 0.4s;
+}
+.logic-option .logic-tile {
+  width: 130px;
+  height: 130px;
+  flex: none;
+}
+.logic-option:hover:not(:disabled) {
+  transform: translateY(-6px);
+  background: #d9ecff;
+}
+.logic-option.wrong {
+  opacity: 0.35;
+}
+.logic-options-many .logic-option {
+  flex-basis: 200px;
+  font-size: 24px;
+}
+.logic-options-many .logic-option .logic-tile {
+  width: 110px;
+  height: 110px;
+}
+.logic-options-text {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.logic-options-text .logic-option {
+  flex: 0 1 560px;
+  min-height: 100px;
+  font-size: 36px;
+}
+
+.logic-answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.logic-answer .logic-tile {
+  width: 130px;
+  height: 130px;
+}
+.logic-options-side {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.logic-options-side .logic-option {
+  flex: 0 1 280px;
+  height: 220px;
+}

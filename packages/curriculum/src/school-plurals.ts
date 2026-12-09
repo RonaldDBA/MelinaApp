@@ -1,4 +1,4 @@
-import type { Difficulty, Rng } from '@melina/shared';
+import { schoolLevel, type Difficulty, type Rng, type SchoolLevel } from '@melina/shared';
 import { splitArticle } from './plural';
 import { schoolWeeks } from './schoolwords';
 
@@ -55,7 +55,7 @@ const schoolPlurals = [
   group('un jardin propre', 'jardins propres', ['jardin', 'propre']),
 ];
 
-const rulesByLevel: Record<Difficulty, readonly string[]> = {
+const rulesByLevel: Record<SchoolLevel, readonly string[]> = {
   1: ['s'], 2: ['s', 'x'], 3: ['same', 'x'], 4: ['eus', 'sou', 'xou'], 5: ['gn'], 6: ['als', 'aux'],
 };
 
@@ -77,7 +77,7 @@ export const schoolPluralRule = new Map(schoolPlurals.map(entry => [splitArticle
 export function schoolPluralFor(rng: Rng, level: Difficulty, weekKey: string | null | undefined, recentKeys: readonly string[]) {
   const selectedWeek = schoolWeeks.findIndex(week => week.key === weekKey);
   const eligible = entries.filter(entry => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));
-  const compatible = eligible.filter(entry => rulesByLevel[level].includes(entry.plural.rule));
+  const compatible = eligible.filter(entry => rulesByLevel[schoolLevel(level)].includes(entry.plural.rule));
   const focus = compatible.filter(entry => entry.week === selectedWeek);
   // At level 3, alternate new regular nouns with the less familiar endings already studied.
   const review = level === 3 && !focus.length && rng.int(0, 2) !== 0

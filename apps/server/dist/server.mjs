@@ -715,12 +715,12 @@ var require_get_plugin_name = __commonJS({
   "node_modules/.pnpm/avvio@9.3.1/node_modules/avvio/lib/get-plugin-name.js"(exports, module) {
     "use strict";
     var { kPluginMeta } = require_symbols();
-    function getPluginName(plugin, options) {
+    function getPluginName(plugin, options2) {
       if (plugin[kPluginMeta]?.name) {
         return plugin[kPluginMeta].name;
       }
-      if (options?.name) {
-        return options.name;
+      if (options2?.name) {
+        return options2.name;
       }
       if (plugin.name) {
         return plugin.name;
@@ -758,14 +758,14 @@ var require_plugin = __commonJS({
     var { AVV_ERR_PLUGIN_EXEC_TIMEOUT } = require_errors();
     var { getPluginName } = require_get_plugin_name();
     var { isPromiseLike } = require_is_promise_like();
-    function Plugin(queue, func, options, isAfter, timeout) {
+    function Plugin(queue, func, options2, isAfter, timeout) {
       this.queue = queue;
       this.func = func;
-      this.options = options;
+      this.options = options2;
       this.isAfter = isAfter;
       this.timeout = timeout;
       this.started = false;
-      this.name = getPluginName(func, options);
+      this.name = getPluginName(func, options2);
       this.queue.pause();
       this._error = null;
       this.loaded = false;
@@ -2735,8 +2735,8 @@ var require_server = __commonJS({
     function defaultResolveServerListeningText(address) {
       return `Server listening at ${address}`;
     }
-    function createServer2(options, httpHandler) {
-      const server = getServerInstance(options, httpHandler);
+    function createServer2(options2, httpHandler) {
+      const server = getServerInstance(options2, httpHandler);
       function listen(listenOptions = { port: 0, host: "localhost" }, cb = void 0) {
         if (typeof cb === "function") {
           if (cb.constructor.name === "AsyncFunction") {
@@ -2774,7 +2774,7 @@ var require_server = __commonJS({
               cb(err, address);
               return;
             }
-            multipleBindings.call(this, server, httpHandler, options, listenOptions, () => {
+            multipleBindings.call(this, server, httpHandler, options2, listenOptions, () => {
               this[kState].listening = true;
               cb(null, address);
               onListenHookRunner(this);
@@ -2796,7 +2796,7 @@ var require_server = __commonJS({
           return listening.then((address) => {
             const { promise, resolve: resolve3 } = PonyPromise.withResolvers();
             if (host === "localhost") {
-              multipleBindings.call(this, server, httpHandler, options, listenOptions, () => {
+              multipleBindings.call(this, server, httpHandler, options2, listenOptions, () => {
                 this[kState].listening = true;
                 resolve3(address);
                 onListenHookRunner(this);
@@ -2813,7 +2813,7 @@ var require_server = __commonJS({
       const serverHasCloseAllConnections = typeof server.closeAllConnections === "function";
       const serverHasCloseIdleConnections = typeof server.closeIdleConnections === "function";
       const serverHasCloseHttp2Sessions = typeof server.closeHttp2Sessions === "function";
-      let forceCloseConnections = options.forceCloseConnections;
+      let forceCloseConnections = options2.forceCloseConnections;
       if (forceCloseConnections === "idle" && !serverHasCloseIdleConnections) {
         throw new FST_ERR_FORCE_CLOSE_CONNECTIONS_IDLE_NOT_AVAILABLE();
       } else if (typeof forceCloseConnections !== "boolean") {
@@ -2954,28 +2954,28 @@ var require_server = __commonJS({
         return promise;
       });
     }
-    function getServerInstance(options, httpHandler) {
-      if (options.serverFactory) {
-        return options.serverFactory(httpHandler, options);
+    function getServerInstance(options2, httpHandler) {
+      if (options2.serverFactory) {
+        return options2.serverFactory(httpHandler, options2);
       }
-      const httpsOptions = options.https === true ? {} : options.https;
-      if (options.http2) {
-        const server2 = typeof httpsOptions === "object" ? http2.createSecureServer(httpsOptions, httpHandler) : http2.createServer(options.http, httpHandler);
-        server2.on("session", (session) => session.setTimeout(options.http2SessionTimeout, () => {
+      const httpsOptions = options2.https === true ? {} : options2.https;
+      if (options2.http2) {
+        const server2 = typeof httpsOptions === "object" ? http2.createSecureServer(httpsOptions, httpHandler) : http2.createServer(options2.http, httpHandler);
+        server2.on("session", (session) => session.setTimeout(options2.http2SessionTimeout, () => {
           session.close();
         }));
-        if (options.forceCloseConnections === true) {
+        if (options2.forceCloseConnections === true) {
           server2.closeHttp2Sessions = createCloseHttp2SessionsByHttp2Server(server2);
         }
-        server2.setTimeout(options.connectionTimeout);
+        server2.setTimeout(options2.connectionTimeout);
         return server2;
       }
-      const server = httpsOptions ? https.createServer(httpsOptions, httpHandler) : http.createServer(options.http, httpHandler);
-      server.keepAliveTimeout = options.keepAliveTimeout;
-      server.requestTimeout = options.requestTimeout;
-      server.setTimeout(options.connectionTimeout);
-      if (options.maxRequestsPerSocket > 0) {
-        server.maxRequestsPerSocket = options.maxRequestsPerSocket;
+      const server = httpsOptions ? https.createServer(httpsOptions, httpHandler) : http.createServer(options2.http, httpHandler);
+      server.keepAliveTimeout = options2.keepAliveTimeout;
+      server.requestTimeout = options2.requestTimeout;
+      server.setTimeout(options2.connectionTimeout);
+      if (options2.maxRequestsPerSocket > 0) {
+        server.maxRequestsPerSocket = options2.maxRequestsPerSocket;
       }
       return server;
     }
@@ -5805,9 +5805,9 @@ var require_rfdc = __commonJS({
           } else if (ArrayBuffer.isView(cur)) {
             a2[k] = copyBuffer(cur);
           } else {
-            const index = refs.indexOf(cur);
-            if (index !== -1) {
-              a2[k] = refsNew[index];
+            const index2 = refs.indexOf(cur);
+            if (index2 !== -1) {
+              a2[k] = refsNew[index2];
             } else {
               a2[k] = fn(cur);
             }
@@ -5887,8 +5887,8 @@ var require_initial_config_validation = __commonJS({
     var validate = require_config_validator();
     var deepClone = require_rfdc()({ circles: true, proto: false });
     var { FST_ERR_INIT_OPTS_INVALID } = require_errors2();
-    function validateInitialConfig(options) {
-      const opts = deepClone(options);
+    function validateInitialConfig(options2) {
+      const opts = deepClone(options2);
       if (!validate(opts)) {
         const error = new FST_ERR_INIT_OPTS_INVALID(JSON.stringify(validate.errors.map((e) => e.message)));
         error.errors = validate.errors;
@@ -5927,8 +5927,8 @@ var require_log_controller = __commonJS({
        * @param {string} [options.requestIdLogLabel='reqId']
        *   The label used for the request identifier when logging the request.
        */
-      constructor(options) {
-        const opts = options || {};
+      constructor(options2) {
+        const opts = options2 || {};
         this.disableRequestLogging = opts.disableRequestLogging || defaultInitOptions.disableRequestLogging;
         this.isDisableRequestLoggingFunction = typeof this.disableRequestLogging === "function";
         this.requestIdLogLabel = opts.requestIdLogLabel || defaultInitOptions.requestIdLogLabel;
@@ -6892,14 +6892,14 @@ var require_redact = __commonJS({
         validatePath(path);
       }
     }
-    function slowRedact(options = {}) {
+    function slowRedact(options2 = {}) {
       const {
         paths = [],
         censor = "[REDACTED]",
         serialize = JSON.stringify,
         strict = true,
         remove = false
-      } = options;
+      } = options2;
       validatePaths(paths);
       const pathStructure = buildPathStructure(paths);
       return function redact(obj) {
@@ -7033,8 +7033,8 @@ var require_redaction = __commonJS({
         if (o[ns] === null) {
           return o;
         }
-        const { index } = next;
-        const nextPath = `${str.substr(index, str.length - 1)}`;
+        const { index: index2 } = next;
+        const nextPath = `${str.substr(index2, str.length - 1)}`;
         o[ns] = o[ns] || [];
         if (ns !== wildcardFirstSym && o[ns].length === 0) {
           o[ns].push(...o[wildcardFirstSym] || []);
@@ -7140,8 +7140,8 @@ var require_quick_format_unescaped = __commonJS({
         if (len === 1) return f;
         var objects = new Array(len);
         objects[0] = ss(f);
-        for (var index = 1; index < len; index++) {
-          objects[index] = ss(args[index]);
+        for (var index2 = 1; index2 < len; index2++) {
+          objects[index2] = ss(args[index2]);
         }
         return objects.join(" ");
       }
@@ -7912,8 +7912,8 @@ var require_on_exit_leak_free = __commonJS({
     }
     function clear(ref) {
       for (const event of ["exit", "beforeExit"]) {
-        const index = refs[event].indexOf(ref);
-        refs[event].splice(index, index + 1);
+        const index2 = refs[event].indexOf(ref);
+        refs[event].splice(index2, index2 + 1);
         uninstall(event);
       }
     }
@@ -8021,10 +8021,10 @@ var require_wait = __commonJS({
   "node_modules/.pnpm/thread-stream@4.2.1/node_modules/thread-stream/lib/wait.js"(exports, module) {
     "use strict";
     var WAIT_MS = 1e4;
-    function wait(state, index, expected, timeout, done) {
+    function wait(state, index2, expected, timeout, done) {
       const max = timeout === Infinity ? Infinity : Date.now() + timeout;
       const check = (previous) => {
-        const current = Atomics.load(state, index);
+        const current = Atomics.load(state, index2);
         if (current >= expected) {
           done(null, "ok");
           return;
@@ -8038,11 +8038,11 @@ var require_wait = __commonJS({
           return;
         }
         const remaining = max === Infinity ? WAIT_MS : Math.min(WAIT_MS, Math.max(1, max - Date.now()));
-        const result = Atomics.waitAsync(state, index, current, remaining);
+        const result = Atomics.waitAsync(state, index2, current, remaining);
         if (result.async) {
           result.value.then((res) => {
             if (res === "ok") {
-              const latest = Atomics.load(state, index);
+              const latest = Atomics.load(state, index2);
               done(null, latest >= expected ? "ok" : "not-equal");
               return;
             }
@@ -8054,10 +8054,10 @@ var require_wait = __commonJS({
       };
       check();
     }
-    function waitDiff(state, index, expected, timeout, done) {
+    function waitDiff(state, index2, expected, timeout, done) {
       const max = timeout === Infinity ? Infinity : Date.now() + timeout;
       const check = () => {
-        const current = Atomics.load(state, index);
+        const current = Atomics.load(state, index2);
         if (current !== expected) {
           done(null, "ok");
           return;
@@ -8067,7 +8067,7 @@ var require_wait = __commonJS({
           return;
         }
         const remaining = max === Infinity ? WAIT_MS : Math.min(WAIT_MS, Math.max(1, max - Date.now()));
-        const result = Atomics.waitAsync(state, index, expected, remaining);
+        const result = Atomics.waitAsync(state, index2, expected, remaining);
         if (result.async) {
           result.value.then((res) => {
             if (res === "ok") {
@@ -8817,7 +8817,7 @@ var require_transport = __commonJS({
     }
     function transport(fullOptions) {
       const { pipeline, targets, levels, dedupe, worker = {}, caller = getCallers(), sync = false } = fullOptions;
-      const options = {
+      const options2 = {
         ...fullOptions.options
       };
       let usesMultistream = false;
@@ -8829,13 +8829,13 @@ var require_transport = __commonJS({
       }
       if (targets) {
         target = bundlerOverrides["pino-worker"] || join6(__dirname, "worker.js");
-        options.targets = targets.filter((dest) => dest.target).map((dest) => {
+        options2.targets = targets.filter((dest) => dest.target).map((dest) => {
           return {
             ...dest,
             target: fixTarget(dest.target)
           };
         });
-        options.pipelines = targets.filter((dest) => dest.pipeline).map((dest) => {
+        options2.pipelines = targets.filter((dest) => dest.pipeline).map((dest) => {
           return dest.pipeline.map((t) => {
             return {
               ...t,
@@ -8845,12 +8845,12 @@ var require_transport = __commonJS({
             };
           });
         });
-        const targetsHaveLevel = options.targets.some((t) => t.level != null);
-        const pipelinesHaveLevel = options.pipelines.some((p) => p.some((t) => t.level != null));
-        usesMultistream = options.targets.length + options.pipelines.length > 1 || targetsHaveLevel || pipelinesHaveLevel;
+        const targetsHaveLevel = options2.targets.some((t) => t.level != null);
+        const pipelinesHaveLevel = options2.pipelines.some((p) => p.some((t) => t.level != null));
+        usesMultistream = options2.targets.length + options2.pipelines.length > 1 || targetsHaveLevel || pipelinesHaveLevel;
       } else if (pipeline) {
         target = bundlerOverrides["pino-worker"] || join6(__dirname, "worker.js");
-        options.pipelines = [pipeline.map((dest) => {
+        options2.pipelines = [pipeline.map((dest) => {
           return {
             ...dest,
             target: fixTarget(dest.target)
@@ -8858,14 +8858,14 @@ var require_transport = __commonJS({
         })];
       }
       if (levels) {
-        options.levels = levels;
+        options2.levels = levels;
       }
       if (dedupe) {
-        options.dedupe = dedupe;
+        options2.dedupe = dedupe;
       }
-      options.pinoWillSendConfig = true;
+      options2.pinoWillSendConfig = true;
       const name = targets || pipeline ? "pino.transport" : target;
-      const stream = buildStream(fixTarget(target), options, worker, sync, name);
+      const stream = buildStream(fixTarget(target), options2, worker, sync, name);
       if (usesMultistream) {
         stream[transportUsesMultistreamSym] = true;
       }
@@ -9540,14 +9540,14 @@ var require_proto = __commonJS({
       return Object.create(prototype);
     };
     var resetChildingsFormatter = (bindings2) => bindings2;
-    function child2(bindings2, options) {
+    function child2(bindings2, options2) {
       if (!bindings2) {
         throw Error("missing bindings for child Pino");
       }
       const serializers = this[serializersSym];
       const formatters = this[formattersSym];
       const instance = Object.create(this);
-      if (options == null) {
+      if (options2 == null) {
         if (instance[formattersSym].bindings !== resetChildingsFormatter) {
           instance[formattersSym] = buildFormatters(
             formatters.level,
@@ -9561,7 +9561,7 @@ var require_proto = __commonJS({
         }
         return instance;
       }
-      if (options.hasOwnProperty("serializers") === true) {
+      if (options2.hasOwnProperty("serializers") === true) {
         instance[serializersSym] = /* @__PURE__ */ Object.create(null);
         for (const k in serializers) {
           instance[serializersSym][k] = serializers[k];
@@ -9571,17 +9571,17 @@ var require_proto = __commonJS({
           const ks = parentSymbols[i];
           instance[serializersSym][ks] = serializers[ks];
         }
-        for (const bk in options.serializers) {
-          instance[serializersSym][bk] = options.serializers[bk];
+        for (const bk in options2.serializers) {
+          instance[serializersSym][bk] = options2.serializers[bk];
         }
-        const bindingsSymbols = Object.getOwnPropertySymbols(options.serializers);
+        const bindingsSymbols = Object.getOwnPropertySymbols(options2.serializers);
         for (var bi = 0; bi < bindingsSymbols.length; bi++) {
           const bks = bindingsSymbols[bi];
-          instance[serializersSym][bks] = options.serializers[bks];
+          instance[serializersSym][bks] = options2.serializers[bks];
         }
       } else instance[serializersSym] = serializers;
-      if (options.hasOwnProperty("formatters")) {
-        const { level, bindings: chindings, log } = options.formatters;
+      if (options2.hasOwnProperty("formatters")) {
+        const { level, bindings: chindings, log } = options2.formatters;
         instance[formattersSym] = buildFormatters(
           level || formatters.level,
           chindings || resetChildingsFormatter,
@@ -9594,25 +9594,25 @@ var require_proto = __commonJS({
           formatters.log
         );
       }
-      if (options.hasOwnProperty("customLevels") === true) {
-        assertNoLevelCollisions(this.levels, options.customLevels);
-        instance.levels = mappings(options.customLevels, instance[useOnlyCustomLevelsSym]);
+      if (options2.hasOwnProperty("customLevels") === true) {
+        assertNoLevelCollisions(this.levels, options2.customLevels);
+        instance.levels = mappings(options2.customLevels, instance[useOnlyCustomLevelsSym]);
         genLsCache(instance);
       }
-      if (typeof options.redact === "object" && options.redact !== null || Array.isArray(options.redact)) {
-        instance.redact = options.redact;
+      if (typeof options2.redact === "object" && options2.redact !== null || Array.isArray(options2.redact)) {
+        instance.redact = options2.redact;
         const stringifiers = redaction(instance.redact, stringify);
         const formatOpts = { stringify: stringifiers[redactFmtSym] };
         instance[stringifySym] = stringify;
         instance[stringifiersSym] = stringifiers;
         instance[formatOptsSym] = formatOpts;
       }
-      if (typeof options.msgPrefix === "string") {
-        instance[msgPrefixSym] = (this[msgPrefixSym] || "") + options.msgPrefix;
+      if (typeof options2.msgPrefix === "string") {
+        instance[msgPrefixSym] = (this[msgPrefixSym] || "") + options2.msgPrefix;
       }
       instance[chindingsSym] = asChindings(instance, bindings2);
-      if (options.level !== void 0 && options.level !== this.level || options.hasOwnProperty("customLevels")) {
-        const childLevel = options.level || this.level;
+      if (options2.level !== void 0 && options2.level !== this.level || options2.hasOwnProperty("customLevels")) {
+        const childLevel = options2.level || this.level;
         instance[setLevelSym](childLevel);
       }
       this.onChild(instance);
@@ -9736,9 +9736,9 @@ var require_safe_stable_stringify = __commonJS({
       }
       return res;
     }
-    function getCircularValueOption(options) {
-      if (hasOwnProperty.call(options, "circularValue")) {
-        const circularValue = options.circularValue;
+    function getCircularValueOption(options2) {
+      if (hasOwnProperty.call(options2, "circularValue")) {
+        const circularValue = options2.circularValue;
         if (typeof circularValue === "string") {
           return `"${circularValue}"`;
         }
@@ -9756,30 +9756,30 @@ var require_safe_stable_stringify = __commonJS({
       }
       return '"[Circular]"';
     }
-    function getDeterministicOption(options) {
+    function getDeterministicOption(options2) {
       let value;
-      if (hasOwnProperty.call(options, "deterministic")) {
-        value = options.deterministic;
+      if (hasOwnProperty.call(options2, "deterministic")) {
+        value = options2.deterministic;
         if (typeof value !== "boolean" && typeof value !== "function") {
           throw new TypeError('The "deterministic" argument must be of type boolean or comparator function');
         }
       }
       return value === void 0 ? true : value;
     }
-    function getBooleanOption(options, key) {
+    function getBooleanOption(options2, key) {
       let value;
-      if (hasOwnProperty.call(options, key)) {
-        value = options[key];
+      if (hasOwnProperty.call(options2, key)) {
+        value = options2[key];
         if (typeof value !== "boolean") {
           throw new TypeError(`The "${key}" argument must be of type boolean`);
         }
       }
       return value === void 0 ? true : value;
     }
-    function getPositiveIntegerOption(options, key) {
+    function getPositiveIntegerOption(options2, key) {
       let value;
-      if (hasOwnProperty.call(options, key)) {
-        value = options[key];
+      if (hasOwnProperty.call(options2, key)) {
+        value = options2[key];
         if (typeof value !== "number") {
           throw new TypeError(`The "${key}" argument must be of type number`);
         }
@@ -9807,9 +9807,9 @@ var require_safe_stable_stringify = __commonJS({
       }
       return replacerSet;
     }
-    function getStrictOption(options) {
-      if (hasOwnProperty.call(options, "strict")) {
-        const value = options.strict;
+    function getStrictOption(options2) {
+      if (hasOwnProperty.call(options2, "strict")) {
+        const value = options2.strict;
         if (typeof value !== "boolean") {
           throw new TypeError('The "strict" argument must be of type boolean');
         }
@@ -9822,23 +9822,23 @@ var require_safe_stable_stringify = __commonJS({
         }
       }
     }
-    function configure(options) {
-      options = { ...options };
-      const fail2 = getStrictOption(options);
+    function configure(options2) {
+      options2 = { ...options2 };
+      const fail2 = getStrictOption(options2);
       if (fail2) {
-        if (options.bigint === void 0) {
-          options.bigint = false;
+        if (options2.bigint === void 0) {
+          options2.bigint = false;
         }
-        if (!("circularValue" in options)) {
-          options.circularValue = Error;
+        if (!("circularValue" in options2)) {
+          options2.circularValue = Error;
         }
       }
-      const circularValue = getCircularValueOption(options);
-      const bigint = getBooleanOption(options, "bigint");
-      const deterministic = getDeterministicOption(options);
+      const circularValue = getCircularValueOption(options2);
+      const bigint = getBooleanOption(options2, "bigint");
+      const deterministic = getDeterministicOption(options2);
       const comparator = typeof deterministic === "function" ? deterministic : void 0;
-      const maximumDepth = getPositiveIntegerOption(options, "maximumDepth");
-      const maximumBreadth = getPositiveIntegerOption(options, "maximumBreadth");
+      const maximumDepth = getPositiveIntegerOption(options2, "maximumDepth");
+      const maximumBreadth = getPositiveIntegerOption(options2, "maximumBreadth");
       function stringifyFnReplacer(key, parent2, stack, replacer, spacer, indentation) {
         let value = parent2[key];
         if (typeof value === "object" && value !== null && typeof value.toJSON === "function") {
@@ -10391,9 +10391,9 @@ var require_multistream = __commonJS({
       }
       function remove(id) {
         const { streams } = this;
-        const index = streams.findIndex((s) => s.id === id);
-        if (index >= 0) {
-          streams.splice(index, 1);
+        const index2 = streams.findIndex((s) => s.id === id);
+        if (index2 >= 0) {
+          streams.splice(index2, 1);
           streams.sort(compareByLevel);
           this.minLevel = streams.length > 0 ? streams[0].level : -1;
         }
@@ -10532,11 +10532,11 @@ var require_pino = __commonJS({
       depthLimit: 5,
       edgeLimit: 100
     };
-    var normalize = createArgsNormalizer(defaultOptions);
+    var normalize2 = createArgsNormalizer(defaultOptions);
     var serializers = Object.assign(/* @__PURE__ */ Object.create(null), stdSerializers);
     function pino(...args) {
       const instance = {};
-      const { opts, stream } = normalize(instance, caller(), ...args);
+      const { opts, stream } = normalize2(instance, caller(), ...args);
       if (opts.level && typeof opts.level === "string" && DEFAULT_LEVELS[opts.level.toLowerCase()] !== void 0) opts.level = opts.level.toLowerCase();
       const {
         redact,
@@ -10775,35 +10775,35 @@ var require_logger_factory = __commonJS({
         throw FST_ERR_LOG_INVALID_LOGGER(missingMethods.join(","));
       }
     }
-    function createLogger(options) {
-      if (options.logger && options.loggerInstance) {
+    function createLogger(options2) {
+      if (options2.logger && options2.loggerInstance) {
         throw new FST_ERR_LOG_LOGGER_AND_LOGGER_INSTANCE_PROVIDED();
       }
-      if (!options.loggerInstance && !options.logger) {
+      if (!options2.loggerInstance && !options2.logger) {
         const nullLogger = require_abstract_logging();
         const logger2 = nullLogger;
         logger2.child = () => logger2;
         return { logger: logger2, hasLogger: false };
       }
       const { createPinoLogger, serializers } = require_logger_pino();
-      if (validateLogger(options.loggerInstance)) {
+      if (validateLogger(options2.loggerInstance)) {
         const logger2 = createPinoLogger({
-          logger: options.loggerInstance,
-          serializers: Object.assign({}, serializers, options.loggerInstance.serializers)
+          logger: options2.loggerInstance,
+          serializers: Object.assign({}, serializers, options2.loggerInstance.serializers)
         });
         return { logger: logger2, hasLogger: true };
       }
-      if (validateLogger(options.logger)) {
+      if (validateLogger(options2.logger)) {
         throw FST_ERR_LOG_INVALID_LOGGER_CONFIG();
       }
-      if (options.loggerInstance) {
+      if (options2.loggerInstance) {
         throw FST_ERR_LOG_INVALID_LOGGER_INSTANCE();
       }
       const localLoggerOptions = {};
-      if (Object.prototype.toString.call(options.logger) === "[object Object]") {
-        Reflect.ownKeys(options.logger).forEach((prop) => {
+      if (Object.prototype.toString.call(options2.logger) === "[object Object]") {
+        Reflect.ownKeys(options2.logger).forEach((prop) => {
           Object.defineProperty(localLoggerOptions, prop, {
-            value: options.logger[prop],
+            value: options2.logger[prop],
             writable: true,
             enumerable: true,
             configurable: true
@@ -10812,14 +10812,14 @@ var require_logger_factory = __commonJS({
       }
       localLoggerOptions.level = localLoggerOptions.level || "info";
       localLoggerOptions.serializers = Object.assign({}, serializers, localLoggerOptions.serializers);
-      options.logger = localLoggerOptions;
-      const logger = createPinoLogger(options.logger);
+      options2.logger = localLoggerOptions;
+      const logger = createPinoLogger(options2.logger);
       return { logger, hasLogger: true };
     }
-    function createLogController(options) {
-      const userController = options.logController;
+    function createLogController(options2) {
+      const userController = options2.logController;
       if (!userController) {
-        return new LogController(options);
+        return new LogController(options2);
       }
       if (userController instanceof LogController) {
         return userController;
@@ -11070,8 +11070,8 @@ var require_serializer = __commonJS({
     module.exports = class Serializer {
       static escapeStringLoop = escapeStringLoop;
       static escapeStringNative = escapeStringNative;
-      constructor(options) {
-        switch (options && options.rounding) {
+      constructor(options2) {
+        switch (options2 && options2.rounding) {
           case "floor":
             this.parseInteger = Math.floor;
             break;
@@ -11086,7 +11086,7 @@ var require_serializer = __commonJS({
             this.parseInteger = Math.trunc;
             break;
         }
-        this._options = options;
+        this._options = options2;
       }
       asInteger(i) {
         if (Number.isInteger(i)) {
@@ -11713,8 +11713,8 @@ var require_reply = __commonJS({
         }
       }
     });
-    Reply.prototype.writeEarlyHints = function(hints, callback) {
-      this.raw.writeEarlyHints(hints, callback);
+    Reply.prototype.writeEarlyHints = function(hints2, callback) {
+      this.raw.writeEarlyHints(hints2, callback);
       return this;
     };
     Reply.prototype.hijack = function() {
@@ -13658,7 +13658,7 @@ var require_request = __commonJS({
           const routeLimit = context._parserOptions.limit;
           const serverLimit = context.server.initialConfig.bodyLimit;
           const version = context.server.hasConstraintStrategy("version") ? this.raw.headers["accept-version"] : void 0;
-          const options = {
+          const options2 = {
             method: context.config?.method,
             url: context.config?.url,
             bodyLimit: routeLimit || serverLimit,
@@ -13672,7 +13672,7 @@ var require_request = __commonJS({
             schema: context.schema,
             version
           };
-          return options;
+          return options2;
         }
       },
       is404: {
@@ -13925,10 +13925,10 @@ var require_secure_json_parse = __commonJS({
     var hasBuffer = typeof Buffer !== "undefined";
     var suspectProtoRx = /"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/;
     var suspectConstructorRx = /"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;
-    function _parse(text, reviver, options) {
-      if (options == null) {
+    function _parse(text, reviver, options2) {
+      if (options2 == null) {
         if (reviver !== null && typeof reviver === "object") {
-          options = reviver;
+          options2 = reviver;
           reviver = void 0;
         }
       }
@@ -13942,8 +13942,8 @@ var require_secure_json_parse = __commonJS({
       if (obj === null || typeof obj !== "object") {
         return obj;
       }
-      const protoAction = options && options.protoAction || "error";
-      const constructorAction = options && options.constructorAction || "error";
+      const protoAction = options2 && options2.protoAction || "error";
+      const constructorAction = options2 && options2.constructorAction || "error";
       if (protoAction === "ignore" && constructorAction === "ignore") {
         return obj;
       }
@@ -13960,7 +13960,7 @@ var require_secure_json_parse = __commonJS({
           return obj;
         }
       }
-      return filter(obj, { protoAction, constructorAction, safe: options && options.safe });
+      return filter(obj, { protoAction, constructorAction, safe: options2 && options2.safe });
     }
     function filter(obj, { protoAction = "error", constructorAction = "error", safe } = {}) {
       let next = [obj];
@@ -13994,11 +13994,11 @@ var require_secure_json_parse = __commonJS({
       }
       return obj;
     }
-    function parse4(text, reviver, options) {
+    function parse4(text, reviver, options2) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       try {
-        return _parse(text, reviver, options);
+        return _parse(text, reviver, options2);
       } finally {
         Error.stackTraceLimit = stackTraceLimit;
       }
@@ -14231,9 +14231,9 @@ var require_content_type_parser = __commonJS({
         handler(request, reply2);
       }
     };
-    function rawBody(request, reply2, options, parser, done) {
+    function rawBody(request, reply2, options2, parser, done) {
       const asString = parser.asString === true;
-      const limit = options.limit === null ? parser.bodyLimit : options.limit;
+      const limit = options2.limit === null ? parser.bodyLimit : options2.limit;
       const contentLength = Number(request.headers["content-length"]);
       if (contentLength > limit) {
         done(new FST_ERR_CTP_BODY_TOO_LARGE(), void 0);
@@ -16589,8 +16589,8 @@ var require_resolve = __commonJS({
       }
       return count;
     }
-    function getFullPath(resolver, id = "", normalize) {
-      if (normalize !== false)
+    function getFullPath(resolver, id = "", normalize2) {
+      if (normalize2 !== false)
         id = normalizeId(id);
       const p = resolver.parse(id);
       return _getFullPath(resolver, p);
@@ -18066,49 +18066,49 @@ var require_schemes = __commonJS({
       wsComponent.fragment = void 0;
       return wsComponent;
     }
-    function urnParse(urnComponent, options) {
+    function urnParse(urnComponent, options2) {
       if (!urnComponent.path) {
         urnComponent.error = "URN can not be parsed";
         return urnComponent;
       }
       const matches = urnComponent.path.match(URN_REG);
       if (matches && matches[0] === urnComponent.path) {
-        const scheme = options.scheme || urnComponent.scheme || "urn";
+        const scheme = options2.scheme || urnComponent.scheme || "urn";
         urnComponent.nid = matches[1].toLowerCase();
         urnComponent.nss = matches[2];
-        const urnScheme = `${scheme}:${options.nid || urnComponent.nid}`;
+        const urnScheme = `${scheme}:${options2.nid || urnComponent.nid}`;
         const schemeHandler = getSchemeHandler(urnScheme);
         urnComponent.path = void 0;
         if (schemeHandler) {
-          urnComponent = schemeHandler.parse(urnComponent, options);
+          urnComponent = schemeHandler.parse(urnComponent, options2);
         }
       } else {
         urnComponent.error = urnComponent.error || "URN can not be parsed.";
       }
       return urnComponent;
     }
-    function urnSerialize(urnComponent, options) {
+    function urnSerialize(urnComponent, options2) {
       if (urnComponent.nid === void 0) {
         throw new Error("URN without nid cannot be serialized");
       }
-      const scheme = options.scheme || urnComponent.scheme || "urn";
+      const scheme = options2.scheme || urnComponent.scheme || "urn";
       const nid = urnComponent.nid.toLowerCase();
-      const urnScheme = `${scheme}:${options.nid || nid}`;
+      const urnScheme = `${scheme}:${options2.nid || nid}`;
       const schemeHandler = getSchemeHandler(urnScheme);
       if (schemeHandler) {
-        urnComponent = schemeHandler.serialize(urnComponent, options);
+        urnComponent = schemeHandler.serialize(urnComponent, options2);
       }
       const uriComponent = urnComponent;
       const nss = urnComponent.nss;
-      uriComponent.path = `${nid || options.nid}:${nss}`;
-      options.skipEscape = true;
+      uriComponent.path = `${nid || options2.nid}:${nss}`;
+      options2.skipEscape = true;
       return uriComponent;
     }
-    function urnuuidParse(urnComponent, options) {
+    function urnuuidParse(urnComponent, options2) {
       const uuidComponent = urnComponent;
       uuidComponent.uuid = uuidComponent.nss;
       uuidComponent.nss = void 0;
-      if (!options.tolerant && (!uuidComponent.uuid || !isUUID(uuidComponent.uuid))) {
+      if (!options2.tolerant && (!uuidComponent.uuid || !isUUID(uuidComponent.uuid))) {
         uuidComponent.error = uuidComponent.error || "UUID is not valid.";
       }
       return uuidComponent;
@@ -18219,18 +18219,18 @@ var require_fast_uri = __commonJS({
       }
       return stringScheme;
     }
-    function normalize(uri, options) {
+    function normalize2(uri, options2) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
-        normalizeString(uri, options);
+        normalizeString(uri, options2);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse4(serialize(uri, options), options);
+        parse4(serialize(uri, options2), options2);
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
-      const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
+    function resolve3(baseURI, relativeURI, options2) {
+      const schemelessOptions = options2 ? Object.assign({ scheme: "null" }, options2) : { scheme: "null" };
       const {
         parsed: baseParsed,
         malformedAuthorityOrPort: baseMalformed,
@@ -18251,13 +18251,13 @@ var require_fast_uri = __commonJS({
         throw new Error(baseParsed.error || relativeParsed.error || "URI is malformed.");
       }
       const resolved = resolveComponent(baseParsed, relativeParsed, schemelessOptions, true);
-      const resolvedSchemeHandler = getSchemeHandler(options && options.scheme || resolved.scheme);
+      const resolvedSchemeHandler = getSchemeHandler(options2 && options2.scheme || resolved.scheme);
       const resolvedHost = resolved.host;
       const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
-      if (hasForbiddenDomainHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
+      if (hasForbiddenDomainHost(resolved, options2 || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
         throw new Error(MALFORMED_HOST_ERROR);
       }
-      canonicalizeHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP);
+      canonicalizeHost(resolved, options2 || {}, resolvedSchemeHandler, resolvedHostIsIP);
       const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !new RegExp("\\P{ASCII}", "u").test(resolvedHost);
       if (resolved.error && !encodedASCIIHost) {
         throw new Error(resolved.error);
@@ -18265,14 +18265,14 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base2, relative2, options, skipNormalization) {
+    function resolveComponent(base2, relative2, options2, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base2 = parse4(serialize(base2, options), options);
-        relative2 = parse4(serialize(relative2, options), options);
+        base2 = parse4(serialize(base2, options2), options2);
+        relative2 = parse4(serialize(relative2, options2), options2);
       }
-      options = options || {};
-      if (!options.tolerant && relative2.scheme) {
+      options2 = options2 || {};
+      if (!options2.tolerant && relative2.scheme) {
         target.scheme = relative2.scheme;
         target.userinfo = relative2.userinfo;
         target.host = relative2.host;
@@ -18319,9 +18319,9 @@ var require_fast_uri = __commonJS({
       target.fragment = relative2.fragment;
       return target;
     }
-    function equal(uriA, uriB, options) {
-      const normalizedA = normalizeComparableURI(uriA, options);
-      const normalizedB = normalizeComparableURI(uriB, options);
+    function equal(uriA, uriB, options2) {
+      const normalizedA = normalizeComparableURI(uriA, options2);
+      const normalizedB = normalizeComparableURI(uriB, options2);
       return normalizedA !== void 0 && normalizedB !== void 0 && normalizedA === normalizedB;
     }
     function serialize(cmpts, opts) {
@@ -18341,30 +18341,30 @@ var require_fast_uri = __commonJS({
         secure: cmpts.secure,
         error: ""
       };
-      const options = Object.assign({}, opts);
+      const options2 = Object.assign({}, opts);
       const uriTokens = [];
       if (component.scheme) {
         component.scheme = validateScheme(component.scheme);
       }
-      const schemeHandler = getSchemeHandler(options.scheme || component.scheme);
-      if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options);
+      const schemeHandler = getSchemeHandler(options2.scheme || component.scheme);
+      if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options2);
       const hasAuthority = component.userinfo !== void 0 || component.host !== void 0 || component.port !== void 0;
-      const schemelessReference = (component.scheme === void 0 || options.reference === "suffix") && !hasAuthority;
-      const pathNoScheme = !options.skipEscape && schemelessReference;
+      const schemelessReference = (component.scheme === void 0 || options2.reference === "suffix") && !hasAuthority;
+      const pathNoScheme = !options2.skipEscape && schemelessReference;
       if (component.path !== void 0) {
-        if (!options.skipEscape) {
+        if (!options2.skipEscape) {
           component.path = serializePathEncoding(component.path, pathNoScheme);
         } else {
           component.path = normalizePercentEncoding(component.path);
         }
       }
-      if (options.reference !== "suffix" && component.scheme) {
+      if (options2.reference !== "suffix" && component.scheme) {
         component.scheme = validateScheme(component.scheme);
         uriTokens.push(component.scheme, ":");
       }
       const authority = recomposeAuthority(component);
       if (authority !== void 0) {
-        if (options.reference !== "suffix") {
+        if (options2.reference !== "suffix") {
           uriTokens.push("//");
         }
         uriTokens.push(authority);
@@ -18374,7 +18374,7 @@ var require_fast_uri = __commonJS({
       }
       if (component.path !== void 0) {
         let s = component.path;
-        if (!options.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
+        if (!options2.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
           s = schemelessReference && s[0] !== "/" ? removeDotSegmentsRelative(s) : removeDotSegments(s);
         }
         if (schemelessReference) {
@@ -18423,12 +18423,12 @@ var require_fast_uri = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+    function canonicalizeHost(parsed, options2, schemeHandler, isIP) {
+      if (hasForbiddenDomainHost(parsed, options2, schemeHandler, isIP)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+      if (!options2.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options2.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
         let url;
         try {
           url = new URL("http://" + parsed.host);
@@ -18444,16 +18444,16 @@ var require_fast_uri = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options2, schemeHandler, isIP) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options2.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url) {
       return url.username === "" && url.password === "" && url.port === "" && url.pathname === "/" && url.search === "" && url.hash === "" && url.hostname !== "";
     }
     function parseWithStatus(uri, opts) {
-      const options = Object.assign({}, opts);
+      const options2 = Object.assign({}, opts);
       const parsed = {
         scheme: void 0,
         userinfo: void 0,
@@ -18470,9 +18470,9 @@ var require_fast_uri = __commonJS({
       let malformedIPLiteral = false;
       let malformedScheme = false;
       let isIP = false;
-      if (options.reference === "suffix") {
-        if (options.scheme) {
-          uri = options.scheme + ":" + uri;
+      if (options2.reference === "suffix") {
+        if (options2.scheme) {
+          uri = options2.scheme + ":" + uri;
         } else {
           uri = "//" + uri;
         }
@@ -18551,19 +18551,19 @@ var require_fast_uri = __commonJS({
         } else {
           parsed.reference = "uri";
         }
-        if (options.reference && options.reference !== "suffix" && options.reference !== parsed.reference) {
-          parsed.error = parsed.error || "URI is not a " + options.reference + " reference.";
+        if (options2.reference && options2.reference !== "suffix" && options2.reference !== parsed.reference) {
+          parsed.error = parsed.error || "URI is not a " + options2.reference + " reference.";
         }
-        const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
+        const schemeHandler = getSchemeHandler(options2.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options2, schemeHandler, isIP);
         }
         if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
           let host = isIP ? parsed.host : normalizePercentEncoding(parsed.host, true);
           if (!isIP) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+          parsed.host = isIP || options2.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -18577,7 +18577,7 @@ var require_fast_uri = __commonJS({
           }
         }
         if (schemeHandler && schemeHandler.parse) {
-          schemeHandler.parse(parsed, options);
+          schemeHandler.parse(parsed, options2);
           if (schemeHandler === SCHEMES.urn && parsed.nid === void 0) {
             malformedSchemeSpecific = true;
           }
@@ -18619,7 +18619,7 @@ var require_fast_uri = __commonJS({
     }
     var fastUri = {
       SCHEMES,
-      normalize,
+      normalize: normalize2,
       resolve: resolve3,
       resolveComponent,
       equal,
@@ -19124,10 +19124,10 @@ var require_core = __commonJS({
     Ajv.ValidationError = validation_error_1.default;
     Ajv.MissingRefError = ref_error_1.default;
     exports.default = Ajv;
-    function checkOptions(checkOpts, options, msg, log = "error") {
+    function checkOptions(checkOpts, options2, msg, log = "error") {
       for (const key in checkOpts) {
         const opt = key;
-        if (opt in options)
+        if (opt in options2)
           this.logger[log](`${msg}: option ${key}. ${checkOpts[opt]}`);
       }
     }
@@ -23644,49 +23644,49 @@ var require_schemes2 = __commonJS({
       wsComponent.fragment = void 0;
       return wsComponent;
     }
-    function urnParse(urnComponent, options) {
+    function urnParse(urnComponent, options2) {
       if (!urnComponent.path) {
         urnComponent.error = "URN can not be parsed";
         return urnComponent;
       }
       const matches = urnComponent.path.match(URN_REG);
       if (matches && matches[0] === urnComponent.path) {
-        const scheme = options.scheme || urnComponent.scheme || "urn";
+        const scheme = options2.scheme || urnComponent.scheme || "urn";
         urnComponent.nid = matches[1].toLowerCase();
         urnComponent.nss = matches[2];
-        const urnScheme = `${scheme}:${options.nid || urnComponent.nid}`;
+        const urnScheme = `${scheme}:${options2.nid || urnComponent.nid}`;
         const schemeHandler = getSchemeHandler(urnScheme);
         urnComponent.path = void 0;
         if (schemeHandler) {
-          urnComponent = schemeHandler.parse(urnComponent, options);
+          urnComponent = schemeHandler.parse(urnComponent, options2);
         }
       } else {
         urnComponent.error = urnComponent.error || "URN can not be parsed.";
       }
       return urnComponent;
     }
-    function urnSerialize(urnComponent, options) {
+    function urnSerialize(urnComponent, options2) {
       if (urnComponent.nid === void 0) {
         throw new Error("URN without nid cannot be serialized");
       }
-      const scheme = options.scheme || urnComponent.scheme || "urn";
+      const scheme = options2.scheme || urnComponent.scheme || "urn";
       const nid = urnComponent.nid.toLowerCase();
-      const urnScheme = `${scheme}:${options.nid || nid}`;
+      const urnScheme = `${scheme}:${options2.nid || nid}`;
       const schemeHandler = getSchemeHandler(urnScheme);
       if (schemeHandler) {
-        urnComponent = schemeHandler.serialize(urnComponent, options);
+        urnComponent = schemeHandler.serialize(urnComponent, options2);
       }
       const uriComponent = urnComponent;
       const nss = urnComponent.nss;
-      uriComponent.path = `${nid || options.nid}:${nss}`;
-      options.skipEscape = true;
+      uriComponent.path = `${nid || options2.nid}:${nss}`;
+      options2.skipEscape = true;
       return uriComponent;
     }
-    function urnuuidParse(urnComponent, options) {
+    function urnuuidParse(urnComponent, options2) {
       const uuidComponent = urnComponent;
       uuidComponent.uuid = uuidComponent.nss;
       uuidComponent.nss = void 0;
-      if (!options.tolerant && (!uuidComponent.uuid || !isUUID(uuidComponent.uuid))) {
+      if (!options2.tolerant && (!uuidComponent.uuid || !isUUID(uuidComponent.uuid))) {
         uuidComponent.error = uuidComponent.error || "UUID is not valid.";
       }
       return uuidComponent;
@@ -23835,7 +23835,7 @@ var require_schemes2 = __commonJS({
       }
       return result;
     }
-    function mailtoNormalizeDomain(domain, options, component) {
+    function mailtoNormalizeDomain(domain, options2, component) {
       const normalizedDomain = String(domain).toLowerCase();
       if (MAILTO_DOMAIN_LITERAL.test(normalizedDomain)) {
         return normalizedDomain;
@@ -23848,7 +23848,7 @@ var require_schemes2 = __commonJS({
         if (parsedDomain.username || parsedDomain.password || parsedDomain.port || parsedDomain.pathname !== "/" || parsedDomain.search || parsedDomain.hash || !parsedDomain.hostname) {
           throw new Error(MAILTO_DOMAIN_ERROR);
         }
-        return options && options.unicodeSupport ? normalizedDomain : parsedDomain.hostname;
+        return options2 && options2.unicodeSupport ? normalizedDomain : parsedDomain.hostname;
       } catch {
         if (component) {
           component.error = component.error || MAILTO_DOMAIN_ERROR;
@@ -23856,14 +23856,14 @@ var require_schemes2 = __commonJS({
         return normalizedDomain;
       }
     }
-    function mailtoEncodeDomain(domain, options) {
-      const set = options && options.unicodeSupport ? DTEXT_IRI : DTEXT;
+    function mailtoEncodeDomain(domain, options2) {
+      const set = options2 && options2.unicodeSupport ? DTEXT_IRI : DTEXT;
       if (domain.length > 1 && domain[0] === "[" && domain[domain.length - 1] === "]") {
         return "[" + encodeWithAllow(domain.slice(1, -1), set) + "]";
       }
       return encodeWithAllow(domain, set);
     }
-    function mailtoParse(component, options) {
+    function mailtoParse(component, options2) {
       const mailtoComponent = component;
       let rawPath = mailtoComponent.path;
       let rawQuery = mailtoComponent.query;
@@ -23922,7 +23922,7 @@ var require_schemes2 = __commonJS({
           continue;
         }
         const local2 = decodeHex(rawAddr.slice(0, atIdx));
-        const domain = mailtoNormalizeDomain(decodeHex(rawAddr.slice(atIdx + 1)), options, mailtoComponent);
+        const domain = mailtoNormalizeDomain(decodeHex(rawAddr.slice(atIdx + 1)), options2, mailtoComponent);
         to[i] = local2 + "@" + domain;
       }
       if (to.length) mailtoComponent.to = to;
@@ -23931,7 +23931,7 @@ var require_schemes2 = __commonJS({
     function mailtoEncodeHeaderName(name) {
       return encodeWithAllow(name.replace(/%/gu, "%25"), HFNAME);
     }
-    function mailtoSerialize(component, options) {
+    function mailtoSerialize(component, options2) {
       const mailtoComponent = component;
       const to = Array.isArray(mailtoComponent.to) ? mailtoComponent.to.slice() : [];
       const sourceHeaders = mailtoComponent.headers && typeof mailtoComponent.headers === "object" ? Object.assign(/* @__PURE__ */ Object.create(null), mailtoComponent.headers) : /* @__PURE__ */ Object.create(null);
@@ -23961,11 +23961,11 @@ var require_schemes2 = __commonJS({
           const rawDomain = atIdx >= 0 ? addr.slice(atIdx + 1) : "";
           const local2 = encodeWithAllow(rawLocal, LOCAL_PART);
           const decodedDomain = decodeHex(rawDomain);
-          const normalizedDomain = mailtoNormalizeDomain(decodedDomain, options);
-          to[i] = local2 + "@" + mailtoEncodeDomain(normalizedDomain, options);
+          const normalizedDomain = mailtoNormalizeDomain(decodedDomain, options2);
+          to[i] = local2 + "@" + mailtoEncodeDomain(normalizedDomain, options2);
         }
         mailtoComponent.path = to.join(",");
-        options.skipEscape = true;
+        options2.skipEscape = true;
       } else {
         mailtoComponent.path = void 0;
       }
@@ -24047,18 +24047,18 @@ var require_fast_uri2 = __commonJS({
       }
       return stringScheme;
     }
-    function normalize(uri, options) {
+    function normalize2(uri, options2) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
-        normalizeString(uri, options);
+        normalizeString(uri, options2);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse4(serialize(uri, options), options);
+        parse4(serialize(uri, options2), options2);
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
-      const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
+    function resolve3(baseURI, relativeURI, options2) {
+      const schemelessOptions = options2 ? Object.assign({ scheme: "null" }, options2) : { scheme: "null" };
       const {
         parsed: baseParsed,
         malformedAuthorityOrPort: baseMalformed,
@@ -24081,16 +24081,16 @@ var require_fast_uri2 = __commonJS({
         throw new Error(baseParsed.error || relativeParsed.error || "URI is malformed.");
       }
       const resolved = resolveComponent(baseParsed, relativeParsed, schemelessOptions, true);
-      const resolvedSchemeHandler = getSchemeHandler(options && options.scheme || resolved.scheme);
+      const resolvedSchemeHandler = getSchemeHandler(options2 && options2.scheme || resolved.scheme);
       const resolvedHost = resolved.host;
       if ((resolved.scheme === "http" || resolved.scheme === "https") && !resolvedHost) {
         throw new Error("HTTP URIs must have a host.");
       }
       const resolvedHostIsIP = resolvedHost !== void 0 && resolvedHost !== "" && (isIPv4(resolvedHost) || normalizeIPv6(resolvedHost).isIPV6);
-      if (hasForbiddenDomainHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
+      if (hasForbiddenDomainHost(resolved, options2 || {}, resolvedSchemeHandler, resolvedHostIsIP)) {
         throw new Error(MALFORMED_HOST_ERROR);
       }
-      canonicalizeHost(resolved, options || {}, resolvedSchemeHandler, resolvedHostIsIP);
+      canonicalizeHost(resolved, options2 || {}, resolvedSchemeHandler, resolvedHostIsIP);
       const encodedASCIIHost = resolvedHost && resolvedHost.indexOf("%") !== -1 && !new RegExp("\\P{ASCII}", "u").test(resolvedHost);
       if (resolved.error && !encodedASCIIHost) {
         throw new Error(resolved.error);
@@ -24107,14 +24107,14 @@ var require_fast_uri2 = __commonJS({
         target.ipv6Zone = source.ipv6Zone;
       }
     }
-    function resolveComponent(base2, relative2, options, skipNormalization) {
+    function resolveComponent(base2, relative2, options2, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base2 = parse4(serialize(base2, options), options);
-        relative2 = parse4(serialize(relative2, options), options);
+        base2 = parse4(serialize(base2, options2), options2);
+        relative2 = parse4(serialize(relative2, options2), options2);
       }
-      options = options || {};
-      if (!options.tolerant && relative2.scheme) {
+      options2 = options2 || {};
+      if (!options2.tolerant && relative2.scheme) {
         target.scheme = relative2.scheme;
         target.userinfo = relative2.userinfo;
         copyHost(target, relative2);
@@ -24162,9 +24162,9 @@ var require_fast_uri2 = __commonJS({
       target.fragment = relative2.fragment;
       return target;
     }
-    function equal(uriA, uriB, options) {
-      const normalizedA = normalizeComparableURI(uriA, options);
-      const normalizedB = normalizeComparableURI(uriB, options);
+    function equal(uriA, uriB, options2) {
+      const normalizedA = normalizeComparableURI(uriA, options2);
+      const normalizedB = normalizeComparableURI(uriB, options2);
       return normalizedA !== void 0 && normalizedB !== void 0 && normalizedA === normalizedB;
     }
     function serialize(cmpts, opts) {
@@ -24189,31 +24189,31 @@ var require_fast_uri2 = __commonJS({
         headers: cmpts.headers,
         error: ""
       };
-      const options = Object.assign({}, opts);
+      const options2 = Object.assign({}, opts);
       const uriTokens = [];
       if (component.scheme) {
         component.scheme = validateScheme(component.scheme);
       }
-      const schemeHandler = getSchemeHandler(options.scheme || component.scheme);
-      if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options);
+      const schemeHandler = getSchemeHandler(options2.scheme || component.scheme);
+      if (schemeHandler && schemeHandler.serialize) schemeHandler.serialize(component, options2);
       const hasAuthority = component.userinfo !== void 0 || component.host !== void 0 || component.port !== void 0;
-      const schemelessReference = (component.scheme === void 0 || options.reference === "suffix") && !hasAuthority;
-      const pathNoScheme = !options.skipEscape && schemelessReference;
+      const schemelessReference = (component.scheme === void 0 || options2.reference === "suffix") && !hasAuthority;
+      const pathNoScheme = !options2.skipEscape && schemelessReference;
       if (component.path !== void 0) {
-        if (!options.skipEscape) {
+        if (!options2.skipEscape) {
           component.path = serializePathEncoding(component.path, pathNoScheme);
         } else {
           component.path = normalizePercentEncoding(component.path);
         }
       }
-      if (options.reference !== "suffix" && component.scheme) {
+      if (options2.reference !== "suffix" && component.scheme) {
         component.scheme = validateScheme(component.scheme);
         uriTokens.push(component.scheme, ":");
       }
-      const allowNonAsciiHost = options.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport);
+      const allowNonAsciiHost = options2.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport);
       const authority = recomposeAuthority(component, allowNonAsciiHost);
       if (authority !== void 0) {
-        if (options.reference !== "suffix") {
+        if (options2.reference !== "suffix") {
           uriTokens.push("//");
         }
         uriTokens.push(authority);
@@ -24223,7 +24223,7 @@ var require_fast_uri2 = __commonJS({
       }
       if (component.path !== void 0) {
         let s = component.path;
-        if (!options.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
+        if (!options2.absolutePath && (!schemeHandler || !schemeHandler.absolutePath)) {
           s = schemelessReference && s[0] !== "/" ? removeDotSegmentsRelative(s) : removeDotSegments(s);
         }
         if (schemelessReference) {
@@ -24272,13 +24272,13 @@ var require_fast_uri2 = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
+    function canonicalizeHost(parsed, options2, schemeHandler, isIP) {
       const bracketedIPLiteral = parsed.host && parsed.host[0] === "[" && parsed.host[parsed.host.length - 1] === "]";
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+      if (hasForbiddenDomainHost(parsed, options2, schemeHandler, isIP)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && !bracketedIPLiteral && nonSimpleDomain(parsed.host)) {
+      if (!options2.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options2.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && !bracketedIPLiteral && nonSimpleDomain(parsed.host)) {
         let url;
         try {
           url = new URL("http://" + parsed.host);
@@ -24294,16 +24294,16 @@ var require_fast_uri2 = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options2, schemeHandler, isIP) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options2.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url) {
       return url.username === "" && url.password === "" && url.port === "" && url.pathname === "/" && url.search === "" && url.hash === "" && url.hostname !== "";
     }
     function parseWithStatus(uri, opts) {
-      const options = Object.assign({}, opts);
+      const options2 = Object.assign({}, opts);
       const parsed = {
         scheme: void 0,
         userinfo: void 0,
@@ -24321,9 +24321,9 @@ var require_fast_uri2 = __commonJS({
       let malformedIPLiteral = false;
       let malformedScheme = false;
       let isIP = false;
-      if (options.reference === "suffix") {
-        if (options.scheme) {
-          uri = options.scheme + ":" + uri;
+      if (options2.reference === "suffix") {
+        if (options2.scheme) {
+          uri = options2.scheme + ":" + uri;
         } else {
           uri = "//" + uri;
         }
@@ -24408,12 +24408,12 @@ var require_fast_uri2 = __commonJS({
         } else {
           parsed.reference = "uri";
         }
-        if (options.reference && options.reference !== "suffix" && options.reference !== parsed.reference) {
-          parsed.error = parsed.error || "URI is not a " + options.reference + " reference.";
+        if (options2.reference && options2.reference !== "suffix" && options2.reference !== parsed.reference) {
+          parsed.error = parsed.error || "URI is not a " + options2.reference + " reference.";
         }
-        const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
+        const schemeHandler = getSchemeHandler(options2.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options2, schemeHandler, isIP);
         }
         if (parsed.host !== void 0 && !malformedIPLiteral) {
           let host = parsed.host;
@@ -24421,8 +24421,8 @@ var require_fast_uri2 = __commonJS({
             host = normalizePercentEncoding(host, true);
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          if (options.scheme !== "null") {
-            const allowNonAsciiHost = options.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport);
+          if (options2.scheme !== "null") {
+            const allowNonAsciiHost = options2.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport);
             parsed.host = encodeHost(host, isIP, allowNonAsciiHost);
           } else {
             parsed.host = host;
@@ -24440,7 +24440,7 @@ var require_fast_uri2 = __commonJS({
           }
         }
         if (schemeHandler && schemeHandler.parse) {
-          schemeHandler.parse(parsed, options);
+          schemeHandler.parse(parsed, options2);
           if (schemeHandler === SCHEMES.urn && parsed.nid === void 0) {
             malformedSchemeSpecific = true;
           }
@@ -24483,7 +24483,7 @@ var require_fast_uri2 = __commonJS({
     }
     var fastUri = {
       SCHEMES,
-      normalize,
+      normalize: normalize2,
       resolve: resolve3,
       resolveComponent,
       equal,
@@ -24839,15 +24839,15 @@ var require_validator_compiler = __commonJS({
     var AjvJTD = require_jtd2();
     var defaultAjvOptions = require_default_ajv_options();
     var ValidatorCompiler = class {
-      constructor(externalSchemas, options) {
-        if (options.mode === "JTD") {
-          this.ajv = new AjvJTD(Object.assign({}, defaultAjvOptions, options.customOptions));
+      constructor(externalSchemas, options2) {
+        if (options2.mode === "JTD") {
+          this.ajv = new AjvJTD(Object.assign({}, defaultAjvOptions, options2.customOptions));
         } else {
-          this.ajv = new Ajv(Object.assign({}, defaultAjvOptions, options.customOptions));
+          this.ajv = new Ajv(Object.assign({}, defaultAjvOptions, options2.customOptions));
         }
         let addFormatPlugin = true;
-        if (options.plugins && options.plugins.length > 0) {
-          for (const plugin of options.plugins) {
+        if (options2.plugins && options2.plugins.length > 0) {
+          for (const plugin of options2.plugins) {
             if (Array.isArray(plugin)) {
               addFormatPlugin = addFormatPlugin && plugin[0].name !== "formatsPlugin";
               plugin[0](this.ajv, plugin[1]);
@@ -24860,7 +24860,7 @@ var require_validator_compiler = __commonJS({
         if (addFormatPlugin) {
           require_dist()(this.ajv);
         }
-        options.onCreate?.(this.ajv);
+        options2.onCreate?.(this.ajv);
         const sourceSchemas = Object.values(externalSchemas);
         for (const extSchema of sourceSchemas) {
           this.ajv.addSchema(extSchema);
@@ -24890,8 +24890,8 @@ var require_serializer_compiler = __commonJS({
     var AjvJTD = require_jtd2();
     var defaultAjvOptions = require_default_ajv_options();
     var SerializerCompiler = class {
-      constructor(_externalSchemas, options) {
-        this.ajv = new AjvJTD(Object.assign({}, defaultAjvOptions, options));
+      constructor(_externalSchemas, options2) {
+        this.ajv = new AjvJTD(Object.assign({}, defaultAjvOptions, options2));
       }
       buildSerializerFunction({
         schema
@@ -24997,17 +24997,17 @@ var require_standalone2 = __commonJS({
     "use strict";
     var ValidatorSelector = require_ajv_compiler();
     var standaloneCode = require_standalone().default;
-    function StandaloneValidator(options = { readMode: true }) {
-      if (options.readMode === true && !options.restoreFunction) {
+    function StandaloneValidator(options2 = { readMode: true }) {
+      if (options2.readMode === true && !options2.restoreFunction) {
         throw new Error("You must provide a restoreFunction options when readMode ON");
       }
-      if (options.readMode !== true && !options.storeFunction) {
+      if (options2.readMode !== true && !options2.storeFunction) {
         throw new Error("You must provide a storeFunction options when readMode OFF");
       }
-      if (options.readMode === true) {
+      if (options2.readMode === true) {
         return function wrapper() {
           return function(opts) {
-            return options.restoreFunction(opts);
+            return options2.restoreFunction(opts);
           };
         };
       }
@@ -25020,7 +25020,7 @@ var require_standalone2 = __commonJS({
         return function(opts) {
           const validationFunc = compiler(opts);
           const schemaValidationCode = standaloneCode(compiler[ValidatorSelector.AjvReference].ajv, validationFunc);
-          options.storeFunction(opts, schemaValidationCode);
+          options2.storeFunction(opts, schemaValidationCode);
           return validationFunc;
         };
       };
@@ -25051,23 +25051,23 @@ var require_ajv_compiler = __commonJS({
           return ret;
         };
       }
-      return function buildCompilerFromPool(externalSchemas, options) {
-        const uniqueAjvKey = getPoolKey(externalSchemas, options.customOptions);
+      return function buildCompilerFromPool(externalSchemas, options2) {
+        const uniqueAjvKey = getPoolKey(externalSchemas, options2.customOptions);
         if (validatorPool.has(uniqueAjvKey)) {
           return validatorPool.get(uniqueAjvKey);
         }
-        const compiler = new ValidatorCompiler(externalSchemas, options);
+        const compiler = new ValidatorCompiler(externalSchemas, options2);
         const ret = compiler.buildValidatorFunction.bind(compiler);
         validatorPool.set(uniqueAjvKey, ret);
-        if (options.customOptions.code !== void 0) {
+        if (options2.customOptions.code !== void 0) {
           ret[AjvReference] = compiler;
         }
         return ret;
       };
     }
-    function getPoolKey(externalSchemas, options) {
+    function getPoolKey(externalSchemas, options2) {
       const externals = JSON.stringify(externalSchemas);
-      const ajvConfig = JSON.stringify(options);
+      const ajvConfig = JSON.stringify(options2);
       return `${externals}${ajvConfig}`;
     }
     module.exports = AjvCompiler;
@@ -25081,7 +25081,7 @@ var require_ajv_compiler = __commonJS({
 // node_modules/.pnpm/dequal@2.0.3/node_modules/dequal/dist/index.js
 var require_dist2 = __commonJS({
   "node_modules/.pnpm/dequal@2.0.3/node_modules/dequal/dist/index.js"(exports) {
-    var has = Object.prototype.hasOwnProperty;
+    var has2 = Object.prototype.hasOwnProperty;
     function find(iter, tar, key) {
       for (key of iter.keys()) {
         if (dequal(key, tar)) return key;
@@ -25147,7 +25147,7 @@ var require_dist2 = __commonJS({
         if (!ctor || typeof foo === "object") {
           len = 0;
           for (ctor in foo) {
-            if (has.call(foo, ctor) && ++len && !has.call(bar, ctor)) return false;
+            if (has2.call(foo, ctor) && ++len && !has2.call(bar, ctor)) return false;
             if (!(ctor in bar) || !dequal(foo[ctor], bar[ctor])) return false;
           }
           return Object.keys(bar).length === len;
@@ -25599,8 +25599,8 @@ var require_merge_json_schemas = __commonJS({
       uniqueItems: resolvers.booleanOr,
       contains: mergeSchemasResolver
     };
-    function mergeSchemasResolver(keyword, values, mergedSchema, _schemas, options) {
-      mergedSchema[keyword] = _mergeSchemas(values, options);
+    function mergeSchemasResolver(keyword, values, mergedSchema, _schemas, options2) {
+      mergedSchema[keyword] = _mergeSchemas(values, options2);
     }
     function cartesianProduct(arrays) {
       let result = [[]];
@@ -25615,7 +25615,7 @@ var require_merge_json_schemas = __commonJS({
       }
       return result;
     }
-    function mergeOneOf(keyword, values, mergedSchema, _schemas, options) {
+    function mergeOneOf(keyword, values, mergedSchema, _schemas, options2) {
       if (values.length === 1) {
         mergedSchema[keyword] = values[0];
         return;
@@ -25624,7 +25624,7 @@ var require_merge_json_schemas = __commonJS({
       const mergedOneOf = [];
       for (const combination of product) {
         try {
-          const mergedSchema2 = _mergeSchemas(combination, options);
+          const mergedSchema2 = _mergeSchemas(combination, options2);
           if (mergedSchema2 !== void 0) {
             mergedOneOf.push(mergedSchema2);
           }
@@ -25635,11 +25635,11 @@ var require_merge_json_schemas = __commonJS({
       }
       mergedSchema[keyword] = mergedOneOf;
     }
-    function getSchemaForItem(schema, index) {
+    function getSchemaForItem(schema, index2) {
       const { items, additionalItems } = schema;
       if (Array.isArray(items)) {
-        if (index < items.length) {
-          return items[index];
+        if (index2 < items.length) {
+          return items[index2];
         }
         return additionalItems;
       }
@@ -25648,7 +25648,7 @@ var require_merge_json_schemas = __commonJS({
       }
       return additionalItems;
     }
-    function mergeItems(keyword, values, mergedSchema, schemas, options) {
+    function mergeItems(keyword, values, mergedSchema, schemas, options2) {
       let maxArrayItemsLength = 0;
       for (const itemsSchema of values) {
         if (Array.isArray(itemsSchema)) {
@@ -25656,7 +25656,7 @@ var require_merge_json_schemas = __commonJS({
         }
       }
       if (maxArrayItemsLength === 0) {
-        mergedSchema[keyword] = _mergeSchemas(values, options);
+        mergedSchema[keyword] = _mergeSchemas(values, options2);
         return;
       }
       const mergedItemsSchemas = [];
@@ -25668,11 +25668,11 @@ var require_merge_json_schemas = __commonJS({
             indexItemSchemas.push(itemSchema);
           }
         }
-        mergedItemsSchemas[i] = _mergeSchemas(indexItemSchemas, options);
+        mergedItemsSchemas[i] = _mergeSchemas(indexItemSchemas, options2);
       }
       mergedSchema[keyword] = mergedItemsSchemas;
     }
-    function mergeAdditionalItems(keyword, values, mergedSchema, schemas, options) {
+    function mergeAdditionalItems(keyword, values, mergedSchema, schemas, options2) {
       let hasArrayItems = false;
       for (const schema of schemas) {
         if (Array.isArray(schema.items)) {
@@ -25681,7 +25681,7 @@ var require_merge_json_schemas = __commonJS({
         }
       }
       if (!hasArrayItems) {
-        mergedSchema[keyword] = _mergeSchemas(values, options);
+        mergedSchema[keyword] = _mergeSchemas(values, options2);
         return;
       }
       const mergedAdditionalItemsSchemas = [];
@@ -25694,7 +25694,7 @@ var require_merge_json_schemas = __commonJS({
           mergedAdditionalItemsSchemas.push(additionalItemsSchema);
         }
       }
-      mergedSchema[keyword] = _mergeSchemas(mergedAdditionalItemsSchemas, options);
+      mergedSchema[keyword] = _mergeSchemas(mergedAdditionalItemsSchemas, options2);
     }
     function getSchemaForProperty(schema, propertyName) {
       const { properties, patternProperties, additionalProperties } = schema;
@@ -25709,7 +25709,7 @@ var require_merge_json_schemas = __commonJS({
       }
       return additionalProperties;
     }
-    function mergeProperties(keyword, _values, mergedSchema, schemas, options) {
+    function mergeProperties(keyword, _values, mergedSchema, schemas, options2) {
       const foundProperties = {};
       for (const currentSchema of schemas) {
         const properties = currentSchema.properties ?? {};
@@ -25729,11 +25729,11 @@ var require_merge_json_schemas = __commonJS({
       const mergedProperties = {};
       for (const property of Object.keys(foundProperties)) {
         const propertySchemas = foundProperties[property];
-        mergedProperties[property] = _mergeSchemas(propertySchemas, options);
+        mergedProperties[property] = _mergeSchemas(propertySchemas, options2);
       }
       mergedSchema[keyword] = mergedProperties;
     }
-    function mergeObjects(keyword, values, mergedSchema, _schemas, options) {
+    function mergeObjects(keyword, values, mergedSchema, _schemas, options2) {
       const objectsProperties = {};
       for (const properties of values) {
         for (const propertyName of Object.keys(properties)) {
@@ -25746,12 +25746,12 @@ var require_merge_json_schemas = __commonJS({
       const mergedProperties = {};
       for (const propertyName of Object.keys(objectsProperties)) {
         const propertySchemas = objectsProperties[propertyName];
-        const mergedPropertySchema = _mergeSchemas(propertySchemas, options);
+        const mergedPropertySchema = _mergeSchemas(propertySchemas, options2);
         mergedProperties[propertyName] = mergedPropertySchema;
       }
       mergedSchema[keyword] = mergedProperties;
     }
-    function mergeIfThenElseSchemas(_keyword, _values, mergedSchema, schemas, options) {
+    function mergeIfThenElseSchemas(_keyword, _values, mergedSchema, schemas, options2) {
       for (let i = 0; i < schemas.length; i++) {
         const subSchema = {
           if: schemas[i].if,
@@ -25770,10 +25770,10 @@ var require_merge_json_schemas = __commonJS({
           continue;
         }
         if (mergedSchema.then !== void 0) {
-          mergedSchema.then = _mergeSchemas([mergedSchema.then, subSchema], options);
+          mergedSchema.then = _mergeSchemas([mergedSchema.then, subSchema], options2);
         }
         if (mergedSchema.else !== void 0) {
-          mergedSchema.else = _mergeSchemas([mergedSchema.else, subSchema], options);
+          mergedSchema.else = _mergeSchemas([mergedSchema.else, subSchema], options2);
         }
       }
     }
@@ -25794,7 +25794,7 @@ var require_merge_json_schemas = __commonJS({
       }
       mergedSchema[keyword] = mergedDependencies;
     }
-    function _mergeSchemas(schemas, options) {
+    function _mergeSchemas(schemas, options2) {
       if (schemas.length === 0) return {};
       if (schemas.length === 1) return schemas[0];
       const mergedSchema = {};
@@ -25814,13 +25814,13 @@ var require_merge_json_schemas = __commonJS({
       if (allSchemasAreTrue) return true;
       for (const keyword of Object.keys(keywords)) {
         const keywordValues = keywords[keyword];
-        const resolver = options.resolvers[keyword] ?? options.defaultResolver;
-        resolver(keyword, keywordValues, mergedSchema, schemas, options);
+        const resolver = options2.resolvers[keyword] ?? options2.defaultResolver;
+        resolver(keyword, keywordValues, mergedSchema, schemas, options2);
       }
       return mergedSchema;
     }
-    function defaultResolver(keyword, values, mergedSchema, _schemas, options) {
-      const onConflict = options.onConflict ?? "throw";
+    function defaultResolver(keyword, values, mergedSchema, _schemas, options2) {
+      const onConflict = options2.onConflict ?? "throw";
       if (values.length === 1 || onConflict === "first") {
         mergedSchema[keyword] = values[0];
         return;
@@ -25844,12 +25844,12 @@ var require_merge_json_schemas = __commonJS({
       }
       throw new errors.InvalidOnConflictOptionError(onConflict);
     }
-    function mergeSchemas(schemas, options = {}) {
-      if (options.defaultResolver === void 0) {
-        options.defaultResolver = defaultResolver;
+    function mergeSchemas(schemas, options2 = {}) {
+      if (options2.defaultResolver === void 0) {
+        options2.defaultResolver = defaultResolver;
       }
-      options.resolvers = { ...keywordsResolvers, ...options.resolvers };
-      return _mergeSchemas(schemas, options);
+      options2.resolvers = { ...keywordsResolvers, ...options2.resolvers };
+      return _mergeSchemas(schemas, options2);
     }
     module.exports = { mergeSchemas, keywordsResolvers, defaultResolver, ...errors };
   }
@@ -27494,8 +27494,8 @@ const asInteger = serializer.asInteger.bind(serializer)
       "writeOnly"
     ]);
     var schemaIdCounter = 0;
-    function getMaxDepth(options) {
-      const maxDepth = options.maxDepth === void 0 ? DEFAULT_MAX_DEPTH : options.maxDepth;
+    function getMaxDepth(options2) {
+      const maxDepth = options2.maxDepth === void 0 ? DEFAULT_MAX_DEPTH : options2.maxDepth;
       if (!Number.isInteger(maxDepth) || maxDepth < 0 || maxDepth > DEFAULT_MAX_DEPTH) {
         throw new Error(`Unsupported max schema depth ${maxDepth}. Expected an integer between 0 and ${DEFAULT_MAX_DEPTH}.`);
       }
@@ -27729,9 +27729,9 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return schemaRef;
     }
-    function build2(schema, options) {
-      options = options || {};
-      const maxDepth = getMaxDepth(options);
+    function build2(schema, options2) {
+      options2 = options2 || {};
+      const maxDepth = getMaxDepth(options2);
       let hasRef = assertObjectDepth(schema, maxDepth);
       assertSchemaDepth(schema, maxDepth);
       isValidSchema(schema);
@@ -27739,7 +27739,7 @@ const asInteger = serializer.asInteger.bind(serializer)
         functions: [],
         functionsCounter: 0,
         functionsNamesBySchema: /* @__PURE__ */ new Map(),
-        options,
+        options: options2,
         refResolver: new RefResolver(),
         rootSchemaId: schema.$id || `__fjs_root_${schemaIdCounter++}`,
         validatorSchemasIds: /* @__PURE__ */ new Set(),
@@ -27760,9 +27760,9 @@ const asInteger = serializer.asInteger.bind(serializer)
       if (!context.refResolver.hasSchema(schemaId)) {
         context.refResolver.addSchema(schema, context.rootSchemaId);
       }
-      if (options.schema) {
-        for (const key in options.schema) {
-          const schema2 = options.schema[key];
+      if (options2.schema) {
+        for (const key in options2.schema) {
+          const schema2 = options2.schema[key];
           const schemaId2 = getSchemaId(schema2, key);
           if (!context.refResolver.hasSchema(schemaId2)) {
             if (assertObjectDepth(schema2, maxDepth, key)) {
@@ -27774,36 +27774,36 @@ const asInteger = serializer.asInteger.bind(serializer)
           }
         }
       }
-      if (options.rounding) {
-        if (!validRoundingMethods.has(options.rounding)) {
-          throw new Error(`Unsupported integer rounding method ${options.rounding}`);
+      if (options2.rounding) {
+        if (!validRoundingMethods.has(options2.rounding)) {
+          throw new Error(`Unsupported integer rounding method ${options2.rounding}`);
         }
       }
-      if (options.largeArrayMechanism) {
-        if (validLargeArrayMechanisms.has(options.largeArrayMechanism)) {
-          context.largeArrayMechanism = options.largeArrayMechanism;
+      if (options2.largeArrayMechanism) {
+        if (validLargeArrayMechanisms.has(options2.largeArrayMechanism)) {
+          context.largeArrayMechanism = options2.largeArrayMechanism;
         } else {
-          throw new Error(`Unsupported large array mechanism ${options.largeArrayMechanism}`);
+          throw new Error(`Unsupported large array mechanism ${options2.largeArrayMechanism}`);
         }
       }
-      if (options.objectMechanism) {
-        if (validObjectMechanisms.has(options.objectMechanism)) {
-          context.objectMechanism = options.objectMechanism;
+      if (options2.objectMechanism) {
+        if (validObjectMechanisms.has(options2.objectMechanism)) {
+          context.objectMechanism = options2.objectMechanism;
         } else {
-          throw new Error(`Unsupported object mechanism ${options.objectMechanism}`);
+          throw new Error(`Unsupported object mechanism ${options2.objectMechanism}`);
         }
       }
-      if (options.largeArraySize) {
-        const largeArraySizeType = typeof options.largeArraySize;
+      if (options2.largeArraySize) {
+        const largeArraySizeType = typeof options2.largeArraySize;
         let parsedNumber;
-        if (largeArraySizeType === "string" && Number.isFinite(parsedNumber = Number.parseInt(options.largeArraySize, 10))) {
+        if (largeArraySizeType === "string" && Number.isFinite(parsedNumber = Number.parseInt(options2.largeArraySize, 10))) {
           context.largeArraySize = parsedNumber;
-        } else if (largeArraySizeType === "number" && Number.isInteger(options.largeArraySize)) {
-          context.largeArraySize = options.largeArraySize;
+        } else if (largeArraySizeType === "number" && Number.isInteger(options2.largeArraySize)) {
+          context.largeArraySize = options2.largeArraySize;
         } else if (largeArraySizeType === "bigint") {
-          context.largeArraySize = Number(options.largeArraySize);
+          context.largeArraySize = Number(options2.largeArraySize);
         } else {
-          throw new Error(`Unsupported large array size. Expected integer-like, got ${typeof options.largeArraySize} with value ${options.largeArraySize}`);
+          throw new Error(`Unsupported large array size. Expected integer-like, got ${typeof options2.largeArraySize} with value ${options2.largeArraySize}`);
         }
       }
       const location = new Location(schema, context.rootSchemaId);
@@ -27812,7 +27812,7 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       let code = null;
       let projection = null;
-      if (context.objectMechanism === "native" && (options.forceProjection === true || PROJECTION_SUPPORTED)) {
+      if (context.objectMechanism === "native" && (options2.forceProjection === true || PROJECTION_SUPPORTED)) {
         projection = buildProjection(schema);
       }
       if (projection === null) {
@@ -27852,11 +27852,11 @@ const asInteger = serializer.asInteger.bind(serializer)
     return main
     `;
       }
-      const serializer = new Serializer(options);
-      const needsValidator = context.validatorSchemasIds.size > 0 || options.mode === "debug";
+      const serializer = new Serializer(options2);
+      const needsValidator = context.validatorSchemasIds.size > 0 || options2.mode === "debug";
       const validator = needsValidator ? new Validator(
-        options.ajv,
-        options.mode === "standalone" && options.inlineValidators
+        options2.ajv,
+        options2.mode === "standalone" && options2.inlineValidators
       ) : null;
       if (validator !== null) {
         for (const schemaId2 of context.validatorSchemasIds) {
@@ -27867,11 +27867,11 @@ const asInteger = serializer.asInteger.bind(serializer)
             validator.addSchema(schema3, schemaId3, context.refResolver);
           }
         }
-        if (options.compileValidators) {
+        if (options2.compileValidators) {
           validator.compileSchemas(context.validatorSchemaRefs);
         }
       }
-      if (options.mode === "debug") {
+      if (options2.mode === "debug") {
         return {
           validator,
           serializer,
@@ -27882,7 +27882,7 @@ ${contextFunctionCode}`,
         };
       }
       const contextFunc = new Function("validator", "serializer", contextFunctionCode);
-      if (options.mode === "standalone") {
+      if (options2.mode === "standalone") {
         const buildStandaloneCode = require_standalone3();
         return buildStandaloneCode(contextFunc, context, serializer, validator);
       }
@@ -28510,10 +28510,10 @@ ${contextFunctionCode}`,
       const schema = location.schema;
       const types = [...schema.type].sort((t1) => t1 === "null" ? -1 : 1);
       let code = "";
-      types.forEach((type, index) => {
+      types.forEach((type, index2) => {
         location.schema = { ...location.schema, type };
         const nestedResult = buildSingleTypeSerializer(context, location, input);
-        const statement = index === 0 ? "if" : "else if";
+        const statement = index2 === 0 ? "if" : "else if";
         switch (type) {
           case "null":
             code += `
@@ -28769,8 +28769,8 @@ ${contextFunctionCode}`,
       const oneOfsLocation = location.getPropertyLocation(type);
       const withoutIsEmpty = isEmptyObjectSchema(schemaWithoutAnyOf);
       let code = "";
-      for (let index = 0, oneOfsLength = oneOfs.length; index < oneOfsLength; index++) {
-        const optionLocation = oneOfsLocation.getPropertyLocation(index);
+      for (let index2 = 0, oneOfsLength = oneOfs.length; index2 < oneOfsLength; index2++) {
+        const optionLocation = oneOfsLocation.getPropertyLocation(index2);
         const optionSchema = optionLocation.schema;
         let nestedResult;
         if (typeof optionSchema.$ref === "string") {
@@ -28810,7 +28810,7 @@ ${contextFunctionCode}`,
         const schemaRef = getValidatorSchemaRef(context, optionLocation);
         context.validatorSchemaRefs.add(schemaRef);
         code += `
-      ${index === 0 ? "if" : "else if"}(${buildValidation(context, schemaRef, input)}) {
+      ${index2 === 0 ? "if" : "else if"}(${buildValidation(context, schemaRef, input)}) {
         ${nestedResult}
       }
     `;
@@ -28960,17 +28960,17 @@ var require_standalone4 = __commonJS({
       }
       return fastJsonStringify(schema, fjsOpts);
     }
-    function StandaloneSerializer(options = { readMode: true }) {
-      if (options.readMode === true && typeof options.restoreFunction !== "function") {
+    function StandaloneSerializer(options2 = { readMode: true }) {
+      if (options2.readMode === true && typeof options2.restoreFunction !== "function") {
         throw new Error("You must provide a function for the restoreFunction-option when readMode ON");
       }
-      if (options.readMode !== true && typeof options.storeFunction !== "function") {
+      if (options2.readMode !== true && typeof options2.storeFunction !== "function") {
         throw new Error("You must provide a function for the storeFunction-option when readMode OFF");
       }
-      if (options.readMode === true) {
+      if (options2.readMode === true) {
         return function wrapper() {
           return function(opts) {
-            return options.restoreFunction(opts);
+            return options2.restoreFunction(opts);
           };
         };
       }
@@ -28980,7 +28980,7 @@ var require_standalone4 = __commonJS({
         const compiler = factory(externalSchemas, serializerOpts);
         return function(opts) {
           const serializeFuncCode = compiler(opts);
-          options.storeFunction(opts, serializeFuncCode);
+          options2.storeFunction(opts, serializeFuncCode);
           return new Function(serializeFuncCode);
         };
       };
@@ -29033,8 +29033,8 @@ var require_schema_controller = __commonJS({
       return new SchemaController(void 0, option);
     }
     var SchemaController = class {
-      constructor(parent2, options) {
-        this.opts = options || parent2?.opts;
+      constructor(parent2, options2) {
+        this.opts = options2 || parent2?.opts;
         this.addedSchemas = false;
         this.compilersFactory = this.opts.compilersFactory;
         if (parent2) {
@@ -29222,13 +29222,13 @@ var require_re = __commonJS({
     };
     var createToken = (name, value, isGlobal) => {
       const safe = makeSafeRegex(value);
-      const index = R++;
-      debug(name, index, value);
-      t[name] = index;
-      src[index] = value;
-      safeSrc[index] = safe;
-      re[index] = new RegExp(value, isGlobal ? "g" : void 0);
-      safeRe[index] = new RegExp(safe, isGlobal ? "g" : void 0);
+      const index2 = R++;
+      debug(name, index2, value);
+      t[name] = index2;
+      src[index2] = value;
+      safeSrc[index2] = safe;
+      re[index2] = new RegExp(value, isGlobal ? "g" : void 0);
+      safeRe[index2] = new RegExp(safe, isGlobal ? "g" : void 0);
     };
     createToken("NUMERICIDENTIFIER", "0|[1-9]\\d*");
     createToken("NUMERICIDENTIFIERLOOSE", "\\d+");
@@ -29285,14 +29285,14 @@ var require_parse_options = __commonJS({
     "use strict";
     var looseOption = Object.freeze({ loose: true });
     var emptyOpts = Object.freeze({});
-    var parseOptions = (options) => {
-      if (!options) {
+    var parseOptions = (options2) => {
+      if (!options2) {
         return emptyOpts;
       }
-      if (typeof options !== "object") {
+      if (typeof options2 !== "object") {
         return looseOption;
       }
-      return options;
+      return options2;
     };
     module.exports = parseOptions;
   }
@@ -29345,10 +29345,10 @@ var require_semver = __commonJS({
       return true;
     };
     var SemVer = class _SemVer {
-      constructor(version, options) {
-        options = parseOptions(options);
+      constructor(version, options2) {
+        options2 = parseOptions(options2);
         if (version instanceof _SemVer) {
-          if (version.loose === !!options.loose && version.includePrerelease === !!options.includePrerelease) {
+          if (version.loose === !!options2.loose && version.includePrerelease === !!options2.includePrerelease) {
             return version;
           } else {
             version = version.version;
@@ -29361,11 +29361,11 @@ var require_semver = __commonJS({
             `version is longer than ${MAX_LENGTH} characters`
           );
         }
-        debug("SemVer", version, options);
-        this.options = options;
-        this.loose = !!options.loose;
-        this.includePrerelease = !!options.includePrerelease;
-        const m = version.trim().match(options.loose ? re[t.LOOSE] : re[t.FULL]);
+        debug("SemVer", version, options2);
+        this.options = options2;
+        this.loose = !!options2.loose;
+        this.includePrerelease = !!options2.includePrerelease;
+        const m = version.trim().match(options2.loose ? re[t.LOOSE] : re[t.FULL]);
         if (!m) {
           throw new TypeError(`Invalid Version: ${version}`);
         }
@@ -29620,12 +29620,12 @@ var require_parse2 = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/parse.js"(exports, module) {
     "use strict";
     var SemVer = require_semver();
-    var parse4 = (version, options, throwErrors = false) => {
+    var parse4 = (version, options2, throwErrors = false) => {
       if (version instanceof SemVer) {
         return version;
       }
       try {
-        return new SemVer(version, options);
+        return new SemVer(version, options2);
       } catch (er) {
         if (!throwErrors) {
           return null;
@@ -29642,8 +29642,8 @@ var require_valid = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/valid.js"(exports, module) {
     "use strict";
     var parse4 = require_parse2();
-    var valid = (version, options) => {
-      const v = parse4(version, options);
+    var valid = (version, options2) => {
+      const v = parse4(version, options2);
       return v ? v.version : null;
     };
     module.exports = valid;
@@ -29655,8 +29655,8 @@ var require_clean = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/clean.js"(exports, module) {
     "use strict";
     var parse4 = require_parse2();
-    var clean = (version, options) => {
-      const s = parse4(version.trim().replace(/^[=v]+/, ""), options);
+    var clean = (version, options2) => {
+      const s = parse4(version.trim().replace(/^[=v]+/, ""), options2);
       return s ? s.version : null;
     };
     module.exports = clean;
@@ -29668,16 +29668,16 @@ var require_inc = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js"(exports, module) {
     "use strict";
     var SemVer = require_semver();
-    var inc = (version, release, options, identifier, identifierBase) => {
-      if (typeof options === "string") {
+    var inc = (version, release, options2, identifier, identifierBase) => {
+      if (typeof options2 === "string") {
         identifierBase = identifier;
-        identifier = options;
-        options = void 0;
+        identifier = options2;
+        options2 = void 0;
       }
       try {
         return new SemVer(
           version instanceof SemVer ? version.version : version,
-          options
+          options2
         ).inc(release, identifier, identifierBase).version;
       } catch (er) {
         return null;
@@ -29766,8 +29766,8 @@ var require_prerelease = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/prerelease.js"(exports, module) {
     "use strict";
     var parse4 = require_parse2();
-    var prerelease = (version, options) => {
-      const parsed = parse4(version, options);
+    var prerelease = (version, options2) => {
+      const parsed = parse4(version, options2);
       return parsed && parsed.prerelease.length ? parsed.prerelease : null;
     };
     module.exports = prerelease;
@@ -29863,8 +29863,8 @@ var require_eq = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js"(exports, module) {
     "use strict";
     var compare2 = require_compare();
-    var eq = (a, b, loose) => compare2(a, b, loose) === 0;
-    module.exports = eq;
+    var eq2 = (a, b, loose) => compare2(a, b, loose) === 0;
+    module.exports = eq2;
   }
 });
 
@@ -29902,7 +29902,7 @@ var require_lte = __commonJS({
 var require_cmp = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/cmp.js"(exports, module) {
     "use strict";
-    var eq = require_eq();
+    var eq2 = require_eq();
     var neq = require_neq();
     var gt = require_gt();
     var gte = require_gte();
@@ -29929,7 +29929,7 @@ var require_cmp = __commonJS({
         case "":
         case "=":
         case "==":
-          return eq(a, b, loose);
+          return eq2(a, b, loose);
         case "!=":
           return neq(a, b, loose);
         case ">":
@@ -29955,7 +29955,7 @@ var require_coerce = __commonJS({
     var SemVer = require_semver();
     var parse4 = require_parse2();
     var { safeRe: re, t } = require_re();
-    var coerce = (version, options) => {
+    var coerce = (version, options2) => {
       if (version instanceof SemVer) {
         return version;
       }
@@ -29965,12 +29965,12 @@ var require_coerce = __commonJS({
       if (typeof version !== "string") {
         return null;
       }
-      options = options || {};
+      options2 = options2 || {};
       let match = null;
-      if (!options.rtl) {
-        match = version.match(options.includePrerelease ? re[t.COERCEFULL] : re[t.COERCE]);
+      if (!options2.rtl) {
+        match = version.match(options2.includePrerelease ? re[t.COERCEFULL] : re[t.COERCE]);
       } else {
-        const coerceRtlRegex = options.includePrerelease ? re[t.COERCERTLFULL] : re[t.COERCERTL];
+        const coerceRtlRegex = options2.includePrerelease ? re[t.COERCERTLFULL] : re[t.COERCERTL];
         let next;
         while ((next = coerceRtlRegex.exec(version)) && (!match || match.index + match[0].length !== version.length)) {
           if (!match || next.index + next[0].length !== match.index + match[0].length) {
@@ -29986,9 +29986,9 @@ var require_coerce = __commonJS({
       const major = match[2];
       const minor = match[3] || "0";
       const patch = match[4] || "0";
-      const prerelease = options.includePrerelease && match[5] ? `-${match[5]}` : "";
-      const build2 = options.includePrerelease && match[6] ? `+${match[6]}` : "";
-      return parse4(`${major}.${minor}.${patch}${prerelease}${build2}`, options);
+      const prerelease = options2.includePrerelease && match[5] ? `-${match[5]}` : "";
+      const build2 = options2.includePrerelease && match[6] ? `+${match[6]}` : "";
+      return parse4(`${major}.${minor}.${patch}${prerelease}${build2}`, options2);
     };
     module.exports = coerce;
   }
@@ -30001,16 +30001,16 @@ var require_truncate = __commonJS({
     var parse4 = require_parse2();
     var constants = require_constants2();
     var SemVer = require_semver();
-    var truncate = (version, truncation, options) => {
+    var truncate = (version, truncation, options2) => {
       if (!constants.RELEASE_TYPES.includes(truncation)) {
         return null;
       }
-      const clonedVersion = cloneInputVersion(version, options);
+      const clonedVersion = cloneInputVersion(version, options2);
       return clonedVersion && doTruncation(clonedVersion, truncation);
     };
-    var cloneInputVersion = (version, options) => {
+    var cloneInputVersion = (version, options2) => {
       const versionStringToParse = version instanceof SemVer ? version.version : version;
-      return parse4(versionStringToParse, options);
+      return parse4(versionStringToParse, options2);
     };
     var doTruncation = (version, truncation) => {
       if (isPrerelease(truncation)) {
@@ -30270,13 +30270,13 @@ var require_range = __commonJS({
     "use strict";
     var SPACE_CHARACTERS = /\s+/g;
     var Range = class _Range {
-      constructor(range, options) {
-        options = parseOptions(options);
+      constructor(range, options2) {
+        options2 = parseOptions(options2);
         if (range instanceof _Range) {
-          if (range.loose === !!options.loose && range.includePrerelease === !!options.includePrerelease) {
+          if (range.loose === !!options2.loose && range.includePrerelease === !!options2.includePrerelease) {
             return range;
           } else {
-            return new _Range(range.raw, options);
+            return new _Range(range.raw, options2);
           }
         }
         if (range instanceof Comparator) {
@@ -30285,9 +30285,9 @@ var require_range = __commonJS({
           this.formatted = void 0;
           return this;
         }
-        this.options = options;
-        this.loose = !!options.loose;
-        this.includePrerelease = !!options.includePrerelease;
+        this.options = options2;
+        this.loose = !!options2.loose;
+        this.includePrerelease = !!options2.includePrerelease;
         this.raw = range.trim().replace(SPACE_CHARACTERS, " ");
         this.set = this.raw.split("||").map((r) => this.parseRange(r.trim())).filter((c) => c.length);
         if (!this.set.length) {
@@ -30374,15 +30374,15 @@ var require_range = __commonJS({
         cache.set(memoKey, result);
         return result;
       }
-      intersects(range, options) {
+      intersects(range, options2) {
         if (!(range instanceof _Range)) {
           throw new TypeError("a Range is required");
         }
         return this.set.some((thisComparators) => {
-          return isSatisfiable(thisComparators, options) && range.set.some((rangeComparators) => {
-            return isSatisfiable(rangeComparators, options) && thisComparators.every((thisComparator) => {
+          return isSatisfiable(thisComparators, options2) && range.set.some((rangeComparators) => {
+            return isSatisfiable(rangeComparators, options2) && thisComparators.every((thisComparator) => {
               return rangeComparators.every((rangeComparator) => {
-                return thisComparator.intersects(rangeComparator, options);
+                return thisComparator.intersects(rangeComparator, options2);
               });
             });
           });
@@ -30427,39 +30427,39 @@ var require_range = __commonJS({
     var BUILDSTRIPRE = new RegExp(src[t.BUILD], "g");
     var isNullSet = (c) => c.value === "<0.0.0-0";
     var isAny = (c) => c.value === "";
-    var isSatisfiable = (comparators, options) => {
+    var isSatisfiable = (comparators, options2) => {
       let result = true;
       const remainingComparators = comparators.slice();
       let testComparator = remainingComparators.pop();
       while (result && remainingComparators.length) {
         result = remainingComparators.every((otherComparator) => {
-          return testComparator.intersects(otherComparator, options);
+          return testComparator.intersects(otherComparator, options2);
         });
         testComparator = remainingComparators.pop();
       }
       return result;
     };
-    var parseComparator = (comp, options) => {
+    var parseComparator = (comp, options2) => {
       comp = comp.replace(re[t.BUILD], "");
-      debug("comp", comp, options);
-      comp = replaceCarets(comp, options);
+      debug("comp", comp, options2);
+      comp = replaceCarets(comp, options2);
       debug("caret", comp);
-      comp = replaceTildes(comp, options);
+      comp = replaceTildes(comp, options2);
       debug("tildes", comp);
-      comp = replaceXRanges(comp, options);
+      comp = replaceXRanges(comp, options2);
       debug("xrange", comp);
-      comp = replaceStars(comp, options);
+      comp = replaceStars(comp, options2);
       debug("stars", comp);
       return comp;
     };
     var isX = (id) => !id || id.toLowerCase() === "x" || id === "*";
     var invalidXRangeOrder = (M, m, p) => isX(M) && !isX(m) || isX(m) && p && !isX(p);
-    var replaceTildes = (comp, options) => {
-      return comp.trim().split(/\s+/).map((c) => replaceTilde(c, options)).join(" ");
+    var replaceTildes = (comp, options2) => {
+      return comp.trim().split(/\s+/).map((c) => replaceTilde(c, options2)).join(" ");
     };
-    var replaceTilde = (comp, options) => {
-      const r = options.loose ? re[t.TILDELOOSE] : re[t.TILDE];
-      const z = options.includePrerelease ? "-0" : "";
+    var replaceTilde = (comp, options2) => {
+      const r = options2.loose ? re[t.TILDELOOSE] : re[t.TILDE];
+      const z = options2.includePrerelease ? "-0" : "";
       return comp.replace(r, (_, M, m, p, pr) => {
         debug("tilde", comp, _, M, m, p, pr);
         let ret;
@@ -30479,13 +30479,13 @@ var require_range = __commonJS({
         return ret;
       });
     };
-    var replaceCarets = (comp, options) => {
-      return comp.trim().split(/\s+/).map((c) => replaceCaret(c, options)).join(" ");
+    var replaceCarets = (comp, options2) => {
+      return comp.trim().split(/\s+/).map((c) => replaceCaret(c, options2)).join(" ");
     };
-    var replaceCaret = (comp, options) => {
-      debug("caret", comp, options);
-      const r = options.loose ? re[t.CARETLOOSE] : re[t.CARET];
-      const z = options.includePrerelease ? "-0" : "";
+    var replaceCaret = (comp, options2) => {
+      debug("caret", comp, options2);
+      const r = options2.loose ? re[t.CARETLOOSE] : re[t.CARET];
+      const z = options2.includePrerelease ? "-0" : "";
       return comp.replace(r, (_, M, m, p, pr) => {
         debug("caret", comp, _, M, m, p, pr);
         let ret;
@@ -30526,13 +30526,13 @@ var require_range = __commonJS({
         return ret;
       });
     };
-    var replaceXRanges = (comp, options) => {
-      debug("replaceXRanges", comp, options);
-      return comp.split(/\s+/).map((c) => replaceXRange(c, options)).join(" ");
+    var replaceXRanges = (comp, options2) => {
+      debug("replaceXRanges", comp, options2);
+      return comp.split(/\s+/).map((c) => replaceXRange(c, options2)).join(" ");
     };
-    var replaceXRange = (comp, options) => {
+    var replaceXRange = (comp, options2) => {
       comp = comp.trim();
-      const r = options.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
+      const r = options2.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
       return comp.replace(r, (ret, gtlt, M, m, p, pr) => {
         debug("xRange", comp, ret, gtlt, M, m, p, pr);
         if (invalidXRangeOrder(M, m, p)) {
@@ -30545,7 +30545,7 @@ var require_range = __commonJS({
         if (gtlt === "=" && anyX) {
           gtlt = "";
         }
-        pr = options.includePrerelease ? "-0" : "";
+        pr = options2.includePrerelease ? "-0" : "";
         if (xM) {
           if (gtlt === ">" || gtlt === "<") {
             ret = "<0.0.0-0";
@@ -30588,13 +30588,13 @@ var require_range = __commonJS({
         return ret;
       });
     };
-    var replaceStars = (comp, options) => {
-      debug("replaceStars", comp, options);
+    var replaceStars = (comp, options2) => {
+      debug("replaceStars", comp, options2);
       return comp.trim().replace(re[t.STAR], "");
     };
-    var replaceGTE0 = (comp, options) => {
-      debug("replaceGTE0", comp, options);
-      return comp.trim().replace(re[options.includePrerelease ? t.GTE0PRE : t.GTE0], "");
+    var replaceGTE0 = (comp, options2) => {
+      debug("replaceGTE0", comp, options2);
+      return comp.trim().replace(re[options2.includePrerelease ? t.GTE0PRE : t.GTE0], "");
     };
     var hyphenReplace = (incPr) => ($0, from, fM, fm, fp, fpr, fb, to, tM, tm, tp, tpr) => {
       if (isX(fM)) {
@@ -30623,13 +30623,13 @@ var require_range = __commonJS({
       }
       return `${from} ${to}`.trim();
     };
-    var testSet = (set, version, options) => {
+    var testSet = (set, version, options2) => {
       for (let i = 0; i < set.length; i++) {
         if (!set[i].test(version)) {
           return false;
         }
       }
-      if (version.prerelease.length && !options.includePrerelease) {
+      if (version.prerelease.length && !options2.includePrerelease) {
         for (let i = 0; i < set.length; i++) {
           debug(set[i].semver);
           if (set[i].semver === Comparator.ANY) {
@@ -30658,19 +30658,19 @@ var require_comparator = __commonJS({
       static get ANY() {
         return ANY;
       }
-      constructor(comp, options) {
-        options = parseOptions(options);
+      constructor(comp, options2) {
+        options2 = parseOptions(options2);
         if (comp instanceof _Comparator) {
-          if (comp.loose === !!options.loose) {
+          if (comp.loose === !!options2.loose) {
             return comp;
           } else {
             comp = comp.value;
           }
         }
         comp = comp.trim().split(/\s+/).join(" ");
-        debug("comparator", comp, options);
-        this.options = options;
-        this.loose = !!options.loose;
+        debug("comparator", comp, options2);
+        this.options = options2;
+        this.loose = !!options2.loose;
         this.parse(comp);
         if (this.semver === ANY) {
           this.value = "";
@@ -30712,7 +30712,7 @@ var require_comparator = __commonJS({
         }
         return cmp(version, this.operator, this.semver, this.options);
       }
-      intersects(comp, options) {
+      intersects(comp, options2) {
         if (!(comp instanceof _Comparator)) {
           throw new TypeError("a Comparator is required");
         }
@@ -30720,18 +30720,18 @@ var require_comparator = __commonJS({
           if (this.value === "") {
             return true;
           }
-          return new Range(comp.value, options).test(this.value);
+          return new Range(comp.value, options2).test(this.value);
         } else if (comp.operator === "") {
           if (comp.value === "") {
             return true;
           }
-          return new Range(this.value, options).test(comp.semver);
+          return new Range(this.value, options2).test(comp.semver);
         }
-        options = parseOptions(options);
-        if (options.includePrerelease && (this.value === "<0.0.0-0" || comp.value === "<0.0.0-0")) {
+        options2 = parseOptions(options2);
+        if (options2.includePrerelease && (this.value === "<0.0.0-0" || comp.value === "<0.0.0-0")) {
           return false;
         }
-        if (!options.includePrerelease && (this.value.startsWith("<0.0.0") || comp.value.startsWith("<0.0.0"))) {
+        if (!options2.includePrerelease && (this.value.startsWith("<0.0.0") || comp.value.startsWith("<0.0.0"))) {
           return false;
         }
         if (this.operator.startsWith(">") && comp.operator.startsWith(">")) {
@@ -30743,10 +30743,10 @@ var require_comparator = __commonJS({
         if (this.semver.version === comp.semver.version && this.operator.includes("=") && comp.operator.includes("=")) {
           return true;
         }
-        if (cmp(this.semver, "<", comp.semver, options) && this.operator.startsWith(">") && comp.operator.startsWith("<")) {
+        if (cmp(this.semver, "<", comp.semver, options2) && this.operator.startsWith(">") && comp.operator.startsWith("<")) {
           return true;
         }
-        if (cmp(this.semver, ">", comp.semver, options) && this.operator.startsWith("<") && comp.operator.startsWith(">")) {
+        if (cmp(this.semver, ">", comp.semver, options2) && this.operator.startsWith("<") && comp.operator.startsWith(">")) {
           return true;
         }
         return false;
@@ -30767,9 +30767,9 @@ var require_satisfies = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/satisfies.js"(exports, module) {
     "use strict";
     var Range = require_range();
-    var satisfies = (version, range, options) => {
+    var satisfies = (version, range, options2) => {
       try {
-        range = new Range(range, options);
+        range = new Range(range, options2);
       } catch (er) {
         return false;
       }
@@ -30784,7 +30784,7 @@ var require_to_comparators = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/to-comparators.js"(exports, module) {
     "use strict";
     var Range = require_range();
-    var toComparators = (range, options) => new Range(range, options).set.map((comp) => comp.map((c) => c.value).join(" ").trim().split(" "));
+    var toComparators = (range, options2) => new Range(range, options2).set.map((comp) => comp.map((c) => c.value).join(" ").trim().split(" "));
     module.exports = toComparators;
   }
 });
@@ -30795,12 +30795,12 @@ var require_max_satisfying = __commonJS({
     "use strict";
     var SemVer = require_semver();
     var Range = require_range();
-    var maxSatisfying = (versions, range, options) => {
+    var maxSatisfying = (versions, range, options2) => {
       let max = null;
       let maxSV = null;
       let rangeObj = null;
       try {
-        rangeObj = new Range(range, options);
+        rangeObj = new Range(range, options2);
       } catch (er) {
         return null;
       }
@@ -30808,7 +30808,7 @@ var require_max_satisfying = __commonJS({
         if (rangeObj.test(v)) {
           if (!max || maxSV.compare(v) === -1) {
             max = v;
-            maxSV = new SemVer(max, options);
+            maxSV = new SemVer(max, options2);
           }
         }
       });
@@ -30824,12 +30824,12 @@ var require_min_satisfying = __commonJS({
     "use strict";
     var SemVer = require_semver();
     var Range = require_range();
-    var minSatisfying = (versions, range, options) => {
+    var minSatisfying = (versions, range, options2) => {
       let min = null;
       let minSV = null;
       let rangeObj = null;
       try {
-        rangeObj = new Range(range, options);
+        rangeObj = new Range(range, options2);
       } catch (er) {
         return null;
       }
@@ -30837,7 +30837,7 @@ var require_min_satisfying = __commonJS({
         if (rangeObj.test(v)) {
           if (!min || minSV.compare(v) === 1) {
             min = v;
-            minSV = new SemVer(min, options);
+            minSV = new SemVer(min, options2);
           }
         }
       });
@@ -30911,9 +30911,9 @@ var require_valid2 = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/valid.js"(exports, module) {
     "use strict";
     var Range = require_range();
-    var validRange = (range, options) => {
+    var validRange = (range, options2) => {
       try {
-        return new Range(range, options).range || "*";
+        return new Range(range, options2).range || "*";
       } catch (er) {
         return null;
       }
@@ -30935,9 +30935,9 @@ var require_outside = __commonJS({
     var lt = require_lt();
     var lte = require_lte();
     var gte = require_gte();
-    var outside = (version, range, hilo, options) => {
-      version = new SemVer(version, options);
-      range = new Range(range, options);
+    var outside = (version, range, hilo, options2) => {
+      version = new SemVer(version, options2);
+      range = new Range(range, options2);
       let gtfn, ltefn, ltfn, comp, ecomp;
       switch (hilo) {
         case ">":
@@ -30957,7 +30957,7 @@ var require_outside = __commonJS({
         default:
           throw new TypeError('Must provide a hilo val of "<" or ">"');
       }
-      if (satisfies(version, range, options)) {
+      if (satisfies(version, range, options2)) {
         return false;
       }
       for (let i = 0; i < range.set.length; ++i) {
@@ -30970,9 +30970,9 @@ var require_outside = __commonJS({
           }
           high = high || comparator;
           low = low || comparator;
-          if (gtfn(comparator.semver, high.semver, options)) {
+          if (gtfn(comparator.semver, high.semver, options2)) {
             high = comparator;
-          } else if (ltfn(comparator.semver, low.semver, options)) {
+          } else if (ltfn(comparator.semver, low.semver, options2)) {
             low = comparator;
           }
         });
@@ -30996,7 +30996,7 @@ var require_gtr = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/gtr.js"(exports, module) {
     "use strict";
     var outside = require_outside();
-    var gtr = (version, range, options) => outside(version, range, ">", options);
+    var gtr = (version, range, options2) => outside(version, range, ">", options2);
     module.exports = gtr;
   }
 });
@@ -31006,7 +31006,7 @@ var require_ltr = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/ltr.js"(exports, module) {
     "use strict";
     var outside = require_outside();
-    var ltr = (version, range, options) => outside(version, range, "<", options);
+    var ltr = (version, range, options2) => outside(version, range, "<", options2);
     module.exports = ltr;
   }
 });
@@ -31016,10 +31016,10 @@ var require_intersects = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/intersects.js"(exports, module) {
     "use strict";
     var Range = require_range();
-    var intersects = (r1, r2, options) => {
-      r1 = new Range(r1, options);
-      r2 = new Range(r2, options);
-      return r1.intersects(r2, options);
+    var intersects = (r1, r2, options2) => {
+      r1 = new Range(r1, options2);
+      r2 = new Range(r2, options2);
+      return r1.intersects(r2, options2);
     };
     module.exports = intersects;
   }
@@ -31031,13 +31031,13 @@ var require_simplify = __commonJS({
     "use strict";
     var satisfies = require_satisfies();
     var compare2 = require_compare();
-    module.exports = (versions, range, options) => {
+    module.exports = (versions, range, options2) => {
       const set = [];
       let first = null;
       let prev = null;
-      const v = versions.sort((a, b) => compare2(a, b, options));
+      const v = versions.sort((a, b) => compare2(a, b, options2));
       for (const version of v) {
-        const included = satisfies(version, range, options);
+        const included = satisfies(version, range, options2);
         if (included) {
           prev = version;
           if (!first) {
@@ -31084,16 +31084,16 @@ var require_subset = __commonJS({
     var { ANY } = Comparator;
     var satisfies = require_satisfies();
     var compare2 = require_compare();
-    var subset = (sub, dom, options = {}) => {
+    var subset = (sub, dom, options2 = {}) => {
       if (sub === dom) {
         return true;
       }
-      sub = new Range(sub, options);
-      dom = new Range(dom, options);
+      sub = new Range(sub, options2);
+      dom = new Range(dom, options2);
       let sawNonNull = false;
       OUTER: for (const simpleSub of sub.set) {
         for (const simpleDom of dom.set) {
-          const isSub = simpleSubset(simpleSub, simpleDom, options);
+          const isSub = simpleSubset(simpleSub, simpleDom, options2);
           sawNonNull = sawNonNull || isSub !== null;
           if (isSub) {
             continue OUTER;
@@ -31107,21 +31107,21 @@ var require_subset = __commonJS({
     };
     var minimumVersionWithPreRelease = [new Comparator(">=0.0.0-0")];
     var minimumVersion = [new Comparator(">=0.0.0")];
-    var simpleSubset = (sub, dom, options) => {
+    var simpleSubset = (sub, dom, options2) => {
       if (sub === dom) {
         return true;
       }
       if (sub.length === 1 && sub[0].semver === ANY) {
         if (dom.length === 1 && dom[0].semver === ANY) {
           return true;
-        } else if (options.includePrerelease) {
+        } else if (options2.includePrerelease) {
           sub = minimumVersionWithPreRelease;
         } else {
           sub = minimumVersion;
         }
       }
       if (dom.length === 1 && dom[0].semver === ANY) {
-        if (options.includePrerelease) {
+        if (options2.includePrerelease) {
           return true;
         } else {
           dom = minimumVersion;
@@ -31131,9 +31131,9 @@ var require_subset = __commonJS({
       let gt, lt;
       for (const c of sub) {
         if (c.operator === ">" || c.operator === ">=") {
-          gt = higherGT(gt, c, options);
+          gt = higherGT(gt, c, options2);
         } else if (c.operator === "<" || c.operator === "<=") {
-          lt = lowerLT(lt, c, options);
+          lt = lowerLT(lt, c, options2);
         } else {
           eqSet.add(c.semver);
         }
@@ -31143,22 +31143,22 @@ var require_subset = __commonJS({
       }
       let gtltComp;
       if (gt && lt) {
-        gtltComp = compare2(gt.semver, lt.semver, options);
+        gtltComp = compare2(gt.semver, lt.semver, options2);
         if (gtltComp > 0) {
           return null;
         } else if (gtltComp === 0 && (gt.operator !== ">=" || lt.operator !== "<=")) {
           return null;
         }
       }
-      for (const eq of eqSet) {
-        if (gt && !satisfies(eq, String(gt), options)) {
+      for (const eq2 of eqSet) {
+        if (gt && !satisfies(eq2, String(gt), options2)) {
           return null;
         }
-        if (lt && !satisfies(eq, String(lt), options)) {
+        if (lt && !satisfies(eq2, String(lt), options2)) {
           return null;
         }
         for (const c of dom) {
-          if (!satisfies(eq, String(c), options)) {
+          if (!satisfies(eq2, String(c), options2)) {
             return false;
           }
         }
@@ -31166,8 +31166,8 @@ var require_subset = __commonJS({
       }
       let higher, lower;
       let hasDomLT, hasDomGT;
-      let needDomLTPre = lt && !options.includePrerelease && lt.semver.prerelease.length ? lt.semver : false;
-      let needDomGTPre = gt && !options.includePrerelease && gt.semver.prerelease.length ? gt.semver : false;
+      let needDomLTPre = lt && !options2.includePrerelease && lt.semver.prerelease.length ? lt.semver : false;
+      let needDomGTPre = gt && !options2.includePrerelease && gt.semver.prerelease.length ? gt.semver : false;
       if (needDomLTPre && needDomLTPre.prerelease.length === 1 && lt.operator === "<" && needDomLTPre.prerelease[0] === 0) {
         needDomLTPre = false;
       }
@@ -31181,7 +31181,7 @@ var require_subset = __commonJS({
             }
           }
           if (c.operator === ">" || c.operator === ">=") {
-            higher = higherGT(gt, c, options);
+            higher = higherGT(gt, c, options2);
             if (higher === c && higher !== gt) {
               return false;
             }
@@ -31196,7 +31196,7 @@ var require_subset = __commonJS({
             }
           }
           if (c.operator === "<" || c.operator === "<=") {
-            lower = lowerLT(lt, c, options);
+            lower = lowerLT(lt, c, options2);
             if (lower === c && lower !== lt) {
               return false;
             }
@@ -31219,18 +31219,18 @@ var require_subset = __commonJS({
       }
       return true;
     };
-    var higherGT = (a, b, options) => {
+    var higherGT = (a, b, options2) => {
       if (!a) {
         return b;
       }
-      const comp = compare2(a.semver, b.semver, options);
+      const comp = compare2(a.semver, b.semver, options2);
       return comp > 0 ? a : comp < 0 ? b : b.operator === ">" && a.operator === ">=" ? b : a;
     };
-    var lowerLT = (a, b, options) => {
+    var lowerLT = (a, b, options2) => {
       if (!a) {
         return b;
       }
-      const comp = compare2(a.semver, b.semver, options);
+      const comp = compare2(a.semver, b.semver, options2);
       return comp < 0 ? a : comp > 0 ? b : b.operator === "<" && a.operator === "<=" ? b : a;
     };
     module.exports = subset;
@@ -31262,7 +31262,7 @@ var require_semver2 = __commonJS({
     var rsort = require_rsort();
     var gt = require_gt();
     var lt = require_lt();
-    var eq = require_eq();
+    var eq2 = require_eq();
     var neq = require_neq();
     var gte = require_gte();
     var lte = require_lte();
@@ -31301,7 +31301,7 @@ var require_semver2 = __commonJS({
       rsort,
       gt,
       lt,
-      eq,
+      eq: eq2,
       neq,
       gte,
       lte,
@@ -33120,10 +33120,10 @@ var require_safe_regex2 = __commonJS({
         if (starHeight > 1) return false;
         if (opts.reps > opts.limit) return false;
       }
-      const options = node.options || node.value?.options;
-      if (options) {
-        for (i = 0, len = options.length; i < len; i++) {
-          ok = walk2({ stack: options[i] }, opts, starHeight);
+      const options2 = node.options || node.value?.options;
+      if (options2) {
+        for (i = 0, len = options2.length; i < len; i++) {
+          ok = walk2({ stack: options2[i] }, opts, starHeight);
           if (!ok) return false;
         }
       }
@@ -33135,10 +33135,10 @@ var require_safe_regex2 = __commonJS({
       }
       return true;
     }
-    function safeRegex(re, options) {
+    function safeRegex(re, options2) {
       const opts = {
         reps: 0,
-        limit: options?.limit ?? 25
+        limit: options2?.limit ?? 25
       };
       if (isRegExp(re)) re = re.source;
       else if (typeof re !== "string") re = String(re);
@@ -33217,11 +33217,11 @@ var require_pretty_print = __commonJS({
       if (meta instanceof RegExp) return meta.toString();
       return meta;
     }
-    function getRouteMetaData(route, options) {
-      if (!options.includeMeta) return {};
-      const metaDataObject = options.buildPrettyMeta(route);
+    function getRouteMetaData(route, options2) {
+      if (!options2.includeMeta) return {};
+      const metaDataObject = options2.buildPrettyMeta(route);
       const filteredMetaData = {};
-      let includeMetaKeys = options.includeMeta;
+      let includeMetaKeys = options2.includeMeta;
       if (!Array.isArray(includeMetaKeys)) {
         includeMetaKeys = Reflect.ownKeys(metaDataObject);
       }
@@ -33277,48 +33277,48 @@ var require_pretty_print = __commonJS({
         return mergedRoutes;
       }, []);
     }
-    function serializeNode(node, prefix, options) {
+    function serializeNode(node, prefix, options2) {
       let routes = node.routes;
-      if (options.method === void 0) {
+      if (options2.method === void 0) {
         routes = routes.map(normalizeRoute);
       }
       routes = routes.map((route) => {
-        route.metaData = getRouteMetaData(route, options);
+        route.metaData = getRouteMetaData(route, options2);
         return route;
       });
-      if (options.method === void 0) {
+      if (options2.method === void 0) {
         routes = mergeSimilarRoutes(routes);
       }
       return routes.map(serializeRoute).join(`
 ${prefix}`);
     }
-    function buildObjectTree(node, tree, prefix, options) {
-      if (node.isLeafNode || options.commonPrefix !== false) {
+    function buildObjectTree(node, tree, prefix, options2) {
+      if (node.isLeafNode || options2.commonPrefix !== false) {
         prefix = prefix || "(empty root node)";
         tree = tree[prefix] = {};
         if (node.isLeafNode) {
-          tree[treeDataSymbol] = serializeNode(node, prefix, options);
+          tree[treeDataSymbol] = serializeNode(node, prefix, options2);
         }
         prefix = "";
       }
       if (node.staticChildrenNodes) {
         for (const child2 of node.staticChildrenNodes) {
-          buildObjectTree(child2, tree, prefix + child2.prefix, options);
+          buildObjectTree(child2, tree, prefix + child2.prefix, options2);
         }
       }
       if (node.parametricChildren) {
         for (const child2 of Object.values(node.parametricChildren)) {
           const childPrefix = Array.from(child2.nodePaths).join("|");
-          buildObjectTree(child2, tree, prefix + childPrefix, options);
+          buildObjectTree(child2, tree, prefix + childPrefix, options2);
         }
       }
       if (node.wildcardChild) {
-        buildObjectTree(node.wildcardChild, tree, "*", options);
+        buildObjectTree(node.wildcardChild, tree, "*", options2);
       }
     }
-    function prettyPrintTree(root, options) {
+    function prettyPrintTree(root, options2) {
       const objectTree = {};
-      buildObjectTree(root, objectTree, root.prefix, options);
+      buildObjectTree(root, objectTree, root.prefix, options2);
       return printObjectTree(objectTree);
     }
     module.exports = { prettyPrintTree };
@@ -33546,12 +33546,12 @@ return ${lines2.join(" && ")}`);
       }
       setStaticChild(label, node) {
         const charCode = label.charCodeAt(0);
-        const index = this.staticChildrenCharCodes.indexOf(charCode);
-        if (index === -1) {
+        const index2 = this.staticChildrenCharCodes.indexOf(charCode);
+        if (index2 === -1) {
           this.staticChildrenCharCodes.push(charCode);
           this.staticChildrenNodes.push(node);
         } else {
-          this.staticChildrenNodes[index] = node;
+          this.staticChildrenNodes[index2] = node;
         }
       }
       findStaticMatchingChild(path, pathIndex) {
@@ -33806,9 +33806,9 @@ var require_url_sanitizer = __commonJS({
       } else {
         const parts = [];
         let last = 0;
-        for (const index of percentIndexes) {
-          parts.push(path.slice(last, index), "%2525");
-          last = index + 3;
+        for (const index2 of percentIndexes) {
+          parts.push(path.slice(last, index2), "%2525");
+          last = index2 + 3;
         }
         parts.push(path.slice(last, pathEnd === -1 ? path.length : pathEnd));
         decodedPath = parts.join("");
@@ -35373,9 +35373,9 @@ var require_find_my_way = __commonJS({
         store: null
       };
     };
-    Router.prototype.prettyPrint = function(options = {}) {
-      const method = options.method;
-      options.buildPrettyMeta = this.buildPrettyMeta.bind(this);
+    Router.prototype.prettyPrint = function(options2 = {}) {
+      const method = options2.method;
+      options2.buildPrettyMeta = this.buildPrettyMeta.bind(this);
       let tree = null;
       if (method === void 0) {
         const { version, host, ...constraints } = this.constrainer.strategies;
@@ -35394,7 +35394,7 @@ var require_find_my_way = __commonJS({
         tree = this.trees[method];
       }
       if (tree == null) return "(empty tree)";
-      return prettyPrintTree(tree, options);
+      return prettyPrintTree(tree, options2);
     };
     for (const i in httpMethods) {
       if (!httpMethods.hasOwnProperty(i)) continue;
@@ -35610,8 +35610,8 @@ var require_route = __commonJS({
       "querystringParser",
       "useSemicolonDelimiter"
     ];
-    function buildRouting(options) {
-      const router = FindMyWay(options);
+    function buildRouting(options2) {
+      const router = FindMyWay(options2);
       let avvio;
       let fourOhFour;
       let logger;
@@ -35629,17 +35629,17 @@ var require_route = __commonJS({
          * @param {import('../fastify').FastifyServerOptions} options
          * @param {*} fastifyArgs
          */
-        setup(options2, fastifyArgs) {
+        setup(options3, fastifyArgs) {
           avvio = fastifyArgs.avvio;
           fourOhFour = fastifyArgs.fourOhFour;
-          logger = options2.logger;
+          logger = options3.logger;
           hasLogger = fastifyArgs.hasLogger;
           setupResponseListeners = fastifyArgs.setupResponseListeners;
           throwIfAlreadyStarted = fastifyArgs.throwIfAlreadyStarted;
-          globalExposeHeadRoutes = options2.exposeHeadRoutes;
-          ignoreTrailingSlash = options2.routerOptions.ignoreTrailingSlash;
-          ignoreDuplicateSlashes = options2.routerOptions.ignoreDuplicateSlashes;
-          return503OnClosing = Object.hasOwn(options2, "return503OnClosing") ? options2.return503OnClosing : true;
+          globalExposeHeadRoutes = options3.exposeHeadRoutes;
+          ignoreTrailingSlash = options3.routerOptions.ignoreTrailingSlash;
+          ignoreDuplicateSlashes = options3.routerOptions.ignoreDuplicateSlashes;
+          return503OnClosing = Object.hasOwn(options3, "return503OnClosing") ? options3.return503OnClosing : true;
           keepAliveConnections = fastifyArgs.keepAliveConnections;
         },
         // router func to find the right handler to call, not bound because
@@ -35670,45 +35670,45 @@ var require_route = __commonJS({
       function isAsyncConstraint() {
         return router.constrainer.asyncStrategiesInUse.size > 0;
       }
-      function prepareRoute({ method, url, options: options2, handler, isFastify }) {
+      function prepareRoute({ method, url, options: options3, handler, isFastify }) {
         if (typeof url !== "string") {
           throw new FST_ERR_INVALID_URL(typeof url);
         }
-        if (!handler && typeof options2 === "function") {
-          handler = options2;
-          options2 = {};
+        if (!handler && typeof options3 === "function") {
+          handler = options3;
+          options3 = {};
         } else if (handler && typeof handler === "function") {
-          if (Object.prototype.toString.call(options2) !== "[object Object]") {
+          if (Object.prototype.toString.call(options3) !== "[object Object]") {
             throw new FST_ERR_ROUTE_OPTIONS_NOT_OBJ(method, url);
-          } else if (options2.handler) {
-            if (typeof options2.handler === "function") {
+          } else if (options3.handler) {
+            if (typeof options3.handler === "function") {
               throw new FST_ERR_ROUTE_DUPLICATED_HANDLER(method, url);
             } else {
               throw new FST_ERR_ROUTE_HANDLER_NOT_FN(method, url);
             }
           }
         }
-        options2 = Object.assign({}, options2, {
+        options3 = Object.assign({}, options3, {
           method,
           url,
           path: url,
-          handler: handler || options2 && options2.handler
+          handler: handler || options3 && options3.handler
         });
-        return route.call(this, { options: options2, isFastify });
+        return route.call(this, { options: options3, isFastify });
       }
-      function hasRoute({ options: options2 }) {
-        const normalizedMethod = options2.method?.toUpperCase() ?? "";
+      function hasRoute({ options: options3 }) {
+        const normalizedMethod = options3.method?.toUpperCase() ?? "";
         return router.hasRoute(
           normalizedMethod,
-          options2.url || "",
-          options2.constraints
+          options3.url || "",
+          options3.constraints
         );
       }
-      function findRoute(options2) {
+      function findRoute(options3) {
         const route2 = router.find(
-          options2.method?.toUpperCase() ?? "",
-          options2.url || "",
-          options2.constraints
+          options3.method?.toUpperCase() ?? "",
+          options3.url || "",
+          options3.constraints
         );
         if (route2) {
           return {
@@ -35720,9 +35720,9 @@ var require_route = __commonJS({
           return null;
         }
       }
-      function route({ options: options2, isFastify }) {
+      function route({ options: options3, isFastify }) {
         throwIfAlreadyStarted("Cannot add route!");
-        const opts = { ...options2 };
+        const opts = { ...options3 };
         const path = opts.url || opts.path || "";
         if (!opts.handler) {
           throw new FST_ERR_ROUTE_MISSING_HANDLER(opts.method, path);
@@ -35748,7 +35748,7 @@ var require_route = __commonJS({
           isGetRoute = opts.method === "GET";
           isHeadRoute = opts.method === "HEAD";
         }
-        const headOpts = shouldExposeHead && isGetRoute ? { ...options2 } : null;
+        const headOpts = shouldExposeHead && isGetRoute ? { ...options3 } : null;
         const prefix = this[kRoutePrefix];
         if (path === "/" && prefix.length > 0 && opts.method !== "HEAD") {
           switch (opts.prefixTrailingSlash) {
@@ -36080,15 +36080,15 @@ var require_route = __commonJS({
         handleRequest.call(request.server, null, request, reply2);
       }
     }
-    function buildRouterOptions(options, defaultOptions) {
-      const routerOptions = options.routerOptions == null ? /* @__PURE__ */ Object.create(null) : Object.assign(/* @__PURE__ */ Object.create(null), options.routerOptions);
-      const usedDeprecatedOptions = routerKeys.filter((key) => Object.hasOwn(options, key));
+    function buildRouterOptions(options2, defaultOptions) {
+      const routerOptions = options2.routerOptions == null ? /* @__PURE__ */ Object.create(null) : Object.assign(/* @__PURE__ */ Object.create(null), options2.routerOptions);
+      const usedDeprecatedOptions = routerKeys.filter((key) => Object.hasOwn(options2, key));
       if (usedDeprecatedOptions.length > 0) {
         FSTDEP022(usedDeprecatedOptions.join(", "));
       }
       for (const key of routerKeys) {
         if (!Object.hasOwn(routerOptions, key)) {
-          routerOptions[key] = options[key] ?? defaultOptions[key];
+          routerOptions[key] = options2[key] ?? defaultOptions[key];
         }
       }
       routerOptions.compile ??= defaultInitOptions.routerOptions.compile;
@@ -36127,11 +36127,11 @@ var require_four_oh_four = __commonJS({
     } = require_errors2();
     var { createChildLogger } = require_logger_factory();
     var { getGenReqId } = require_req_id_gen_factory();
-    function fourOhFour(options) {
-      const { logger } = options;
+    function fourOhFour(options2) {
+      const { logger } = options2;
       const router = FindMyWay({
-        onBadUrl: options.routerOptions.onBadUrl,
-        onMaxParamLength: options.routerOptions.onMaxParamLength,
+        onBadUrl: options2.routerOptions.onBadUrl,
+        onMaxParamLength: options2.routerOptions.onMaxParamLength,
         defaultRoute: fourOhFourFallBack
       });
       return { router, setNotFoundHandler, setContext, arrange404 };
@@ -36318,7 +36318,7 @@ var require_deepmerge = __commonJS({
         return typeof value === "object" && value !== null && !(value instanceof RegExp) && !(value instanceof Date);
       };
     }
-    function deepmergeConstructor(options) {
+    function deepmergeConstructor(options2) {
       function isNotPrototypeKey(value) {
         return value !== "constructor" && value !== "prototype" && value !== "__proto__";
       }
@@ -36365,14 +36365,14 @@ var require_deepmerge = __commonJS({
         }
         return result;
       }
-      const getKeys = options?.symbols ? getSymbolsAndKeys : Object.keys;
-      const cloneProtoObject = typeof options?.cloneProtoObject === "function" ? options.cloneProtoObject : void 0;
-      const isMergeableObject = typeof options?.isMergeableObject === "function" ? options.isMergeableObject : defaultIsMergeableObjectFactory();
-      const onlyDefinedProperties = options?.onlyDefinedProperties === true;
+      const getKeys = options2?.symbols ? getSymbolsAndKeys : Object.keys;
+      const cloneProtoObject = typeof options2?.cloneProtoObject === "function" ? options2.cloneProtoObject : void 0;
+      const isMergeableObject = typeof options2?.isMergeableObject === "function" ? options2.isMergeableObject : defaultIsMergeableObjectFactory();
+      const onlyDefinedProperties = options2?.onlyDefinedProperties === true;
       function isPrimitive(value) {
         return typeof value !== "object" || value === null;
       }
-      const mergeArray = options && typeof options.mergeArray === "function" ? options.mergeArray({ clone, deepmerge: _deepmerge, getKeys, isMergeableObject }) : concatArrays;
+      const mergeArray = options2 && typeof options2.mergeArray === "function" ? options2.mergeArray({ clone, deepmerge: _deepmerge, getKeys, isMergeableObject }) : concatArrays;
       function clone(entry) {
         return isMergeableObject(entry) ? Array.isArray(entry) ? cloneArray(entry) : cloneObject(entry) : entry;
       }
@@ -36438,7 +36438,7 @@ var require_deepmerge = __commonJS({
         }
         return result;
       }
-      return options?.all ? _deepmergeAll : _deepmerge;
+      return options2?.all ? _deepmergeAll : _deepmerge;
     }
     module.exports = deepmergeConstructor;
     module.exports.default = deepmergeConstructor;
@@ -36457,32 +36457,32 @@ __export(dist_exports, {
   stringifyCookie: () => stringifyCookie,
   stringifySetCookie: () => stringifySetCookie
 });
-function parseCookie(str, options) {
+function parseCookie(str, options2) {
   const obj = new NullObject();
   const len = str.length;
   if (len < 2)
     return obj;
-  const dec = options?.decode ?? defaultDecode;
-  let index = 0;
+  const dec = options2?.decode ?? defaultDecode;
+  let index2 = 0;
   do {
-    const eqIdx = eqIndex(str, index, len);
+    const eqIdx = eqIndex(str, index2, len);
     if (eqIdx === len)
       break;
-    const endIdx = endIndex(str, index, len);
+    const endIdx = endIndex(str, index2, len);
     if (eqIdx > endIdx) {
-      index = str.lastIndexOf(";", eqIdx - 1) + 1;
+      index2 = str.lastIndexOf(";", eqIdx - 1) + 1;
       continue;
     }
-    const key = valueSlice(str, index, eqIdx);
+    const key = valueSlice(str, index2, eqIdx);
     if (obj[key] === void 0) {
       obj[key] = dec(valueSlice(str, eqIdx + 1, endIdx));
     }
-    index = endIdx + 1;
-  } while (index < len);
+    index2 = endIdx + 1;
+  } while (index2 < len);
   return obj;
 }
-function stringifyCookie(cookie, options) {
-  const enc = options?.encode ?? defaultEncode;
+function stringifyCookie(cookie, options2) {
+  const enc = options2?.encode ?? defaultEncode;
   const keys = Object.keys(cookie);
   let str = "";
   for (let i = 0; i < keys.length; i++) {
@@ -36503,8 +36503,8 @@ function stringifyCookie(cookie, options) {
   }
   return str;
 }
-function stringifySetCookie(cookie, options) {
-  const enc = options?.encode ?? defaultEncode;
+function stringifySetCookie(cookie, options2) {
+  const enc = options2?.encode ?? defaultEncode;
   if (!cookieNameRegExp.test(cookie.name)) {
     throw new TypeError(`cookie name is invalid: ${cookie.name}`);
   }
@@ -36582,8 +36582,8 @@ function stringifySetCookie(cookie, options) {
   }
   return str;
 }
-function parseSetCookie(str, options) {
-  const dec = options?.decode ?? defaultDecode;
+function parseSetCookie(str, options2) {
+  const dec = options2?.decode ?? defaultDecode;
   const len = str.length;
   const endIdx = endIndex(str, 0, len);
   let eqIdx = eqIndex(str, 0, len);
@@ -36591,12 +36591,12 @@ function parseSetCookie(str, options) {
     name: valueSlice(str, 0, eqIdx),
     value: dec(valueSlice(str, eqIdx + 1, endIdx))
   } : { name: "", value: dec(valueSlice(str, 0, endIdx)) };
-  let index = endIdx + 1;
-  while (index < len) {
-    const endIdx2 = endIndex(str, index, len);
-    if (eqIdx < index)
-      eqIdx = eqIndex(str, index, len);
-    const attr = eqIdx < endIdx2 ? valueSlice(str, index, eqIdx) : valueSlice(str, index, endIdx2);
+  let index2 = endIdx + 1;
+  while (index2 < len) {
+    const endIdx2 = endIndex(str, index2, len);
+    if (eqIdx < index2)
+      eqIdx = eqIndex(str, index2, len);
+    const attr = eqIdx < endIdx2 ? valueSlice(str, index2, eqIdx) : valueSlice(str, index2, endIdx2);
     const val = eqIdx < endIdx2 ? valueSlice(str, eqIdx + 1, endIdx2) : void 0;
     switch (attr.toLowerCase()) {
       case "httponly":
@@ -36642,17 +36642,17 @@ function parseSetCookie(str, options) {
         }
         break;
     }
-    index = endIdx2 + 1;
+    index2 = endIdx2 + 1;
   }
   return setCookie;
 }
 function endIndex(str, min, len) {
-  const index = str.indexOf(";", min);
-  return index === -1 ? len : index;
+  const index2 = str.indexOf(";", min);
+  return index2 === -1 ? len : index2;
 }
 function eqIndex(str, min, len) {
-  const index = str.indexOf("=", min);
-  return index === -1 ? len : index;
+  const index2 = str.indexOf("=", min);
+  return index2 === -1 ? len : index2;
 }
 function valueSlice(str, min, max) {
   if (min === max)
@@ -36892,36 +36892,36 @@ var require_request2 = __commonJS({
         this.remoteAddress = remoteAddress;
       }
     };
-    function CustomRequest(options) {
+    function CustomRequest(options2) {
       return new _CustomLMRRequest(this);
       function _CustomLMRRequest(obj) {
         Request.call(obj, {
-          ...options,
+          ...options2,
           Request: void 0
         });
         Object.assign(this, obj);
         for (const fn of Object.keys(Request.prototype)) {
           this.constructor.prototype[fn] = Request.prototype[fn];
         }
-        util.inherits(this.constructor, options.Request);
+        util.inherits(this.constructor, options2.Request);
         return this;
       }
     }
-    function Request(options) {
+    function Request(options2) {
       Readable.call(this, {
         autoDestroy: false
       });
-      const parsedURL = parseURL(options.url || options.path, options.query);
+      const parsedURL = parseURL(options2.url || options2.path, options2.query);
       this.url = parsedURL.pathname + parsedURL.search;
       this.aborted = false;
       this.httpVersionMajor = 1;
       this.httpVersionMinor = 1;
       this.httpVersion = "1.1";
-      this.method = options.method ? options.method.toUpperCase() : "GET";
+      this.method = options2.method ? options2.method.toUpperCase() : "GET";
       this.headers = {};
       this.rawHeaders = [];
       this.isLightMyRequest = true;
-      const headers = options.headers || {};
+      const headers = options2.headers || {};
       const multiValueHeaders = /* @__PURE__ */ new Map();
       for (const field in headers) {
         const fieldLowerCase = field.toLowerCase();
@@ -36952,16 +36952,16 @@ var require_request2 = __commonJS({
       if ("user-agent" in this.headers === false) {
         this.headers["user-agent"] = "lightMyRequest";
       }
-      this.headers.host = this.headers.host || options.authority || hostHeaderFromURL(parsedURL);
-      if (options.cookies) {
-        const cookieValues = encodeCookies(options.cookies, parsedURL.pathname);
+      this.headers.host = this.headers.host || options2.authority || hostHeaderFromURL(parsedURL);
+      if (options2.cookies) {
+        const cookieValues = encodeCookies(options2.cookies, parsedURL.pathname);
         if (this.headers.cookie) {
           cookieValues.unshift(this.headers.cookie);
         }
         this.headers.cookie = cookieValues.join("; ");
         multiValueHeaders.delete("cookie");
       }
-      this.socket = new MockSocket(options.remoteAddress || "127.0.0.1");
+      this.socket = new MockSocket(options2.remoteAddress || "127.0.0.1");
       Object.defineProperty(this, "connection", {
         get() {
           FST_LIGHTMYREQUEST_DEP01();
@@ -36969,7 +36969,7 @@ var require_request2 = __commonJS({
         },
         configurable: true
       });
-      let payload = options.payload || options.body || null;
+      let payload = options2.payload || options2.body || null;
       let payloadResume = payload && typeof payload.resume === "function";
       if (isFormDataLike(payload)) {
         const stream = formDataToStream(payload);
@@ -37000,11 +37000,11 @@ var require_request2 = __commonJS({
       this._lightMyRequest = {
         payload,
         isDone: false,
-        simulate: options.simulate || {},
-        payloadAsStream: options.payloadAsStream,
-        signal: options.signal
+        simulate: options2.simulate || {},
+        payloadAsStream: options2.payloadAsStream,
+        signal: options2.signal
       };
-      const signal = options.signal;
+      const signal = options2.signal;
       if (signal) {
         addAbortSignal(signal, this);
       }
@@ -37101,7 +37101,7 @@ var require_set_cookie = __commonJS({
     function isNonEmptyString(str) {
       return typeof str === "string" && !!str.trim();
     }
-    function parseString(setCookieValue, options) {
+    function parseString(setCookieValue, options2) {
       var parts = setCookieValue.split(";");
       var nameValuePairStr = parts.shift();
       if (!isNonEmptyString(nameValuePairStr)) {
@@ -37113,17 +37113,17 @@ var require_set_cookie = __commonJS({
       if (!name && !value) {
         return null;
       }
-      options = options ? Object.assign({}, defaultParseOptions, options) : defaultParseOptions;
+      options2 = options2 ? Object.assign({}, defaultParseOptions, options2) : defaultParseOptions;
       if (isForbiddenKey(name)) {
-        if (!options.silent) {
+        if (!options2.silent) {
           console.warn("set-cookie-parser: dropping cookie due to name:", name);
         }
         return null;
       }
       try {
-        value = options.decodeValues ? decodeURIComponent(value) : value;
+        value = options2.decodeValues ? decodeURIComponent(value) : value;
       } catch (e) {
-        if (!options.silent) {
+        if (!options2.silent) {
           console.error(
             "set-cookie-parser: failed to decode cookie value. Set options.decodeValues=false to disable decoding.",
             e
@@ -37137,7 +37137,7 @@ var require_set_cookie = __commonJS({
         var sides = part.split("=");
         var key = sides.shift().trim().toLowerCase();
         if (isForbiddenKey(key) || key === "name" || key === "value") {
-          if (!options.silent) {
+          if (!options2.silent) {
             console.warn("set-cookie-parser: ignoring attribute:", part);
           }
           return;
@@ -37146,7 +37146,7 @@ var require_set_cookie = __commonJS({
         if (key === "expires") {
           var expires = new Date(value2);
           if (Number.isNaN(expires.getTime())) {
-            if (!options.silent) {
+            if (!options2.silent) {
               console.error(
                 "set-cookie-parser: failed to parse expires time:",
                 value2
@@ -37158,7 +37158,7 @@ var require_set_cookie = __commonJS({
         } else if (key === "max-age") {
           if (/^-?\d+$/.test(value2)) {
             cookie.maxAge = parseInt(value2, 10);
-          } else if (!options.silent) {
+          } else if (!options2.silent) {
             console.error("set-cookie-parser: failed to parse max-age:", value2);
           }
         } else if (key === "secure") {
@@ -37201,10 +37201,10 @@ var require_set_cookie = __commonJS({
     function isWsp(code) {
       return code === 32 || code === 9;
     }
-    function parseSetCookie2(input, options) {
-      options = options ? Object.assign({}, defaultParseOptions, options) : defaultParseOptions;
+    function parseSetCookie2(input, options2) {
+      options2 = options2 ? Object.assign({}, defaultParseOptions, options2) : defaultParseOptions;
       if (!input) {
-        if (!options.map) {
+        if (!options2.map) {
           return [];
         } else {
           return createNullObj();
@@ -37219,7 +37219,7 @@ var require_set_cookie = __commonJS({
           var sch = input.headers[Object.keys(input.headers).find(function(key) {
             return key.toLowerCase() === "set-cookie";
           })];
-          if (!sch && input.headers.cookie && !options.silent) {
+          if (!sch && input.headers.cookie && !options2.silent) {
             console.warn(
               "Warning: set-cookie-parser appears to have been called on a request object. It is designed to parse Set-Cookie headers from responses, not Cookie headers from requests."
             );
@@ -37227,7 +37227,7 @@ var require_set_cookie = __commonJS({
           input = sch;
         }
       }
-      var split = options.split;
+      var split = options2.split;
       var isArray = Array.isArray(input);
       if (split === "auto") {
         split = !isArray;
@@ -37239,14 +37239,14 @@ var require_set_cookie = __commonJS({
       if (split) {
         input = input.map(splitCookiesString).flat();
       }
-      if (!options.map) {
+      if (!options2.map) {
         return input.map(function(str) {
-          return parseString(str, options);
+          return parseString(str, options2);
         }).filter(Boolean);
       } else {
         var cookies = createNullObj();
         return input.reduce(function(cookies2, str) {
-          var cookie = parseString(str, options);
+          var cookie = parseString(str, options2);
           if (cookie) {
             cookies2[cookie.name] = cookie;
           }
@@ -38507,11 +38507,11 @@ var require_light_my_request = __commonJS({
     var Response = require_response();
     var errorMessage = "The dispatch function has already been invoked";
     var optsValidator = require_config_validator2();
-    function inject(dispatchFunc, options, callback) {
+    function inject(dispatchFunc, options2, callback) {
       if (callback === void 0) {
-        return new Chain(dispatchFunc, options);
+        return new Chain(dispatchFunc, options2);
       } else {
-        return doInject(dispatchFunc, options, callback);
+        return doInject(dispatchFunc, options2, callback);
       }
     }
     function supportStream1(req, next) {
@@ -38541,28 +38541,28 @@ var require_light_my_request = __commonJS({
       });
       return supportStream1(req, () => dispatchFunc.call(server, req, res));
     }
-    function doInject(dispatchFunc, options, callback) {
-      options = toOptionsObject(options);
-      if (options.validate !== false) {
+    function doInject(dispatchFunc, options2, callback) {
+      options2 = toOptionsObject(options2);
+      if (options2.validate !== false) {
         assert(typeof dispatchFunc === "function", "dispatchFunc should be a function");
-        const isOptionValid = optsValidator(options);
+        const isOptionValid = optsValidator(options2);
         if (!isOptionValid) {
           throw new Error(optsValidator.errors.map((e) => e.message));
         }
       }
-      const server = options.server || {};
-      const RequestConstructor = options.Request ? Request.CustomRequest : Request;
+      const server = options2.server || {};
+      const RequestConstructor = options2.Request ? Request.CustomRequest : Request;
       if (dispatchFunc.request && dispatchFunc.request.app === dispatchFunc) {
         Object.setPrototypeOf(Object.getPrototypeOf(dispatchFunc.request), RequestConstructor.prototype);
         Object.setPrototypeOf(Object.getPrototypeOf(dispatchFunc.response), Response.prototype);
       }
       if (typeof callback === "function") {
-        const req = new RequestConstructor(options);
+        const req = new RequestConstructor(options2);
         const res = new Response(req, callback);
         return makeRequest(dispatchFunc, server, req, res);
       } else {
         return new Promise((resolve3, reject) => {
-          const req = new RequestConstructor(options);
+          const req = new RequestConstructor(options2);
           const res = new Response(req, resolve3, reject);
           makeRequest(dispatchFunc, server, req, res);
         });
@@ -38649,13 +38649,13 @@ var require_light_my_request = __commonJS({
     function isInjection(obj) {
       return obj instanceof Request || obj instanceof Response || obj?.constructor?.name === "_CustomLMRRequest";
     }
-    function toOptionsObject(options = {}) {
-      return typeof options === "string" ? { url: options } : options;
+    function toOptionsObject(options2 = {}) {
+      return typeof options2 === "string" ? { url: options2 } : options2;
     }
     function bindInject(dispatchFunc, defaults) {
       defaults = toOptionsObject(defaults);
-      return function boundInject(options, callback) {
-        const mergedOptions = deepMerge(defaults, toOptionsObject(options));
+      return function boundInject(options2, callback) {
+        const mergedOptions = deepMerge(defaults, toOptionsObject(options2));
         return inject(dispatchFunc, mergedOptions, callback);
       };
     }
@@ -38764,15 +38764,15 @@ var require_fastify = __commonJS({
     }
     function fastify(serverOptions) {
       const {
-        options,
+        options: options2,
         genReqId,
         logController,
         hasLogger,
         initialConfig
       } = processOptions(serverOptions, defaultRoute, onBadUrl, onMaxParamLength);
-      const router = buildRouting(options.routerOptions);
-      const fourOhFour = build404(options);
-      const httpHandler = wrapRouting(router, options);
+      const router = buildRouting(options2.routerOptions);
+      const fourOhFour = build404(options2);
+      const httpHandler = wrapRouting(router, options2);
       const {
         server,
         listen,
@@ -38780,9 +38780,9 @@ var require_fastify = __commonJS({
         serverHasCloseAllConnections,
         serverHasCloseHttp2Sessions,
         keepAliveConnections
-      } = createServer2(options, httpHandler);
+      } = createServer2(options2, httpHandler);
       const setupResponseListeners = Reply.setupResponseListeners;
-      const schemaController = SchemaController.buildSchemaController(null, options.schemaController);
+      const schemaController = SchemaController.buildSchemaController(null, options2.schemaController);
       const fastify2 = {
         // Fastify internals
         [kState]: {
@@ -38813,11 +38813,11 @@ var require_fastify = __commonJS({
             "QUERY"
           ])
         },
-        [kOptions]: options,
+        [kOptions]: options2,
         [kChildren]: [],
         [kServerBindings]: [],
-        [kBodyLimit]: options.bodyLimit,
-        [kHandlerTimeout]: options.handlerTimeout,
+        [kBodyLimit]: options2.bodyLimit,
+        [kHandlerTimeout]: options2.handlerTimeout,
         [kRoutePrefix]: "",
         [kLogLevel]: "",
         [kLogSerializers]: null,
@@ -38826,15 +38826,15 @@ var require_fastify = __commonJS({
         [kSchemaErrorFormatter]: null,
         [kErrorHandler]: buildErrorHandler(),
         [kErrorHandlerAlreadySet]: false,
-        [kChildLoggerFactory]: options.childLoggerFactory || defaultChildLoggerFactory,
+        [kChildLoggerFactory]: options2.childLoggerFactory || defaultChildLoggerFactory,
         [kReplySerializerDefault]: null,
         [kContentTypeParser]: new ContentTypeParser(
-          options.bodyLimit,
-          options.onProtoPoisoning || defaultInitOptions.onProtoPoisoning,
-          options.onConstructorPoisoning || defaultInitOptions.onConstructorPoisoning
+          options2.bodyLimit,
+          options2.onProtoPoisoning || defaultInitOptions.onProtoPoisoning,
+          options2.onConstructorPoisoning || defaultInitOptions.onConstructorPoisoning
         ),
         [kReply]: Reply.buildReply(Reply),
-        [kRequest]: Request.buildRequest(Request, options.trustProxy),
+        [kRequest]: Request.buildRequest(Request, options2.trustProxy),
         [kFourOhFour]: fourOhFour,
         [pluginUtils.kRegisteredPlugins]: [],
         [kPluginNameChain]: ["fastify"],
@@ -38843,48 +38843,48 @@ var require_fastify = __commonJS({
         // routing method
         routing: httpHandler,
         // routes shorthand methods
-        delete: function _delete(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "DELETE", url, options: options2, handler });
+        delete: function _delete(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "DELETE", url, options: options3, handler });
         },
-        get: function _get(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "GET", url, options: options2, handler });
+        get: function _get(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "GET", url, options: options3, handler });
         },
-        head: function _head(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "HEAD", url, options: options2, handler });
+        head: function _head(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "HEAD", url, options: options3, handler });
         },
-        trace: function _trace(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "TRACE", url, options: options2, handler });
+        trace: function _trace(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "TRACE", url, options: options3, handler });
         },
-        patch: function _patch(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "PATCH", url, options: options2, handler });
+        patch: function _patch(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "PATCH", url, options: options3, handler });
         },
-        post: function _post(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "POST", url, options: options2, handler });
+        post: function _post(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "POST", url, options: options3, handler });
         },
-        put: function _put(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "PUT", url, options: options2, handler });
+        put: function _put(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "PUT", url, options: options3, handler });
         },
-        options: function _options(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "OPTIONS", url, options: options2, handler });
+        options: function _options(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "OPTIONS", url, options: options3, handler });
         },
-        query: function _query(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: "QUERY", url, options: options2, handler });
+        query: function _query(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: "QUERY", url, options: options3, handler });
         },
-        all: function _all(url, options2, handler) {
-          return router.prepareRoute.call(this, { method: this.supportedMethods, url, options: options2, handler });
+        all: function _all(url, options3, handler) {
+          return router.prepareRoute.call(this, { method: this.supportedMethods, url, options: options3, handler });
         },
         // extended route
-        route: function _route(options2) {
-          return router.route.call(this, { options: options2 });
+        route: function _route(options3) {
+          return router.route.call(this, { options: options3 });
         },
-        hasRoute: function _route(options2) {
-          return router.hasRoute.call(this, { options: options2 });
+        hasRoute: function _route(options3) {
+          return router.hasRoute.call(this, { options: options3 });
         },
-        findRoute: function _findRoute(options2) {
-          return router.findRoute(options2);
+        findRoute: function _findRoute(options3) {
+          return router.findRoute(options3);
         },
         // expose logger instance
-        log: options.logger,
+        log: options2.logger,
         [kLogController]: logController,
         // type provider
         withTypeProvider,
@@ -39022,11 +39022,11 @@ var require_fastify = __commonJS({
           }
         }
       });
-      if (options.schemaErrorFormatter) {
-        validateSchemaErrorFormatter(options.schemaErrorFormatter);
-        fastify2[kSchemaErrorFormatter] = options.schemaErrorFormatter.bind(fastify2);
+      if (options2.schemaErrorFormatter) {
+        validateSchemaErrorFormatter(options2.schemaErrorFormatter);
+        fastify2[kSchemaErrorFormatter] = options2.schemaErrorFormatter.bind(fastify2);
       }
-      const avvioPluginTimeout = Number(options.pluginTimeout);
+      const avvioPluginTimeout = Number(options2.pluginTimeout);
       const avvio = Avvio(fastify2, {
         autostart: false,
         timeout: isNaN(avvioPluginTimeout) === false ? avvioPluginTimeout : defaultInitOptions.pluginTimeout,
@@ -39040,7 +39040,7 @@ var require_fastify = __commonJS({
       fastify2.ready = ready;
       fastify2.printPlugins = avvio.prettyPrint.bind(avvio);
       avvio.once("preReady", () => {
-        if (options.routerOptions.compile === true) {
+        if (options2.routerOptions.compile === true) {
           router.compileRoutes();
           fourOhFour.router.compile();
         }
@@ -39049,7 +39049,7 @@ var require_fastify = __commonJS({
           router.closeRoutes();
           hookRunnerApplication("preClose", fastify2[kAvvioBoot], fastify2, function() {
             if (fastify2[kState].listening) {
-              if (forceCloseConnections === "idle" && options.serverFactory) {
+              if (forceCloseConnections === "idle" && options2.serverFactory) {
                 instance.server.closeIdleConnections();
               } else if (serverHasCloseAllConnections && forceCloseConnections === true) {
                 instance.server.closeAllConnections();
@@ -39063,7 +39063,7 @@ var require_fastify = __commonJS({
             if (serverHasCloseHttp2Sessions) {
               instance.server.closeHttp2Sessions();
             }
-            if (!options.serverFactory || fastify2[kState].listening) {
+            if (!options2.serverFactory || fastify2[kState].listening) {
               instance.server.close(function(err) {
                 if (err && err.code !== "ERR_SERVER_NOT_RUNNING") {
                   done(null);
@@ -39083,7 +39083,7 @@ var require_fastify = __commonJS({
       });
       fastify2.setNotFoundHandler();
       fourOhFour.arrange404(fastify2);
-      router.setup(options, {
+      router.setup(options2, {
         avvio,
         fourOhFour,
         hasLogger,
@@ -39091,7 +39091,7 @@ var require_fastify = __commonJS({
         throwIfAlreadyStarted,
         keepAliveConnections
       });
-      server.on("clientError", options.clientErrorHandler.bind(fastify2));
+      server.on("clientError", options2.clientErrorHandler.bind(fastify2));
       if (initChannel.hasSubscribers) {
         initChannel.publish({ fastify: fastify2 });
       }
@@ -39242,13 +39242,13 @@ var require_fastify = __commonJS({
         fourOhFour.router.lookup(req, res);
       }
       function onBadUrl(path, req, res) {
-        if (options.frameworkErrors) {
+        if (options2.frameworkErrors) {
           const id = getGenReqId(routeEventContext.server, req);
-          const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
+          const childLogger = createChildLogger(routeEventContext, options2.logger, req, id);
           const request = new Request(id, null, req, null, childLogger, routeEventContext);
           const reply2 = new Reply(res, request, childLogger);
           routeEventContext.server[kLogController].incomingRequest(request, reply2);
-          return options.frameworkErrors(new FST_ERR_BAD_URL(path), request, reply2);
+          return options2.frameworkErrors(new FST_ERR_BAD_URL(path), request, reply2);
         }
         const body = JSON.stringify({
           error: "Bad Request",
@@ -39263,13 +39263,13 @@ var require_fastify = __commonJS({
         res.end(body);
       }
       function onMaxParamLength(path, req, res) {
-        if (options.frameworkErrors) {
+        if (options2.frameworkErrors) {
           const id = getGenReqId(routeEventContext.server, req);
-          const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
+          const childLogger = createChildLogger(routeEventContext, options2.logger, req, id);
           const request = new Request(id, null, req, null, childLogger, routeEventContext);
           const reply2 = new Reply(res, request, childLogger);
           routeEventContext.server[kLogController].incomingRequest(request, reply2);
-          return options.frameworkErrors(new FST_ERR_MAX_PARAM_LENGTH(path), request, reply2);
+          return options2.frameworkErrors(new FST_ERR_MAX_PARAM_LENGTH(path), request, reply2);
         }
         const body = JSON.stringify({
           error: "Bad Request",
@@ -39287,13 +39287,13 @@ var require_fastify = __commonJS({
         if (isAsync === false) return void 0;
         return function onAsyncConstraintError(err) {
           if (err) {
-            if (options.frameworkErrors) {
+            if (options2.frameworkErrors) {
               const id = getGenReqId(routeEventContext.server, req);
-              const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
+              const childLogger = createChildLogger(routeEventContext, options2.logger, req, id);
               const request = new Request(id, null, req, null, childLogger, routeEventContext);
               const reply2 = new Reply(res, request, childLogger);
               routeEventContext.server[kLogController].incomingRequest(request, reply2);
-              return options.frameworkErrors(new FST_ERR_ASYNC_CONSTRAINT(), request, reply2);
+              return options2.frameworkErrors(new FST_ERR_ASYNC_CONSTRAINT(), request, reply2);
             }
             const body = '{"error":"Internal Server Error","message":"Unexpected error from async constraint","statusCode":500}';
             res.writeHead(500, {
@@ -39347,7 +39347,7 @@ var require_fastify = __commonJS({
         if (typeof func !== "function") {
           throw new FST_ERR_ERROR_HANDLER_NOT_FN();
         }
-        if (!options.allowErrorHandlerOverride && this[kErrorHandlerAlreadySet]) {
+        if (!options2.allowErrorHandlerOverride && this[kErrorHandlerAlreadySet]) {
           throw new FST_ERR_ERROR_HANDLER_ALREADY_SET();
         } else if (this[kErrorHandlerAlreadySet]) {
           FSTWRN004();
@@ -39404,60 +39404,60 @@ var require_fastify = __commonJS({
         }
         const _method = method.toLowerCase();
         if (!this.hasDecorator(_method)) {
-          this.decorate(_method, function(url, options2, handler) {
-            return router.prepareRoute.call(this, { method, url, options: options2, handler });
+          this.decorate(_method, function(url, options3, handler) {
+            return router.prepareRoute.call(this, { method, url, options: options3, handler });
           });
         }
         return this;
       }
     }
-    function processOptions(options, defaultRoute, onBadUrl, onMaxParamLength) {
-      if (options && typeof options !== "object") {
+    function processOptions(options2, defaultRoute, onBadUrl, onMaxParamLength) {
+      if (options2 && typeof options2 !== "object") {
         throw new FST_ERR_OPTIONS_NOT_OBJ();
       } else {
-        options = Object.assign({}, options);
+        options2 = Object.assign({}, options2);
       }
-      if (options.querystringParser && typeof options.querystringParser !== "function" || options.routerOptions?.querystringParser && typeof options.routerOptions.querystringParser !== "function") {
-        throw new FST_ERR_QSP_NOT_FN(typeof (options.querystringParser ?? options.routerOptions.querystringParser));
+      if (options2.querystringParser && typeof options2.querystringParser !== "function" || options2.routerOptions?.querystringParser && typeof options2.routerOptions.querystringParser !== "function") {
+        throw new FST_ERR_QSP_NOT_FN(typeof (options2.querystringParser ?? options2.routerOptions.querystringParser));
       }
-      if (options.schemaController && options.schemaController.bucket && typeof options.schemaController.bucket !== "function") {
-        throw new FST_ERR_SCHEMA_CONTROLLER_BUCKET_OPT_NOT_FN(typeof options.schemaController.bucket);
+      if (options2.schemaController && options2.schemaController.bucket && typeof options2.schemaController.bucket !== "function") {
+        throw new FST_ERR_SCHEMA_CONTROLLER_BUCKET_OPT_NOT_FN(typeof options2.schemaController.bucket);
       }
-      validateBodyLimitOption(options.bodyLimit);
-      const requestIdHeader = typeof options.requestIdHeader === "string" && options.requestIdHeader.length !== 0 ? options.requestIdHeader.toLowerCase() : options.requestIdHeader === true && "request-id";
-      const genReqId = reqIdGenFactory(requestIdHeader, options.genReqId);
-      if (options.requestIdLogLabel !== void 0) {
+      validateBodyLimitOption(options2.bodyLimit);
+      const requestIdHeader = typeof options2.requestIdHeader === "string" && options2.requestIdHeader.length !== 0 ? options2.requestIdHeader.toLowerCase() : options2.requestIdHeader === true && "request-id";
+      const genReqId = reqIdGenFactory(requestIdHeader, options2.genReqId);
+      if (options2.requestIdLogLabel !== void 0) {
         FSTDEP024();
       }
-      options.bodyLimit = options.bodyLimit || defaultInitOptions.bodyLimit;
-      if (options.disableRequestLogging !== void 0) {
+      options2.bodyLimit = options2.bodyLimit || defaultInitOptions.bodyLimit;
+      if (options2.disableRequestLogging !== void 0) {
         FSTDEP023();
       }
       const ajvOptions = Object.assign({
         customOptions: {},
         plugins: []
-      }, options.ajv);
+      }, options2.ajv);
       if (!ajvOptions.customOptions || Object.prototype.toString.call(ajvOptions.customOptions) !== "[object Object]") {
         throw new FST_ERR_AJV_CUSTOM_OPTIONS_OPT_NOT_OBJ(typeof ajvOptions.customOptions);
       }
       if (!ajvOptions.plugins || !Array.isArray(ajvOptions.plugins)) {
         throw new FST_ERR_AJV_CUSTOM_OPTIONS_OPT_NOT_ARR(typeof ajvOptions.plugins);
       }
-      const { logger, hasLogger } = createLogger(options);
-      const logController = createLogController(options);
-      options.connectionTimeout = options.connectionTimeout || defaultInitOptions.connectionTimeout;
-      options.keepAliveTimeout = options.keepAliveTimeout || defaultInitOptions.keepAliveTimeout;
-      options.maxRequestsPerSocket = options.maxRequestsPerSocket || defaultInitOptions.maxRequestsPerSocket;
-      options.requestTimeout = options.requestTimeout || defaultInitOptions.requestTimeout;
-      options.logger = logger;
-      options.requestIdHeader = requestIdHeader;
-      options.ajv = ajvOptions;
-      options.clientErrorHandler = options.clientErrorHandler || defaultClientErrorHandler;
-      options.allowErrorHandlerOverride = options.allowErrorHandlerOverride ?? defaultInitOptions.allowErrorHandlerOverride;
-      const initialConfig = getSecuredInitialConfig(options);
-      options.exposeHeadRoutes = initialConfig.exposeHeadRoutes;
-      options.http2SessionTimeout = initialConfig.http2SessionTimeout;
-      options.routerOptions = buildRouterOptions(options, {
+      const { logger, hasLogger } = createLogger(options2);
+      const logController = createLogController(options2);
+      options2.connectionTimeout = options2.connectionTimeout || defaultInitOptions.connectionTimeout;
+      options2.keepAliveTimeout = options2.keepAliveTimeout || defaultInitOptions.keepAliveTimeout;
+      options2.maxRequestsPerSocket = options2.maxRequestsPerSocket || defaultInitOptions.maxRequestsPerSocket;
+      options2.requestTimeout = options2.requestTimeout || defaultInitOptions.requestTimeout;
+      options2.logger = logger;
+      options2.requestIdHeader = requestIdHeader;
+      options2.ajv = ajvOptions;
+      options2.clientErrorHandler = options2.clientErrorHandler || defaultClientErrorHandler;
+      options2.allowErrorHandlerOverride = options2.allowErrorHandlerOverride ?? defaultInitOptions.allowErrorHandlerOverride;
+      const initialConfig = getSecuredInitialConfig(options2);
+      options2.exposeHeadRoutes = initialConfig.exposeHeadRoutes;
+      options2.http2SessionTimeout = initialConfig.http2SessionTimeout;
+      options2.routerOptions = buildRouterOptions(options2, {
         defaultRoute,
         onBadUrl,
         onMaxParamLength,
@@ -39469,7 +39469,7 @@ var require_fastify = __commonJS({
         useSemicolonDelimiter: defaultInitOptions.useSemicolonDelimiter
       });
       return {
-        options,
+        options: options2,
         genReqId,
         logController,
         hasLogger,
@@ -41732,7 +41732,7 @@ var require_fastify_plugin = __commonJS({
     var kDisplayName = /* @__PURE__ */ Symbol.for("fastify.display-name");
     var kPluginMeta = /* @__PURE__ */ Symbol.for("plugin-meta");
     var count = 0;
-    function plugin(fn, options = {}) {
+    function plugin(fn, options2 = {}) {
       let autoName = false;
       if (fn?.default !== void 0) {
         fn = fn.default;
@@ -41742,32 +41742,32 @@ var require_fastify_plugin = __commonJS({
           `fastify-plugin expects a function, instead got a '${typeof fn}'`
         );
       }
-      if (typeof options === "string") {
-        options = {
-          fastify: options
+      if (typeof options2 === "string") {
+        options2 = {
+          fastify: options2
         };
       }
-      if (typeof options !== "object" || Array.isArray(options) || options === null) {
+      if (typeof options2 !== "object" || Array.isArray(options2) || options2 === null) {
         throw new TypeError("The options object should be an object");
       }
-      if (options.fastify !== void 0 && typeof options.fastify !== "string") {
-        throw new TypeError(`fastify-plugin expects a version string, instead got '${typeof options.fastify}'`);
+      if (options2.fastify !== void 0 && typeof options2.fastify !== "string") {
+        throw new TypeError(`fastify-plugin expects a version string, instead got '${typeof options2.fastify}'`);
       }
-      if (options.name && typeof options.name !== "string") {
-        throw new TypeError(`fastify-plugin expects a name string, instead got '${typeof options.name}'`);
+      if (options2.name && typeof options2.name !== "string") {
+        throw new TypeError(`fastify-plugin expects a name string, instead got '${typeof options2.name}'`);
       }
-      if (!options.name) {
+      if (!options2.name) {
         autoName = true;
-        options = { ...options, name: getPluginName(fn) + "-auto-" + count++ };
+        options2 = { ...options2, name: getPluginName(fn) + "-auto-" + count++ };
       }
-      fn[kSkipOverride] = options.encapsulate !== true;
-      fn[kDisplayName] = options.name;
-      fn[kPluginMeta] = options;
+      fn[kSkipOverride] = options2.encapsulate !== true;
+      fn[kDisplayName] = options2.name;
+      fn[kPluginMeta] = options2;
       if (!fn.default) {
         fn.default = fn;
       }
       if (!autoName) {
-        const camelCase = toCamelCase(options.name);
+        const camelCase = toCamelCase(options2.name);
         if (!fn[camelCase]) {
           fn[camelCase] = fn;
         }
@@ -42128,9 +42128,9 @@ var require_multipart2 = __commonJS({
       req[kMultipart] = true;
       done();
     }
-    function busboy(options) {
+    function busboy(options2) {
       try {
-        return new Busboy(options);
+        return new Busboy(options2);
       } catch (error) {
         const errorEmitter = new PassThrough();
         process.nextTick(function() {
@@ -42139,17 +42139,17 @@ var require_multipart2 = __commonJS({
         return errorEmitter;
       }
     }
-    function fastifyMultipart(fastify, options, done) {
-      options.limits = {
-        ...options.limits,
-        parts: options.limits?.parts ?? 1e3,
-        fileSize: options.limits?.fileSize ?? fastify.initialConfig.bodyLimit
+    function fastifyMultipart(fastify, options2, done) {
+      options2.limits = {
+        ...options2.limits,
+        parts: options2.limits?.parts ?? 1e3,
+        fileSize: options2.limits?.fileSize ?? fastify.initialConfig.bodyLimit
       };
-      const attachFieldsToBody = options.attachFieldsToBody;
+      const attachFieldsToBody = options2.attachFieldsToBody;
       if (attachFieldsToBody === true || attachFieldsToBody === "keyValues") {
-        if (typeof options.sharedSchemaId === "string" && attachFieldsToBody === true) {
+        if (typeof options2.sharedSchemaId === "string" && attachFieldsToBody === true) {
           fastify.addSchema({
-            $id: options.sharedSchemaId,
+            $id: options2.sharedSchemaId,
             type: "object",
             properties: {
               fieldname: { type: "string" },
@@ -42166,8 +42166,8 @@ var require_multipart2 = __commonJS({
           for await (const part of req.parts(req.routeOptions.config.multipartOptions)) {
             req.body = part.fields;
             if (part.file) {
-              if (options.onFile) {
-                await options.onFile.call(req, part);
+              if (options2.onFile) {
+                await options2.onFile.call(req, part);
               } else {
                 await part.toBuffer();
               }
@@ -42234,7 +42234,7 @@ var require_multipart2 = __commonJS({
           throw new NoFormData();
         });
       }
-      const defaultThrowFileSizeLimit = typeof options.throwFileSizeLimit === "boolean" ? options.throwFileSizeLimit : true;
+      const defaultThrowFileSizeLimit = typeof options2.throwFileSizeLimit === "boolean" ? options2.throwFileSizeLimit : true;
       fastify.decorate("multipartErrors", {
         PartsLimitError,
         FilesLimitError,
@@ -42313,7 +42313,7 @@ var require_multipart2 = __commonJS({
         const request = this.raw;
         const busboyOptions = deepmergeAll(
           { headers: request.headers },
-          options,
+          options2,
           opts
         );
         this.log.trace({ busboyOptions }, "Providing options to busboy");
@@ -42470,7 +42470,7 @@ var require_multipart2 = __commonJS({
         }
         return parts;
       }
-      async function saveRequestFiles(options2) {
+      async function saveRequestFiles(options3) {
         if (this[kSavedRequestFilesResult]) {
           return this[kSavedRequestFilesResult];
         }
@@ -42480,10 +42480,10 @@ var require_multipart2 = __commonJS({
           parts = this.isMultipart() && this.body ? filesFromFields.call(this, this.body) : [];
           values = this.body || {};
         } else {
-          parts = this.parts(options2);
+          parts = this.parts(options3);
         }
         this.savedRequestFiles = [];
-        const tmpdir = options2?.tmpdir || os.tmpdir();
+        const tmpdir = options3?.tmpdir || os.tmpdir();
         this.tmpUploads = [];
         let i = 0;
         let target;
@@ -42552,8 +42552,8 @@ var require_multipart2 = __commonJS({
           }
         }
       }
-      async function getMultipartFile(options2) {
-        const parts = this[kMultipartHandler](options2);
+      async function getMultipartFile(options3) {
+        const parts = this[kMultipartHandler](options3);
         let part;
         while ((part = await parts()) != null) {
           if (part.file) {
@@ -42561,8 +42561,8 @@ var require_multipart2 = __commonJS({
           }
         }
       }
-      async function* getMultipartFiles(options2) {
-        const parts = this[kMultipartHandler](options2);
+      async function* getMultipartFiles(options3) {
+        const parts = this[kMultipartHandler](options3);
         let part;
         while ((part = await parts()) != null) {
           if (part.file) {
@@ -42570,8 +42570,8 @@ var require_multipart2 = __commonJS({
           }
         }
       }
-      async function* getMultipartIterator(options2) {
-        const parts = this[kMultipartHandler](options2);
+      async function* getMultipartIterator(options3) {
+        const parts = this[kMultipartHandler](options3);
         let part;
         while ((part = await parts()) != null) {
           yield part;
@@ -46302,10 +46302,10 @@ var require_escape_html = __commonJS({
       }
       var escape2;
       var html = "";
-      var index = 0;
+      var index2 = 0;
       var lastIndex = 0;
-      for (index = match.index; index < str.length; index++) {
-        switch (str.charCodeAt(index)) {
+      for (index2 = match.index; index2 < str.length; index2++) {
+        switch (str.charCodeAt(index2)) {
           case 34:
             escape2 = "&quot;";
             break;
@@ -46324,13 +46324,13 @@ var require_escape_html = __commonJS({
           default:
             continue;
         }
-        if (lastIndex !== index) {
-          html += str.substring(lastIndex, index);
+        if (lastIndex !== index2) {
+          html += str.substring(lastIndex, index2);
         }
-        lastIndex = index + 1;
+        lastIndex = index2 + 1;
         html += escape2;
       }
-      return lastIndex !== index ? html + str.substring(lastIndex, index) : html;
+      return lastIndex !== index2 ? html + str.substring(lastIndex, index2) : html;
     }
   }
 });
@@ -47301,7 +47301,7 @@ var require_send = __commonJS({
     var { createHttpError } = require_createHttpError();
     var extname = path.extname;
     var join6 = path.join;
-    var normalize = path.normalize;
+    var normalize2 = path.normalize;
     var resolve3 = path.resolve;
     var sep2 = path.sep;
     var Readable = stream.Readable;
@@ -47333,31 +47333,31 @@ var require_send = __commonJS({
       }
       return Math.min(Math.max(0, maxage), MAX_MAXAGE);
     }
-    function normalizeOptions(options) {
-      options = options ?? {};
-      const acceptRanges = options.acceptRanges !== void 0 ? Boolean(options.acceptRanges) : true;
-      const cacheControl = options.cacheControl !== void 0 ? Boolean(options.cacheControl) : true;
-      const contentType = options.contentType !== void 0 ? Boolean(options.contentType) : true;
-      const etag = options.etag !== void 0 ? Boolean(options.etag) : true;
-      const dotfiles = options.dotfiles !== void 0 ? validDotFilesOptions.indexOf(options.dotfiles) : 1;
+    function normalizeOptions(options2) {
+      options2 = options2 ?? {};
+      const acceptRanges = options2.acceptRanges !== void 0 ? Boolean(options2.acceptRanges) : true;
+      const cacheControl = options2.cacheControl !== void 0 ? Boolean(options2.cacheControl) : true;
+      const contentType = options2.contentType !== void 0 ? Boolean(options2.contentType) : true;
+      const etag = options2.etag !== void 0 ? Boolean(options2.etag) : true;
+      const dotfiles = options2.dotfiles !== void 0 ? validDotFilesOptions.indexOf(options2.dotfiles) : 1;
       if (dotfiles === -1) {
         throw new TypeError('dotfiles option must be "allow", "deny", or "ignore"');
       }
-      const extensions = options.extensions !== void 0 ? normalizeList(options.extensions, "extensions option") : [];
-      const immutable = options.immutable !== void 0 ? Boolean(options.immutable) : false;
-      const index = options.index !== void 0 ? normalizeList(options.index, "index option") : ["index.html"];
-      const lastModified = options.lastModified !== void 0 ? Boolean(options.lastModified) : true;
-      const maxage = normalizeMaxAge(options.maxAge ?? options.maxage);
-      const maxContentRangeChunkSize = options.maxContentRangeChunkSize !== void 0 ? Number(options.maxContentRangeChunkSize) : null;
+      const extensions = options2.extensions !== void 0 ? normalizeList(options2.extensions, "extensions option") : [];
+      const immutable = options2.immutable !== void 0 ? Boolean(options2.immutable) : false;
+      const index2 = options2.index !== void 0 ? normalizeList(options2.index, "index option") : ["index.html"];
+      const lastModified = options2.lastModified !== void 0 ? Boolean(options2.lastModified) : true;
+      const maxage = normalizeMaxAge(options2.maxAge ?? options2.maxage);
+      const maxContentRangeChunkSize = options2.maxContentRangeChunkSize !== void 0 ? Number(options2.maxContentRangeChunkSize) : null;
       let onFile = null;
-      if (options.onFile !== void 0) {
-        if (typeof options.onFile !== "function") {
+      if (options2.onFile !== void 0) {
+        if (typeof options2.onFile !== "function") {
           throw new TypeError("onFile option must be a function");
         }
-        onFile = options.onFile;
+        onFile = options2.onFile;
       }
-      const root = options.root ? resolve3(options.root) : null;
-      const highWaterMark = Number.isSafeInteger(options.highWaterMark) && options.highWaterMark > 0 ? options.highWaterMark : null;
+      const root = options2.root ? resolve3(options2.root) : null;
+      const highWaterMark = Number.isSafeInteger(options2.highWaterMark) && options2.highWaterMark > 0 ? options2.highWaterMark : null;
       return {
         acceptRanges,
         cacheControl,
@@ -47366,15 +47366,15 @@ var require_send = __commonJS({
         dotfiles,
         extensions,
         immutable,
-        index,
+        index: index2,
         lastModified,
         maxage,
         maxContentRangeChunkSize,
         onFile,
         root,
         highWaterMark,
-        start: options.start,
-        end: options.end
+        start: options2.start,
+        end: options2.end
       };
     }
     function normalizePath(_path, root) {
@@ -47388,20 +47388,20 @@ var require_send = __commonJS({
       let parts;
       if (root !== null) {
         if (path2) {
-          path2 = normalize("." + sep2 + path2);
+          path2 = normalize2("." + sep2 + path2);
         }
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
           return { statusCode: 403 };
         }
         parts = path2.split(sep2);
-        path2 = normalize(join6(root, path2));
+        path2 = normalize2(join6(root, path2));
       } else {
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
           return { statusCode: 403 };
         }
-        parts = normalize(path2).split(sep2);
+        parts = normalize2(path2).split(sep2);
         path2 = resolve3(path2);
       }
       return { path: path2, parts };
@@ -47551,38 +47551,38 @@ var require_send = __commonJS({
         metadata: { path: path2, stat }
       };
     }
-    async function sendFileDirectly(request, path2, stat, options) {
-      if (options.onFile !== null) {
-        await options.onFile(path2, stat);
+    async function sendFileDirectly(request, path2, stat, options2) {
+      if (options2.onFile !== null) {
+        await options2.onFile(path2, stat);
       }
       let len = stat.size;
-      let offset = options.start ?? 0;
+      let offset = options2.start ?? 0;
       let statusCode = 200;
       const headers = {};
       debug('send "%s"', path2);
-      if (options.acceptRanges) {
+      if (options2.acceptRanges) {
         debug("accept ranges");
         headers["Accept-Ranges"] = "bytes";
       }
-      if (options.cacheControl) {
-        let cacheControl = "public, max-age=" + Math.floor(options.maxage / 1e3);
-        if (options.immutable) {
+      if (options2.cacheControl) {
+        let cacheControl = "public, max-age=" + Math.floor(options2.maxage / 1e3);
+        if (options2.immutable) {
           cacheControl += ", immutable";
         }
         debug("cache-control %s", cacheControl);
         headers["Cache-Control"] = cacheControl;
       }
-      if (options.lastModified) {
+      if (options2.lastModified) {
         const modified = stat.mtime.toUTCString();
         debug("modified %s", modified);
         headers["Last-Modified"] = modified;
       }
-      if (options.etag) {
+      if (options2.etag) {
         const etag = 'W/"' + stat.size.toString(16) + "-" + stat.mtime.getTime().toString(16) + '"';
         debug("etag %s", etag);
         headers.ETag = etag;
       }
-      if (options.contentType) {
+      if (options2.contentType) {
         let type = mime.getType(path2) || mime.default_type;
         debug("content-type %s", type);
         if (type && isUtf8MimeType(type)) {
@@ -47601,11 +47601,11 @@ var require_send = __commonJS({
         }
       }
       len = Math.max(0, len - offset);
-      if (options.end !== void 0) {
-        const bytes = options.end - offset + 1;
+      if (options2.end !== void 0) {
+        const bytes = options2.end - offset + 1;
         if (len > bytes) len = bytes;
       }
-      if (options.acceptRanges) {
+      if (options2.acceptRanges) {
         const rangeHeader = request.headers.range;
         if (rangeHeader !== void 0 && BYTES_RANGE_REGEXP.test(rangeHeader)) {
           if (isRangeFresh(request, headers)) {
@@ -47619,8 +47619,8 @@ var require_send = __commonJS({
             } else if (ranges.length === 1) {
               debug("range %j", ranges);
               statusCode = 206;
-              if (options.maxContentRangeChunkSize) {
-                ranges[0].end = Math.min(ranges[0].end, ranges[0].start + options.maxContentRangeChunkSize - 1);
+              if (options2.maxContentRangeChunkSize) {
+                ranges[0].end = Math.min(ranges[0].end, ranges[0].start + options2.maxContentRangeChunkSize - 1);
               }
               headers["Content-Range"] = contentRange("bytes", len, ranges[0]);
               offset += ranges[0].start;
@@ -47643,7 +47643,7 @@ var require_send = __commonJS({
         };
       }
       const stream2 = fs.createReadStream(path2, {
-        highWaterMark: options.highWaterMark,
+        highWaterMark: options2.highWaterMark,
         start: offset,
         end: Math.max(offset, offset + len - 1)
       });
@@ -47656,11 +47656,11 @@ var require_send = __commonJS({
         metadata: { path: path2, stat }
       };
     }
-    function sendRedirect(path2, options) {
-      if (hasTrailingSlash(options.path)) {
+    function sendRedirect(path2, options2) {
+      if (hasTrailingSlash(options2.path)) {
         return sendError(403);
       }
-      const loc = encodeURI(collapseLeadingSlashes(options.path + "/"));
+      const loc = encodeURI(collapseLeadingSlashes(options2.path + "/"));
       const doc = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
       const headers = {};
       headers["Content-Type"] = "text/html; charset=utf-8";
@@ -47674,33 +47674,33 @@ var require_send = __commonJS({
         stream: Readable.from(doc[0]),
         // metadata
         type: "directory",
-        metadata: { requestPath: options.path, path: path2 }
+        metadata: { requestPath: options2.path, path: path2 }
       };
     }
-    async function sendIndex(request, path2, options) {
+    async function sendIndex(request, path2, options2) {
       let err;
-      for (let i = 0; i < options.index.length; i++) {
-        const index = options.index[i];
-        const p = join6(path2, index);
+      for (let i = 0; i < options2.index.length; i++) {
+        const index2 = options2.index[i];
+        const p = join6(path2, index2);
         const { error, stat } = await tryStat(p);
         if (error) {
           err = error;
           continue;
         }
         if (stat.isDirectory()) continue;
-        return sendFileDirectly(request, p, stat, options);
+        return sendFileDirectly(request, p, stat, options2);
       }
       if (err) {
         return sendStatError(err);
       }
       return sendError(404);
     }
-    async function sendFile(request, path2, options) {
+    async function sendFile(request, path2, options2) {
       const { error, stat } = await tryStat(path2);
       if (error && error.code === "ENOENT" && !extname(path2) && path2[path2.length - 1] !== sep2) {
         let err = error;
-        for (let i = 0; i < options.extensions.length; i++) {
-          const extension = options.extensions[i];
+        for (let i = 0; i < options2.extensions.length; i++) {
+          const extension = options2.extensions[i];
           const p = path2 + "." + extension;
           const { error: error2, stat: stat2 } = await tryStat(p);
           if (error2) {
@@ -47711,7 +47711,7 @@ var require_send = __commonJS({
             err = null;
             continue;
           }
-          return sendFileDirectly(request, p, stat2, options);
+          return sendFileDirectly(request, p, stat2, options2);
         }
         if (err) {
           return sendStatError(err);
@@ -47719,11 +47719,11 @@ var require_send = __commonJS({
         return sendError(404);
       }
       if (error) return sendStatError(error);
-      if (stat.isDirectory()) return sendRedirect(path2, options);
-      return sendFileDirectly(request, path2, stat, options);
+      if (stat.isDirectory()) return sendRedirect(path2, options2);
+      return sendFileDirectly(request, path2, stat, options2);
     }
-    async function send(request, _path, options) {
-      const opts = normalizeOptions(options);
+    async function send(request, _path, options2) {
+      const opts = normalizeOptions(options2);
       opts.path = _path;
       const parsed = normalizePath(_path, opts.root);
       const { path: path2, parts } = parsed;
@@ -47777,14 +47777,14 @@ var require_send2 = __commonJS({
 var require_accept_negotiator = __commonJS({
   "node_modules/.pnpm/@fastify+accept-negotiator@2.1.2/node_modules/@fastify/accept-negotiator/index.js"(exports, module) {
     "use strict";
-    function Negotiator(options) {
+    function Negotiator(options2) {
       if (!new.target) {
-        return new Negotiator(options);
+        return new Negotiator(options2);
       }
       const {
         supportedValues = [],
         cache
-      } = options && typeof options === "object" && options || {};
+      } = options2 && typeof options2 === "object" && options2 || {};
       this.supportedValues = supportedValues;
       this.cache = cache;
     }
@@ -47922,62 +47922,62 @@ __export(dist_exports2, {
   format: () => format,
   parse: () => parse
 });
-function create(filename, options) {
-  const type = options?.type || "attachment";
-  const parameters = createParameters(filename, options?.fallback);
+function create(filename, options2) {
+  const type = options2?.type || "attachment";
+  const parameters = createParameters(filename, options2?.fallback);
   return format({ type, parameters }, { extended: false });
 }
-function parse(header, options) {
+function parse(header, options2) {
   const len = header.length;
-  const multipart2 = options?.multipart === true;
-  const extended = options?.extended !== false;
-  let index = skipOWS(header, 0, header.length);
-  const typeStart = index;
-  index = parseToken(header, index, len);
-  const typeEnd = trailingOWS(header, typeStart, index);
+  const multipart2 = options2?.multipart === true;
+  const extended = options2?.extended !== false;
+  let index2 = skipOWS(header, 0, header.length);
+  const typeStart = index2;
+  index2 = parseToken(header, index2, len);
+  const typeEnd = trailingOWS(header, typeStart, index2);
   const type = header.slice(typeStart, typeEnd).toLowerCase();
   const parameters = new NullObject2();
-  parameter: while (index < len) {
-    index = skipOWS(header, index + 1, len);
-    const keyStart = index;
-    while (index < len) {
-      const char = header.charCodeAt(index);
+  parameter: while (index2 < len) {
+    index2 = skipOWS(header, index2 + 1, len);
+    const keyStart = index2;
+    while (index2 < len) {
+      const char = header.charCodeAt(index2);
       if (char === SEMI)
         continue parameter;
       if (char === EQ) {
-        const keyEnd = trailingOWS(header, keyStart, index);
+        const keyEnd = trailingOWS(header, keyStart, index2);
         const key = header.slice(keyStart, keyEnd).toLowerCase();
-        index = skipOWS(header, index + 1, len);
-        if (index < len && header.charCodeAt(index) === DQUOTE) {
-          index++;
+        index2 = skipOWS(header, index2 + 1, len);
+        if (index2 < len && header.charCodeAt(index2) === DQUOTE) {
+          index2++;
           let value2 = "";
           if (multipart2) {
-            while (index < len) {
-              const code = header.charCodeAt(index++);
+            while (index2 < len) {
+              const code = header.charCodeAt(index2++);
               if (code === DQUOTE) {
-                index = parseToken(header, index, len);
+                index2 = parseToken(header, index2, len);
                 if (parameters[key] === void 0)
                   parameters[key] = value2;
                 break;
               }
               if (code === /* % */
-              37 && index + 1 < len) {
-                const code2 = header.charCodeAt(index);
-                const code3 = header.charCodeAt(index + 1);
+              37 && index2 + 1 < len) {
+                const code2 = header.charCodeAt(index2);
+                const code3 = header.charCodeAt(index2 + 1);
                 if (code2 === 50 && code3 === 50) {
                   value2 += '"';
-                  index += 2;
+                  index2 += 2;
                   continue;
                 }
                 if (code2 === 48) {
                   if (code3 === 100 || code3 === 68) {
                     value2 += "\r";
-                    index += 2;
+                    index2 += 2;
                     continue;
                   }
                   if (code3 === 97 || code3 === 65) {
                     value2 += "\n";
-                    index += 2;
+                    index2 += 2;
                     continue;
                   }
                 }
@@ -47985,16 +47985,16 @@ function parse(header, options) {
               value2 += String.fromCharCode(code);
             }
           } else {
-            while (index < len) {
-              const code = header.charCodeAt(index++);
+            while (index2 < len) {
+              const code = header.charCodeAt(index2++);
               if (code === DQUOTE) {
-                index = parseToken(header, index, len);
+                index2 = parseToken(header, index2, len);
                 if (parameters[key] === void 0)
                   parameters[key] = value2;
                 break;
               }
-              if (code === BSLASH && index < len) {
-                value2 += header[index++];
+              if (code === BSLASH && index2 < len) {
+                value2 += header[index2++];
                 continue;
               }
               value2 += String.fromCharCode(code);
@@ -48002,9 +48002,9 @@ function parse(header, options) {
           }
           continue parameter;
         }
-        const valueStart = index;
-        index = parseToken(header, index, len);
-        const valueEnd = trailingOWS(header, valueStart, index);
+        const valueStart = index2;
+        index2 = parseToken(header, index2, len);
+        const valueEnd = trailingOWS(header, valueStart, index2);
         const value = header.slice(valueStart, valueEnd);
         if (parameters[key] === void 0) {
           parameters[key] = value;
@@ -48017,7 +48017,7 @@ function parse(header, options) {
         }
         continue parameter;
       }
-      index++;
+      index2++;
     }
   }
   return { type, parameters };
@@ -48073,23 +48073,23 @@ function tryDecodeURIComponent(str) {
     return void 0;
   }
 }
-function parseToken(str, index, len) {
-  while (index < len) {
-    const char = str.charCodeAt(index);
+function parseToken(str, index2, len) {
+  while (index2 < len) {
+    const char = str.charCodeAt(index2);
     if (char === SEMI)
       break;
-    index++;
+    index2++;
   }
-  return index;
+  return index2;
 }
-function skipOWS(str, index, len) {
-  while (index < len) {
-    const char = str.charCodeAt(index);
+function skipOWS(str, index2, len) {
+  while (index2 < len) {
+    const char = str.charCodeAt(index2);
     if (char !== SP && char !== HTAB)
       break;
-    index++;
+    index2++;
   }
-  return index;
+  return index2;
 }
 function trailingOWS(str, start, end) {
   while (end > start) {
@@ -48100,10 +48100,10 @@ function trailingOWS(str, start, end) {
   }
   return end;
 }
-function format(obj, options) {
+function format(obj, options2) {
   const { type, parameters } = obj;
-  const multipart2 = options?.multipart === true;
-  const extended = options?.extended !== false;
+  const multipart2 = options2?.multipart === true;
+  const extended = options2?.extended !== false;
   if (!type || !TOKEN_REGEXP.test(type)) {
     throw new TypeError("Invalid type: " + type);
   }
@@ -48315,7 +48315,7 @@ var require_dirList = __commonJS({
        * @param {string} dotfiles
        * note: can't use glob because don't get error on non existing dir
        */
-      list: async function(dir, options, dotfiles) {
+      list: async function(dir, options2, dotfiles) {
         const entries2 = { dirs: [], files: [] };
         let files = await fs.readdir(dir);
         if (dotfiles === "deny" || dotfiles === "ignore") {
@@ -48333,7 +48333,7 @@ var require_dirList = __commonJS({
           }
           const entry = { name: filename, stats };
           if (stats.isDirectory()) {
-            if (options.extendedFolderInfo) {
+            if (options2.extendedFolderInfo) {
               entry.extendedInfo = await dirList.getExtendedInfo(path.join(dir, filename));
             }
             entries2.dirs.push(entry);
@@ -48355,19 +48355,19 @@ var require_dirList = __commonJS({
        * @param {string} route request route
        * @param {string} dotfiles
        */
-      send: async function({ reply: reply2, dir, options, route, prefix, dotfiles }) {
-        if (reply2.request.query.format === "html" && typeof options.render !== "function") {
+      send: async function({ reply: reply2, dir, options: options2, route, prefix, dotfiles }) {
+        if (reply2.request.query.format === "html" && typeof options2.render !== "function") {
           throw new FST_STATIC_INVALID_OPTION_VALUE("list.render", "must be a function and is required with the URL parameter `format=html`");
         }
         let entries2;
         try {
-          entries2 = await dirList.list(dir, options, dotfiles);
+          entries2 = await dirList.list(dir, options2, dotfiles);
         } catch {
           return reply2.callNotFound();
         }
-        const format2 = reply2.request.query.format || options.format;
+        const format2 = reply2.request.query.format || options2.format;
         if (format2 !== "html") {
-          if (options.jsonFormat !== "extended") {
+          if (options2.jsonFormat !== "extended") {
             const nameEntries = { dirs: [], files: [] };
             entries2.dirs.forEach((entry) => nameEntries.dirs.push(entry.name));
             entries2.files.forEach((entry) => nameEntries.files.push(entry.name));
@@ -48377,9 +48377,9 @@ var require_dirList = __commonJS({
           }
           return;
         }
-        const html = options.render(
-          entries2.dirs.map((entry) => dirList.htmlInfo(entry, route, prefix, options)),
-          entries2.files.map((entry) => dirList.htmlInfo(entry, route, prefix, options))
+        const html = options2.render(
+          entries2.dirs.map((entry) => dirList.htmlInfo(entry, route, prefix, options2)),
+          entries2.files.map((entry) => dirList.htmlInfo(entry, route, prefix, options2))
         );
         await reply2.type("text/html").send(html);
       },
@@ -48389,8 +48389,8 @@ var require_dirList = __commonJS({
        * @param {string} route request route
        * @return {ListFile}
        */
-      htmlInfo: function(entry, route, prefix, options) {
-        if (options.names?.includes(path.basename(route))) {
+      htmlInfo: function(entry, route, prefix, options2) {
+        if (options2.names?.includes(path.basename(route))) {
           route = path.posix.normalize(path.posix.join(route, ".."));
         }
         return {
@@ -48407,9 +48407,9 @@ var require_dirList = __commonJS({
        * @param {(boolean | ListOptionsJsonFormat | ListOptionsHtmlFormat)} options
        * @return {boolean}
        */
-      handle: function(route, options) {
-        return options.names?.includes(path.basename(route)) || // match trailing slash
-        ((options.names?.includes("/") && route[route.length - 1] === "/") ?? false);
+      handle: function(route, options2) {
+        return options2.names?.includes(path.basename(route)) || // match trailing slash
+        ((options2.names?.includes("/") && route[route.length - 1] === "/") ?? false);
       },
       /**
        * get path from route and fs root paths, considering trailing slash
@@ -48427,23 +48427,23 @@ var require_dirList = __commonJS({
        * validate options
        * @return {Error}
        */
-      validateOptions: function(options) {
-        if (!options.list) {
+      validateOptions: function(options2) {
+        if (!options2.list) {
           return;
         }
-        if (Array.isArray(options.root)) {
+        if (Array.isArray(options2.root)) {
           return new FST_STATIC_MULTIROOT_LIST_CONFLICT();
         }
-        if (options.list.format && options.list.format !== "json" && options.list.format !== "html") {
+        if (options2.list.format && options2.list.format !== "json" && options2.list.format !== "html") {
           return new FST_STATIC_INVALID_OPTION_VALUE("list.format", "must be json or html");
         }
-        if (options.list.names && !Array.isArray(options.list.names)) {
+        if (options2.list.names && !Array.isArray(options2.list.names)) {
           return new FST_STATIC_INVALID_OPTION_VALUE("list.names", "must be an array");
         }
-        if (options.list.jsonFormat != null && options.list.jsonFormat !== "names" && options.list.jsonFormat !== "extended") {
+        if (options2.list.jsonFormat != null && options2.list.jsonFormat !== "names" && options2.list.jsonFormat !== "extended") {
           return new FST_STATIC_INVALID_OPTION_VALUE("list.jsonFormat", "must be names or extended");
         }
-        if (options.list.format === "html" && typeof options.list.render !== "function") {
+        if (options2.list.format === "html" && typeof options2.list.render !== "function") {
           return new FST_STATIC_INVALID_OPTION_VALUE("list.render", "must be a function and is required with html format");
         }
       }
@@ -48538,8 +48538,8 @@ var require_static = __commonJS({
         }
       };
       if (opts.decorateReply !== false) {
-        fastify.decorateReply("sendFile", function(filePath, rootPath, options) {
-          const opts2 = typeof rootPath === "object" ? rootPath : options;
+        fastify.decorateReply("sendFile", function(filePath, rootPath, options2) {
+          const opts2 = typeof rootPath === "object" ? rootPath : options2;
           const root = typeof rootPath === "string" ? rootPath : opts2?.root;
           pumpSendToReply(
             this.request,
@@ -48555,8 +48555,8 @@ var require_static = __commonJS({
         });
         fastify.decorateReply(
           "download",
-          function(filePath, fileName, options = {}) {
-            const { root, ...opts2 } = typeof fileName === "object" ? fileName : options;
+          function(filePath, fileName, options2 = {}) {
+            const { root, ...opts2 } = typeof fileName === "object" ? fileName : options2;
             fileName = typeof fileName === "string" ? fileName : filePath;
             this.header("content-disposition", contentDisposition(fileName));
             pumpSendToReply(
@@ -48669,13 +48669,13 @@ var require_static = __commonJS({
       async function pumpSendToReply(request, reply2, pathname, rootPath, rootPathOffset = 0, pumpOptions, checkedEncodings, validatePathSpelling = false) {
         const pathnameOrig = pathname;
         const normalizedPathname = normalizeRequestPathname(pathname);
-        const options = Object.assign({}, sendOptions, pumpOptions);
-        const callerOnFile = options.onFile;
+        const options2 = Object.assign({}, sendOptions, pumpOptions);
+        const callerOnFile = options2.onFile;
         if (rootPath) {
           if (Array.isArray(rootPath)) {
-            options.root = rootPath[rootPathOffset];
+            options2.root = rootPath[rootPathOffset];
           } else {
-            options.root = rootPath;
+            options2.root = rootPath;
           }
         } else if (path.isAbsolute(pathname) === false) {
           return reply2.callNotFound();
@@ -48689,7 +48689,7 @@ var require_static = __commonJS({
         }
         let basePathSpellingStatus;
         if (validatePathSpelling && !isWindowsFilesystemPath) {
-          basePathSpellingStatus = (await getPathSpellingStatus(pathname, options.root)).status;
+          basePathSpellingStatus = (await getPathSpellingStatus(pathname, options2.root)).status;
           if (basePathSpellingStatus === "alias" || basePathSpellingStatus === "unverifiable") {
             return reply2.send(forbiddenPathError());
           }
@@ -48701,7 +48701,7 @@ var require_static = __commonJS({
           encoding = getEncodingHeader(request.headers, checkedEncodings);
           if (encoding) {
             if (pathname.endsWith("/")) {
-              pathname = findIndexFile(pathname, options.root, options.index);
+              pathname = findIndexFile(pathname, options2.root, options2.index);
               if (!pathname) {
                 return reply2.callNotFound();
               }
@@ -48714,18 +48714,18 @@ var require_static = __commonJS({
         if (validatePathSpelling && !isWindowsFilesystemPath && basePathSpellingStatus !== "exact") {
           const pathSpellingStatus = await getSendPathSpellingStatus(
             pathnameForSend,
-            options.root,
-            options.extensions
+            options2.root,
+            options2.extensions
           );
           if (pathSpellingStatus === "alias" || pathSpellingStatus === "unverifiable") {
             return reply2.send(forbiddenPathError());
           }
         }
-        if (allowedPath && !allowedPath(normalizedPathname, options.root, request)) {
+        if (allowedPath && !allowedPath(normalizedPathname, options2.root, request)) {
           return reply2.callNotFound();
         }
         if (allowedPath && (callerOnFile === void 0 || typeof callerOnFile === "function")) {
-          options.onFile = async function authorizeFinalPath(selectedPath, selectedStat) {
+          options2.onFile = async function authorizeFinalPath(selectedPath, selectedStat) {
             let logicalPath = selectedPath;
             const encodingExtension = encodingExtensionMap[encoding];
             if (encodingExtension && logicalPath.endsWith(encodingExtension)) {
@@ -48733,10 +48733,10 @@ var require_static = __commonJS({
             }
             const finalPathname = getFinalPathname(
               logicalPath,
-              options.root,
+              options2.root,
               normalizedPathname.startsWith("/")
             );
-            if (finalPathname === void 0 || finalPathname !== normalizedPathname && !allowedPath(finalPathname, options.root, request)) {
+            if (finalPathname === void 0 || finalPathname !== normalizedPathname && !allowedPath(finalPathname, options2.root, request)) {
               throw finalPathDenied;
             }
             if (callerOnFile) {
@@ -48746,7 +48746,7 @@ var require_static = __commonJS({
         }
         let sendResult;
         try {
-          sendResult = await send(request.raw, encodeURI(pathnameForSend), options);
+          sendResult = await send(request.raw, encodeURI(pathnameForSend), options2);
         } catch (error) {
           if (error === finalPathDenied) {
             return reply2.callNotFound();
@@ -48780,7 +48780,7 @@ var require_static = __commonJS({
                 await reply2.send(error);
               }
             } else {
-              if (!pathname.endsWith("/") && findIndexFile(pathname, options.root, options.index)) {
+              if (!pathname.endsWith("/") && findIndexFile(pathname, options2.root, options2.index)) {
                 return pumpSendToReply(
                   request,
                   reply2,
@@ -48797,7 +48797,7 @@ var require_static = __commonJS({
             break;
           }
           case "error": {
-            if (statusCode === 403 && (!options.index || !options.index.length) && pathnameForSend[pathnameForSend.length - 1] === "/") {
+            if (statusCode === 403 && (!options2.index || !options2.index.length) && pathnameForSend[pathnameForSend.length - 1] === "/") {
               if (opts.list && await sendDirectoryList(reply2, pathname)) {
                 return;
               }
@@ -48805,7 +48805,7 @@ var require_static = __commonJS({
             if (metadata.error.code === "ENOENT") {
               if (opts.preCompressed && encoding) {
                 if (opts.redirect !== true) {
-                  const indexPathname = findIndexFile(pathname, options.root, options.index);
+                  const indexPathname = findIndexFile(pathname, options2.root, options2.index);
                   if (indexPathname) {
                     return pumpSendToReply(
                       request,
@@ -49204,8 +49204,9 @@ import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
 import { join as join5 } from "node:path";
 
 // packages/shared/src/types.ts
+var schoolLevel = (level) => Math.max(1, Math.min(6, Math.trunc(level)));
 function maxLevel(skill2) {
-  return Math.max(...Object.keys(skill2.levels).map(Number).filter((n) => n >= 1 && n <= 6));
+  return Math.max(...Object.keys(skill2.levels).map(Number).filter((n) => n >= 1 && n <= 10));
 }
 
 // packages/shared/src/text.ts
@@ -49514,6 +49515,11 @@ var movementLabels = {
   lent: "Bouger lentement",
   vite: "Bouger vite"
 };
+function sizedToy(size, toy, withArticle = true) {
+  const words = size === "moyen" ? `${toy} moyen` : `${size} ${toy}`;
+  if (!withArticle) return words[0].toUpperCase() + words.slice(1);
+  return /^[aeiouéèhy]/i.test(words) ? `l\u2019${words}` : `le ${words}`;
+}
 
 // apps/server/src/app.ts
 var import_fastify = __toESM(require_fastify(), 1);
@@ -49916,15 +49922,15 @@ var numberSense = (rng, level) => {
   }
   if (form === "band") {
     const first2 = Math.floor(a / 10) * 10;
-    const index2 = rng.int(3, 7);
-    const n2 = first2 + index2;
-    return item(form, "Compl\xE8te la case vide de la bande de nombres.", n2, numberChoices(n2), "Chaque case avance d\u2019une unit\xE9.", `Entre ${n2 - 1} et ${n2 + 1}, on place ${n2}.`, { kind: "math-pattern", objects: Array.from({ length: 10 }, (_, i) => i === index2 ? "?" : String(first2 + i)) });
+    const index3 = rng.int(3, 7);
+    const n2 = first2 + index3;
+    return item(form, "Compl\xE8te la case vide de la bande de nombres.", n2, numberChoices(n2), "Chaque case avance d\u2019une unit\xE9.", `Entre ${n2 - 1} et ${n2 + 1}, on place ${n2}.`, { kind: "math-pattern", objects: Array.from({ length: 10 }, (_, i) => i === index3 ? "?" : String(first2 + i)) });
   }
   const step = pick(rng, level < 3 ? [1, 2, 5] : [2, 5, 10]);
   const first = Math.min(a, 1e3 - step * 5);
-  const index = rng.int(1, 4);
-  const n = first + index * step;
-  return item(form, "Quel nombre manque sur la droite ?", n, numberChoices(n, step), "Regarde l\u2019\xE9cart entre deux graduations voisines.", `Chaque graduation ajoute ${step}. La case vide indique ${n}.`, { kind: "math-number-line", values: Array.from({ length: 6 }, (_, i) => i === index ? null : first + i * step) });
+  const index2 = rng.int(1, 4);
+  const n = first + index2 * step;
+  return item(form, "Quel nombre manque sur la droite ?", n, numberChoices(n, step), "Regarde l\u2019\xE9cart entre deux graduations voisines.", `Chaque graduation ajoute ${step}. La case vide indique ${n}.`, { kind: "math-number-line", values: Array.from({ length: 6 }, (_, i) => i === index2 ? null : first + i * step) });
 };
 var estimation = (rng, level) => {
   const form = pick(rng, level < 3 ? ["round", "quantity"] : ["round", "quantity", "sum", "difference"]);
@@ -50201,9 +50207,9 @@ var solidShapes = (rng, level) => {
     if (level >= 4 && rng.int(0, 1) === 0) {
       return item("solid", `Combien de faces compte ${name.toLowerCase()} ?`, faces, [3, 4, 5, 6, 7], "Compte les bases, puis une face lat\xE9rale pour chaque c\xF4t\xE9 de la base.", `${name} a ${bases} et ${sidesDescription}. Cela fait ${faces} faces.`);
     }
-    const options = ["carr\xE9e", "rectangulaire", "triangulaire"].flatMap((shape) => [`Le prisme \xE0 base ${shape}`, `La pyramide \xE0 base ${shape}`]);
+    const options2 = ["carr\xE9e", "rectangulaire", "triangulaire"].flatMap((shape) => [`Le prisme \xE0 base ${shape}`, `La pyramide \xE0 base ${shape}`]);
     const baseDescription = prism ? `deux bases de forme ${base2}` : `une base de forme ${base2}`;
-    return item("solid", `Quel solide poss\xE8de ${baseDescription} et ${sidesDescription} ?`, name, options, "Observe la forme de la base et v\xE9rifie si les faces lat\xE9rales se rejoignent en une pointe.", `${name} a ${bases} et ${sidesDescription}.`);
+    return item("solid", `Quel solide poss\xE8de ${baseDescription} et ${sidesDescription} ?`, name, options2, "Observe la forme de la base et v\xE9rifie si les faces lat\xE9rales se rejoignent en une pointe.", `${name} a ${bases} et ${sidesDescription}.`);
   }
   if (level >= 2 && rng.int(0, 2) === 0) {
     const faces = pick(rng, [
@@ -50236,8 +50242,8 @@ var orientation = (rng, level) => {
       ["Une planche est pos\xE9e \xE0 plat sur la table. Dans quel sens est-elle plac\xE9e ?", "\xC0 l\u2019horizontale", "La planche est parall\xE8le au sol."]
     ];
     const [question, answer, explanation] = pick(rng, examples);
-    const options = examples.map((example) => example[1]);
-    return item("position-vocabulary", question, answer, options, "Imagine les objets dans la sc\xE8ne et place-les l\u2019un par rapport \xE0 l\u2019autre.", explanation);
+    const options2 = examples.map((example) => example[1]);
+    return item("position-vocabulary", question, answer, options2, "Imagine les objets dans la sc\xE8ne et place-les l\u2019un par rapport \xE0 l\u2019autre.", explanation);
   }
   const side = rng.int(0, 1) === 0 ? -1 : 1;
   const x = side === -1 ? rng.int(2, 3) : rng.int(1, 2);
@@ -50291,6 +50297,325 @@ var measure = (rng, level) => {
   return item(form, "Quelle est la longueur du ruban en centim\xE8tres ?", length, numberChoices(length), "Compte les intervalles entre le d\xE9but et la fin du ruban.", `${length + nonzeroStart} \u2212 ${nonzeroStart} = ${length} cm.`, { kind: "math-ruler", segments });
 };
 
+// packages/curriculum/src/math-workshop/cycle2.ts
+var big = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+var decimal = (n, digits = 2) => n.toFixed(digits).replace(".", ",");
+var uniq = (values, answer) => [...new Set(values)].filter((value) => value !== answer);
+var multiplication = (rng, level) => {
+  if (level >= 5) {
+    const a = rng.int(12, 49);
+    const b = rng.int(3, 9);
+    const product2 = a * b;
+    const tens = Math.floor(a / 10) * 10;
+    return item(
+      "multiply-two-digits",
+      `Combien font ${a} \xD7 ${b} ?`,
+      product2,
+      uniq([product2 + b, product2 - b, product2 + 10, tens * b + a % 10 + b], product2),
+      `D\xE9compose ${a} en ${tens} + ${a % 10}, multiplie chaque partie par ${b}, puis additionne.`,
+      `${tens} \xD7 ${b} = ${tens * b} et ${a % 10} \xD7 ${b} = ${a % 10 * b}. En tout : ${product2}.`
+    );
+  }
+  const tables = level === 1 ? [2, 5, 10] : level === 2 ? [3, 4] : [6, 7, 8, 9];
+  const table = pick(rng, level === 4 ? [3, 4, 6, 7, 8, 9] : tables);
+  const other = rng.int(2, 10);
+  const product = table * other;
+  if (level === 4) {
+    return item(
+      "missing-factor",
+      `Quel nombre manque ? ${table} \xD7 \u25A1 = ${product}`,
+      other,
+      uniq([other + 1, other - 1, product - table, table], other),
+      `R\xE9cite la table de ${table} jusqu\u2019\xE0 ${product}.`,
+      `${table} \xD7 ${other} = ${product}, donc il manque ${other}.`
+    );
+  }
+  const groups = level === 1 && rng.int(0, 1) === 0;
+  return item(
+    "table",
+    groups ? `Il y a ${other} paniers de ${table} pommes. Combien de pommes en tout ?` : `Combien font ${table} \xD7 ${other} ?`,
+    product,
+    uniq([product + table, product - table, product + 1, (table + 1) * other], product),
+    `Compte par bonds de ${table} : ${table}, ${table * 2}, ${table * 3}\u2026`,
+    `${other} groupes de ${table}, c\u2019est ${product}.`
+  );
+};
+var division = (rng, level) => {
+  if (level === 1) {
+    const groups = pick(rng, [2, 3, 4, 5]);
+    const each = rng.int(2, 5);
+    const total2 = groups * each;
+    return item(
+      "share",
+      `On partage ${total2} billes \xE9galement entre ${groups} amis. Combien de billes chaque ami re\xE7oit-il ?`,
+      each,
+      uniq([each + 1, each - 1, total2 - groups, groups], each),
+      `Distribue une bille \xE0 chacun, puis recommence jusqu\u2019\xE0 ce qu\u2019il n\u2019en reste plus.`,
+      `${total2} \xF7 ${groups} = ${each}, car ${groups} \xD7 ${each} = ${total2}.`
+    );
+  }
+  if (level === 4) {
+    const divisor = rng.int(3, 9);
+    const quotient2 = rng.int(2, 9);
+    const rest = rng.int(1, divisor - 1);
+    const total2 = divisor * quotient2 + rest;
+    const answer = `${quotient2} reste ${rest}`;
+    return item(
+      "remainder",
+      `On range ${total2} \u0153ufs dans des bo\xEEtes de ${divisor}. Combien de bo\xEEtes pleines, et combien d\u2019\u0153ufs restent ?`,
+      answer,
+      uniq([`${quotient2 + 1} reste ${rest}`, `${quotient2} reste ${rest + 1 < divisor ? rest + 1 : rest - 1}`, `${quotient2 - 1} reste ${rest + divisor}`], answer),
+      `Cherche le plus grand multiple de ${divisor} qui ne d\xE9passe pas ${total2}.`,
+      `${divisor} \xD7 ${quotient2} = ${divisor * quotient2}. Il reste ${total2} \u2212 ${divisor * quotient2} = ${rest} \u0153uf${rest > 1 ? "s" : ""}.`
+    );
+  }
+  if (level >= 5) {
+    const divisor = rng.int(2, 6);
+    const quotient2 = rng.int(11, 24);
+    const total2 = divisor * quotient2;
+    return item(
+      "divide-two-digits",
+      `Combien font ${total2} \xF7 ${divisor} ?`,
+      quotient2,
+      uniq([quotient2 + 1, quotient2 - 1, quotient2 + 10, total2 - divisor], quotient2),
+      `Partage d\u2019abord les dizaines, puis les unit\xE9s. V\xE9rifie avec ${divisor} \xD7 ? = ${total2}.`,
+      `${divisor} \xD7 ${quotient2} = ${total2}, donc ${total2} \xF7 ${divisor} = ${quotient2}.`
+    );
+  }
+  const table = pick(rng, level === 2 ? [2, 5, 10] : [3, 4, 6, 7, 8, 9]);
+  const quotient = rng.int(2, 10);
+  const total = table * quotient;
+  return item(
+    "fact",
+    `Combien font ${total} \xF7 ${table} ?`,
+    quotient,
+    uniq([quotient + 1, quotient - 1, table, total - table], quotient),
+    `Pense \xE0 la multiplication : ${table} \xD7 ? = ${total}.`,
+    `${table} \xD7 ${quotient} = ${total}, donc ${total} \xF7 ${table} = ${quotient}.`
+  );
+};
+var placeNames = ["unit\xE9s", "dizaines", "centaines", "unit\xE9s de mille", "dizaines de mille"];
+var bigNumbers = (rng, level) => {
+  const max = level === 1 ? 999 : level === 2 ? 9999 : 99999;
+  const n = rng.int(level === 1 ? 101 : level === 2 ? 1001 : 10001, max);
+  if (level === 5) {
+    const toThousand = rng.int(0, 1) === 0;
+    const unit = toThousand ? 1e3 : 100;
+    const rounded = Math.round(n / unit) * unit;
+    const answer2 = big(rounded);
+    return item(
+      "round",
+      `Arrondis ${big(n)} ${toThousand ? "\xE0 l\u2019unit\xE9 de mille" : "\xE0 la centaine"} pr\xE8s.`,
+      answer2,
+      uniq([big(rounded + unit), big(rounded - unit), big(Math.floor(n / unit) * unit === rounded ? rounded + unit : Math.floor(n / unit) * unit), big(Math.round(n / (unit / 10)) * (unit / 10))], answer2),
+      `Regarde le chiffre juste \xE0 droite ${toThousand ? "des unit\xE9s de mille" : "des centaines"} : 5 ou plus, on arrondit vers le haut.`,
+      `${big(n)} est plus pr\xE8s de ${answer2}.`
+    );
+  }
+  if (level === 4 || level === 2 && rng.int(0, 1) === 0) {
+    const step = level === 4 ? pick(rng, [1, 10, 100, 1e3]) : pick(rng, [1, 10, 100]);
+    const digits2 = String(n).split("");
+    const at = rng.int(0, digits2.length - 2);
+    [digits2[at], digits2[at + 1]] = [digits2[at + 1], digits2[at]];
+    const swapped = Number(digits2.join(""));
+    const others = rng.shuffle([swapped, n + step, n - step]).filter((x) => x !== n && x > 0 && String(x).length === String(n).length);
+    const all3 = [n, ...new Set(others)].slice(0, 3);
+    const answer2 = big(Math.max(...all3));
+    return item(
+      "compare-big",
+      `Quel nombre est le plus grand : ${rng.shuffle(all3.map(big)).join(", ")} ?`,
+      answer2,
+      uniq(all3.map(big), answer2),
+      "Compare les chiffres un \xE0 un, en commen\xE7ant par la gauche.",
+      `${answer2} est le plus grand : on compare la premi\xE8re position o\xF9 les chiffres diff\xE8rent.`
+    );
+  }
+  const digits = String(n).length;
+  const place = rng.int(Math.max(0, digits - 3), digits - 1);
+  const digit = Math.floor(n / 10 ** place) % 10;
+  const value = digit * 10 ** place;
+  const answer = big(value);
+  return item(
+    "place-value",
+    `Dans ${big(n)}, quelle est la valeur du chiffre ${digit} plac\xE9 \xE0 la position des ${placeNames[place]} ?`,
+    answer,
+    uniq([String(digit), big(digit * 10 ** ((place + 1) % digits)), big(digit * 10 ** Math.max(0, place - 1)), big(n)], answer),
+    "Chaque position vaut dix fois plus que celle de sa droite.",
+    `Le ${digit} est aux ${placeNames[place]} : il vaut ${answer}.`
+  );
+};
+var decimals = (rng, level) => {
+  if (level === 1) {
+    const tenths = rng.int(1, 9);
+    const answer2 = decimal(tenths / 10, 1);
+    return item(
+      "tenths",
+      `Une barre est partag\xE9e en 10 parts \xE9gales. ${tenths === 1 ? "1 part est colori\xE9e" : `${tenths} parts sont colori\xE9es`}. Quel nombre d\xE9cimal le montre ?`,
+      answer2,
+      uniq([decimal(tenths / 100), `${tenths},0`, decimal((10 - tenths) / 10, 1)], answer2),
+      "Une part sur dix, c\u2019est un dixi\xE8me : 0,1.",
+      `${tenths === 1 ? "1 dixi\xE8me" : `${tenths} dixi\xE8mes`} s\u2019\xE9crit ${answer2}.`
+    );
+  }
+  if (level === 2) {
+    const hundredths = rng.int(11, 99);
+    const answer2 = decimal(hundredths / 100);
+    return item(
+      "hundredths",
+      `Sur une grille de 100 cases, ${hundredths} cases sont colori\xE9es. Quel nombre d\xE9cimal le montre ?`,
+      answer2,
+      uniq([decimal(hundredths / 10, 1), `${hundredths},0`, decimal((100 - hundredths) / 100)], answer2),
+      "Une case sur cent, c\u2019est un centi\xE8me : 0,01.",
+      `${hundredths} centi\xE8mes s\u2019\xE9crit ${answer2}.`
+    );
+  }
+  if (level === 3) {
+    const a2 = rng.int(1, 9) / 10;
+    const b2 = rng.int(11, 99) / 100;
+    const answer2 = a2 > b2 ? decimal(a2, 1) : decimal(b2);
+    const values = [decimal(a2, 1), decimal(b2)];
+    if (a2 === b2) return decimals(rng, level);
+    return item(
+      "compare-decimals",
+      `Quel nombre est le plus grand : ${values[0]} ou ${values[1]} ?`,
+      answer2,
+      uniq([...values, "Ils sont \xE9gaux"], answer2),
+      "Compare d\u2019abord les dixi\xE8mes. Tu peux \xE9crire 0,5 comme 0,50.",
+      `${answer2} est le plus grand.`
+    );
+  }
+  if (level === 4) {
+    const cents = rng.int(105, 995);
+    const answer2 = `${decimal(cents / 100)} $`;
+    const dollars = Math.floor(cents / 100);
+    const rest = cents % 100;
+    return item(
+      "money",
+      `J\u2019ai ${dollars} dollar${dollars > 1 ? "s" : ""} et ${rest} cent${rest > 1 ? "s" : ""}. Combien d\u2019argent ai-je ?`,
+      answer2,
+      uniq([`${dollars},${rest} $`, `${rest},${dollars} $`, `${decimal(cents / 10, 1)} $`, `${dollars + rest} $`], answer2),
+      "100 cents valent 1 dollar. Les cents s\u2019\xE9crivent apr\xE8s la virgule, avec deux chiffres.",
+      `${dollars} $ et ${rest} \xA2 s\u2019\xE9crit ${answer2}.`
+    );
+  }
+  const a = rng.int(11, 89) / 10;
+  const b = rng.int(11, 89) / 10;
+  const sum = Math.round((a + b) * 10) / 10;
+  const answer = decimal(sum, 1);
+  return item(
+    "add-decimals",
+    `Combien font ${decimal(a, 1)} + ${decimal(b, 1)} ?`,
+    answer,
+    uniq([decimal(sum + 1, 1), decimal(Math.max(0.1, sum - 1), 1), decimal(sum / 10), String(Math.round(a * 10 + b * 10))], answer),
+    "Aligne les virgules, puis additionne les dixi\xE8mes et les unit\xE9s.",
+    `${decimal(a, 1)} + ${decimal(b, 1)} = ${answer}.`
+  );
+};
+var equivalentFractions = (rng, level) => {
+  if (level === 1) {
+    const d = pick(rng, [3, 4, 5, 6, 8]);
+    const n2 = rng.int(1, d - 1);
+    const answer2 = `${n2}/${d}`;
+    return item(
+      "read-fraction",
+      `Un g\xE2teau est coup\xE9 en ${d} parts \xE9gales. On en mange ${n2}. Quelle fraction du g\xE2teau a-t-on mang\xE9e ?`,
+      answer2,
+      uniq([`${d}/${n2}`, `${d - n2}/${d}`, `${n2}/${d + 1}`], answer2),
+      "Le nombre du bas dit en combien de parts \xE9gales on a coup\xE9; celui du haut, combien on en prend.",
+      `${n2} part${n2 > 1 ? "s" : ""} sur ${d} : ${answer2}.`
+    );
+  }
+  if (level === 2) {
+    const [n2, d] = pick(rng, [[1, 2], [1, 3], [1, 4], [2, 3], [3, 4], [1, 5]]);
+    const k = pick(rng, [2, 3]);
+    const answer2 = `${n2 * k}/${d * k}`;
+    return item(
+      "equivalent",
+      `Quelle fraction est \xE9quivalente \xE0 ${n2}/${d} ?`,
+      answer2,
+      uniq([`${n2 + k}/${d + k}`, `${n2 * k}/${d}`, `${n2}/${d * k}`], answer2),
+      "Coupe chaque part en parts plus petites : le haut et le bas sont multipli\xE9s par le m\xEAme nombre.",
+      `${n2}/${d} = ${answer2} : on a multipli\xE9 le haut et le bas par ${k}.`
+    );
+  }
+  if (level === 3) {
+    const d = pick(rng, [4, 5, 6, 8, 10]);
+    const a = rng.int(1, d - 1);
+    let b = rng.int(1, d - 1);
+    if (a === b) b = a === 1 ? 2 : a - 1;
+    const answer2 = `${Math.max(a, b)}/${d}`;
+    return item(
+      "compare-same-denominator",
+      `Quelle fraction est la plus grande : ${a}/${d} ou ${b}/${d} ?`,
+      answer2,
+      uniq([`${a}/${d}`, `${b}/${d}`, "Elles sont \xE9gales"], answer2),
+      "Les parts ont la m\xEAme taille : compare le nombre de parts.",
+      `${answer2} : plus de parts de m\xEAme taille.`
+    );
+  }
+  if (level === 4) {
+    const d = pick(rng, [2, 3, 4, 5]);
+    const each = rng.int(2, 6);
+    const total = d * each;
+    const n2 = d === 2 ? 1 : rng.int(1, d - 1);
+    const answer2 = n2 * each;
+    return item(
+      "fraction-of-set",
+      `Il y a ${total} fleurs, et ${n2}/${d} de ces fleurs sont rouges. Combien de fleurs sont rouges ?`,
+      answer2,
+      uniq([each, total - answer2, answer2 + each, n2], answer2),
+      `Fais ${d} groupes \xE9gaux avec les ${total} fleurs, puis prends-en ${n2}.`,
+      `${total} \xF7 ${d} = ${each}, et ${n2} \xD7 ${each} = ${answer2}.`
+    );
+  }
+  const n = rng.int(1, 3);
+  const [d1, d2] = rng.shuffle([pick(rng, [2, 3, 4]), pick(rng, [5, 6, 8])]);
+  const answer = `${n}/${Math.min(d1, d2)}`;
+  return item(
+    "compare-same-numerator",
+    `Quelle fraction est la plus grande : ${n}/${d1} ou ${n}/${d2} ?`,
+    answer,
+    uniq([`${n}/${d1}`, `${n}/${d2}`, "Elles sont \xE9gales"], answer),
+    "M\xEAme nombre de parts : plus on coupe le tout en beaucoup de parts, plus chaque part est petite.",
+    `${answer} : ses parts sont plus grandes.`
+  );
+};
+
+// packages/curriculum/src/school.ts
+var scope = {
+  "math.place-value": [null, 2, 5, 6],
+  "math.grouping-tens": [null, 1, 5, 6],
+  "math.add-sub": [null, 1, 5, 6],
+  "math.sequences": [null, 2, 5, 6],
+  "math.counting": [1, 1, 5, 6],
+  "math.representations": [1, 2, 5, 6],
+  "fr.comprehension": [null, 2, 5, 6],
+  "fr.plural": [null, 1, 5, 5],
+  "fr.spelling": [null, 1, 6, 6],
+  "fr.alphabet-order": [1, 6, 6, 6],
+  "en.listen-words": [null, 6, 6, 6],
+  "en.commands": [null, 6, 6, 6]
+};
+var cycleTwoLevels = {
+  "math.workshop-multiply": [3, 3, 3, 4, 4],
+  "math.workshop-divide": [3, 3, 3, 4, 4],
+  "math.workshop-big-numbers": [3, 3, 4, 4, 4],
+  "math.workshop-decimals": [4, 4, 4, 4, 4],
+  "math.workshop-equivalent-fractions": [3, 3, 3, 4, 4],
+  "fr.workshop-tenses": [3, 3, 3, 4, 4]
+};
+var hasSchoolScope = (skillId3) => Object.hasOwn(scope, skillId3);
+function schoolSkillLimit(grade, skillId3, maximum) {
+  if (skillId3.startsWith("cognitive.preschool-")) return grade === 0 ? maximum : null;
+  if (skillId3.startsWith("social.grade-")) return skillId3 === `social.grade-${grade}` ? maximum : null;
+  if (/^(fr|en)\.workshop-/.test(skillId3) && (grade === null || grade < 2 || grade > 4)) return null;
+  if (grade !== null && grade < 2 && skillId3.startsWith("math.workshop-")) return null;
+  const row = scope[skillId3];
+  if (grade === null || !row) return maximum;
+  const limit = row[Math.min(grade, 3)];
+  return limit === null ? null : Math.min(limit, maximum);
+}
+
 // packages/curriculum/src/math-workshop/index.ts
 var domains = {
   number: "Nombres et op\xE9rations",
@@ -50317,6 +50642,13 @@ var topics = [
   { id: "temperature", title: "Lire un thermom\xE8tre", domain: "measure", stages: ["Rep\xE9rer les graduations de cinq degr\xE9s", "Lire les degr\xE9s interm\xE9diaires", "Comparer deux temp\xE9ratures", "Mesurer un changement", "Choisir la bonne m\xE9thode de lecture"], generate: temperature },
   { id: "calendar", title: "Se rep\xE9rer dans le calendrier", domain: "measure", stages: ["Trouver une date", "Lire le jour de la semaine", "Compter les jours qui passent", "Franchir un changement de rang\xE9e", "Se d\xE9placer d\u2019une semaine"], generate: calendar },
   { id: "data", title: "Lire les tableaux et les graphiques", domain: "data", stages: ["Lire un tableau ou un diagramme simple", "Relier un vote \xE0 une cat\xE9gorie", "Utiliser la l\xE9gende d\u2019un pictogramme", "Comparer des valeurs", "Calculer l\u2019\xE9cart entre deux r\xE9sultats"], generate: data },
+  // 2e cycle (3e and 4e année): open from 2e année too, so a child who is ready can go on; the report says which
+  // school year each level belongs to (cycleTwoLevels in school.ts)
+  { id: "multiply", title: "Les tables de multiplication", domain: "number", stages: ["Tables de 2, 5 et 10", "Tables de 3 et 4", "Tables de 6 \xE0 9", "Trouver un facteur manquant", "Multiplier un nombre \xE0 deux chiffres"], generate: multiplication },
+  { id: "divide", title: "Diviser", domain: "number", stages: ["Partager \xE9galement", "Divisions des tables de 2, 5 et 10", "Divisions des tables de 3 \xE0 9", "Diviser avec un reste", "Diviser un nombre \xE0 deux chiffres"], generate: division },
+  { id: "big-numbers", title: "Les grands nombres", domain: "number", stages: ["Valeur de position jusqu\u2019\xE0 999", "Nombres jusqu\u2019\xE0 9 999", "Valeur de position jusqu\u2019\xE0 99 999", "Comparer de grands nombres", "Arrondir \xE0 la centaine ou au millier"], generate: bigNumbers },
+  { id: "decimals", title: "Les nombres d\xE9cimaux", domain: "number", stages: ["Les dixi\xE8mes", "Les centi\xE8mes", "Comparer des nombres d\xE9cimaux", "L\u2019argent : dollars et cents", "Additionner des nombres d\xE9cimaux"], generate: decimals },
+  { id: "equivalent-fractions", title: "Les fractions \xE9quivalentes", domain: "number", stages: ["Lire une fraction", "Trouver une fraction \xE9quivalente", "Comparer avec le m\xEAme d\xE9nominateur", "Fraction d\u2019un ensemble", "Comparer avec le m\xEAme num\xE9rateur"], generate: equivalentFractions },
   { id: "probability", title: "Pr\xE9voir et combiner", domain: "data", stages: ["Certain, possible et impossible", "Comparer deux possibilit\xE9s", "Trouver toutes les combinaisons", "Organiser les choix dans un tableau", "V\xE9rifier le nombre de possibilit\xE9s"], generate: probability }
 ];
 var skillKey = (id) => `math.workshop-${id}`;
@@ -50332,22 +50664,21 @@ var workshopSkills = topics.map((topic) => ({
   id: skillKey(topic.id),
   version: 1,
   subject: "mathematics",
-  cycle: 1,
-  grade: 2,
+  ...cycleTwoLevels[skillKey(topic.id)] ? { cycle: 2, grade: 3 } : { cycle: 1, grade: 2 },
   title: topic.title,
   titleFr: topic.title,
   description: topic.stages.join(" \xB7 "),
   prerequisites: [],
   exerciseTypes: [paperKey(topic.id)],
   levels: { 1: topic.stages[0], 2: topic.stages[1], 3: topic.stages[2], 4: topic.stages[3], 5: topic.stages[4] },
-  curriculumRef: `Progression qu\xE9b\xE9coise, 1er cycle \xB7 ${domains[topic.domain]}`,
+  curriculumRef: `Progression qu\xE9b\xE9coise, ${cycleTwoLevels[skillKey(topic.id)] ? "2e cycle (3e et 4e ann\xE9e)" : "1er cycle"} \xB7 ${domains[topic.domain]}`,
   reviewStatus: "to-validate",
   inspiredBy: "Notions de l\u2019aide-m\xE9moire de math\xE9matique de 2e ann\xE9e; exercices originaux."
 }));
 function exercise(topic, rng, difficulty, seed, screen, value = topic.generate(rng, difficulty)) {
   const answer = String(value.answer);
   const wrong = rng.shuffle([...new Set(value.distractors.map(String))]).filter((option) => option !== answer && (typeof value.answer !== "number" || Number(option) >= 0 && Number(option) <= 1e3)).slice(0, 3);
-  const options = rng.shuffle([answer, ...wrong]);
+  const options2 = rng.shuffle([answer, ...wrong]);
   const clockChoices = screen && value.form === "clock-face" && difficulty >= 2 && rng.int(0, 1) === 0;
   const question = clockChoices ? `Quelle horloge indique ${answer} ?` : value.question;
   const visual = clockChoices ? void 0 : value.visual;
@@ -50362,9 +50693,9 @@ function exercise(topic, rng, difficulty, seed, screen, value = topic.generate(r
     responseType: expected.type,
     questionKey: `workshop:${value.form}:${question}:${JSON.stringify(visual ?? null)}`,
     instruction: "Observe et trouve la r\xE9ponse.",
-    statement: screen || expected.type === "number" ? question : `${question} Choix : ${options.join(" / ")}.`,
+    statement: screen || expected.type === "number" ? question : `${question} Choix : ${options2.join(" / ")}.`,
     ...visual ? { visual } : {},
-    ...screen ? { game: { game: "math-workshop", options, ...topic.id === "calculator" ? { calculator: true } : {}, ...clockChoices ? { clockChoices } : {} } } : {},
+    ...screen ? { game: { game: "math-workshop", options: options2, ...topic.id === "calculator" ? { calculator: true } : {}, ...clockChoices ? { clockChoices } : {} } } : {},
     expected,
     hint: value.hint,
     explanation: value.explanation,
@@ -50495,17 +50826,17 @@ var verbs = [
 var pronouns = ["je", "tu", "il", "nous", "vous", "ils"];
 var present = (rng, level) => {
   const [verb, forms, tail] = rng.pick(level === 1 ? [verbs[0], verbs[2], verbs[4]] : verbs);
-  const index = rng.int(0, level === 1 ? 2 : 5);
-  const pronoun = pronouns[index];
-  const answer = forms[index];
-  const lead = index === 0 && /^[aeiouê]/.test(answer) ? "J\u2019" : `${pronoun[0].toUpperCase()}${pronoun.slice(1)} `;
+  const index2 = rng.int(0, level === 1 ? 2 : 5);
+  const pronoun = pronouns[index2];
+  const answer = forms[index2];
+  const lead = index2 === 0 && /^[aeiouê]/.test(answer) ? "J\u2019" : `${pronoun[0].toUpperCase()}${pronoun.slice(1)} `;
   if (level >= 3 && rng.int(0, 2) === 0) {
     const marked = lead.startsWith("J\u2019") ? `Je n\u2019${answer}` : `${lead}${/^[aeiouê]/.test(answer) ? "n\u2019" : "ne "}${answer}`;
     return { tag: "find-verb", prompt: "Quel mot est le verbe dans cette phrase ?", answer, wrong: ["pas", ...tail.split(" ").filter((word) => word.length >= 3)], hint: "Regarde quel mot est encadr\xE9 par \xAB ne \xBB ou \xAB n\u2019 \xBB et \xAB pas \xBB.", explanation: `\xAB ${answer} \xBB est le verbe. Il est plac\xE9 entre les deux marques de n\xE9gation.`, visual: { kind: "text", title: "La phrase", paragraphs: [`${marked} pas ${tail}.`] } };
   }
   if (level >= 4 && rng.int(0, 2) === 0) {
     const phrases = ["Moi", "Toi", "Milo", "Lila et moi", "L\xE9a et toi", "Milo et Jules"];
-    const subject = phrases[index];
+    const subject = phrases[index2];
     return {
       tag: `present-${verb}`,
       prompt: `Quel petit mot peut reprendre \xAB ${subject} \xBB dans une phrase avec le verbe \xAB ${verb} \xBB ?`,
@@ -50636,7 +50967,85 @@ var reading = (rng, level) => {
   }
   const part = level === 1 ? rng.pick([0, 2]) : rng.int(0, 2);
   const positions = ["au d\xE9but", "au milieu", "\xE0 la fin"];
-  return { tag: "story-order", prompt: `Quel \xE9v\xE9nement se passe ${positions[part]} de l\u2019histoire ?`, answer: paragraphs[part], wrong: paragraphs.filter((_, index) => index !== part), hint: "Relis le passage demand\xE9. Cherche ce qui lance l\u2019action, ce qui arrive ensuite ou comment elle se termine.", explanation: `C\u2019est ${positions[part]} du r\xE9cit : \xAB ${paragraphs[part]} \xBB`, visual: { kind: "text", title, paragraphs } };
+  return { tag: "story-order", prompt: `Quel \xE9v\xE9nement se passe ${positions[part]} de l\u2019histoire ?`, answer: paragraphs[part], wrong: paragraphs.filter((_, index2) => index2 !== part), hint: "Relis le passage demand\xE9. Cherche ce qui lance l\u2019action, ce qui arrive ensuite ou comment elle se termine.", explanation: `C\u2019est ${positions[part]} du r\xE9cit : \xAB ${paragraphs[part]} \xBB`, visual: { kind: "text", title, paragraphs } };
+};
+
+// packages/curriculum/src/language-workshop/tenses.ts
+var verbs2 = [
+  ["jouer", "au ballon"],
+  ["aimer", "les fraises"],
+  ["chanter", "une chanson"],
+  ["regarder", "les \xE9toiles"],
+  ["danser", "dans le salon"],
+  ["parler", "\xE0 la voisine"],
+  ["dessiner", "un chat"],
+  ["\xE9couter", "de la musique"]
+];
+var persons = ["je", "tu", "il", "elle", "nous", "vous", "ils", "elles"];
+var index = (p) => ({ je: 0, tu: 1, il: 2, elle: 2, nous: 3, vous: 4, ils: 5, elles: 5 })[p];
+var endings = {
+  present: ["e", "es", "e", "ons", "ez", "ent"],
+  imperfect: ["ais", "ais", "ait", "ions", "iez", "aient"],
+  future: ["erai", "eras", "era", "erons", "erez", "eront"]
+};
+var aller = ["vais", "vas", "va", "allons", "allez", "vont"];
+var avoir = ["ai", "as", "a", "avons", "avez", "ont"];
+function conjugate(verb, person, tense) {
+  const stem = verb.slice(0, -2);
+  const i = index(person);
+  if (tense === "near-future") return `${aller[i]} ${verb}`;
+  if (tense === "past") return `${avoir[i]} ${stem}\xE9`;
+  return stem + endings[tense][i];
+}
+var withPronoun = (person, form) => person === "je" && /^[aeéiouh]/i.test(form) ? `j\u2019${form}` : `${person} ${form}`;
+var cues = {
+  present: ["Maintenant,", "En ce moment,", "Aujourd\u2019hui,"],
+  "near-future": ["Dans une minute,", "Ce soir,", "Bient\xF4t,"],
+  past: ["Hier,", "Ce matin,", "La semaine derni\xE8re,"],
+  imperfect: ["Autrefois,", "L\u2019\xE9t\xE9 dernier, chaque jour,", "Avant, tous les samedis,"],
+  future: ["L\u2019an prochain,", "Plus tard,", "Dans dix ans,"]
+};
+var tenseNames = {
+  present: "le pr\xE9sent",
+  "near-future": "le futur proche",
+  past: "le pass\xE9 compos\xE9",
+  imperfect: "l\u2019imparfait",
+  future: "le futur simple"
+};
+var tenseIn = {
+  present: "au pr\xE9sent",
+  "near-future": "au futur proche",
+  past: "au pass\xE9 compos\xE9",
+  imperfect: "\xE0 l\u2019imparfait",
+  future: "au futur simple"
+};
+var hints = {
+  present: "\xAB Maintenant \xBB : l\u2019action se passe en ce moment. \xC9coute la terminaison qui va avec le pronom.",
+  "near-future": "L\u2019action va arriver bient\xF4t : on emploie \xAB aller \xBB + le verbe \xE0 l\u2019infinitif.",
+  past: "L\u2019action est finie : on emploie \xAB avoir \xBB + le participe pass\xE9 en \xAB \xE9 \xBB.",
+  imperfect: "Une habitude dans le pass\xE9 : les terminaisons de l\u2019imparfait sont -ais, -ais, -ait, -ions, -iez, -aient.",
+  future: "Plus tard : l\u2019infinitif + -ai, -as, -a, -ons, -ez, -ont."
+};
+var tenses = (rng, level) => {
+  const tense = level === 1 ? rng.pick(["present", "near-future"]) : level === 2 ? "past" : level === 3 ? "imperfect" : level === 4 ? "future" : rng.pick(["present", "near-future", "past", "imperfect", "future"]);
+  const [verb, rest] = rng.pick(verbs2);
+  const person = rng.pick(persons.filter((p) => p !== "je"));
+  const answer = conjugate(verb, person, tense);
+  const otherTenses = ["present", "near-future", "past", "imperfect", "future"].filter((t) => t !== tense).filter((t) => level >= 3 || t !== "imperfect").map((t) => conjugate(verb, person, t));
+  const neighbour = persons[(persons.indexOf(person) + (index(person) === 3 ? 4 : 3)) % persons.length];
+  const otherPerson = conjugate(verb, neighbour, tense);
+  const wrong = [...rng.shuffle(otherTenses).slice(0, level === 1 ? 3 : 2), ...level >= 2 && otherPerson !== answer ? [otherPerson] : []];
+  const cue = rng.pick(cues[tense]);
+  return {
+    tag: `tense-${tense}-${verb}`,
+    // the tense is named: «Hier, il jouait» or «Ce soir, il joue» are good French too, so the cue alone cannot decide
+    prompt: `Compl\xE8te la phrase avec le verbe \xAB ${verb} \xBB conjugu\xE9 ${tenseIn[tense]}.`,
+    answer,
+    wrong,
+    hint: hints[tense],
+    explanation: `${cue} ${withPronoun(person, answer)} ${rest}. C\u2019est ${tenseNames[tense]}.`,
+    visual: { kind: "text", title: "Quel temps?", paragraphs: [`${cue} ${person} ___ ${rest}.`] }
+  };
 };
 
 // packages/curriculum/src/language-workshop/index.ts
@@ -50647,6 +51056,7 @@ var topics2 = [
   { id: "vocabulary", subject: "french", title: "Les familles de mots", description: "Relie les mots qui se ressemblent par leur forme et leur sens.", stages: ["Noms propres et familles", "Relier des mots", "Retrouver une lettre finale", "Observer les parties communes", "R\xE9vision du vocabulaire"], generate: vocabulary },
   { id: "sentences", subject: "french", title: "Les phrases en ordre", description: "Ordonne les mots et transforme la phrase avec ne\u2026 pas.", stages: ["Former une phrase", "Trouver les marques de n\xE9gation", "Placer ne et pas", "Employer n\u2019 devant une voyelle", "R\xE9vision de l\u2019ordre et de la n\xE9gation"], generate: sentences },
   { id: "stories", subject: "french", title: "Le fil de l\u2019histoire", description: "Retrouve ce qui se passe au d\xE9but, au milieu et \xE0 la fin.", stages: ["D\xE9but et fin", "Milieu du r\xE9cit", "Rep\xE9rer un \xE9v\xE9nement", "Relire avec un but", "Utiliser les indices du texte"], generate: reading },
+  { id: "tenses", subject: "french", title: "Les temps des verbes", description: "Choisis le temps du verbe gr\xE2ce au petit mot du d\xE9but de la phrase.", stages: ["Pr\xE9sent ou futur proche", "Le pass\xE9 compos\xE9", "L\u2019imparfait", "Le futur simple", "Choisir parmi les cinq temps"], generate: tenses },
   { id: "listen-story", subject: "english", title: "Les petites histoires en anglais", description: "\xC9coute une sc\xE8ne et retrouve le d\xE9tail entendu.", stages: ["Objets familiers", "Actions et lieux", "D\xE9tails dans un r\xE9cit", "Ordre des actions", "R\xE9\xE9couter pour v\xE9rifier"], generate: listenStory },
   { id: "reply", subject: "english", title: "\xC0 toi de parler anglais", description: "\xC9coute, choisis une r\xE9ponse et essaie de la dire.", stages: ["Saluer et se pr\xE9senter", "Offrir et remercier", "Reconna\xEEtre une question", "R\xE9pondre dans une situation famili\xE8re", "R\xE9vision des \xE9changes"], generate: reply }
 ];
@@ -50657,23 +51067,22 @@ var languageSkills = topics2.map((topic) => ({
   id: skillId(topic),
   version: 1,
   subject: topic.subject,
-  cycle: 1,
-  grade: 2,
+  ...cycleTwoLevels[skillId(topic)] ? { cycle: 2, grade: 3 } : { cycle: 1, grade: 2 },
   title: topic.title,
   titleFr: topic.title,
   description: topic.description,
   prerequisites: [],
   exerciseTypes: topic.subject === "french" ? [paperId(topic)] : [],
   levels: { 1: topic.stages[0], 2: topic.stages[1], 3: topic.stages[2], 4: topic.stages[3], 5: topic.stages[4] },
-  curriculumRef: `Progression qu\xE9b\xE9coise, 1er cycle \xB7 ${topic.subject === "french" ? "Fran\xE7ais, langue d\u2019enseignement" : "Anglais, langue seconde"}`,
+  curriculumRef: `Progression qu\xE9b\xE9coise, ${cycleTwoLevels[skillId(topic)] ? "2e cycle (3e et 4e ann\xE9e)" : "1er cycle"} \xB7 ${topic.subject === "french" ? "Fran\xE7ais, langue d\u2019enseignement" : "Anglais, langue seconde"}`,
   reviewStatus: "to-validate",
   inspiredBy: topic.subject === "french" ? "Notions de l\u2019aide-m\xE9moire de fran\xE7ais de 2e ann\xE9e et progression du Qu\xE9bec." : "Comp\xE9tences orales du premier cycle, Qu\xE9bec."
 }));
 function build(topic, rng, difficulty, seed, screen) {
   const task = topic.generate(rng, difficulty);
-  const options = rng.shuffle([task.answer, ...rng.shuffle([...new Set(task.wrong)]).filter((value) => value !== task.answer).slice(0, 3)]);
-  const expected = screen ? { type: "word", value: task.answer, accentsMatter: true } : { type: "number", value: options.indexOf(task.answer) + 1 };
-  const choices = options.map((option, index) => `${index + 1}) ${option}`).join("   /   ");
+  const options2 = rng.shuffle([task.answer, ...rng.shuffle([...new Set(task.wrong)]).filter((value) => value !== task.answer).slice(0, 3)]);
+  const expected = screen ? { type: "word", value: task.answer, accentsMatter: true } : { type: "number", value: options2.indexOf(task.answer) + 1 };
+  const choices = options2.map((option, index2) => `${index2 + 1}) ${option}`).join("   /   ");
   return {
     exerciseId: screen ? gameId(topic) : paperId(topic),
     exerciseVersion: 1,
@@ -50686,7 +51095,7 @@ function build(topic, rng, difficulty, seed, screen) {
     instruction: screen ? task.say ? "\xC9coute en anglais, puis choisis ta r\xE9ponse." : "Lis et choisis ta r\xE9ponse." : "\xC9cris le num\xE9ro de ton choix. Puis, dis pourquoi tu l\u2019as choisi.",
     statement: screen ? task.prompt : `${task.prompt} ${choices}`,
     ...task.visual ? { visual: task.visual } : {},
-    ...screen ? { game: { game: "language-workshop", options, ...task.say ? { say: task.say } : {}, ...task.sayChoices ? { sayChoices: true } : {} } } : {},
+    ...screen ? { game: { game: "language-workshop", options: options2, ...task.say ? { say: task.say } : {}, ...task.sayChoices ? { sayChoices: true } : {} } } : {},
     expected,
     hint: task.hint,
     explanation: task.explanation,
@@ -50794,13 +51203,13 @@ function locate(rng, places2, tag, difficulty) {
   const candidates = rng.shuffle([...places2]).slice(0, difficulty >= 4 ? 4 : 3);
   const target = candidates[0];
   const marked = rng.shuffle(candidates);
-  const choices = marked.map((_, index) => String.fromCharCode(65 + index));
+  const choices = marked.map((_, index2) => String.fromCharCode(65 + index2));
   return {
     tag,
     question: `Sur la carte, quel rep\xE8re indique ${target.name} ?`,
     answer: choices[marked.indexOf(target)],
     choices,
-    board: { kind: "world-map", markers: marked.map(({ longitude, latitude }, index) => ({ label: choices[index], longitude, latitude })) },
+    board: { kind: "world-map", markers: marked.map(({ longitude, latitude }, index2) => ({ label: choices[index2], longitude, latitude })) },
     hint: target.location,
     explanation: target.location
   };
@@ -50835,8 +51244,8 @@ function readFieldNote(note, tag) {
 }
 function geography(rng, grade, difficulty) {
   if (grade === 2) {
-    const options = [readFieldNote(local[0], "climate"), readFieldNote(local[1], "climate"), readFieldNote(local[2], "landforms")];
-    return rng.pick(options);
+    const options2 = [readFieldNote(local[0], "climate"), readFieldNote(local[1], "climate"), readFieldNote(local[2], "landforms")];
+    return rng.pick(options2);
   }
   const topic = rng.int(difficulty < 2 ? 2 : 0, grade >= 5 ? 3 : 2);
   if (topic === 0) return locate(rng, grade >= 5 ? [canada, usa, france, peru, brazil, japan, australia] : [canada, usa, france, peru], "countries", difficulty);
@@ -50886,7 +51295,7 @@ var places = [
 var cells = [0, 1, 2, 3, 5, 6, 7, 8];
 var directionText = (distance, negative, positive) => `${Math.abs(distance)} ${Math.abs(distance) === 1 ? "case" : "cases"} ${distance < 0 ? negative : positive}`;
 function neighbourhood(rng, grade, difficulty) {
-  const landmarks = rng.shuffle(places).map(([name, icon], index) => ({ name, icon, cell: cells[index] }));
+  const landmarks = rng.shuffle(places).map(([name, icon], index2) => ({ name, icon, cell: cells[index2] }));
   const route = grade === 1 || difficulty >= 2 ? rng.int(0, difficulty === 1 ? 1 : 2) : 0;
   const possible = route === 2 && difficulty >= 3 ? landmarks.filter((place) => place.cell % 2 === 0) : landmarks.filter((place) => place.cell % 2 === 1);
   const destination = rng.pick(grade === 1 && difficulty >= 2 || route !== 0 ? possible : landmarks);
@@ -50990,7 +51399,7 @@ var socialGame = {
     if (grade !== 1 && (grade !== 2 || difficulty >= 2) && rng.int(0, 2) === 0) task = geography(rng, grade, difficulty);
     else if (grade >= 3) task = historical(rng, grade, difficulty);
     else if (difficulty > 1 && rng.int(0, grade === 1 ? 4 : 2) === 0) {
-      const [title, evidence, question, answer, wrong1, wrong2, clue] = rng.pick(grade === 1 ? localRecords.filter((_, index) => index !== 2 && index !== 3) : localRecords);
+      const [title, evidence, question, answer, wrong1, wrong2, clue] = rng.pick(grade === 1 ? localRecords.filter((_, index2) => index2 !== 2 && index2 !== 3) : localRecords);
       task = { tag: "local-community", question, answer, choices: [answer, wrong1, wrong2], visual: { kind: "text", title, paragraphs: [evidence] }, hint: "Relis la fiche et rep\xE8re le lieu, le groupe ou l\u2019\xE9v\xE9nement demand\xE9.", explanation: clue };
     } else task = neighbourhood(rng, grade, difficulty);
     const guidance = grade % 2 === 0 ? void 0 : task.board?.kind === "neighbourhood" ? "Observe les dessins, les noms et l\u2019\xE9toile avant de choisir." : task.board?.kind === "world-map" ? "Rep\xE8re d\u2019abord les grandes terres et les \xE9tendues d\u2019eau, puis regarde les lettres." : task.tag === "chronology" ? "Commence par comparer les ann\xE9es. Une ann\xE9e plus petite vient avant une ann\xE9e plus grande." : "Lis la question, puis cherche dans le document les mots qui peuvent justifier ton choix.";
@@ -51075,7 +51484,9 @@ function chooseCard(cards, recent, rng, level, focus) {
   if (new Set(cards.map((card) => card.answer)).size === 2 && last !== history2[1]?.[2]) {
     return rng.pick(cards);
   }
-  const fresh = cards.filter((card) => card.answer !== last);
+  const answers = new Set(cards.map((card) => card.answer)).size;
+  const avoid = new Set(history2.slice(0, answers >= 3 ? 2 : 1).map((key) => key[2]));
+  const fresh = cards.filter((card) => !avoid.has(card.answer));
   const pool = fresh.length ? fresh : cards;
   const unseenScenes = pool.filter((card) => !history2.slice(0, 4).some((key) => key[3] === card.scene));
   return rng.pick(unseenScenes.length ? unseenScenes : pool);
@@ -51099,8 +51510,8 @@ function gardenRound(activity, level, rng, recent) {
       const scenes3 = level === 1 ? ["bench"] : ["bench", "box"];
       focus = level === 2 ? ["dans", "devant"] : level === 3 ? ["derri\xE8re"] : [];
       cards = scenes3.flatMap((scene) => {
-        const places2 = Object.entries(gardenHideouts[scene]).slice(0, level === 3 ? 3 : 2);
-        return places2.map(([answer, place]) => ({
+        const places2 = Object.entries(gardenHideouts[scene]).slice(0, level === 1 ? 2 : 3);
+        return places2.slice(0, level === 3 ? 3 : 2).map(([answer, place]) => ({
           answer,
           scene,
           prompt: `Cherche ${place}.`,
@@ -51123,8 +51534,8 @@ function gardenRound(activity, level, rng, recent) {
   }
   const card = chooseCard(cards, recent, rng, level, focus);
   const alternatives = rng.shuffle((card.choices ?? distractors).filter((id) => id !== card.answer));
-  const options = rng.shuffle([card.answer, ...alternatives.slice(0, count - 1)]);
-  const game = { game: "preschool", activity, sample: card.answer, options, scene: card.scene };
+  const options2 = rng.shuffle([card.answer, ...alternatives.slice(0, count - 1)]);
+  const game = { game: "preschool", activity, sample: card.answer, options: options2, scene: card.scene };
   return { game, statement: card.prompt, explanation: card.explanation };
 }
 
@@ -51159,15 +51570,16 @@ var teamworkCues = [
     { answer: "graine", scene: "soil", prompt: "Lila a rempli un autre pot. Que peux-tu planter pour avoir une autre pousse ?", explanation: "Une nouvelle graine pourra pousser." }
   ]
 ];
-function chooseTarget(options, rng, recent, level, priority = []) {
+function chooseTarget(options2, rng, recent, level, priority = []) {
   const keys = recent.map((key) => key.split(":"));
   const practiced = new Set(keys.filter((key) => Number(key[5]) === level).map((key) => key[2]));
-  const newTargets = options.filter((value) => priority.includes(value) && !practiced.has(value));
+  const newTargets = options2.filter((value) => priority.includes(value) && !practiced.has(value));
   if (newTargets.length) return rng.pick(newTargets);
   const last = keys[0]?.[2];
-  if (options.length === 2 && last !== keys[1]?.[2]) return rng.pick(options);
-  const fresh = options.filter((value) => value !== last);
-  return rng.pick(fresh.length ? fresh : options);
+  if (options2.length === 2 && last !== keys[1]?.[2]) return rng.pick(options2);
+  const avoid = new Set(keys.slice(0, options2.length >= 3 ? 2 : 1).map((key) => key[2]));
+  const fresh = options2.filter((value) => !avoid.has(value));
+  return rng.pick(fresh.length ? fresh : options2);
 }
 function soundChoices(sources, unlocked, count, rng, recent) {
   const rounds = recent.map((key) => {
@@ -51183,7 +51595,7 @@ function soundChoices(sources, unlocked, count, rng, recent) {
   const previousClip = rounds.find((round2) => round2.target === answer)?.clip;
   const variation = previousClip === "listen-0" ? 1 : previousClip === "listen-1" ? 0 : rng.pick([0, 1]);
   const others = sources.filter((source) => source !== answer);
-  const groups = count === 2 ? others.map((source) => [source]) : others.flatMap((first, index) => others.slice(index + 1).map((second) => [first, second]));
+  const groups = count === 2 ? others.map((source) => [source]) : others.flatMap((first, index2) => others.slice(index2 + 1).map((second) => [first, second]));
   const recentLineups = rounds.slice(0, 3).map((round2) => round2.cards.sort().join("."));
   const score = (group2) => {
     const lineup = [answer, ...group2].sort().join(".");
@@ -51251,10 +51663,10 @@ function playRound(activity, difficulty, rng, recent) {
       const toys = level === 1 ? ["ballon", "ourson"] : level === 2 ? ["ballon", "ourson", "bateau"] : ["ballon", "ourson", "bateau", "cube"];
       const sizes = level === 1 ? ["petit", "grand"] : ["petit", "moyen", "grand"];
       const answer = chooseTarget(level === 3 ? sizes : ["petit", "grand"], rng, recent, level, level === 3 ? ["moyen"] : []);
-      const lastToy = recent[0]?.split(":")[3];
-      const toy = rng.pick(toys.filter((item2) => item2 !== lastToy));
+      const lastToys = recent.slice(0, toys.length >= 3 ? 2 : 1).map((key) => key.split(":")[3]);
+      const toy = rng.pick(toys.filter((item2) => !lastToys.includes(item2)));
       choices = rng.shuffle(sizes);
-      cue = { answer, scene: toy, prompt: `Montre le ${answer} ${toy}.`, explanation: `C\u2019est le ${answer} ${toy}.` };
+      cue = { answer, scene: toy, prompt: `Montre ${sizedToy(answer, toy)}.`, explanation: `C\u2019est ${sizedToy(answer, toy)}.` };
       break;
     }
   }
@@ -51265,7 +51677,7 @@ function playRound(activity, difficulty, rng, recent) {
 // packages/curriculum/src/preschool.ts
 var activities = {
   shapes: { title: "Les formes du jardin", description: "Retrouve la m\xEAme forme", items: preschoolShapeLevels[2], prompt: "Touche la m\xEAme forme." },
-  baskets: { title: "Les petits paniers", description: "\xC9coute et trouve le bon panier", items: ["1", "2", "3"], prompt: "\xC9coute et touche un panier." },
+  baskets: { title: "Les petits paniers", description: "\xC9coute et trouve le bon panier", items: ["1", "2", "3", "4"], prompt: "\xC9coute et touche un panier." },
   animals: { title: "Les amis du jardin", description: "\xC9coute et retrouve un animal", items: preschoolAnimalLevels[2].map(([name]) => name), prompt: "Retrouve cet animal." },
   "count-flowers": { ...preschoolNumberCards["count-flowers"], items: ["1", "2", "3", "4"], prompt: "Compte les fleurs. Touche le bon nombre." },
   "match-butterflies": { ...preschoolNumberCards["match-butterflies"], items: ["1", "2", "3", "4"], prompt: "Regarde les papillons en haut. Touche le groupe qui en a autant." }
@@ -51276,12 +51688,12 @@ var additionalHints = { ...gardenHints, ...playHints };
 var names = Object.keys(activities);
 var newNames = Object.keys(additionalCards);
 var skill = (name) => `cognitive.preschool-${name}`;
-var quantities = ["aucune pomme", "une pomme", "deux pommes", "trois pommes"];
+var quantities = ["aucune pomme", "une pomme", "deux pommes", "trois pommes", "quatre pommes"];
 var preschoolAnimalHint = "\xC9coute le nom de l\u2019animal, puis regarde les images.";
 var animalArticles = new Map(preschoolAnimalLevels[2]);
 function rotatingVisualChoices(activity, rng, available, count, recentKeys) {
   const recent = recentKeys.filter((key) => key.startsWith(`preschool:${activity}:`)).map((key) => key.split(":"));
-  const recentlyShown = new Set(recent.slice(0, 2).flatMap(([, , target, options]) => [target, ...options?.split(".") ?? []]));
+  const recentlyShown = new Set(recent.slice(0, 2).flatMap(([, , target, options2]) => [target, ...options2?.split(".") ?? []]));
   const targets = recent.map(([, , target]) => target);
   const fresh = available.filter((name) => !targets.includes(name));
   const unseen = fresh.filter((name) => !recentlyShown.has(name));
@@ -51291,7 +51703,7 @@ function rotatingVisualChoices(activity, rng, available, count, recentKeys) {
 }
 function visualChoices(activity, rng, available, count, recentKeys) {
   const recent = recentKeys.filter((key) => key.startsWith(`preschool:${activity}:`)).map((key) => key.split(":")[2]);
-  const avoid = recent.slice(0, 1);
+  const avoid = recent.slice(0, available.length >= 3 ? 2 : 1);
   const fresh = available.length === 2 && recent[0] !== recent[1] ? available : available.filter((item2) => !avoid.includes(item2));
   const sample = rng.pick(fresh.length ? [...fresh] : available.filter((item2) => item2 !== recent[0]));
   const alternatives = rng.shuffle(available.filter((animal) => animal !== sample)).slice(0, count - 1);
@@ -51324,7 +51736,7 @@ var preschoolSkills = names.map((name) => ({
   description: activities[name].description,
   prerequisites: [],
   exerciseTypes: [],
-  levels: name === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Compter des pommes dispos\xE9es autrement" } : name === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec" } : isPreschoolNumberActivity(name) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
+  levels: name === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Jusqu\u2019\xE0 quatre pommes, dispos\xE9es autrement" } : name === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec" } : isPreschoolNumberActivity(name) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
   curriculumRef: "Rep\xE8res du d\xE9veloppement \xE0 3 ans \xB7 CDC et Head Start (36 \xE0 48 mois)",
   reviewStatus: "to-validate"
 }));
@@ -51342,9 +51754,9 @@ var existingGames = names.map((activity) => {
     roundsPerSession: 3,
     generate(skillId3, difficulty, rng, seed, opts) {
       const levelIndex = difficulty === 1 ? 0 : difficulty === 2 ? 1 : 2;
-      const available = activity === "animals" ? preschoolAnimalLevels[levelIndex].map(([name]) => name) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
+      const available = activity === "animals" ? preschoolAnimalLevels[levelIndex].map(([name]) => name) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) || activity === "baskets" ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
       const count = difficulty === 1 ? 2 : 3;
-      const { options, sample } = activity === "shapes" || activity === "animals" ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? []) : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
+      const { options: options2, sample } = activity === "shapes" || activity === "animals" ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? []) : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
       const animalName = `${animalArticles.get(sample) ?? ""}${sample}`;
       const statement = activity === "baskets" ? basketPrompt(sample) : activity === "animals" ? `Touche ${animalName}.` : prompt;
       return {
@@ -51355,10 +51767,10 @@ var existingGames = names.map((activity) => {
         responseType: this.responseType,
         difficulty,
         seed,
-        questionKey: `preschool:${activity}:${sample}:${options.join(".")}`,
+        questionKey: `preschool:${activity}:${sample}:${options2.join(".")}`,
         instruction: statement,
         statement,
-        game: { game: "preschool", activity, sample, options },
+        game: { game: "preschool", activity, sample, options: options2 },
         expected: { type: "word", value: sample, accentsMatter: true },
         answerFormat: "un choix",
         readingHint: "le choix s\xE9lectionn\xE9",
@@ -51429,6 +51841,1441 @@ var preschoolGames = [...existingGames, ...newNames.map((activity) => {
   };
 })];
 
+// packages/curriculum/src/logic.ts
+var SHAPES = ["circle", "square", "triangle", "star", "heart", "diamond", "hexagon"];
+var COLORS = ["red", "blue", "yellow", "green", "purple"];
+var SHAPE_WORD = {
+  circle: ["rond", false],
+  square: ["carr\xE9", false],
+  triangle: ["triangle", false],
+  star: ["\xE9toile", true],
+  heart: ["c\u0153ur", false],
+  diamond: ["losange", false],
+  hexagon: ["hexagone", false]
+};
+var COLOR_WORD = {
+  red: ["rouge", "rouge"],
+  blue: ["bleu", "bleue"],
+  yellow: ["jaune", "jaune"],
+  green: ["vert", "verte"],
+  purple: ["violet", "violette"]
+};
+var SIZE_WORD = { 1: ["petit", "petite"], 2: ["moyen", "moyenne"], 3: ["grand", "grande"] };
+var TURN_WORD = { 0: "vers le haut", 90: "vers la droite", 180: "vers le bas", 270: "vers la gauche" };
+function tileName(t) {
+  const [noun2, fem] = SHAPE_WORD[t.shape];
+  const plural2 = (t.count ?? 1) > 1;
+  const color = COLOR_WORD[t.color][fem ? 1 : 0] + (plural2 && !COLOR_WORD[t.color][fem ? 1 : 0].endsWith("s") ? "s" : "");
+  const size = t.size ? SIZE_WORD[t.size][fem ? 1 : 0] + (plural2 ? "s" : "") + " " : "";
+  const nounText = plural2 ? `${noun2}s`.replace("eaus", "eaux") : noun2;
+  const head = plural2 ? `${t.count} ${size}${nounText}` : `${size}${nounText}`;
+  const turn = t.turn !== void 0 ? ` ${TURN_WORD[(t.turn % 360 + 360) % 360] ?? ""}` : "";
+  return `${head} ${color}${turn}`.trim();
+}
+var tile = (t) => ({ ...t, name: tileName(t) });
+var same = (a, b) => a.name === b.name;
+function options(rng, answer, lures, count) {
+  const picked = [answer];
+  for (const lure of lures) if (picked.length < count && !picked.some((p) => same(p, lure))) picked.push(lure);
+  let guard = 0;
+  while (picked.length < count && guard++ < 200) {
+    const extra = tile({ shape: rng.pick(SHAPES), color: rng.pick(COLORS), size: answer.size, count: answer.count, turn: answer.turn });
+    if (!picked.some((p) => same(p, extra))) picked.push(extra);
+  }
+  const shuffled = rng.shuffle(picked);
+  return { names: shuffled.map((p) => p.name), choices: Object.fromEntries(shuffled.map((p) => [p.name, p])) };
+}
+var distinct = (rng, pool, n) => rng.shuffle(pool).slice(0, n);
+var patternAges = { 1: [36, 42], 2: [42, 48], 3: [48, 60], 4: [60, 66], 5: [66, 78], 6: [72, 84], 7: [84, 96], 8: [96, 120] };
+var patternLevels = {
+  1: "Continuer un collier AB (rond, carr\xE9, rond, carr\xE9\u2026) : 2 choix.",
+  2: "Continuer un collier AB avec 3 choix.",
+  3: "Colliers AAB, ABB ou ABC.",
+  4: "Trouver la perle qui manque au milieu d\u2019un motif de 3 ou 4 (AABB, ABCD).",
+  5: "Deux r\xE8gles \xE0 la fois : la forme et la couleur ne se r\xE9p\xE8tent pas au m\xEAme rythme.",
+  6: "Motif qui grandit : 1, 2, 3\u2026 ou 1, 3, 5 formes.",
+  7: "La forme tourne d\u2019un quart de tour \xE0 chaque perle, et sa taille change aussi.",
+  8: "Trois r\xE8gles : la forme (ABC), la couleur (AB) et le nombre qui augmente."
+};
+function buildPatternRound(level, rng) {
+  const shapes = distinct(rng, SHAPES.filter((s) => s !== "hexagon"), 4);
+  const colors = distinct(rng, COLORS, 3);
+  let seq = [];
+  let gap = 0;
+  let unitText = "";
+  let lures = [];
+  let count = 3;
+  if (level <= 3) {
+    const units = level <= 2 ? [[0, 1]] : [[0, 0, 1], [0, 1, 1], [0, 1, 2]];
+    const unit = rng.pick(units);
+    const color = colors[0];
+    const items = unit.map((i) => tile({ shape: shapes[i], color }));
+    const length = level === 1 ? 5 : unit.length * 2 + rng.int(1, unit.length);
+    seq = Array.from({ length: length + 1 }, (_, i) => items[i % unit.length]);
+    gap = length;
+    unitText = unit.map((i) => "ABC"[i]).join("");
+    lures = [tile({ shape: shapes[3], color }), ...items];
+    count = level === 1 ? 2 : 3;
+  } else if (level === 4) {
+    const unit = rng.pick([[0, 0, 1, 1], [0, 1, 2, 3], [0, 1, 1, 2], [0, 1, 2]]);
+    const items = unit.map((i) => tile({ shape: shapes[i], color: colors[i % 3] }));
+    seq = Array.from({ length: unit.length * 3 }, (_, i) => items[i % unit.length]);
+    gap = unit.length + rng.int(0, unit.length - 1);
+    unitText = unit.map((i) => "ABCD"[i]).join("");
+    lures = items;
+    count = 4;
+  } else if (level === 5) {
+    seq = Array.from({ length: 9 }, (_, i) => tile({ shape: shapes[i % 2], color: colors[i % 3] }));
+    gap = rng.int(6, 8);
+    unitText = "forme AB, couleur ABC";
+    const right = seq[gap];
+    lures = [tile({ shape: right.shape, color: colors[(gap + 1) % 3] }), tile({ shape: shapes[(gap + 1) % 2], color: right.color }), tile({ shape: shapes[(gap + 1) % 2], color: colors[(gap + 2) % 3] })];
+    count = 4;
+  } else if (level === 6) {
+    const step = rng.pick([1, 1, 2]);
+    const shape = shapes[0];
+    const color = colors[0];
+    seq = Array.from({ length: 4 }, (_, i) => tile({ shape, color, count: 1 + i * step }));
+    gap = 3;
+    unitText = `+${step}`;
+    const right = seq[3];
+    lures = [tile({ shape, color, count: right.count - 1 }), tile({ shape, color, count: right.count + 1 }), tile({ shape, color, count: right.count + step })].filter((t) => t.count > 0);
+    count = 4;
+  } else if (level === 7) {
+    const shape = "triangle";
+    const color = colors[0];
+    const sizes = [1, 2, 3];
+    const dir = rng.pick([90, 270]);
+    seq = Array.from({ length: 7 }, (_, i) => tile({ shape, color, turn: i * dir % 360, size: sizes[i % 3] }));
+    gap = rng.int(4, 6);
+    unitText = `quart de tour ${dir === 90 ? "\xE0 droite" : "\xE0 gauche"}, petit-moyen-grand`;
+    const right = seq[gap];
+    lures = [
+      tile({ shape, color, turn: (right.turn + 180) % 360, size: right.size }),
+      tile({ shape, color, turn: right.turn, size: sizes[(gap + 1) % 3] }),
+      tile({ shape, color, turn: (right.turn + 90) % 360, size: right.size })
+    ];
+    count = 4;
+  } else {
+    seq = Array.from({ length: 6 }, (_, i) => tile({ shape: shapes[i % 3], color: colors[i % 2], count: 1 + Math.floor(i / 2) }));
+    gap = 5;
+    unitText = "forme ABC, couleur AB, nombre +1 tous les deux";
+    const right = seq[gap];
+    lures = [
+      tile({ shape: right.shape, color: colors[(gap + 1) % 2], count: right.count }),
+      tile({ shape: right.shape, color: right.color, count: right.count + 1 }),
+      tile({ shape: shapes[(gap + 1) % 3], color: right.color, count: right.count }),
+      tile({ shape: right.shape, color: right.color, count: right.count - 1 })
+    ];
+    count = 5;
+  }
+  const answer = seq[gap];
+  const board = seq.map((t, i) => i === gap ? null : t);
+  const { names: names2, choices } = options(rng, answer, lures, count);
+  return {
+    spec: { game: "logic", kind: "pattern", prompt: gap === seq.length - 1 ? "Quelle perle vient ensuite dans le collier?" : "Quelle perle manque dans le collier?", board, columns: board.length, options: names2, choices },
+    answer: answer.name,
+    key: `pat-${level}-${unitText}-${seq.map((t) => t.name).join("|")}-${gap}`,
+    explanation: `Le collier r\xE9p\xE8te une r\xE8gle (${unitText}). La perle qui manque est : ${answer.name}.`,
+    hint: level <= 3 ? "Dis les perles \xE0 voix haute : qu\u2019est-ce qui revient toujours?" : "Cherche ce qui se r\xE9p\xE8te. Regarde la forme, puis la couleur, puis le nombre."
+  };
+}
+var classifyAges = { 1: [42, 48], 2: [48, 54], 3: [48, 60], 4: [60, 72], 5: [72, 84], 6: [84, 96], 7: [96, 108], 8: [108, 120] };
+var classifyLevels = {
+  1: "Trouver l\u2019intrus par la couleur (3 images de la m\xEAme forme).",
+  2: "Trouver l\u2019intrus par la forme (4 images de couleurs diff\xE9rentes).",
+  3: "Trouver l\u2019intrus par la cat\xE9gorie (animaux, fruits, v\xE9hicules\u2026).",
+  4: "Trouver l\u2019intrus par la taille ou le nombre, alors que les couleurs changent aussi.",
+  5: "Deux crit\xE8res \xE0 la fois : \xAB grand ET rouge \xBB.",
+  6: "Placer une image dans deux ensembles qui se croisent (diagramme de Venn).",
+  7: "D\xE9couvrir la r\xE8gle cach\xE9e d\u2019un groupe, puis choisir l\u2019image qui va avec.",
+  8: "R\xE8gles avec \xAB pas \xBB et \xAB ou \xBB : \xAB ni rouge ni rond \xBB, \xAB rouge ou \xE9toile \xBB."
+};
+var CATEGORIES = [
+  { name: "les animaux", items: [["\u{1F430}", "lapin"], ["\u{1F438}", "grenouille"], ["\u{1F422}", "tortue"], ["\u{1F41D}", "abeille"], ["\u{1F98A}", "renard"], ["\u{1F41F}", "poisson"]] },
+  { name: "les fruits", items: [["\u{1F34E}", "pomme"], ["\u{1F350}", "poire"], ["\u{1F353}", "fraise"], ["\u{1F34C}", "banane"], ["\u{1F347}", "raisins"], ["\u{1F352}", "cerises"]] },
+  { name: "les v\xE9hicules", items: [["\u{1F697}", "auto"], ["\u{1F6B2}", "v\xE9lo"], ["\u{1F68C}", "autobus"], ["\u{1F682}", "train"], ["\u26F5", "voilier"], ["\u{1F69C}", "tracteur"]] },
+  { name: "les v\xEAtements", items: [["\u{1F455}", "t-shirt"], ["\u{1F9E6}", "bas"], ["\u{1F9E2}", "casquette"], ["\u{1F456}", "pantalon"], ["\u{1F9E4}", "gants"], ["\u{1F462}", "bottes"]] }
+];
+function singletons(tiles) {
+  const out = /* @__PURE__ */ new Set();
+  for (const key of ["shape", "color", "size", "count"]) {
+    const values = tiles.map((t) => t[key]);
+    if (values.every((v) => v === void 0) || new Set(values).size === values.length) continue;
+    values.forEach((v, i) => {
+      if (values.filter((w) => w === v).length === 1) out.add(i);
+    });
+  }
+  return out;
+}
+var colorRule = (c) => ({ test: (t) => t.color === c, words: COLOR_WORD[c][0] });
+var shapeRule = (s) => ({ test: (t) => t.shape === s, words: `un ${SHAPE_WORD[s][0]}`.replace("un \xE9toile", "une \xE9toile") });
+var sizeRule = (z) => ({ test: (t) => t.size === z, words: SIZE_WORD[z][0] });
+function buildClassifyRound(level, rng) {
+  if (level === 3) {
+    const [main2, other] = distinct(rng, CATEGORIES, 2);
+    const inGroup = distinct(rng, main2.items, 3);
+    const odd = rng.pick(other.items);
+    const tiles = rng.shuffle([...inGroup, odd]).map(([emoji2, name]) => ({ name, emoji: emoji2 }));
+    return {
+      spec: { game: "logic", kind: "odd", prompt: "Lequel ne va pas avec les autres?", board: [], columns: 4, options: tiles.map((t) => t.name), choices: Object.fromEntries(tiles.map((t) => [t.name, t])) },
+      answer: odd[1],
+      key: `odd-3-${tiles.map((t) => t.name).sort().join("|")}`,
+      explanation: `Les autres sont ${main2.name}. ${odd[1][0].toUpperCase()}${odd[1].slice(1)} n\u2019en fait pas partie.`,
+      hint: "Dis le nom de chaque image. Lesquelles sont de la m\xEAme famille?"
+    };
+  }
+  if (level <= 4) {
+    for (let guard = 0; guard < 400; guard++) {
+      const n = level === 1 ? 3 : 4;
+      let tiles;
+      let words;
+      if (level === 1) {
+        const shape = rng.pick(SHAPES);
+        const [c, d] = distinct(rng, COLORS, 2);
+        tiles = [...Array(n - 1).fill(null).map(() => ({ shape, color: c })), { shape, color: d }];
+        words = "la couleur";
+      } else if (level === 2) {
+        const [s, t] = distinct(rng, SHAPES, 2);
+        const colors = distinct(rng, COLORS, n);
+        tiles = colors.map((color, i) => ({ shape: i < n - 1 ? s : t, color }));
+        words = "la forme";
+      } else {
+        const bySize = rng.next() < 0.5;
+        const shapes = distinct(rng, SHAPES, 2);
+        const colors = distinct(rng, COLORS, 2);
+        const pairs = rng.shuffle([0, 0, 1, 1]);
+        const pairs2 = rng.shuffle([0, 0, 1, 1]);
+        const common = bySize ? rng.pick([1, 3]) : rng.pick([2, 3]);
+        const odd = bySize ? common === 1 ? 3 : 1 : common === 2 ? 4 : 1;
+        tiles = pairs.map((p, i) => ({ shape: shapes[p], color: colors[pairs2[i]], ...bySize ? { size: i === 3 ? odd : common } : { count: i === 3 ? odd : common } }));
+        words = bySize ? "la taille" : "le nombre";
+      }
+      const order = rng.shuffle(tiles.map((_, i) => i));
+      const shown = order.map((i) => tiles[i]);
+      const oddIndex = order.indexOf(tiles.length - 1);
+      const single = singletons(shown);
+      if (single.size !== 1 || !single.has(oddIndex)) continue;
+      const named2 = shown.map(tile).map((t, i, all3) => all3.filter((u) => u.name === t.name).length > 1 ? { ...t, name: `${t.name} n\xBA ${all3.slice(0, i + 1).filter((u) => u.name === t.name).length}` } : t);
+      return {
+        spec: { game: "logic", kind: "odd", prompt: "Lequel ne va pas avec les autres?", board: [], columns: named2.length, options: named2.map((t) => t.name), choices: Object.fromEntries(named2.map((t) => [t.name, t])) },
+        answer: named2[oddIndex].name,
+        key: `odd-${level}-${named2.map((t) => t.name).sort().join("|")}`,
+        explanation: `Regarde ${words} : c\u2019est l\u2019image \xAB ${named2[oddIndex].name} \xBB qui est diff\xE9rente des autres.`,
+        hint: `Compare ${level === 1 ? "les couleurs" : level === 2 ? "les formes" : "la taille et le nombre"}.`
+      };
+    }
+    throw new Error("classify: no valid round");
+  }
+  const pool = [];
+  for (const shape of distinct(rng, SHAPES, 3)) for (const color of distinct(rng, COLORS, 3)) for (const size of [1, 3]) pool.push({ shape, color, size });
+  const sample = rng.shuffle(pool);
+  if (level === 6) {
+    const a = colorRule(sample[0].color);
+    const b = shapeRule(sample[1].shape);
+    const item2 = rng.pick(sample);
+    const place = a.test(item2) && b.test(item2) ? "Dans les deux" : a.test(item2) ? `Seulement \xAB ${a.words} \xBB` : b.test(item2) ? `Seulement \xAB ${b.words} \xBB` : "Dans aucun";
+    const names2 = ["Seulement \xAB " + a.words + " \xBB", "Dans les deux", "Seulement \xAB " + b.words + " \xBB", "Dans aucun"];
+    const shownItem = tile(item2);
+    return {
+      spec: {
+        game: "logic",
+        kind: "sort",
+        prompt: "O\xF9 va cette image?",
+        board: [shownItem],
+        columns: 1,
+        boxes: [a.words, b.words],
+        options: names2,
+        choices: Object.fromEntries(names2.map((n) => [n, null]))
+      },
+      answer: place,
+      key: `venn-${a.words}-${b.words}-${shownItem.name}`,
+      explanation: `L\u2019image \xAB ${shownItem.name} \xBB va : ${place.toLowerCase()}.`,
+      hint: `Pose-toi deux questions : est-ce ${a.words}? Est-ce ${b.words}?`
+    };
+  }
+  for (let guard = 0; guard < 400; guard++) {
+    let rule;
+    let prompt;
+    let clueBox = [];
+    if (level === 5) {
+      const r1 = colorRule(rng.pick(COLORS));
+      const r2 = sizeRule(rng.pick([1, 3]));
+      rule = { test: (t) => r1.test(t) && r2.test(t), words: `${r2.words} ET ${r1.words}` };
+      prompt = `Lequel est ${rule.words}?`;
+    } else if (level === 7) {
+      const base2 = rng.pick(sample);
+      rule = rng.next() < 0.5 ? shapeRule(base2.shape) : colorRule(base2.color);
+      clueBox = rng.shuffle(pool.filter(rule.test)).slice(0, 3);
+      prompt = "Ces trois images suivent une r\xE8gle. Laquelle suit la m\xEAme r\xE8gle?";
+    } else {
+      const c = rng.pick(COLORS);
+      const s = rng.pick(SHAPES);
+      if (rng.next() < 0.5) {
+        rule = { test: (t) => t.color !== c && t.shape !== s, words: `ni ${COLOR_WORD[c][0]} ni ${shapeRule(s).words.replace(/^une? /, "")}` };
+        prompt = `Lequel n\u2019est ${rule.words}?`;
+      } else {
+        rule = { test: (t) => t.color === c || t.shape === s, words: `${COLOR_WORD[c][0]} ou ${shapeRule(s).words}` };
+        prompt = `Lequel est ${rule.words}?`;
+      }
+    }
+    const fits = sample.filter((t) => rule.test(t) && !clueBox.includes(t));
+    const misses = sample.filter((t) => !rule.test(t));
+    if (!fits.length || misses.length < 3) continue;
+    const answer = tile(rng.pick(fits));
+    const lures = rng.shuffle(misses).slice(0, 3).map(tile);
+    if (lures.some((l) => same(l, answer))) continue;
+    if (level === 7) {
+      const shared = ["shape", "color", "size"].filter((k) => clueBox.every((t) => t[k] === clueBox[0][k]));
+      if (shared.length !== 1) continue;
+      if (lures.some((l) => clueBox.every((t) => t[shared[0]] === l[shared[0]]))) continue;
+    }
+    const { names: names2, choices } = options(rng, answer, lures, 4);
+    const ruleWords = level === 7 ? clueBox.every((t) => t.shape === clueBox[0].shape) ? `ce sont tous des ${SHAPE_WORD[clueBox[0].shape][0]}s` : `ils sont tous ${COLOR_WORD[clueBox[0].color][0]}s` : rule.words;
+    return {
+      spec: { game: "logic", kind: level === 7 ? "sort" : "odd", prompt, board: clueBox.map(tile), columns: Math.max(1, clueBox.length), options: names2, choices },
+      answer: answer.name,
+      key: `rule-${level}-${answer.name}-${names2.join("|")}`,
+      explanation: `La r\xE8gle : ${ruleWords}. ${answer.name[0].toUpperCase()}${answer.name.slice(1)} la suit.`,
+      hint: level === 7 ? "Qu\u2019est-ce que les trois images ont toutes en commun?" : "V\xE9rifie chaque image avec toute la r\xE8gle, un mot \xE0 la fois."
+    };
+  }
+  throw new Error("classify rules: no valid round");
+}
+var matrixAges = { 1: [48, 54], 2: [60, 72], 3: [66, 78], 4: [78, 90], 5: [84, 96], 6: [90, 102], 7: [96, 108], 8: [108, 132] };
+var matrixLevels = {
+  1: "Carr\xE9 de 2 \xD7 2 : chaque rang\xE9e r\xE9p\xE8te la m\xEAme image.",
+  2: "Carr\xE9 de 2 \xD7 2 : la couleur change d\u2019une colonne \xE0 l\u2019autre, la forme d\u2019une rang\xE9e \xE0 l\u2019autre.",
+  3: "Analogie A est \xE0 B comme C est \xE0 ? : un seul changement (taille ou couleur).",
+  4: "Analogie avec deux changements \xE0 la fois.",
+  5: "Carr\xE9 de 3 \xD7 3 : chaque rang\xE9e a une fois chaque forme.",
+  6: "Carr\xE9 de 3 \xD7 3 : la forme suit les rang\xE9es et la couleur suit les colonnes.",
+  7: "Carr\xE9 de 3 \xD7 3 : le nombre augmente dans chaque rang\xE9e.",
+  8: "Carr\xE9 de 3 \xD7 3 : la forme et la couleur se r\xE9partissent chacune une fois par rang\xE9e et par colonne."
+};
+function buildMatrixRound(level, rng) {
+  const shapes = distinct(rng, SHAPES, 3);
+  const colors = distinct(rng, COLORS, 3);
+  let cells2 = [];
+  let columns = 2;
+  let gap = 3;
+  let lures = [];
+  let count = 4;
+  let kind = "matrix";
+  let explanation = "";
+  if (level === 1) {
+    cells2 = [tile({ shape: shapes[0], color: colors[0] }), tile({ shape: shapes[0], color: colors[0] }), tile({ shape: shapes[1], color: colors[1] }), tile({ shape: shapes[1], color: colors[1] })];
+    lures = [cells2[0], tile({ shape: shapes[2], color: colors[2] })];
+    count = 3;
+    explanation = "Chaque rang\xE9e a deux fois la m\xEAme image.";
+  } else if (level === 2) {
+    cells2 = [0, 1].flatMap((r) => [0, 1].map((c) => tile({ shape: shapes[r], color: colors[c] })));
+    lures = [cells2[1], cells2[2], tile({ shape: shapes[2], color: colors[1] })];
+    explanation = "La forme suit la rang\xE9e et la couleur suit la colonne.";
+  } else if (level <= 4) {
+    kind = "analogy";
+    const a = { shape: shapes[0], color: colors[0], size: 1 };
+    const c = { shape: shapes[1], color: level === 4 ? colors[0] : colors[2], size: 1 };
+    const b = level === 3 ? { ...a, size: 3 } : { ...a, size: 3, color: colors[1] };
+    const d = level === 3 ? { ...c, size: 3 } : { ...c, size: 3, color: colors[1] };
+    cells2 = [tile(a), tile(b), tile(c), tile(d)];
+    lures = [tile({ ...d, size: 1 }), tile({ ...d, shape: a.shape }), tile({ ...c, color: d.color }), tile(b)];
+    explanation = level === 3 ? "De A \xE0 B, l\u2019image grandit. C fait la m\xEAme chose." : "De A \xE0 B, l\u2019image grandit et change de couleur. C fait les deux changements.";
+  } else {
+    columns = 3;
+    count = level === 8 ? 6 : 5;
+    if (level === 5) {
+      const color = colors[0];
+      cells2 = [0, 1, 2].flatMap((r2) => [0, 1, 2].map((c) => tile({ shape: shapes[(r2 + c) % 3], color })));
+      explanation = "Chaque rang\xE9e et chaque colonne a une fois chaque forme.";
+    } else if (level === 6) {
+      cells2 = [0, 1, 2].flatMap((r2) => [0, 1, 2].map((c) => tile({ shape: shapes[r2], color: colors[c] })));
+      explanation = "La forme suit la rang\xE9e, la couleur suit la colonne.";
+    } else if (level === 7) {
+      const color = colors[0];
+      cells2 = [0, 1, 2].flatMap((r2) => [0, 1, 2].map((c) => tile({ shape: shapes[r2], color, count: c + 1 })));
+      explanation = "Dans chaque rang\xE9e, il y a une forme de plus \xE0 chaque case.";
+    } else {
+      cells2 = [0, 1, 2].flatMap((r2) => [0, 1, 2].map((c) => tile({ shape: shapes[(r2 + c) % 3], color: colors[(r2 + 2 * c) % 3] })));
+      explanation = "Chaque forme et chaque couleur se trouvent une fois dans chaque rang\xE9e et chaque colonne.";
+    }
+    gap = rng.int(4, 8);
+    const right = cells2[gap];
+    const r = Math.floor(gap / 3);
+    const neighbours = cells2.filter((_, i) => i !== gap && (Math.floor(i / 3) === r || i % 3 === gap % 3));
+    lures = [
+      ...neighbours,
+      tile({ shape: right.shape, color: colors.find((c) => c !== right.color), count: right.count }),
+      tile({ shape: shapes.find((s) => s !== right.shape), color: right.color, count: right.count }),
+      ...right.count ? [tile({ shape: right.shape, color: right.color, count: right.count === 3 ? 2 : right.count + 1 })] : []
+    ];
+    lures = rng.shuffle(lures);
+  }
+  const answer = cells2[gap];
+  const { names: names2, choices } = options(rng, answer, lures, count);
+  const board = cells2.map((t, i) => i === gap ? null : t);
+  return {
+    spec: { game: "logic", kind, prompt: kind === "analogy" ? "La 1re image devient la 2e. Que devient la 3e?" : "Quelle image compl\xE8te le carr\xE9?", board, columns, options: names2, choices },
+    answer: answer.name,
+    key: `mat-${level}-${cells2.map((t) => t.name).join("|")}-${gap}`,
+    explanation,
+    hint: kind === "analogy" ? "Qu\u2019est-ce qui change entre la premi\xE8re et la deuxi\xE8me image?" : "Regarde la rang\xE9e, puis la colonne : qu\u2019est-ce qui change, qu\u2019est-ce qui reste pareil?"
+  };
+}
+var spatialAges = { 1: [36, 48], 2: [54, 66], 3: [66, 78], 4: [78, 90], 5: [90, 102], 6: [96, 114], 7: [108, 126], 8: [114, 132] };
+var spatialLevels = {
+  1: "Retrouver la m\xEAme forme, m\xEAme tourn\xE9e, parmi des formes diff\xE9rentes.",
+  2: "Une pi\xE8ce de 4 carr\xE9s tourn\xE9e, parmi des pi\xE8ces diff\xE9rentes (sans reflet).",
+  3: "Une pi\xE8ce de 4 carr\xE9s tourn\xE9e; un des choix est son reflet dans un miroir.",
+  4: "Pi\xE8ce de 4 carr\xE9s : deux reflets et une pi\xE8ce tourn\xE9e de 90\xB0, 180\xB0 ou 270\xB0.",
+  5: "Pi\xE8ce de 5 carr\xE9s, avec des reflets tourn\xE9s.",
+  6: "Quelle pi\xE8ce compl\xE8te le carr\xE9? (la pi\xE8ce n\u2019est pas tourn\xE9e)",
+  7: "Quelle pi\xE8ce compl\xE8te le carr\xE9? (il faut la tourner dans sa t\xEAte)",
+  8: "Pi\xE8ce de 6 carr\xE9s, quatre choix tourn\xE9s dont trois reflets."
+};
+var normalize = (cells2) => {
+  const minX = Math.min(...cells2.map((c) => c[0]));
+  const minY = Math.min(...cells2.map((c) => c[1]));
+  return cells2.map(([x, y]) => [x - minX, y - minY]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+};
+var rotate = (cells2, quarter) => {
+  let out = cells2;
+  for (let i = 0; i < (quarter % 4 + 4) % 4; i++) out = out.map(([x, y]) => [-y, x]);
+  return normalize(out);
+};
+var mirror = (cells2) => normalize(cells2.map(([x, y]) => [-x, y]));
+var keyOf = (cells2) => normalize(cells2).map((c) => c.join(":")).join(",");
+var rotations = (cells2) => [0, 1, 2, 3].map((q) => keyOf(rotate(cells2, q)));
+var PIECES = {
+  3: [[[0, 0], [1, 0], [1, 1]], [[0, 0], [0, 1], [0, 2]]],
+  4: [[[0, 0], [0, 1], [0, 2], [1, 2]], [[0, 0], [1, 0], [1, 1], [2, 1]], [[0, 0], [1, 0], [2, 0], [1, 1]]],
+  5: [[[0, 0], [1, 0], [1, 1], [1, 2], [2, 2]], [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]]],
+  6: [[[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [3, 2]], [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2], [2, 3]], [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 3]]]
+};
+var chiral = (cells2) => !rotations(cells2).includes(keyOf(mirror(cells2)));
+function buildSpatialRound(level, rng) {
+  const color = rng.pick(COLORS);
+  const label = (i) => `la pi\xE8ce ${"ABCDEF"[i]}`;
+  if (level === 1) {
+    const shapes = distinct(rng, SHAPES.filter((s) => s !== "circle"), 3);
+    const target = tile({ shape: shapes[0], color, turn: 0 });
+    const turn = rng.pick([90, 180, 270]);
+    const pieces = rng.shuffle([{ shape: shapes[0], right: true }, { shape: shapes[1], right: false }, { shape: shapes[2], right: false }]);
+    const tiles = pieces.map((p, i) => ({ ...tile({ shape: p.shape, color, turn: p.right ? turn : rng.pick([0, 90, 180, 270]) }), name: label(i), right: p.right }));
+    const answer = tiles.find((t) => t.right);
+    return {
+      spec: { game: "logic", kind: "rotate", prompt: "Quelle pi\xE8ce est la m\xEAme forme, mais tourn\xE9e?", board: [target], columns: 1, options: tiles.map((t) => t.name), choices: Object.fromEntries(tiles.map(({ right: _r, ...t }) => [t.name, t])) },
+      answer: answer.name,
+      key: `rot-1-${shapes.join("|")}-${turn}`,
+      explanation: `C\u2019est ${answer.name} : la m\xEAme forme, tourn\xE9e.`,
+      hint: "Tourne la forme dans ta t\xEAte, comme un volant."
+    };
+  }
+  if (level === 6 || level === 7) {
+    for (let guard = 0; guard < 200; guard++) {
+      const piece = rng.pick([...PIECES[3], ...PIECES[4]]);
+      const turned = rotate(piece, rng.int(0, 3));
+      const w = Math.max(...turned.map((c) => c[0])) + 1;
+      const h = Math.max(...turned.map((c) => c[1])) + 1;
+      if (w > 3 || h > 3) continue;
+      const ox = rng.int(0, 3 - w);
+      const oy = rng.int(0, 3 - h);
+      const hole = turned.map(([x, y]) => [x + ox, y + oy]);
+      const holeKey = new Set(hole.map((c) => c.join(":")));
+      const square = [];
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) if (!holeKey.has(`${x}:${y}`)) square.push([x, y]);
+      const shown = level === 7 ? rotate(turned, rng.int(1, 3)) : turned;
+      const others = [...PIECES[3], ...PIECES[4]].filter((p) => !rotations(p).includes(keyOf(turned)));
+      const lureCells = [
+        ...chiral(turned) ? [rotate(mirror(turned), level === 7 ? rng.int(0, 3) : 0)] : [],
+        ...rng.shuffle(others).slice(0, 3).map((p) => rotate(p, level === 7 ? rng.int(0, 3) : 0))
+      ].slice(0, 3);
+      const all3 = rng.shuffle([{ cells: shown, right: true }, ...lureCells.map((cells2) => ({ cells: cells2, right: false }))]);
+      if (all3.filter((p) => rotations(p.cells).includes(keyOf(turned))).length !== 1) continue;
+      const tiles = all3.map((p, i) => ({ name: label(i), color, cells: p.cells, right: p.right }));
+      const answer = tiles.find((t) => t.right);
+      return {
+        spec: {
+          game: "logic",
+          kind: "rotate",
+          prompt: "Quelle pi\xE8ce compl\xE8te le carr\xE9?",
+          board: [{ name: "le carr\xE9 trou\xE9", color, cells: square }],
+          columns: 1,
+          options: tiles.map((t) => t.name),
+          choices: Object.fromEntries(tiles.map(({ right: _r, ...t }) => [t.name, t]))
+        },
+        answer: answer.name,
+        key: `hole-${level}-${keyOf(hole)}-${keyOf(shown)}`,
+        explanation: `${answer.name[0].toUpperCase()}${answer.name.slice(1)} remplit exactement le trou${level === 7 ? ", une fois tourn\xE9e" : ""}.`,
+        hint: level === 7 ? "Compte les carr\xE9s du trou, puis tourne chaque pi\xE8ce dans ta t\xEAte." : "Compte les carr\xE9s qui manquent et regarde leur forme."
+      };
+    }
+    throw new Error("spatial hole: no valid round");
+  }
+  const squares = level <= 4 ? 4 : level === 5 ? 5 : 6;
+  for (let guard = 0; guard < 200; guard++) {
+    const piece = rng.pick(PIECES[squares]);
+    if (!chiral(piece)) continue;
+    const target = rotate(piece, rng.int(0, 3));
+    const answerCells = rotate(target, rng.int(1, 3));
+    const mirrors = level >= 3 ? [rotate(mirror(target), rng.int(0, 3)), rotate(mirror(target), rng.int(0, 3)), rotate(mirror(target), rng.int(0, 3))] : [];
+    const others = Object.values(PIECES).flat().filter((p) => p.length === squares && !rotations(p).includes(keyOf(piece)) && !rotations(p).includes(keyOf(mirror(piece))));
+    const wanted = level === 2 ? 2 : level === 3 ? 2 : 3;
+    const mirrorCount = level === 3 ? 1 : level === 4 ? 2 : level === 5 ? 2 : level >= 8 ? 3 : 0;
+    const lures = [...mirrors.slice(0, mirrorCount), ...rng.shuffle(others).map((p) => rotate(p, rng.int(0, 3)))].slice(0, wanted);
+    const keys = lures.map(keyOf);
+    if (new Set(keys).size !== keys.length) continue;
+    const all3 = rng.shuffle([{ cells: answerCells, right: true }, ...lures.map((cells2) => ({ cells: cells2, right: false }))]);
+    if (all3.filter((p) => rotations(p.cells).includes(keyOf(target))).length !== 1) continue;
+    const tiles = all3.map((p, i) => ({ name: label(i), color, cells: p.cells, right: p.right }));
+    const answer = tiles.find((t) => t.right);
+    return {
+      spec: {
+        game: "logic",
+        kind: "rotate",
+        prompt: "Quelle pi\xE8ce est la m\xEAme, mais tourn\xE9e? Attention aux reflets!",
+        board: [{ name: "la pi\xE8ce mod\xE8le", color, cells: target }],
+        columns: 1,
+        options: tiles.map((t) => t.name),
+        choices: Object.fromEntries(tiles.map(({ right: _r, ...t }) => [t.name, t]))
+      },
+      answer: answer.name,
+      key: `rot-${level}-${keyOf(target)}-${keys.join("/")}`,
+      explanation: `${answer.name[0].toUpperCase()}${answer.name.slice(1)} est la pi\xE8ce mod\xE8le tourn\xE9e. Les autres sont des reflets ou d\u2019autres pi\xE8ces.`,
+      hint: "Rep\xE8re un coin de la pi\xE8ce et suis-le pendant que tu la tournes dans ta t\xEAte."
+    };
+  }
+  throw new Error("spatial: no valid round");
+}
+var deductionAges = { 1: [54, 60], 2: [60, 72], 3: [72, 78], 4: [72, 84], 5: [84, 96], 6: [90, 102], 7: [96, 108], 8: [108, 132] };
+var deductionLevels = {
+  1: "\xAB Qui est-ce? \xBB : 3 images, un indice.",
+  2: "4 images, deux indices.",
+  3: "Un indice avec \xAB pas \xBB : \xAB il n\u2019est pas rouge \xBB.",
+  4: "Grille de 4 \xD7 4 : la rang\xE9e dit quel fruit manque.",
+  5: "Grille de 4 \xD7 4 : il faut regarder la rang\xE9e ET la colonne.",
+  6: "6 images, trois indices dont un avec \xAB pas \xBB.",
+  7: "Qui est le premier? Trois animaux en file et deux indices d\u2019ordre.",
+  8: "Quatre animaux en file : trois indices d\u2019ordre, dont un avec \xAB pas \xBB."
+};
+var FRUITS = [["\u{1F34E}", "pomme"], ["\u{1F350}", "poire"], ["\u{1F353}", "fraise"], ["\u{1F34C}", "banane"], ["\u{1F347}", "raisins"], ["\u{1F34A}", "orange"]];
+var RUNNERS = [["\u{1F430}", "le lapin", "lapin"], ["\u{1F422}", "la tortue", "tortue"], ["\u{1F40C}", "l\u2019escargot", "escargot"], ["\u{1F98A}", "le renard", "renard"], ["\u{1F438}", "la grenouille", "grenouille"]];
+function latin4(rng) {
+  const base2 = [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]];
+  const rows = rng.shuffle([0, 1, 2, 3]);
+  const cols = rng.shuffle([0, 1, 2, 3]);
+  const symbols = rng.shuffle([0, 1, 2, 3]);
+  return rows.map((r) => cols.map((c) => symbols[base2[r][c]]));
+}
+function buildDeductionRound(level, rng) {
+  if (level === 4 || level === 5) {
+    const fruits2 = distinct(rng, FRUITS, 4);
+    const grid = latin4(rng);
+    const r = rng.int(0, 3);
+    const c = rng.int(0, 3);
+    const hidden = /* @__PURE__ */ new Set([`${r}:${c}`]);
+    if (level === 5) {
+      hidden.add(`${r}:${rng.pick([0, 1, 2, 3].filter((x) => x !== c))}`);
+    }
+    const board = grid.flatMap((row, y) => row.map((f, x) => x === c && y === r ? null : hidden.has(`${y}:${x}`) ? { name: "case vide" } : { name: fruits2[f][1], emoji: fruits2[f][0] }));
+    const answer = fruits2[grid[r][c]];
+    const tiles = fruits2.map(([emoji2, name]) => ({ name, emoji: emoji2 }));
+    return {
+      spec: { game: "logic", kind: "grid", prompt: "Un seul fruit de chaque sorte par rang\xE9e et par colonne. Lequel va dans la case \xAB ? \xBB?", board, columns: 4, options: tiles.map((t) => t.name), choices: Object.fromEntries(tiles.map((t) => [t.name, t])) },
+      answer: answer[1],
+      key: `grid-${level}-${grid.flat().join("")}-${[...hidden].join(",")}`,
+      explanation: level === 4 ? `Il manque seulement ${answer[1] === "raisins" ? "les raisins" : `la ${answer[1]}`.replace("la orange", "l\u2019orange")} dans cette rang\xE9e.` : `La rang\xE9e laisse deux fruits possibles; la colonne en a d\xE9j\xE0 un, alors c\u2019est : ${answer[1]}.`,
+      hint: level === 4 ? "Regarde les fruits de la rang\xE9e : lequel n\u2019y est pas encore?" : "Regarde la rang\xE9e, puis la colonne de la case qui brille."
+    };
+  }
+  if (level >= 7) return orderRound(level, rng);
+  const n = level === 1 ? 3 : level <= 3 ? 4 : 6;
+  const wantedClues = level === 1 ? 1 : level <= 3 ? 2 : 3;
+  for (let guard = 0; guard < 500; guard++) {
+    const candidates = [];
+    const shapes = distinct(rng, SHAPES, 3);
+    const colors = distinct(rng, COLORS, 3);
+    while (candidates.length < n) {
+      const c = { shape: rng.pick(shapes), color: rng.pick(colors), ...level >= 6 ? { size: rng.pick([1, 3]) } : {} };
+      if (!candidates.some((x) => tileName(x) === tileName(c))) candidates.push(c);
+    }
+    const answer = rng.pick(candidates);
+    const pool = [
+      { text: `C\u2019est ${COLOR_WORD[answer.color][0]}.`, test: (t) => t.color === answer.color, negative: false },
+      { text: `C\u2019est ${shapeRule(answer.shape).words}.`, test: (t) => t.shape === answer.shape, negative: false },
+      ...answer.size ? [{ text: `C\u2019est ${SIZE_WORD[answer.size][0]}.`, test: (t) => t.size === answer.size, negative: false }] : [],
+      ...colors.filter((c) => c !== answer.color).map((c) => ({ text: `Ce n\u2019est pas ${COLOR_WORD[c][0]}.`, test: (t) => t.color !== c, negative: true })),
+      ...shapes.filter((s) => s !== answer.shape).map((s) => ({ text: `Ce n\u2019est pas ${shapeRule(s).words}.`, test: (t) => t.shape !== s, negative: true }))
+    ];
+    const chosen = rng.shuffle(pool.filter((p) => level >= 3 ? true : !p.negative)).slice(0, wantedClues);
+    if (level >= 3 && !chosen.some((p) => p.negative)) continue;
+    const left = candidates.filter((t) => chosen.every((p) => p.test(t)));
+    if (left.length !== 1) continue;
+    if (wantedClues > 1 && chosen.some((p) => candidates.filter((t) => chosen.filter((q) => q !== p).every((q) => q.test(t))).length === 1)) continue;
+    const tiles = rng.shuffle(candidates).map(tile);
+    return {
+      spec: { game: "logic", kind: "who", prompt: "Qui est-ce? \xC9coute les indices.", board: [], columns: Math.min(n, 3), clues: chosen.map((p) => p.text), options: tiles.map((t) => t.name), choices: Object.fromEntries(tiles.map((t) => [t.name, t])) },
+      answer: tileName(answer),
+      key: `who-${level}-${tiles.map((t) => t.name).sort().join("|")}-${chosen.map((p) => p.text).join("")}`,
+      explanation: `Avec tous les indices, il ne reste que : ${tileName(answer)}.`,
+      hint: "Prends un indice \xE0 la fois et cache dans ta t\xEAte les images qui ne le suivent pas."
+    };
+  }
+  throw new Error("deduction: no valid round");
+}
+var cap = (s) => s[0].toUpperCase() + s.slice(1);
+function permutations(n) {
+  if (n === 1) return [[0]];
+  return permutations(n - 1).flatMap((p) => Array.from({ length: n }, (_, i) => [...p.slice(0, i), n - 1, ...p.slice(i)]));
+}
+function orderRound(level, rng) {
+  const n = level === 7 ? 3 : 4;
+  const wanted = level === 7 ? 2 : 3;
+  const perms = permutations(n);
+  for (let guard = 0; guard < 500; guard++) {
+    const animals = distinct(rng, RUNNERS, n);
+    const truth = rng.shuffle(animals.map((_, i) => i));
+    const pos = (order, a) => order.indexOf(a);
+    const pool = [];
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+      if (a !== b && pos(truth, a) < pos(truth, b)) pool.push({ text: `${cap(animals[a][1])} est devant ${animals[b][1]}.`, test: (o) => pos(o, a) < pos(o, b), negative: false });
+    }
+    if (level === 8) for (let a = 0; a < n; a++) {
+      const fem = animals[a][1].startsWith("la");
+      if (pos(truth, a) !== 0) pool.push({ text: `${cap(animals[a][1])} n\u2019est pas ${fem ? "la premi\xE8re" : "le premier"}.`, test: (o) => pos(o, a) !== 0, negative: true });
+      if (pos(truth, a) !== n - 1) pool.push({ text: `${cap(animals[a][1])} n\u2019est pas ${fem ? "la derni\xE8re" : "le dernier"}.`, test: (o) => pos(o, a) !== n - 1, negative: true });
+    }
+    const clues = rng.shuffle(pool).slice(0, wanted);
+    if (level === 8 && !clues.some((c) => c.negative)) continue;
+    const ask = level === 7 ? 0 : rng.pick([0, n - 1]);
+    const fits = (cs) => perms.filter((o) => cs.every((c) => c.test(o)));
+    const answers = new Set(fits(clues).map((o) => o[ask]));
+    if (answers.size !== 1) continue;
+    if (clues.some((c) => new Set(fits(clues.filter((d) => d !== c)).map((o) => o[ask])).size === 1)) continue;
+    const answer = animals[truth[ask]];
+    const tiles = rng.shuffle(animals).map(([emoji2, , name]) => ({ name, emoji: emoji2 }));
+    return {
+      spec: {
+        game: "logic",
+        kind: "order",
+        prompt: ask === 0 ? "Qui est le premier de la file?" : "Qui est le dernier de la file?",
+        board: [],
+        columns: n,
+        clues: clues.map((c) => c.text),
+        options: tiles.map((t) => t.name),
+        choices: Object.fromEntries(tiles.map((t) => [t.name, t]))
+      },
+      answer: answer[2],
+      key: `order-${level}-${truth.map((i) => animals[i][2]).join(">")}-${clues.map((c) => c.text).join("")}`,
+      explanation: `Avec les indices, ${answer[1]} est ${ask === 0 ? "en premier" : "en dernier"}.`,
+      hint: "Place les animaux un \xE0 un avec tes doigts, en suivant chaque indice."
+    };
+  }
+  throw new Error("order: no valid round");
+}
+
+// packages/curriculum/src/play.ts
+var MOVES = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
+var DIRS = ["R", "L", "U", "D"];
+var eq = (a, b) => a[0] === b[0] && a[1] === b[1];
+var has = (list, c) => list.some((x) => eq(x, c));
+var codingAges = { 1: [48, 60], 2: [60, 66], 3: [66, 78], 4: [78, 90], 5: [84, 96], 6: [84, 102], 7: [96, 114], 8: [108, 132] };
+var codingLevels = {
+  1: "Une rang\xE9e de 4 cases : avancer jusqu\u2019\xE0 la feuille.",
+  2: "Grille de 3 \xD7 3 : tourner une fois, 4 fl\xE8ches au plus.",
+  3: "Grille de 4 \xD7 4 avec des roches \xE0 contourner.",
+  4: "Ramasser une feuille en chemin avant d\u2019arriver.",
+  5: "Grille de 5 \xD7 5 : il faut utiliser \xAB r\xE9p\xE8te \xBB pour avoir assez de blocs.",
+  6: "Trouver et corriger l\u2019erreur dans un programme presque juste.",
+  7: "Roches, feuilles et \xAB r\xE9p\xE8te \xBB dans une grille de 5 \xD7 5.",
+  8: "Un escalier : r\xE9p\xE9ter un groupe de fl\xE8ches."
+};
+function shortestPath(spec2) {
+  const all3 = (1 << spec2.leaves.length) - 1;
+  const key = (c, m) => `${c[0]}:${c[1]}:${m}`;
+  const startMask = spec2.leaves.reduce((m, l, i) => eq(l, spec2.start) ? m | 1 << i : m, 0);
+  const queue = [{ c: spec2.start, m: startMask, path: [] }];
+  const seen = /* @__PURE__ */ new Set([key(spec2.start, startMask)]);
+  while (queue.length) {
+    const { c, m, path } = queue.shift();
+    if (m === all3 && eq(c, spec2.goal)) return path;
+    for (const d of DIRS) {
+      const n = [c[0] + MOVES[d][0], c[1] + MOVES[d][1]];
+      if (n[0] < 0 || n[1] < 0 || n[0] >= spec2.width || n[1] >= spec2.height || has(spec2.rocks, n)) continue;
+      const nm = spec2.leaves.reduce((acc, l, i) => eq(l, n) ? acc | 1 << i : acc, m);
+      const k = key(n, nm);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      queue.push({ c: n, m: nm, path: [...path, d] });
+    }
+  }
+  return null;
+}
+var runs = (path) => path.reduce((out, d) => {
+  const last = out[out.length - 1];
+  if (last && last[0] === d) last[1] += 1;
+  else out.push([d, 1]);
+  return out;
+}, []);
+function programFor(path, loops) {
+  if (!loops) return path.join(",");
+  return runs(path).map(([d, n]) => n >= 3 ? `${n}*${d}` : Array(n).fill(d).join(",")).join(",");
+}
+function parseProgram(text) {
+  let i = 0;
+  const s = text.replace(/\s+/g, "").toUpperCase();
+  const list = () => {
+    const out = [];
+    for (; ; ) {
+      let times = 1;
+      const m = /^(\d{1,2})\*/.exec(s.slice(i));
+      if (m) {
+        times = Number(m[1]);
+        i += m[0].length;
+        if (times < 1 || times > 12) return null;
+      }
+      if (s[i] === "(") {
+        i++;
+        const inner = list();
+        if (!inner || s[i] !== ")") return null;
+        i++;
+        out.push({ times, body: inner });
+      } else if (s[i] && "RLUD".includes(s[i])) {
+        out.push({ times, body: s[i] });
+        i++;
+      } else return null;
+      if (s[i] === ",") {
+        i++;
+        continue;
+      }
+      return out;
+    }
+  };
+  if (!s) return null;
+  const program = list();
+  return program && i === s.length ? program : null;
+}
+var blockCount = (p) => p.reduce((n, item2) => n + (item2.times > 1 ? 1 : 0) + (typeof item2.body === "string" ? 1 : blockCount(item2.body)), 0);
+function expand(p, cap3 = 60) {
+  const out = [];
+  const walk2 = (q) => {
+    for (const item2 of q) for (let t = 0; t < item2.times && out.length <= cap3; t++) {
+      if (typeof item2.body === "string") out.push(item2.body);
+      else walk2(item2.body);
+    }
+  };
+  walk2(p);
+  return out.slice(0, cap3 + 1);
+}
+function runProgram(spec2, text) {
+  const program = parseProgram(text);
+  if (!program) return null;
+  if (!spec2.loops && program.some((item2) => item2.times > 1)) return { ok: false, reason: "Pas de \xAB r\xE9p\xE8te \xBB dans ce niveau.", cells: [] };
+  if (blockCount(program) > spec2.maxBlocks) return { ok: false, reason: `Trop de blocs : ${spec2.maxBlocks} au plus.`, cells: [] };
+  const moves = expand(program);
+  if (moves.length > 60) return { ok: false, reason: "Le programme est trop long.", cells: [] };
+  let c = spec2.start;
+  const cells2 = [c];
+  const picked = /* @__PURE__ */ new Set();
+  for (const d of moves) {
+    c = [c[0] + MOVES[d][0], c[1] + MOVES[d][1]];
+    if (c[0] < 0 || c[1] < 0 || c[0] >= spec2.width || c[1] >= spec2.height) return { ok: false, reason: "La coccinelle est sortie de la grille.", cells: cells2 };
+    if (has(spec2.rocks, c)) return { ok: false, reason: "La coccinelle s\u2019est cogn\xE9e sur une roche.", cells: cells2 };
+    cells2.push(c);
+    if (has(spec2.leaves, c)) picked.add(c.join(":"));
+  }
+  if (picked.size < spec2.leaves.length) return { ok: false, reason: "Il reste une feuille \xE0 ramasser.", cells: cells2 };
+  if (!eq(c, spec2.goal)) return { ok: false, reason: "La coccinelle n\u2019est pas arriv\xE9e sur la fleur.", cells: cells2 };
+  return { ok: true, reason: "La coccinelle est arriv\xE9e!", cells: cells2 };
+}
+function codingRound(level, rng) {
+  for (let guard = 0; guard < 2e3; guard++) {
+    const size = level === 1 ? [4, 1] : level === 2 ? [3, 3] : level <= 4 || level === 6 ? [4, 4] : level <= 7 ? [5, 5] : [6, 6];
+    const [w, h] = size;
+    const loops = level === 5 || level >= 7;
+    const cell = () => [rng.int(0, w - 1), rng.int(0, h - 1)];
+    let start;
+    let goal;
+    let rocks = [];
+    const leaves = [];
+    if (level === 1) {
+      const right = rng.next() < 0.5;
+      start = [right ? 0 : 3, 0];
+      goal = [right ? 3 : 0, 0];
+    } else if (level === 8) {
+      const k = rng.int(3, 4);
+      const x0 = rng.int(0, w - 1 - k);
+      const y0 = rng.int(k, h - 1);
+      start = [x0, y0];
+      goal = [x0 + k, y0 - k];
+      rocks = [[x0 + 2, y0], [x0, y0 - 2]];
+      for (let i = 0; i < 2; i++) {
+        const r = cell();
+        if (!eq(r, start) && !eq(r, goal) && !has(rocks, r)) rocks.push(r);
+      }
+    } else {
+      start = cell();
+      goal = cell();
+      const rockCount = level === 2 ? 0 : level === 5 ? rng.int(0, 2) : rng.int(2, 4);
+      for (let i = 0; i < rockCount; i++) {
+        const r = cell();
+        if (!eq(r, start) && !eq(r, goal) && !has(rocks, r)) rocks.push(r);
+      }
+      const leafCount = level === 4 ? 1 : level === 7 ? rng.int(1, 2) : 0;
+      for (let i = 0; i < leafCount; i++) {
+        const l = cell();
+        if (!eq(l, start) && !eq(l, goal) && !has(rocks, l) && !has(leaves, l)) leaves.push(l);
+      }
+    }
+    const base2 = { width: w, height: h, start, goal, rocks, leaves };
+    const path = shortestPath(base2);
+    if (!path || !path.length) continue;
+    const turns = runs(path).length - 1;
+    const len = path.length;
+    let maxBlocks;
+    if (level === 1) {
+      maxBlocks = len + 2;
+    } else if (level === 2) {
+      if (len < 2 || len > 4 || turns !== 1) continue;
+      maxBlocks = 4;
+    } else if (level === 3 || level === 6) {
+      if (len < 4 || turns < 2) continue;
+      maxBlocks = len + 1;
+    } else if (level === 4) {
+      if (len < 4 || len > 8) continue;
+      maxBlocks = len + 1;
+    } else if (level === 5) {
+      const blocks = blockCount(parseProgram(programFor(path, true)));
+      if (len < 6 || blocks + 1 >= len) continue;
+      maxBlocks = blocks + 1;
+    } else if (level === 7) {
+      const blocks = blockCount(parseProgram(programFor(path, true)));
+      if (len < 6) continue;
+      maxBlocks = blocks + 2;
+    } else {
+      if (len !== (goal[0] - start[0]) * 2) continue;
+      maxBlocks = 4;
+    }
+    const spec2 = {
+      game: "coding",
+      prompt: leaves.length ? "Programme la coccinelle : ramasse les feuilles, puis va sur la fleur." : "Programme la coccinelle pour qu\u2019elle aille sur la fleur.",
+      ...base2,
+      maxBlocks,
+      loops
+    };
+    if (level === 6) {
+      const broken = [...path];
+      const at = rng.int(0, broken.length - 1);
+      broken[at] = rng.pick(DIRS.filter((d) => d !== path[at]));
+      spec2.given = broken.join(",");
+      if (runProgram(spec2, spec2.given)?.ok) continue;
+      spec2.prompt = "Ce programme a une erreur. Corrige-le pour que la coccinelle arrive sur la fleur.";
+    }
+    if (level === 8) {
+      const stairs = `${goal[0] - start[0]}*(R,U)`;
+      if (!runProgram(spec2, stairs)?.ok) continue;
+    }
+    if (!runProgram(spec2, solveCoding(spec2))?.ok) continue;
+    return {
+      spec: spec2,
+      pass: 1,
+      key: `code-${level}-${w}x${h}-${start.join(":")}-${goal.join(":")}-${rocks.map((r) => r.join(":")).join("|")}-${leaves.map((l) => l.join(":")).join("|")}`,
+      explanation: `Un chemin possible : ${solveCoding(spec2).replace(/,/g, ", ")}.`,
+      hint: loops ? "Cherche les fl\xE8ches qui se r\xE9p\xE8tent : un bloc \xAB r\xE9p\xE8te \xBB les remplace." : "Mets ton doigt sur la coccinelle et avance case par case."
+    };
+  }
+  throw new Error("coding: no valid round");
+}
+function solveCoding(spec2) {
+  const path = shortestPath(spec2);
+  const plain2 = programFor(path, spec2.loops);
+  if (blockCount(parseProgram(plain2)) <= spec2.maxBlocks) return plain2;
+  return `${path.length / 2}*(${path[0]},${path[1]})`;
+}
+var stopGoAges = { 1: [36, 42], 2: [42, 48], 3: [48, 60], 4: [60, 72], 5: [72, 84], 6: [84, 96], 7: [96, 108], 8: [108, 132] };
+var stopGoLevels = {
+  1: "Toucher chaque grenouille qui saute (3 secondes chacune).",
+  2: "Toucher les grenouilles, pas les fleurs.",
+  3: "Plus de fleurs, et les images restent moins longtemps.",
+  4: "La r\xE8gle change au milieu : maintenant, les papillons!",
+  5: "Attention aux animaux verts qui ressemblent aux grenouilles.",
+  6: "Quand la grenouille devient rouge, on ne touche plus.",
+  7: "R\xE8gle \xE0 l\u2019envers : touche tout, SAUF les grenouilles.",
+  8: "La r\xE8gle change \xE0 chaque image : \xE9coute avant de toucher."
+};
+var FROG = { emoji: "\u{1F438}", name: "grenouille" };
+var FLOWERS = [{ emoji: "\u{1F338}", name: "fleur" }, { emoji: "\u{1F33C}", name: "marguerite" }, { emoji: "\u{1F337}", name: "tulipe" }];
+var LOOKALIKES = [{ emoji: "\u{1F422}", name: "tortue" }, { emoji: "\u{1F98E}", name: "l\xE9zard" }, { emoji: "\u{1F40A}", name: "crocodile" }];
+var BUTTERFLY = { emoji: "\u{1F98B}", name: "papillon" };
+function stopGoRound(level, rng) {
+  const n = level <= 2 ? 8 : 10;
+  const stay = [0, 3e3, 2500, 2e3, 2e3, 1800, 1800, 1600, 1800][level];
+  const nogoShare = level === 1 ? 0 : level === 2 ? 0.3 : 0.4;
+  const items = [];
+  let prompt = "Touche chaque grenouille qui saute!";
+  for (let i = 0; i < n; i++) {
+    const at = 800 + i * (stay + 600);
+    const nogo = i > 0 && rng.next() < nogoShare;
+    let item2;
+    if (level <= 3) {
+      item2 = nogo ? { ...rng.pick(FLOWERS), go: false } : { ...FROG, go: true };
+      if (level >= 2) prompt = "Touche les grenouilles. Ne touche pas les fleurs!";
+    } else if (level === 4) {
+      const second = i >= n / 2;
+      const target = second ? BUTTERFLY : FROG;
+      const other = second ? FROG : BUTTERFLY;
+      item2 = nogo ? { ...other, go: false } : { ...target, go: true };
+      if (i === Math.floor(n / 2)) item2.rule = "Attention! Maintenant, touche les papillons!";
+      prompt = "Touche les grenouilles\u2026 jusqu\u2019\xE0 ce que la r\xE8gle change!";
+    } else if (level === 5) {
+      item2 = nogo ? { ...rng.pick(LOOKALIKES), go: false } : { ...FROG, go: true };
+      prompt = "Touche seulement les grenouilles. Attention aux autres animaux verts!";
+    } else if (level === 6) {
+      item2 = nogo ? { ...FROG, go: false, stopAfter: 450 } : { ...FROG, go: true };
+      prompt = "Touche les grenouilles. Si une grenouille devient rouge, ne la touche pas!";
+    } else if (level === 7) {
+      item2 = nogo ? { ...FROG, go: false } : { ...rng.pick([...FLOWERS, BUTTERFLY]), go: true };
+      prompt = "Touche tout\u2026 SAUF les grenouilles!";
+    } else {
+      const frogs = rng.next() < 0.5;
+      const isFrog = rng.next() < 0.5;
+      item2 = { ...isFrog ? FROG : rng.pick(FLOWERS), go: frogs === isFrog, rule: frogs ? "Grenouilles!" : "Fleurs!" };
+      prompt = "\xC9coute la r\xE8gle avant chaque image : \xAB Grenouilles! \xBB ou \xAB Fleurs! \xBB";
+    }
+    items.push({ id: `i${i + 1}`, at, stay, ...item2 });
+  }
+  if (!items.some((it) => it.go)) items[0].go = true;
+  return {
+    spec: { game: "stop-go", prompt, items },
+    pass: 0.8,
+    key: `stop-${level}-${items.map((it) => `${it.name}${it.go ? "+" : "-"}`).join("")}`,
+    explanation: "Le secret : regarder, r\xE9fl\xE9chir une petite seconde, puis toucher.",
+    hint: "Pas besoin d\u2019aller vite : regarde bien avant de toucher."
+  };
+}
+function gradeStopGo(spec2, answer) {
+  const taps = /* @__PURE__ */ new Map();
+  for (const part of answer === "-" ? [] : answer.split(",").filter(Boolean)) {
+    const m = /^(i\d{1,2})@(\d{1,5})$/.exec(part.trim());
+    if (!m || !spec2.items.some((it) => it.id === m[1])) return null;
+    if (!taps.has(m[1])) taps.set(m[1], Number(m[2]));
+  }
+  const go = spec2.items.filter((it) => it.go);
+  const nogo = spec2.items.filter((it) => !it.go);
+  const hits = go.filter((it) => taps.has(it.id)).length;
+  const rejections = nogo.filter((it) => !taps.has(it.id) || it.stopAfter !== void 0 && taps.get(it.id) < it.stopAfter).length;
+  const hitRate = go.length ? hits / go.length : 1;
+  const score = nogo.length ? (hitRate + rejections / nogo.length) / 2 : hitRate;
+  const passed = score >= 0.8 && hitRate >= 0.75;
+  return { score, passed, detail: `${hits} sur ${go.length} bonnes images touch\xE9es${nogo.length ? `, ${rejections} sur ${nogo.length} pi\xE8ges \xE9vit\xE9s` : ""}.` };
+}
+var traceAges = { 1: [36, 42], 2: [42, 48], 3: [48, 54], 4: [48, 60], 5: [54, 66], 6: [60, 72], 7: [72, 90], 8: [84, 120] };
+var traceLevels = {
+  1: "Suivre une ligne droite large.",
+  2: "Suivre une vague.",
+  3: "Suivre un zigzag.",
+  4: "Faire le tour d\u2019un cercle.",
+  5: "Faire le tour d\u2019un carr\xE9.",
+  6: "Faire le tour d\u2019un triangle.",
+  7: "Suivre une boucle.",
+  8: "Tracer un huit, sentier \xE9troit."
+};
+var TRACE_WIDTH = [0, 60, 55, 45, 45, 38, 32, 28, 22];
+var TRACE_NAME = ["", "la ligne", "la vague", "le zigzag", "le cercle", "le carr\xE9", "le triangle", "la boucle", "le huit"];
+function densify(points, step = 12) {
+  const out = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [ax, ay] = points[i];
+    const [bx, by] = points[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+    for (let k = 0; k < n; k++) out.push([Math.round(ax + (bx - ax) * k / n), Math.round(ay + (by - ay) * k / n)]);
+  }
+  out.push(points[points.length - 1]);
+  return out;
+}
+function tracePath(level, rng) {
+  const cx = 500 + rng.int(-40, 40);
+  const cy = 300 + rng.int(-20, 20);
+  const curve = (f, n = 120) => Array.from({ length: n + 1 }, (_, i) => f(i / n)).map(([x, y]) => [Math.round(x), Math.round(y)]);
+  switch (level) {
+    case 1:
+      return densify([[120, cy], [880, cy]]);
+    case 2: {
+      const amp = rng.int(80, 120);
+      return curve((t) => [120 + 760 * t, cy + amp * Math.sin(t * Math.PI * 4)]);
+    }
+    case 3: {
+      const teeth = rng.int(3, 4);
+      return densify(Array.from({ length: teeth * 2 + 1 }, (_, i) => [120 + 760 * i / (teeth * 2), i % 2 ? cy - 140 : cy + 140]));
+    }
+    case 4: {
+      const r = rng.int(190, 220);
+      return curve((t) => [cx + r * Math.cos(-Math.PI / 2 + 2 * Math.PI * t), cy + r * Math.sin(-Math.PI / 2 + 2 * Math.PI * t)]);
+    }
+    case 5: {
+      const s = rng.int(190, 220);
+      return densify([[cx - s, cy - s], [cx + s, cy - s], [cx + s, cy + s], [cx - s, cy + s], [cx - s, cy - s]]);
+    }
+    case 6: {
+      const s = rng.int(220, 250);
+      return densify([[cx, cy - s], [cx + s, cy + s * 0.8], [cx - s, cy + s * 0.8], [cx, cy - s]]);
+    }
+    case 7:
+      return curve((t) => [140 + 720 * t + 90 * Math.sin(t * Math.PI * 6), cy - 120 * Math.cos(t * Math.PI * 6) + 40], 220);
+    default: {
+      const a = rng.int(300, 340);
+      const b = rng.int(200, 230);
+      return curve((t) => [cx + a * Math.sin(2 * Math.PI * t), cy + b * Math.sin(4 * Math.PI * t) / 1.2], 240);
+    }
+  }
+}
+function traceRound(level, rng) {
+  let path = tracePath(level, rng);
+  if (level <= 3 && rng.next() < 0.5) path = [...path].reverse();
+  path = path.map(([x, y]) => [Math.max(30, Math.min(970, x)), Math.max(30, Math.min(570, y))]);
+  const spec2 = { game: "trace", prompt: `Aide l\u2019escargot : suis ${TRACE_NAME[level]} avec ton doigt, sans sortir du sentier.`, path, width: TRACE_WIDTH[level], name: TRACE_NAME[level] };
+  return {
+    spec: spec2,
+    pass: 1,
+    key: `trace-${level}-${path[0].join(":")}-${path[Math.floor(path.length / 2)].join(":")}`,
+    explanation: "Doucement et sans lever le doigt : c\u2019est comme \xE7a que l\u2019escargot arrive au bout.",
+    hint: "Va lentement. Regarde un peu devant ton doigt."
+  };
+}
+var distToSegment = ([px, py], [ax, ay], [bx, by]) => {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+};
+function gradeTrace(spec2, answer) {
+  const parts = answer.split(";").filter(Boolean);
+  if (parts.length > 5e3) return null;
+  const points = [];
+  for (const p of parts) {
+    const m = /^(-?\d{1,4}):(-?\d{1,4})$/.exec(p.trim());
+    if (!m) return null;
+    points.push([Number(m[1]), Number(m[2])]);
+  }
+  if (!points.length) return { score: 0, passed: false, detail: "Le sentier n\u2019a pas \xE9t\xE9 trac\xE9." };
+  const tol = spec2.width * 1.15;
+  const checkpoints = spec2.path.filter((_, i) => i % 3 === 0 || i === spec2.path.length - 1);
+  let next = 0;
+  for (const p of points) {
+    for (let k = next; k < Math.min(checkpoints.length, next + 4); k++) {
+      if (Math.hypot(p[0] - checkpoints[k][0], p[1] - checkpoints[k][1]) <= tol) {
+        next = k + 1;
+        break;
+      }
+    }
+  }
+  const coverage = next / checkpoints.length;
+  const inside = points.filter((p) => spec2.path.some((a, i) => i < spec2.path.length - 1 && distToSegment(p, a, spec2.path[i + 1]) <= tol)).length / points.length;
+  const passed = coverage >= 0.9 && inside >= 0.8;
+  return { score: Math.min(coverage, inside), passed, detail: `Sentier parcouru : ${Math.round(coverage * 100)} %. Dans le sentier : ${Math.round(inside * 100)} % du trait.` };
+}
+var dragAges = { 1: [30, 36], 2: [36, 42], 3: [42, 48], 4: [48, 60], 5: [60, 72], 6: [72, 84], 7: [84, 96], 8: [96, 120] };
+var dragLevels = {
+  1: "Glisser une graine dans un grand pot.",
+  2: "Deux graines, deux pots de couleur.",
+  3: "Trois graines.",
+  4: "Quatre graines, pots plus petits.",
+  5: "Quatre graines, pots petits et rapproch\xE9s.",
+  6: "Cinq graines.",
+  7: "Les pots se balancent doucement.",
+  8: "Six graines, petits pots qui se balancent."
+};
+var SEED_COLORS = ["rouge", "bleu", "jaune", "vert", "violet", "orange"];
+var DRAG_TABLE = {
+  1: [1, 120, 0, false],
+  2: [2, 100, 0, false],
+  3: [3, 85, 0, false],
+  4: [4, 70, 0, false],
+  5: [4, 60, 0, true],
+  6: [5, 50, 0, false],
+  7: [4, 50, 80, false],
+  8: [6, 40, 120, false]
+};
+function dragRound(level, rng) {
+  const [count, r, sway, close] = DRAG_TABLE[level];
+  const colors = rng.shuffle(SEED_COLORS).slice(0, count);
+  for (let guard = 0; guard < 500; guard++) {
+    const pots = [];
+    const gap = close ? 2.3 * r : 3 * r;
+    for (const color of rng.shuffle(colors)) {
+      let placed = false;
+      for (let t = 0; t < 200 && !placed; t++) {
+        const x = rng.int(420 + r + sway, 970 - r - sway);
+        const y = rng.int(60 + r, 560 - r);
+        if (pots.every((p) => Math.hypot(p.x - x, p.y - y) >= gap)) {
+          pots.push({ id: `p${pots.length + 1}`, color, x, y, r, ...sway ? { sway } : {} });
+          placed = true;
+        }
+      }
+    }
+    if (pots.length < count) continue;
+    const seeds = colors.map((color, i) => ({ id: `s${i + 1}`, color, x: 140 + i % 2 * 140, y: 90 + Math.floor(i / 2) * 150 + (count === 1 ? 210 : 0) }));
+    return {
+      spec: { game: "drag", prompt: count === 1 ? "Glisse la graine dans le pot." : "Glisse chaque graine dans le pot de sa couleur.", seeds, pots },
+      pass: 0.6,
+      key: `drag-${level}-${colors.join("|")}-${pots.map((p) => `${p.x}:${p.y}`).join("|")}`,
+      explanation: "Chaque graine est dans son pot : le jardin va pousser!",
+      hint: "Garde le doigt sur la graine jusqu\u2019au pot, puis l\xE2che."
+    };
+  }
+  throw new Error("drag: no valid round");
+}
+function gradeDrag(spec2, answer) {
+  const placed = /* @__PURE__ */ new Set();
+  let attempts = 0;
+  for (const part of answer.split(",").filter(Boolean)) {
+    const [seedId, potId] = part.trim().split(":");
+    const seed = spec2.seeds.find((s) => s.id === seedId);
+    if (!seed || potId !== "-" && !spec2.pots.some((p) => p.id === potId)) return null;
+    if (placed.has(seed.id)) continue;
+    attempts += 1;
+    const pot = spec2.pots.find((p) => p.id === potId);
+    if (pot && pot.color === seed.color) placed.add(seed.id);
+  }
+  const score = attempts ? placed.size / attempts : 0;
+  const passed = placed.size === spec2.seeds.length && score >= 0.6;
+  return { score, passed, detail: `${placed.size} graine${placed.size > 1 ? "s" : ""} plant\xE9e${placed.size > 1 ? "s" : ""} sur ${spec2.seeds.length}, en ${attempts} essai${attempts > 1 ? "s" : ""}.` };
+}
+var rhythmAges = { 1: [42, 54], 2: [54, 66], 3: [66, 78], 4: [78, 90], 5: [84, 96], 6: [96, 108], 7: [108, 120], 8: [120, 132] };
+var rhythmLevels = {
+  1: "Taper avec la grenouille : 4 coups lents.",
+  2: "6 coups un peu plus rapides.",
+  3: "8 coups r\xE9guliers.",
+  4: "Un rythme long-court.",
+  5: "Continuer seule le rythme apr\xE8s 4 coups.",
+  6: "Un motif \xE0 continuer.",
+  7: "Rythme rapide et pr\xE9cis.",
+  8: "Rythme syncop\xE9 \xE0 continuer."
+};
+var RHYTHM = {
+  1: [[1e3], 4, null, 350],
+  2: [[800], 6, null, 300],
+  3: [[700], 8, null, 250],
+  4: [[800, 400], 8, null, 220],
+  5: [[700], 8, 4, 250],
+  6: [[500, 500, 1e3], 9, 6, 200],
+  7: [[500], 8, null, 160],
+  8: [[400, 800, 400, 800, 1200], 10, 6, 150]
+};
+function rhythmRound(level, rng) {
+  const [gaps, count, shown, tolerance] = RHYTHM[level];
+  const offset = rng.int(0, gaps.length - 1);
+  const tempo = rng.pick([0.9, 1, 1.1]);
+  const lead = rng.pick([1e3, 1200, 1400]);
+  const beats = [lead];
+  for (let i = 1; i < count; i++) beats.push(beats[i - 1] + Math.round(gaps[(i - 1 + offset) % gaps.length] * tempo));
+  const spec2 = {
+    game: "rhythm",
+    beats,
+    shown: shown ?? count,
+    tolerance,
+    prompt: shown ? "Tape avec la grenouille, puis continue toute seule quand elle s\u2019arr\xEAte!" : "Tape sur le tambour en m\xEAme temps que la grenouille!"
+  };
+  return {
+    spec: spec2,
+    pass: 0.75,
+    key: `rhythm-${level}-${offset}-${tempo}-${lead}`,
+    explanation: "Le rythme, c\u2019est comme une chanson : on le sent revenir.",
+    hint: "Hoche la t\xEAte avec la grenouille avant de taper."
+  };
+}
+function gradeRhythm(spec2, answer) {
+  const taps = answer === "-" ? [] : answer.split(",").filter(Boolean).map((t) => Number(t.trim()));
+  if (taps.some((t) => !Number.isInteger(t) || t < 0 || t > 6e4) || taps.length > 100) return null;
+  const used = /* @__PURE__ */ new Set();
+  let hits = 0;
+  for (const beat of spec2.beats) {
+    let best = -1;
+    for (let i = 0; i < taps.length; i++) {
+      if (used.has(i) || Math.abs(taps[i] - beat) > spec2.tolerance) continue;
+      if (best < 0 || Math.abs(taps[i] - beat) < Math.abs(taps[best] - beat)) best = i;
+    }
+    if (best >= 0) {
+      used.add(best);
+      hits += 1;
+    }
+  }
+  const score = hits / Math.max(spec2.beats.length, taps.length);
+  return { score, passed: score >= 0.75, detail: `${hits} coups sur ${spec2.beats.length} en m\xEAme temps que le tambour.` };
+}
+var playBuilders = {
+  coding: codingRound,
+  "stop-go": stopGoRound,
+  trace: traceRound,
+  drag: dragRound,
+  rhythm: rhythmRound
+};
+function gradePlay(spec2, answer) {
+  if (answer.length > 6e4) return null;
+  switch (spec2.game) {
+    case "coding": {
+      const run3 = runProgram(spec2, answer);
+      return run3 ? { score: run3.ok ? 1 : 0, passed: run3.ok, detail: run3.reason } : null;
+    }
+    case "stop-go":
+      return gradeStopGo(spec2, answer);
+    case "trace":
+      return gradeTrace(spec2, answer);
+    case "drag":
+      return gradeDrag(spec2, answer);
+    case "rhythm":
+      return gradeRhythm(spec2, answer);
+  }
+}
+function playDisplay(spec2) {
+  switch (spec2.game) {
+    case "coding":
+      return solveCoding(spec2).replace(/,/g, ", ");
+    case "stop-go":
+      return "Toucher les bonnes images, laisser passer les autres.";
+    case "trace":
+      return `Suivre ${spec2.name} jusqu\u2019au bout.`;
+    case "drag":
+      return "Chaque graine dans le pot de sa couleur.";
+    case "rhythm":
+      return "Taper en m\xEAme temps que le tambour.";
+  }
+}
+
+// packages/curriculum/src/reasoning-games.ts
+var REF = "Raisonnement pratiqu\xE9 dans le jeu (rapport \xAB Reasoning games engagement and cycle 2 \xBB). Les \xE2ges sont des rep\xE8res approximatifs; aucun transfert g\xE9n\xE9ral n\u2019est revendiqu\xE9.";
+var logicGames = [
+  {
+    id: "game.logic-patterns",
+    skill: "logic.patterns",
+    title: "Les colliers du jardin",
+    description: "Trouve la perle qui continue le collier",
+    skillTitle: "Suites et motifs",
+    skillDescription: "Rep\xE8re ce qui se r\xE9p\xE8te ou grandit dans une suite et la continue.",
+    levels: patternLevels,
+    ages: patternAges,
+    build: buildPatternRound,
+    instruction: "Regarde le collier et trouve la perle qui manque."
+  },
+  {
+    id: "game.logic-sorting",
+    skill: "logic.classify",
+    title: "L\u2019intrus du potager",
+    description: "Trouve celui qui ne va pas avec les autres",
+    skillTitle: "Classer et trier",
+    skillDescription: "Trouve ce qui va ensemble selon un ou plusieurs crit\xE8res, et les r\xE8gles cach\xE9es.",
+    levels: classifyLevels,
+    ages: classifyAges,
+    build: buildClassifyRound,
+    instruction: "\xC9coute la question et choisis la bonne image."
+  },
+  {
+    id: "game.logic-matrix",
+    skill: "logic.matrices",
+    title: "Le carr\xE9 qui manque",
+    description: "Compl\xE8te le carr\xE9 magique",
+    skillTitle: "Matrices et analogies",
+    skillDescription: "Trouve la case qui compl\xE8te un carr\xE9 ou une analogie en suivant ses r\xE8gles.",
+    levels: matrixLevels,
+    ages: matrixAges,
+    build: buildMatrixRound,
+    instruction: "Regarde les rang\xE9es et les colonnes, puis compl\xE8te le carr\xE9."
+  },
+  {
+    id: "game.logic-rotate",
+    skill: "logic.spatial",
+    title: "Les formes qui tournent",
+    description: "Tourne les formes dans ta t\xEAte",
+    skillTitle: "Rotation mentale",
+    skillDescription: "Reconna\xEEt une forme tourn\xE9e et la distingue de son reflet; compl\xE8te un carr\xE9 avec la bonne pi\xE8ce.",
+    levels: spatialLevels,
+    ages: spatialAges,
+    build: buildSpatialRound,
+    instruction: "Tourne la pi\xE8ce dans ta t\xEAte et trouve la bonne."
+  },
+  {
+    id: "game.logic-detective",
+    skill: "logic.deduction",
+    title: "Le d\xE9tective du jardin",
+    description: "\xC9coute les indices et trouve qui c\u2019est",
+    skillTitle: "D\xE9duction",
+    skillDescription: "Combine des indices (avec \xAB pas \xBB et l\u2019ordre) pour \xE9liminer les possibilit\xE9s.",
+    levels: deductionLevels,
+    ages: deductionAges,
+    build: buildDeductionRound,
+    instruction: "\xC9coute tous les indices, puis choisis."
+  }
+];
+var logicSkills = logicGames.map((g) => ({
+  id: g.skill,
+  version: 1,
+  subject: "cognitive",
+  cycle: 1,
+  grade: 0,
+  title: g.skillTitle,
+  titleFr: g.title,
+  description: g.skillDescription,
+  prerequisites: [],
+  exerciseTypes: ["logic"],
+  levels: g.levels,
+  curriculumRef: REF,
+  reviewStatus: "to-validate"
+}));
+var logicAgeBands = Object.fromEntries(logicGames.map((g) => [g.skill, g.ages]));
+var logicGameDefinitions = logicGames.map((g) => ({
+  id: g.id,
+  version: 1,
+  title: g.title,
+  description: g.description,
+  collection: "Logique",
+  skills: [g.skill],
+  subject: "cognitive",
+  responseType: "word",
+  roundsPerSession: 4,
+  generate(skillId3, difficulty, rng, seed, opts) {
+    let round2 = g.build(difficulty, rng);
+    for (let i = 0; i < 6 && (opts.recentKeys ?? []).includes(round2.key); i++) round2 = g.build(difficulty, rng);
+    return {
+      exerciseId: g.id,
+      exerciseVersion: 1,
+      skillId: skillId3,
+      subject: "cognitive",
+      responseType: "word",
+      difficulty,
+      seed,
+      questionKey: round2.key,
+      instruction: g.instruction,
+      statement: round2.spec.prompt,
+      hint: round2.hint,
+      answerFormat: "une image",
+      readingHint: "une image choisie",
+      game: round2.spec,
+      expected: { type: "word", value: round2.answer, accentsMatter: false },
+      explanation: round2.explanation,
+      commonErrors: [],
+      origin: "Original \u2014 jeu de raisonnement \xE9crit pour l\u2019application.",
+      retryMessage: "Pas tout \xE0 fait. Regarde encore."
+    };
+  }
+}));
+var isPlayGame = (gameId2) => /^game\.(logic|motor)-/.test(gameId2);
+var firstGamesPlay = /* @__PURE__ */ new Set(["game.logic-patterns", "game.logic-sorting", "game.logic-rotate", "game.motor-stop-go", "game.motor-trace", "game.motor-drag", "game.motor-rhythm"]);
+var playStartLevel = (grade) => grade === null ? 1 : Math.max(1, Math.min(5, grade + 1));
+var playGames = [
+  {
+    id: "game.logic-coding",
+    skill: "logic.coding",
+    kind: "coding",
+    title: "La coccinelle programm\xE9e",
+    description: "Programme la coccinelle avec des fl\xE8ches",
+    skillTitle: "Programmer pas \xE0 pas",
+    skillDescription: "Planifie une suite de d\xE9placements, utilise \xAB r\xE9p\xE8te \xBB et corrige un programme.",
+    levels: codingLevels,
+    ages: codingAges,
+    instruction: "Place les fl\xE8ches, puis appuie sur \xAB Go! \xBB."
+  },
+  {
+    id: "game.motor-stop-go",
+    skill: "motor.stop-go",
+    kind: "stop-go",
+    title: "Stop ou go!",
+    description: "Touche les grenouilles, pas les fleurs",
+    skillTitle: "Attendre avant d\u2019agir",
+    skillDescription: "Touche seulement ce que la r\xE8gle demande et se retient pour le reste (contr\xF4le, pas vitesse).",
+    levels: stopGoLevels,
+    ages: stopGoAges,
+    instruction: "\xC9coute la r\xE8gle, puis touche les bonnes images."
+  },
+  {
+    id: "game.motor-trace",
+    skill: "motor.tracing",
+    kind: "trace",
+    title: "Le sentier de l\u2019escargot",
+    description: "Suis le sentier sans en sortir",
+    skillTitle: "Tracer avec pr\xE9cision",
+    skillDescription: "Suit un chemin du doigt ou de la souris en restant entre ses bords.",
+    levels: traceLevels,
+    ages: traceAges,
+    instruction: "Pose le doigt sur l\u2019escargot et suis le sentier."
+  },
+  {
+    id: "game.motor-drag",
+    skill: "motor.drag",
+    kind: "drag",
+    title: "Les graines \xE0 planter",
+    description: "Glisse chaque graine dans son pot",
+    skillTitle: "Glisser et d\xE9poser",
+    skillDescription: "D\xE9place un objet jusqu\u2019\xE0 une cible de plus en plus petite, puis mobile.",
+    levels: dragLevels,
+    ages: dragAges,
+    instruction: "Glisse chaque graine dans le pot de sa couleur."
+  },
+  {
+    id: "game.motor-rhythm",
+    skill: "motor.rhythm",
+    kind: "rhythm",
+    title: "Le tambour de la grenouille",
+    description: "Tape le rythme avec la grenouille",
+    skillTitle: "Garder le rythme",
+    skillDescription: "Tape en m\xEAme temps qu\u2019un rythme, puis le continue seule.",
+    levels: rhythmLevels,
+    ages: rhythmAges,
+    instruction: "Regarde la grenouille et tape avec elle."
+  }
+];
+var playSkills = playGames.map((g) => ({
+  id: g.skill,
+  version: 1,
+  subject: "cognitive",
+  cycle: 1,
+  grade: 0,
+  title: g.skillTitle,
+  titleFr: g.title,
+  description: g.skillDescription,
+  prerequisites: [],
+  exerciseTypes: ["play"],
+  levels: g.levels,
+  curriculumRef: g.kind === "coding" ? REF : "Coordination pratiqu\xE9e dans le jeu; pr\xE9cision et contr\xF4le seulement, jamais la vitesse. Les r\xE9glages sont des estimations \xE0 ajuster.",
+  reviewStatus: "to-validate"
+}));
+for (const g of playGames) logicAgeBands[g.skill] = g.ages;
+var playGameDefinitions = playGames.map((g) => ({
+  id: g.id,
+  version: 1,
+  title: g.title,
+  description: g.description,
+  collection: g.kind === "coding" ? "Logique" : "Coordination",
+  skills: [g.skill],
+  subject: "cognitive",
+  responseType: "short-text",
+  roundsPerSession: g.kind === "stop-go" ? 2 : 3,
+  generate(skillId3, difficulty, rng, seed, opts) {
+    let round2 = playBuilders[g.kind](difficulty, rng);
+    for (let i = 0; i < 6 && (opts.recentKeys ?? []).includes(round2.key); i++) round2 = playBuilders[g.kind](difficulty, rng);
+    return {
+      exerciseId: g.id,
+      exerciseVersion: 1,
+      skillId: skillId3,
+      subject: "cognitive",
+      responseType: "short-text",
+      difficulty,
+      seed,
+      questionKey: round2.key,
+      instruction: g.instruction,
+      statement: round2.spec.prompt,
+      hint: round2.hint,
+      answerFormat: "un geste",
+      readingHint: "un geste \xE0 l\u2019\xE9cran",
+      game: round2.spec,
+      expected: { type: "play", pass: round2.pass },
+      explanation: round2.explanation,
+      commonErrors: [],
+      origin: "Original \u2014 jeu de coordination \xE9crit pour l\u2019application.",
+      retryMessage: "On r\xE9essaie? Prends ton temps."
+    };
+  }
+}));
+
 // packages/curriculum/src/catalog.ts
 var skills = [
   ...skills_default.skills,
@@ -51438,7 +53285,9 @@ var skills = [
   ...workshopSkills,
   ...languageSkills,
   ...socialSkills,
-  ...preschoolSkills
+  ...preschoolSkills,
+  ...logicSkills,
+  ...playSkills
 ];
 var missions = [garden_default];
 function skillsBySubject(subject) {
@@ -52908,7 +54757,7 @@ function buildTensPath(rng) {
   const cells2 = Array.from({ length: 6 }, (_, i) => ({ value: start + i * (backward ? -10 : 10) }));
   return { layout: "line", cells: cells2, step: backward ? -10 : 10, holes: pickHoles(rng, cells2.length, 2) };
 }
-var MOVES = [
+var MOVES2 = [
   { dr: 1, dc: 0, w: 3 },
   // down: +10
   { dr: 0, dc: 1, w: 3 },
@@ -52927,15 +54776,15 @@ function buildGridPath(rng) {
     const seen = /* @__PURE__ */ new Set([`${r},${c}`]);
     const pos = [{ r, c }];
     while (pos.length < GRID_LEN) {
-      const options = MOVES.filter((m2) => {
+      const options2 = MOVES2.filter((m2) => {
         const nr = r + m2.dr;
         const nc = c + m2.dc;
         return nr >= 0 && nr < GRID_ROWS && nc >= 0 && nc < GRID_COLS && !seen.has(`${nr},${nc}`);
       });
-      if (options.length === 0) break;
-      const total = options.reduce((s, m2) => s + m2.w, 0);
+      if (options2.length === 0) break;
+      const total = options2.reduce((s, m2) => s + m2.w, 0);
       let x = rng.next() * total;
-      const m = options.find((o) => (x -= o.w) < 0) ?? options[0];
+      const m = options2.find((o) => (x -= o.w) < 0) ?? options2[0];
       r += m.dr;
       c += m.dc;
       seen.add(`${r},${c}`);
@@ -52972,11 +54821,11 @@ function buildHundredTensPath(rng) {
 }
 function buildThousandPath(rng) {
   const backward = rng.next() < 0.5;
-  const big = rng.next() < 0.5;
-  const step = (big ? 100 : 1) * (backward ? -1 : 1);
+  const big2 = rng.next() < 0.5;
+  const step = (big2 ? 100 : 1) * (backward ? -1 : 1);
   const k = rng.int(1, 8) * 1e3;
   const before = rng.int(2, 6);
-  const offset = big ? rng.int(1, 9) * 10 + rng.int(0, 9) : 0;
+  const offset = big2 ? rng.int(1, 9) * 10 + rng.int(0, 9) : 0;
   const start = backward ? k + (before - 1) * Math.abs(step) + offset : k - before * Math.abs(step) + offset;
   const cells2 = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * step }));
   const change = cells2.findIndex((x, i) => i > 0 && Math.floor(x.value / 1e3) !== Math.floor(cells2[i - 1].value / 1e3));
@@ -53034,8 +54883,8 @@ function countingHint(p) {
   if (p.layout === "grid") return "Dans la grille de 100 : un pas \xE0 droite, c\u2019est +1; \xE0 gauche, \u22121; un pas vers le bas, c\u2019est +10; vers le haut, \u221210.";
   if (Math.abs(p.step) === 100) return "Chaque fois, on ajoute ou on enl\xE8ve 100 : seul le chiffre des centaines change\u2026 sauf au passage du millier (2 950, 3 050).";
   if (Math.abs(p.step) === 10) return p.step > 0 ? "Chaque fois, on ajoute 10 : le chiffre des dizaines augmente de 1, celui des unit\xE9s ne change pas. Apr\xE8s 9 dizaines, la centaine change : 392, 402." : "Chaque fois, on enl\xE8ve 10 : le chiffre des dizaines diminue de 1, celui des unit\xE9s ne change pas. Attention au changement de centaine : 402, 392.";
-  const big = p.cells.some((x) => x.value >= 100);
-  if (big) return p.step > 0 ? "Compte de 1 en 1. Attention au changement de centaine : apr\xE8s 199 vient 200." : "Ce chemin recule de 1 en 1. Attention : apr\xE8s 200 vient 199.";
+  const big2 = p.cells.some((x) => x.value >= 100);
+  if (big2) return p.step > 0 ? "Compte de 1 en 1. Attention au changement de centaine : apr\xE8s 199 vient 200." : "Ce chemin recule de 1 en 1. Attention : apr\xE8s 200 vient 199.";
   return p.step > 0 ? "Compte de 1 en 1. Attention au changement de dizaine : apr\xE8s 39 vient 40." : "Ce chemin recule : on enl\xE8ve 1 \xE0 chaque pas. Attention : apr\xE8s 40 vient 39.";
 }
 function countingExplanation(p) {
@@ -53277,12 +55126,12 @@ function pluralDistractors(sing, plural2, rule) {
       // adjective that already ends in s/x («gris», «joyeux»): confusion with the feminine plural
       .../[sxz]$/.test(sw[sw.length - 1]) ? [pw.map((w, i) => i === pw.length - 1 ? `${sw[i]}es` : w).join(" ")] : []
     ];
-    const options = [...new Set(out)].filter((c) => c !== plural2);
-    if (options.length < 2) {
-      const unchanged = pw.findIndex((word, index) => word === sw[index]);
-      if (unchanged >= 0) options.push(pw.with(unchanged, `${pw[unchanged]}s`).join(" "));
+    const options2 = [...new Set(out)].filter((c) => c !== plural2);
+    if (options2.length < 2) {
+      const unchanged = pw.findIndex((word, index2) => word === sw[index2]);
+      if (unchanged >= 0) options2.push(pw.with(unchanged, `${pw[unchanged]}s`).join(" "));
     }
-    return options;
+    return options2;
   }
   const stem = sing.replace(/(s|x|z)$/, "");
   const aux = /(al|ail)$/.test(sing) ? [sing.replace(/(al|ail)$/, "aux")] : [];
@@ -53740,26 +55589,26 @@ function buildListenRound(difficulty, rng, due = []) {
   const n = LISTEN_OPTIONS[difficulty] ?? 3;
   const taken = /* @__PURE__ */ new Set([target.id]);
   const pics = /* @__PURE__ */ new Set([target.pic]);
-  const options = [target];
+  const options2 = [target];
   const add = (w) => {
-    if (!w || options.length >= n || taken.has(w.id) || pics.has(w.pic)) return;
+    if (!w || options2.length >= n || taken.has(w.id) || pics.has(w.pic)) return;
     taken.add(w.id);
     pics.add(w.pic);
-    options.push(w);
+    options2.push(w);
   };
   let contrast = null;
   const known = englishWords.filter((w) => w.level <= Math.max(difficulty, 1));
   if (difficulty >= 4) {
     for (const s of rng.shuffle(soundAlikes(target.id))) {
-      const before = options.length;
+      const before = options2.length;
       add(englishWord(s.id));
-      if (options.length > before && !contrast) contrast = s.tag;
+      if (options2.length > before && !contrast) contrast = s.tag;
       if (difficulty === 4 && contrast) break;
     }
   }
   if (difficulty === 1) {
     for (const w of rng.shuffle(known.filter((x) => x.theme !== target.theme))) {
-      if (!options.some((o) => o.theme === w.theme)) add(w);
+      if (!options2.some((o) => o.theme === w.theme)) add(w);
     }
   }
   for (const w of rng.shuffle(known.filter((x) => x.theme === target.theme))) add(w);
@@ -53770,7 +55619,7 @@ function buildListenRound(difficulty, rng, due = []) {
   return {
     target,
     contrast,
-    spec: { game: "listen-pick", mode, say, options: rng.shuffle(options).map((o) => o.id), pics: Object.fromEntries(options.map((o) => [o.id, o.pic])) }
+    spec: { game: "listen-pick", mode, say, options: rng.shuffle(options2).map((o) => o.id), pics: Object.fromEntries(options2.map((o) => [o.id, o.pic])) }
   };
 }
 function listenExplanation(w, mode) {
@@ -54101,7 +55950,7 @@ function letterBank(rng, hidden) {
   return rng.shuffle([...bank].slice(0, Math.max(12, hidden.length)));
 }
 function pickWords(rng, pool, difficulty, focus = /* @__PURE__ */ new Set(), avoid = /* @__PURE__ */ new Set()) {
-  const { size, count } = LEVELS[difficulty];
+  const { size, count } = LEVELS[schoolLevel(difficulty)];
   const fits = pool.filter((w) => letters(w.word).length <= size);
   const dist = (w) => Math.abs(w.level - difficulty);
   const inFocus = (w) => focus.has(w.word);
@@ -54356,10 +56205,10 @@ var rulesByLevel = {
   6: ["als", "aux"]
 };
 var sourceWeek = /* @__PURE__ */ new Map();
-schoolWeeks.forEach((week, index) => {
+schoolWeeks.forEach((week, index2) => {
   for (const { text, forms } of week.words) {
     for (const word of [...forms, ...text.replace(/\([^)]*\)/g, "").split("/").map((form) => form.trim())]) {
-      if (!sourceWeek.has(word)) sourceWeek.set(word, index);
+      if (!sourceWeek.has(word)) sourceWeek.set(word, index2);
     }
   }
 });
@@ -54371,7 +56220,7 @@ var schoolPluralRule = new Map(schoolPlurals.map((entry) => [splitArticle(entry.
 function schoolPluralFor(rng, level, weekKey, recentKeys) {
   const selectedWeek = schoolWeeks.findIndex((week) => week.key === weekKey);
   const eligible = entries.filter((entry) => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));
-  const compatible = eligible.filter((entry) => rulesByLevel[level].includes(entry.plural.rule));
+  const compatible = eligible.filter((entry) => rulesByLevel[schoolLevel(level)].includes(entry.plural.rule));
   const focus = compatible.filter((entry) => entry.week === selectedWeek);
   const review = level === 3 && !focus.length && rng.int(0, 2) !== 0 ? eligible.filter((entry) => entry.week === selectedWeek && entry.plural.rule === "s") : [];
   for (const pool of [focus, review, compatible]) {
@@ -54634,23 +56483,23 @@ function stepTags(vals) {
 function spellingTags(word) {
   const w = word.normalize("NFC");
   const t = [];
-  const has = (re) => re.test(w);
+  const has2 = (re) => re.test(w);
   const nasal = (g) => new RegExp(`${g}(?![${V}nm])`);
-  if (has(/eau/)) t.push("son-eau");
+  if (has2(/eau/)) t.push("son-eau");
   if (/(ai|ei)/.test(w.replace(new RegExp(`(ai|ei)n(?![${V}n])`, "g"), ""))) t.push("son-ai-ei");
-  if (has(/ou/)) t.push("son-ou");
-  if (w !== "monsieur" && (has(nasal("on")) || has(/om[bp]/))) t.push("son-on");
+  if (has2(/ou/)) t.push("son-ou");
+  if (w !== "monsieur" && (has2(nasal("on")) || has2(/om[bp]/))) t.push("son-on");
   const enWord = silentEnt(w) ? w.slice(0, -3) : w;
-  if (has(nasal("an")) || nasal("en").test(enWord) || has(/am[bp]|em[bp]/)) t.push("son-an-en");
-  if (has(nasal("in")) || has(/im[bp]/)) t.push("son-in-ain");
-  if (has(/oi/)) t.push("son-oi");
-  if (has(/eu|œu/)) t.push("son-eu");
-  if (has(/ch|gn/)) t.push("son-ch-gn");
-  if (has(/qu/)) t.push("son-qu");
-  if (has(/[éèêëàâîïôûùü]/)) t.push("accents");
-  if (has(/ç/)) t.push("cedille");
+  if (has2(nasal("an")) || nasal("en").test(enWord) || has2(/am[bp]|em[bp]/)) t.push("son-an-en");
+  if (has2(nasal("in")) || has2(/im[bp]/)) t.push("son-in-ain");
+  if (has2(/oi/)) t.push("son-oi");
+  if (has2(/eu|œu/)) t.push("son-eu");
+  if (has2(/ch|gn/)) t.push("son-ch-gn");
+  if (has2(/qu/)) t.push("son-qu");
+  if (has2(/[éèêëàâîïôûùü]/)) t.push("accents");
+  if (has2(/ç/)) t.push("cedille");
   if (silentFinal(w)) t.push("lettre-muette");
-  if (has(/(bb|cc|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)/)) t.push("consonne-double");
+  if (has2(/(bb|cc|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)/)) t.push("consonne-double");
   if ([...w].length >= 7) t.push("mot-long");
   return t;
 }
@@ -55339,7 +57188,7 @@ var spelling = {
   skillId: "fr.spelling",
   responseType: "word",
   description: "Compl\xE9ter et \xE9crire des mots familiers.",
-  generate(rng, difficulty, seed, options) {
+  generate(rng, difficulty, seed, options2) {
     const b = base(this, "french", difficulty, seed);
     const hard = schoolPool(null).pool.filter((e) => e.emoji && letters(e.word).length >= 4);
     const lvl3 = hard.filter((e) => e.level >= 3);
@@ -55347,7 +57196,7 @@ var spelling = {
     const chosenPool = difficulty >= 6 ? lvl4.length >= 10 ? lvl4 : lvl3 : lvl3.length >= 10 ? lvl3 : hard;
     const pick4 = chosenPool.map((e) => ({ word: e.word, emoji: e.emoji, blanks: [], level: e.level }));
     const lvl = words_default.spelling.filter((w2) => w2.level === Math.min(difficulty, 3));
-    const week = options?.schoolWeek ? schoolPool(options.schoolWeek) : null;
+    const week = options2?.schoolWeek ? schoolPool(options2.schoolWeek) : null;
     const illustrated = week?.pool.filter((entry) => entry.emoji && week.focus.has(entry.word)) ?? [];
     const difference = Math.min(...illustrated.map((entry) => Math.abs(entry.level - difficulty)));
     const close = illustrated.filter((entry) => Math.abs(entry.level - difficulty) === difference);
@@ -55436,14 +57285,14 @@ var hasPaper = (skillId3) => templates.some((t) => t.skillId === skillId3);
 function templatesForSkill(skillId3) {
   return templates.filter((t) => t.skillId === skillId3);
 }
-function generateExercise(skillId3, difficulty, seed, avoidKeys = [], prefer, options) {
+function generateExercise(skillId3, difficulty, seed, avoidKeys = [], prefer, options2) {
   const list = templatesForSkill(skillId3);
   if (list.length === 0) throw new Error(`No generator for ${skillId3}`);
   return pickPreferred(
     (s) => {
       const rng = createRng(s);
       const tpl = list[Math.floor(rng.next() * list.length)];
-      return tpl.generate(rng, difficulty, s, options);
+      return tpl.generate(rng, difficulty, s, options2);
     },
     seed,
     avoidKeys,
@@ -55466,7 +57315,7 @@ var MOTIFS = [
   { id: "rainbow", face: "\u{1F308}", label: "arc-en-ciel" },
   { id: "sun", face: "\u2600\uFE0F", label: "soleil" }
 ];
-var memoryPairCount = (difficulty) => ({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 })[difficulty];
+var memoryPairCount = (difficulty) => ({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 })[schoolLevel(difficulty)];
 function buildMemoryRound(difficulty, rng) {
   const pairCount = memoryPairCount(difficulty);
   const selected = rng.shuffle(MOTIFS).slice(0, pairCount);
@@ -55515,13 +57364,13 @@ var ALPHABET_END = { 1: 5, 2: 9, 3: 13, 4: 18, 5: 25, 6: 25 };
 var START_MAX = { 1: 0, 2: 0, 3: 3, 4: 7, 5: 9, 6: 15 };
 var RETRIES_PER_TARGET = 3;
 function buildAlphabetRaceRound(difficulty, rng) {
-  const targetCount = TARGETS[difficulty];
-  const maxStart = Math.min(START_MAX[difficulty], FRENCH_ALPHABET.length - targetCount - 1);
+  const targetCount = TARGETS[schoolLevel(difficulty)];
+  const maxStart = Math.min(START_MAX[schoolLevel(difficulty)], FRENCH_ALPHABET.length - targetCount - 1);
   const startIndex = difficulty <= 2 ? 0 : rng.int(0, maxStart);
   const previousLetter = FRENCH_ALPHABET[startIndex];
   const sequence = Array.from({ length: targetCount }, (_, offset) => FRENCH_ALPHABET[startIndex + offset + 1]);
   const lanes = difficulty === 1 ? 2 : 3;
-  const pool = FRENCH_ALPHABET.slice(0, ALPHABET_END[difficulty] + 1);
+  const pool = FRENCH_ALPHABET.slice(0, ALPHABET_END[schoolLevel(difficulty)] + 1);
   const correctIds = [];
   const targets = sequence.map((target, step) => {
     const waves = Array.from({ length: RETRIES_PER_TARGET }, (_, waveIndex) => {
@@ -55567,8 +57416,8 @@ function gradeAlphabetRaceTrace(spec2, expected, answer) {
   let step = 0;
   let retry = 0;
   let mistakes = 0;
-  for (let index = 0; index < turns.length; index++) {
-    const id = turns[index];
+  for (let index2 = 0; index2 < turns.length; index2++) {
+    const id = turns[index2];
     const target = spec2.targets[step];
     const choices = target?.waves[retry];
     const expectedId = expected.correctIds[step]?.[retry];
@@ -55580,7 +57429,7 @@ function gradeAlphabetRaceTrace(spec2, expected, answer) {
       mistakes++;
       retry++;
     }
-    const ended = index === turns.length - 1;
+    const ended = index2 === turns.length - 1;
     if (step === spec2.targetCount || mistakes === expected.crashAt) {
       if (!ended) return null;
     } else if (ended) return null;
@@ -55660,6 +57509,14 @@ function evaluate(instance, confirmedText) {
       normalized = grade ? `alphabet-race-errors:${grade.mistakes}` : "alphabet-race-invalid";
       correct = grade?.correct ?? false;
       display = exp.sequence.join(" \u2192 ");
+      break;
+    }
+    case "play": {
+      const spec2 = instance.game && ["coding", "stop-go", "trace", "drag", "rhythm"].includes(instance.game.game) ? instance.game : null;
+      const grade = spec2 ? gradePlay(spec2, raw) : null;
+      normalized = grade ? `play-score:${grade.score.toFixed(2)}` : "play-invalid";
+      correct = !!grade && grade.passed && grade.score >= exp.pass;
+      display = spec2 ? playDisplay(spec2) : "";
       break;
     }
   }
@@ -55964,7 +57821,7 @@ var frogJump = {
     }
     const target = op === "+" ? start + jump : start - jump;
     const wrong = [op === "+" ? start - jump : start + jump, target + 1, target - 1, target + 10, target - 10, target + 2, ...difficulty >= 5 ? [target + 100, target - 100] : [], ...difficulty >= 6 ? [target + 1e3, target - 1e3] : []].filter((n) => n >= 0 && n <= (difficulty >= 6 ? 9999 : 999) && n !== target && n !== start);
-    const options = rng.shuffle([target, ...rng.shuffle([...new Set(wrong)]).slice(0, 3)]).map(String);
+    const options2 = rng.shuffle([target, ...rng.shuffle([...new Set(wrong)]).slice(0, 3)]).map(String);
     const tens = Math.floor(jump / 10);
     const ones = jump % 10;
     const hundreds = Math.floor(jump / 100);
@@ -55980,7 +57837,7 @@ var frogJump = {
       hint: how,
       answerFormat: "un nombre",
       readingHint: "un nombre",
-      game: { game: "frog-jump", start, jump, op, options, ...opts.schoolGrade === 2 ? { line: true } : {} },
+      game: { game: "frog-jump", start, jump, op, options: options2, ...opts.schoolGrade === 2 ? { line: true } : {} },
       expected: { type: "number", value: target },
       explanation: `${start} ${op === "+" ? "+" : "\u2212"} ${jump} = ${target}.`,
       commonErrors: [
@@ -55991,7 +57848,7 @@ var frogJump = {
         { match: String(target - 100), type: "centaine-oubliee", message: "Tu es tout pr\xE8s. V\xE9rifie les bonds de 100." },
         { match: String(target + 1e3), type: "millier-en-trop", message: "Tu es tout pr\xE8s. V\xE9rifie les bonds de 1000." },
         { match: String(target - 1e3), type: "millier-oublie", message: "Tu es tout pr\xE8s. V\xE9rifie les bonds de 1000." }
-      ].filter((e) => options.includes(e.match)),
+      ].filter((e) => options2.includes(e.match)),
       origin: "Original.",
       retryMessage: "Pas tout \xE0 fait. Compte les bonds encore une fois."
     };
@@ -56012,7 +57869,7 @@ var wordFishing = {
     const w = school ?? rng.pick(pool.length ? pool : words_default.plural);
     const [, sing] = splitArticle(w.singular);
     const [article, plural2] = splitArticle(w.plural);
-    const options = rng.shuffle([plural2, ...rng.shuffle(pluralDistractors(sing, plural2, w.rule)).slice(0, 2)]);
+    const options2 = rng.shuffle([plural2, ...rng.shuffle(pluralDistractors(sing, plural2, w.rule)).slice(0, 2)]);
     const errs = [];
     if (w.rule !== "same") errs.push({ match: sing, type: "marque-pluriel-oubliee", message: w.rule === "gn" ? "Tout le groupe se met au pluriel : le nom et l\u2019adjectif aussi." : "Au pluriel, le nom change. Regarde bien la fin du mot." });
     if (w.rule === "x" || w.rule === "xou") errs.push({ match: `${sing}s`, type: `pluriel-${w.rule}`, message: pluralRule[w.rule] ?? "" });
@@ -56027,10 +57884,10 @@ var wordFishing = {
       hint: pluralRule[w.rule],
       answerFormat: w.rule === "gn" ? "un groupe de mots" : "un mot",
       readingHint: "un mot",
-      game: { game: "word-fishing", prompt: `${w.singular} \u2192 ${article} \u2026`, options },
+      game: { game: "word-fishing", prompt: `${w.singular} \u2192 ${article} \u2026`, options: options2 },
       expected: { type: "word", value: plural2, accentsMatter: true, alternatives: [w.plural, `des ${plural2}`, `les ${plural2}`] },
       explanation: `${w.singular} \u2192 ${w.plural}. ${pluralRule[w.rule] ?? ""}`,
-      commonErrors: errs.filter((e) => options.includes(e.match)),
+      commonErrors: errs.filter((e) => options2.includes(e.match)),
       origin: school ? "Vocabulaire de l\u2019aide-m\xE9moire de l\u2019\xE9cole (2e ann\xE9e), exercice original." : "Original \u2014 r\xE8gles du pluriel align\xE9es sur l\u2019aide-m\xE9moire de l\u2019\xE9cole (2e ann\xE9e).",
       retryMessage: "Pas tout \xE0 fait. Regarde bien la fin des mots."
     };
@@ -56075,8 +57932,8 @@ var mysteryStory = {
       retryMessage: "Pas tout \xE0 fait. Relis l\u2019histoire."
     };
     const others = [...rng.shuffle(text.questions.filter((x) => x.id !== q.id)), ...rng.shuffle(texts_default.texts.filter((t) => t.id !== text.id).flatMap((t) => t.questions))].map((x) => x.display).filter((d, i, arr) => d !== q.display && arr.indexOf(d) === i && evaluate(partial, d).result !== "correct");
-    const options = rng.shuffle([q.display, ...others.slice(0, 2)]);
-    return { ...partial, game: { game: "mystery-story", prompt: q.q, options } };
+    const options2 = rng.shuffle([q.display, ...others.slice(0, 2)]);
+    return { ...partial, game: { game: "mystery-story", prompt: q.q, options: options2 } };
   }
 };
 var numberPath = {
@@ -56124,7 +57981,7 @@ var hiddenWords = {
   responseType: "word",
   roundsPerSession: 3,
   generate(skillId3, difficulty, rng, seed, opts) {
-    const { size, dirs } = LEVELS[difficulty];
+    const { size, dirs } = LEVELS[schoolLevel(difficulty)];
     const { pool, focus } = schoolPool(difficulty >= 6 ? null : opts.schoolWeek);
     const avoid = new Set((opts.recentKeys ?? []).flatMap((k) => k.startsWith("hw-") ? k.slice(3).split(/[.-]/) : []));
     const { chosen, target } = pickWords(rng, pool, difficulty, focus, avoid);
@@ -56311,7 +58168,7 @@ var alphabetRace = {
     };
   }
 };
-var games = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays, gardenPairs, alphabetRace, socialGame, ...workshopGames, ...languageGames, ...preschoolGames];
+var games = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays, gardenPairs, alphabetRace, socialGame, ...workshopGames, ...languageGames, ...preschoolGames, ...logicGameDefinitions, ...playGameDefinitions];
 function getGame(id) {
   const g = games.find((x) => x.id === id);
   if (!g) throw new Error(`Unknown game: ${id}`);
@@ -56641,33 +58498,6 @@ function workedHint(w) {
   return w.hintStep && w.steps.length > 1 ? `${w.plan} ${w.steps[0]}` : w.plan;
 }
 
-// packages/curriculum/src/school.ts
-var scope = {
-  "math.place-value": [null, 2, 5, 6],
-  "math.grouping-tens": [null, 1, 5, 6],
-  "math.add-sub": [null, 1, 5, 6],
-  "math.sequences": [null, 2, 5, 6],
-  "math.counting": [1, 1, 5, 6],
-  "math.representations": [1, 2, 5, 6],
-  "fr.comprehension": [null, 2, 5, 6],
-  "fr.plural": [null, 1, 5, 5],
-  "fr.spelling": [null, 1, 6, 6],
-  "fr.alphabet-order": [1, 6, 6, 6],
-  "en.listen-words": [null, 6, 6, 6],
-  "en.commands": [null, 6, 6, 6]
-};
-var hasSchoolScope = (skillId3) => Object.hasOwn(scope, skillId3);
-function schoolSkillLimit(grade, skillId3, maximum) {
-  if (skillId3.startsWith("cognitive.preschool-")) return grade === 0 ? maximum : null;
-  if (skillId3.startsWith("social.grade-")) return skillId3 === `social.grade-${grade}` ? maximum : null;
-  if (/^(fr|en)\.workshop-/.test(skillId3) && grade !== 2) return null;
-  if (grade !== null && grade < 2 && skillId3.startsWith("math.workshop-")) return null;
-  const row = scope[skillId3];
-  if (grade === null || !row) return maximum;
-  const limit = row[Math.min(grade, 3)];
-  return limit === null ? null : Math.min(limit, maximum);
-}
-
 // packages/curriculum/src/skill-report.ts
 var firstGameAges = {
   shapes: { 1: [30, 36], 2: [36, 42], 3: [42, 54] },
@@ -56686,7 +58516,9 @@ var firstGameAges = {
   sizes: { 1: [30, 36], 2: [36, 42], 3: [36, 48] }
 };
 var FIRST = "cognitive.preschool-";
+var playSkill = (skillId3) => /^(logic|motor)\./.test(skillId3);
 function levelAgeBand(skillId3, level) {
+  if (playSkill(skillId3)) return logicAgeBands[skillId3]?.[level] ?? null;
   if (!skillId3.startsWith(FIRST)) return null;
   return firstGameAges[skillId3.slice(FIRST.length)]?.[level] ?? null;
 }
@@ -56769,7 +58601,14 @@ function comparisonLabel(skillId3, comparison, grade) {
   return comparison === "beyond" ? `Au-del\xE0 de ce qui est travaill\xE9 ${year} dans ce jeu` : comparison === "usual" ? `Au niveau attendu ${year}` : `\xC0 consolider ${year}`;
 }
 function compare(skill2, mastered, ageMonths, grade, max) {
-  if (skill2.id.startsWith(FIRST)) {
+  if (skill2.id.startsWith(FIRST) || playSkill(skill2.id)) {
+    const result = compareByAge(skill2, mastered, ageMonths, max);
+    return playSkill(skill2.id) && result.comparison !== "none" ? { ...result, reference: `${result.reference} Rep\xE8re approximatif.` } : result;
+  }
+  return compareBySchool(skill2, mastered, grade, max);
+}
+function compareByAge(skill2, mastered, ageMonths, max) {
+  {
     if (ageMonths === null) return { comparison: "none", reference: "\xC2ge inconnu : pas de comparaison." };
     const bands = Array.from({ length: max }, (_, i) => levelAgeBand(skill2.id, i + 1));
     const usual = bands.reduce((best, band, i) => band && band[0] <= ageMonths ? i + 1 : best, 0);
@@ -56782,7 +58621,11 @@ function compare(skill2, mastered, ageMonths, grade, max) {
     if (mastered >= usual) return { comparison: "usual", reference: `Niveau ${usual} habituellement r\xE9ussi ${ageBandText(usualBand)}.` };
     return { comparison: "not-yet", reference: `Niveau ${usual} habituellement r\xE9ussi ${ageBandText(usualBand)}.` };
   }
+}
+function compareBySchool(skill2, mastered, grade, max) {
   if (grade === null) return { comparison: "none", reference: "Ann\xE9e scolaire inconnue : pas de comparaison." };
+  const years = cycleTwoLevels[skill2.id];
+  if (years) return compareCycleTwo(years, mastered, grade);
   const limit = schoolSkillLimit(grade, skill2.id, max);
   const before = grade > 0 ? schoolSkillLimit(grade - 1, skill2.id, max) : null;
   if (!hasSchoolScope(skill2.id)) return { comparison: "none", reference: "Jeu sans rep\xE8re scolaire (habilet\xE9 pratiqu\xE9e, pas une mati\xE8re not\xE9e)." };
@@ -56791,6 +58634,20 @@ function compare(skill2, mastered, ageMonths, grade, max) {
   const first = (before ?? 0) + 1;
   if (mastered >= Math.min(first, limit)) return { comparison: "usual", reference: `Les niveaux travaill\xE9s ${gradeName(grade)} vont de ${Math.min(first, limit)} \xE0 ${limit}.` };
   return { comparison: "not-yet", reference: `Les niveaux travaill\xE9s ${gradeName(grade)} vont de ${Math.min(first, limit)} \xE0 ${limit}.` };
+}
+function compareCycleTwo(years, mastered, grade) {
+  const levelsOf = (year) => years.flatMap((y, i) => y === year ? [i + 1] : []);
+  const span = (levels) => levels.length === 1 ? `le niveau ${levels[0]}` : `les niveaux ${levels[0]} \xE0 ${levels[levels.length - 1]}`;
+  const masteredYear = mastered ? years[mastered - 1] : 0;
+  if (masteredYear > grade) {
+    return { comparison: "beyond", reference: `Le niveau ${mastered} correspond \xE0 la ${masteredYear}e ann\xE9e (Progression des apprentissages).` };
+  }
+  const own = levelsOf(grade);
+  if (!own.length) {
+    return grade < years[0] ? { comparison: "none", reference: `Contenu de ${years[0]}e ann\xE9e : un d\xE9fi pour aller plus loin, sans attente ${gradeName(grade)}.` } : { comparison: "usual", reference: `Les niveaux de ce jeu sont travaill\xE9s avant la ${grade}e ann\xE9e.` };
+  }
+  const reference = `En ${grade}e ann\xE9e, on travaille ${span(own)} de ce jeu.`;
+  return { comparison: mastered >= own[0] ? "usual" : "not-yet", reference };
 }
 function ageInMonths(today, birth, confirmedAge, confirmedAt) {
   if (birth && /^\d{4}-\d{2}$/.test(birth)) {
@@ -57543,7 +59400,7 @@ var apiDetail = (text) => {
   return m ? `: ${m}` : "";
 };
 var BILLING_429 = /* @__PURE__ */ new Set(["insufficient_quota", "credit_balance_exhausted", "organization_spend_limit_exceeded", "project_spend_limit_exceeded", "organization_usage_limit_exceeded"]);
-var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+var cap2 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 async function fetchChecked(doFetch, url, init, timeoutMs, who) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -57555,13 +59412,13 @@ async function fetchChecked(doFetch, url, init, timeoutMs, who) {
     if (res.status === 403) throw new ArtError("invalid-key", `Acc\xE8s refus\xE9 par ${who} (403)${apiDetail(text)}. Chez OpenAI, v\xE9rifiez que l\u2019organisation a \xE9t\xE9 v\xE9rifi\xE9e (Settings \u2192 Organization \u2192 General).`);
     if (res.status === 429 && BILLING_429.has(code)) throw new ArtError("rate-limited", `Plus de cr\xE9dit, ou limite de d\xE9penses du compte d\xE9pass\xE9e, pour ${who} (${code}). V\xE9rifiez la facturation du compte.`);
     if (res.status === 429) throw new ArtError("rate-limited", `Limite d\u2019utilisation atteinte pour ${who}. R\xE9essayez plus tard.`);
-    if (res.status >= 500) throw new ArtError("unavailable", `${cap(who)} est indisponible pour le moment.`);
-    if (res.status === 400 && code === "moderation_blocked") throw new ArtError("bad-request", `${cap(who)} a refus\xE9 la demande \xE0 cause de son filtre de s\xE9curit\xE9. Reformulez la demande (par exemple, sans mots qui pourraient \xEAtre mal interpr\xE9t\xE9s).`);
+    if (res.status >= 500) throw new ArtError("unavailable", `${cap2(who)} est indisponible pour le moment.`);
+    if (res.status === 400 && code === "moderation_blocked") throw new ArtError("bad-request", `${cap2(who)} a refus\xE9 la demande \xE0 cause de son filtre de s\xE9curit\xE9. Reformulez la demande (par exemple, sans mots qui pourraient \xEAtre mal interpr\xE9t\xE9s).`);
     if (!res.ok) throw new ArtError("bad-request", `Demande refus\xE9e par ${who} (${res.status})${apiDetail(text)}.`);
     return text;
   } catch (e) {
     if (e instanceof ArtError) throw e;
-    if (e?.name === "AbortError") throw new ArtError("timeout", `${cap(who)} a mis trop de temps \xE0 r\xE9pondre.`);
+    if (e?.name === "AbortError") throw new ArtError("timeout", `${cap2(who)} a mis trop de temps \xE0 r\xE9pondre.`);
     throw new ArtError("network", `Impossible de joindre ${who} (v\xE9rifiez la connexion Internet).`);
   } finally {
     clearTimeout(timer);
@@ -58465,8 +60322,8 @@ function planRound(profile, skillId3, officialLevel, maxLevel2, roll, labels = {
   const pHere = predict(m, base2, []);
   const reinforce = () => {
     const focus = weak.slice(0, 2);
-    const cap2 = opts.allowExplore === false ? base2 : Math.max(base2, comfortableLevel(m, maxLevel2));
-    const seen = (m.tags[focus[0]]?.levels ?? []).filter((l) => l <= cap2);
+    const cap3 = opts.allowExplore === false ? base2 : Math.max(base2, comfortableLevel(m, maxLevel2));
+    const seen = (m.tags[focus[0]]?.levels ?? []).filter((l) => l <= cap3);
     let level = seen.length ? Math.max(...seen) : base2;
     if (predict(m, level, focus) < 0.35 && level > 1) level = level - 1;
     return {
@@ -59255,9 +61112,11 @@ function gamePractice(c, gameId2, maximum, skillId3, preschool = false) {
     correct: row.result === "correct",
     help: row.help
   }));
-  const practice = sessionLevel(answers, 1, 1, maximum, void 0, preschool ? 2 : 1);
+  const start = gameId2 && isPlayGame(gameId2) ? playStartLevel(schoolScope(c).grade) : 1;
+  const practice = sessionLevel(answers, start, 1, maximum, void 0, preschool ? 2 : 1);
+  const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, void 0, preschool ? 2 : 1).level;
   const lastMiss = answers.findLastIndex((answer) => !answer.correct || answer.help !== "none");
-  return { level: practice.level, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
+  return { level: practice.level, previous, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
 }
 function applyLearner(c, decision, seed, practiceLevel = 1) {
   if (decision.reasonCode === "parent-choice") return { decision, plan: null };
@@ -60043,6 +61902,10 @@ function spellingAnswerFits(g, answer) {
   return ls.length === pattern.length && ls.every((ch, i) => pattern[i] === null ? letters2.includes(ch) : pattern[i] === ch);
 }
 var starsFor = (result, help) => result === "correct" ? help === "none" ? 3 : 2 : 0;
+function gardenDays(c) {
+  const rows = all(c, "SELECT created_at FROM attempts WHERE profile_id = ?", pid(c));
+  return { days: new Set(rows.map((row) => localDay(String(row.created_at)))).size };
+}
 function listGames(c) {
   const { grade, firstGames } = schoolScope(c);
   const workshop = skills.filter((skill2) => skill2.id.includes(".workshop-") && gradeLimit(grade, skill2.id) !== null);
@@ -60077,7 +61940,7 @@ function listGames(c) {
     const levels = gameSkills.map((s) => todayLevel(c, s));
     const official = gameSkills.map((s) => getMastery(c, s)?.level ?? 1);
     const flowers = flowerKeys.filter((k) => gameSkills.some((s) => k.startsWith(`flower.${s}.`) || k.startsWith(`flower.tag.${s}.`))).length;
-    const max = firstGames && !g.id.startsWith("game.preschool-") ? 0 : Math.max(0, ...gameSkills.map((skill2) => gradeLimit(grade, skill2) ?? 0));
+    const max = firstGames && !g.id.startsWith("game.preschool-") && !firstGamesPlay.has(g.id) ? 0 : Math.max(0, ...gameSkills.map((skill2) => gradeLimit(grade, skill2) ?? 0));
     const gameLevel = grade === null && max > 0 ? gamePractice(c, g.id, max) : null;
     const level = max === 0 ? 1 : g.id.startsWith("game.preschool-") ? gamePractice(c, g.id, max, void 0, true).level : gameLevel ? gameLevel.recovering ? Math.max(gameLevel.level, ...official.map((level7) => level7 - 1)) : Math.max(gameLevel.level, ...g.id === "game.garden-pairs" ? official : levels) : Math.max(1, ...gameSkills.map((skill2, i) => {
       const limit = gradeLimit(grade, skill2);
@@ -60098,7 +61961,7 @@ function roundView(c, id) {
     WHERE a.profile_id = ? AND a.session_id = ? AND a.exercise_id = ?
       AND a.rowid < (SELECT rowid FROM assignments WHERE id = ?)
   `, pid(c), String(row.session_id), ex.exerciseId, id);
-  const options = ex.game && "options" in ex.game ? ex.game.options : null;
+  const options2 = ex.game && "options" in ex.game ? ex.game.options : null;
   return {
     id,
     gameId: String(row.exercise_id),
@@ -60111,8 +61974,8 @@ function roundView(c, id) {
     maxLevel: gradeLimit(schoolScope(c).grade, ex.skillId) ?? skillMax(ex.skillId),
     sessionId: String(row.session_id),
     sessionProgress: { completed: Number(sessionProgress?.completed ?? 0), independent: Number(sessionProgress?.independent ?? 0) },
-    ...attempt && ex.game?.game === "preschool" ? { practiceLevel: gamePractice(c, ex.exerciseId, skillMax(ex.skillId), void 0, true).level } : {},
-    ...options ? { wrongOptions: json(row.wrong_answers, []).filter((answer) => options.includes(answer)) } : {},
+    ...attempt && ex.game?.game === "preschool" ? (({ level, previous }) => ({ practiceLevel: level, practiceBefore: previous }))(gamePractice(c, ex.exerciseId, skillMax(ex.skillId), void 0, true)) : {},
+    ...options2 ? { wrongOptions: json(row.wrong_answers, []).filter((answer) => options2.includes(answer)) } : {},
     outcome: attempt ? { ...outcomeView(c, attempt, ex), stars: starsFor(String(attempt.result), String(attempt.help)) } : null
   };
 }
@@ -60147,7 +62010,7 @@ function startGameRound(c, body) {
   }
   const { grade, firstGames } = schoolScope(c);
   const candidates = skills.filter((s) => game.skills.includes(s.id) && gradeLimit(grade, s.id) !== null && (grade !== null || game.collection || !s.id.startsWith("math.workshop-")));
-  if (!candidates.length || firstGames && !game.id.startsWith("game.preschool-")) {
+  if (!candidates.length || firstGames && !game.id.startsWith("game.preschool-") && !firstGamesPlay.has(game.id)) {
     throw new HttpError(409, "game-not-available", "Choisis un jeu de ton ann\xE9e scolaire.");
   }
   const socialYear = game.subject === "social-studies" ? grade : null;
@@ -60197,7 +62060,7 @@ function startGameRound(c, body) {
   if (social?.level == null && body.challenge === true && decision.reasonCode !== "parent-choice") {
     const base2 = Math.max(practiceLevel, decision.difficulty, todayLevel(c, decision.skillId));
     const mastery = states[decision.skillId];
-    if (grade !== null && grade > 0 && grade < 3 && mastery && mastery.level >= schoolMax && mastery.estimate >= engineParams(c).masteredEstimate) {
+    if (grade !== null && grade > 0 && grade < 6 && mastery && mastery.level >= schoolMax && mastery.estimate >= engineParams(c).masteredEstimate) {
       selectionMax = Math.min(schoolMax + 1, gradeLimit(grade + 1, decision.skillId) ?? schoolMax);
     }
     const next = Math.min(selectionMax, base2 + 1);
@@ -60262,6 +62125,7 @@ function startGameRound(c, body) {
   });
   return { ...roundView(c, id), sessionId };
 }
+var PLAY_SPECS = /* @__PURE__ */ new Set(["coding", "stop-go", "trace", "drag", "rhythm"]);
 function answerGameRound(c, id, body) {
   const { row, ex } = loadAssignment(c, id);
   if (row.input_mode !== "screen") throw new HttpError(400, "not-a-game-round", "Cet exercice n\u2019est pas une manche de jeu.");
@@ -60270,13 +62134,13 @@ function answerGameRound(c, id, body) {
   if (typeof body.answer !== "string") throw new HttpError(400, "invalid-answer", "R\xE9ponse invalide.");
   const exp = ex.expected;
   const answer = exp.type === "sequence" ? body.answer.replace(/\s+/g, "") : body.answer.trim().normalize("NFC");
-  const options = ex.game && "options" in ex.game ? ex.game.options : null;
+  const options2 = ex.game && "options" in ex.game ? ex.game.options : null;
   const memoryGrade = ex.game?.game === "memory" && exp.type === "memory" ? gradeMemoryTrace(ex.game, exp, answer) : null;
   const alphabetRaceGrade = ex.game?.game === "alphabet-race" && exp.type === "alphabet-race" ? gradeAlphabetRaceTrace(ex.game, exp, answer) : null;
-  const valid = options ? options.includes(answer) : ex.game?.game === "commands" ? (
+  const valid = options2 ? options2.includes(answer) : ex.game?.game === "commands" ? (
     // «La jardinière dit»: exactly `steps` taps, each on something that is on the table
     answer.split(",").length === ex.game.steps && answer.split(",").every((t) => ex.game.items.includes(t) || ex.game.containers.includes(t))
-  ) : ex.game?.game === "hidden-words" ? spellingAnswerFits(ex.game, answer) : ex.game?.game === "memory" ? memoryGrade !== null : ex.game?.game === "alphabet-race" ? alphabetRaceGrade !== null : exp.type === "sequence" ? (
+  ) : ex.game?.game === "hidden-words" ? spellingAnswerFits(ex.game, answer) : ex.game?.game === "memory" ? memoryGrade !== null : ex.game?.game === "alphabet-race" ? alphabetRaceGrade !== null : exp.type === "play" && ex.game && PLAY_SPECS.has(ex.game.game) ? gradePlay(ex.game, answer) !== null : exp.type === "sequence" ? (
     // up to 4 digits: level 6 «Défi» goes up to the thousands (1000 → 9000)
     new RegExp(`^\\d{1,4}(,\\d{1,4}){${exp.values.length - 1}}$`).test(answer)
   ) : /^\d{1,4}$/.test(answer);
@@ -60288,7 +62152,8 @@ function answerGameRound(c, id, body) {
   const ev = evaluate(ex, answer);
   const correct = ev.result === "correct";
   const now = iso(c);
-  const wrongAnswer = ex.game?.game === "alphabet-race" ? `alphabet-race-errors:${alphabetRaceGrade?.mistakes ?? 0}` : answer;
+  const kept = exp.type === "play" && answer.length > 300 ? ev.normalizedAnswer : answer;
+  const wrongAnswer = ex.game?.game === "alphabet-race" ? `alphabet-race-errors:${alphabetRaceGrade?.mistakes ?? 0}` : kept;
   const wrongs = correct ? null : JSON.stringify([...priorWrongs, wrongAnswer]);
   if (!correct && (repeatedWrong || tries < (preschool ? PRESCHOOL_TRIES : MAX_TRIES))) {
     const hint = ex.game?.game === "preschool" ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene) : ex.hint;
@@ -60320,7 +62185,7 @@ function answerGameRound(c, id, body) {
   const attemptId = randomUUID();
   const reviewId = randomUUID();
   tx(c.db, () => {
-    run(c, "INSERT INTO ai_reviews (id, assignment_id, source, status, reading_origin, final_text, draft_text, created_at, updated_at, confirmed_at) VALUES (?, ?, 'manual', 'confirmed', 'screen', ?, ?, ?, ?, ?)", reviewId, id, answer, answer, now, now, now);
+    run(c, "INSERT INTO ai_reviews (id, assignment_id, source, status, reading_origin, final_text, draft_text, created_at, updated_at, confirmed_at) VALUES (?, ?, 'manual', 'confirmed', 'screen', ?, ?, ?, ?, ?)", reviewId, id, kept, kept, now, now, now);
     run(
       c,
       `INSERT INTO attempts (id, assignment_id, review_id, profile_id, skill_id, exercise_id, exercise_version, difficulty, confirmed_answer, normalized_answer,
@@ -60334,7 +62199,7 @@ function answerGameRound(c, id, body) {
       ex.exerciseId,
       ex.exerciseVersion,
       ex.difficulty,
-      answer,
+      kept,
       ev.normalizedAnswer,
       ev.result,
       help,
@@ -61091,8 +62956,8 @@ function buildReport(c, kind, offset) {
   const byGame = {};
   for (const r of rows) byGame[r.exercise_id] = (byGame[r.exercise_id] ?? 0) + 1;
   const activities2 = Object.entries(byGame).map(([id, n]) => ({ id, title: gameTitles[id] ?? (id.includes(".") && !id.startsWith("game.") ? "Activit\xE9s sur papier" : id), answers: n })).reduce((acc, x) => {
-    const same = acc.find((y) => y.title === x.title);
-    if (same) same.answers += x.answers;
+    const same2 = acc.find((y) => y.title === x.title);
+    if (same2) same2.answers += x.answers;
     else acc.push({ ...x });
     return acc;
   }, []).sort((a, b) => b.answers - a.answers);
@@ -61676,6 +63541,7 @@ async function buildApp(c) {
   app.get("/api/game-progress", async (req) => gameProgress(cx(req)));
   app.put("/api/game-progress", async (req) => saveGameState(cx(req), req.body));
   app.get("/api/games", async (req) => listGames(cx(req)));
+  app.get("/api/garden-days", async (req) => gardenDays(cx(req)));
   app.post("/api/game-rounds", async (req) => startGameRound(cx(req), body(req)));
   app.post("/api/game-rounds/:id/answer", async (req) => answerGameRound(cx(req), id(req), body(req)));
   app.get("/api/handwriting-samples", async (req) => listSamples(cx(req)));

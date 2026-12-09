@@ -1,5 +1,34 @@
 # Tests run
 
+## Reasoning, coding and motor games; first games audit; 3e and 4e année (08/12/2026)
+
+**Tested (seen):**
+- `tsc` clean; vitest **552/552** (31 files). New: `logic.test.ts` (52) and `play.test.ts` (51): every level of the 10 games
+  builds rounds with exactly one right answer, harder level by level, varied keys; the coding solver finds the shortest
+  program; the motor graders pass a good play and fail no taps, wrong taps or a path off the line.
+- `games2.test.ts`: first games at levels 2 and 3 never ask the same thing twice in a 3-round session (it failed on baskets
+  and sizes before the fix); baskets level 3 up to 4 apples; hide level 2 with 3 choices; every 2e cycle workshop level is
+  varied and answerable; `content-quality.test.ts` found «1 parts» / «1 dixièmes» in the new decimals items (fixed).
+- `skill-report.test.ts` (8): a 2e année child who masters the 3e année tables is «Au-delà de ce qui est travaillé en 2e
+  année», the same levels are «Au niveau attendu en 3e année», and «À consolider en 4e année» (levels 4 to 5); the logic
+  games compare with age bands ending in «Repère approximatif.»
+- `server.test.ts`: `/api/garden-days` counts the days with an answer and only grows (3 days away loses nothing); the play answers are graded on the server, wrong ones refused; a 3-year-old's catalogue has the 7
+  first reasoning and motor games; 23 math workshops in 2e année.
+- `tests/e2e/reasoning_games.py` (new): the 5 logic games at levels 1, 4 and 8, coding levels 1 and 8, stop-go, tracing,
+  dragging and the drum played to their result, nothing outside the stage or under Lila's bubble; the movement break shows
+  3 cards and sends nothing to the server; Melina's home at 390 and 320 px is not wider than the window; the 6 cycle 2
+  workshops show «défi 3e–4e année» in 2e année; the report lists the new skills.
+- `family.py` (55 cards in 2e année, 23 math and 9 language workshops; the 6e année profile still gets no language
+  workshop), `run_e2e.py` (45 cards, 179/179), `redesign.py` (found the 8 level stars overflowing the little ones' cards at
+  390 px; fixed), `garden_pairs.py`, `alphabet_race.py`, `skill_report.py` pass; `layout_check.py` 16230/16230.
+- `reasoning_games.py` also checks «1 jour au jardin» after the first answers and no rest suggestion yet. It failed once
+  waiting for a stop-go item that vanished between two Playwright calls; the read-and-tap is now one step in the page
+  (passed 4 runs in a row after).
+
+**Not tested:** the new games with Melina and Ethan (never against `data\`); touch input on a real tablet (Playwright uses
+mouse and synthetic events); the drum with real audio (tests are muted); speech of the new prompts (speech is off in tests).
+`redesign.py` still fails now and then with «no new round» in the little ones' session (seen before this package too).
+
 ## Per-skill report for parents, for every player (08/12/2026)
 
 The guardian asked for an «IQ level by age average» and a score per level. The research notes

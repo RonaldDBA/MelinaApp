@@ -23,3 +23,10 @@ export const movementLabels: Record<string, string> = {
   bouger: 'Danser', statue: 'Faire la statue', lent: 'Bouger lentement', vite: 'Bouger vite',
 };
 export const sizeLabels: Record<string, string> = { petit: 'Petit', moyen: 'Moyen', grand: 'Grand' };
+
+/** «le petit bateau», «le bateau moyen», «l’ourson moyen»: «moyen» goes after the noun in French. */
+export function sizedToy(size: string, toy: string, withArticle = true): string {
+  const words = size === 'moyen' ? `${toy} moyen` : `${size} ${toy}`;
+  if (!withArticle) return words[0]!.toUpperCase() + words.slice(1);
+  return /^[aeiouéèhy]/i.test(words) ? `l’${words}` : `le ${words}`;
+}

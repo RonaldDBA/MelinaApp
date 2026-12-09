@@ -67,7 +67,7 @@
 .garden-palette button {
   display: grid;
   place-items: center;
-  width: clamp(50px, 13vw, 73px);
+  width: clamp(64px, 13vw, 84px);
   aspect-ratio: 1;
   border: 2px solid #b7cfbc;
   border-radius: 17px;
@@ -109,7 +109,8 @@
   position: absolute;
   top: var(--place-y);
   left: var(--place-x);
-  width: clamp(48px, 12vmin, 70px);
+  /* about 2 cm for small fingers (audit 08/12/2026) */
+  width: clamp(64px, 14vmin, 88px);
   aspect-ratio: 1;
   translate: -50% -50%;
 }

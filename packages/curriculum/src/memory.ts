@@ -1,4 +1,4 @@
-import type { Difficulty, ExpectedAnswer, MemorySpec, Rng } from '@melina/shared';
+import { schoolLevel, type Difficulty, type ExpectedAnswer, type MemorySpec, type Rng } from '@melina/shared';
 
 const MOTIFS = [
   { id: 'sunflower', face: '🌻', label: 'tournesol' },
@@ -16,7 +16,7 @@ const MOTIFS = [
 ] as const;
 
 export const memoryPairCount = (difficulty: Difficulty): number =>
-  ({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 })[difficulty];
+  ({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 })[schoolLevel(difficulty)];
 
 export function buildMemoryRound(difficulty: Difficulty, rng: Rng): { spec: MemorySpec; expected: Extract<ExpectedAnswer, { type: 'memory' }> } {
   const pairCount = memoryPairCount(difficulty);

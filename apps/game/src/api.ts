@@ -235,6 +235,8 @@ export interface GameRound {
   sessionId?: string;
   sessionProgress?: { completed: number; independent: number };
   practiceLevel?: number;
+  /** the practice level before this answer (preschool): a level-up is celebrated only when the answer raised it */
+  practiceBefore?: number;
   /** The top level of this skill for the player's school year (no level-up exists above it). */
   maxLevel?: number;
   wrongOptions?: string[];
@@ -388,6 +390,7 @@ export const api = {
   resetStudentPin: (profileId: string, pin: string) => req<{ ok: boolean }>('POST', `/api/admin/students/${profileId}/pin`, { pin }),
   setStudentEnabled: (profileId: string, enabled: boolean) => req<{ ok: boolean; enabled: boolean }>('PATCH', `/api/admin/students/${profileId}/enabled`, { enabled }),
   games: () => req<GameInfo[]>('GET', '/api/games'),
+  gardenDays: () => req<{ days: number }>('GET', '/api/garden-days'),
   startRound: (gameId: string, sessionId?: string, challenge = false) => req<GameRound>('POST', '/api/game-rounds', { gameId, sessionId, ...(challenge ? { challenge: true } : {}) }),
   answerRound: (id: string, answer: string) =>
     req<{ state: 'retry' | 'done'; duplicate: boolean; round: GameRound; feedback: { message: string; showCounting: boolean; slots?: boolean[] } | null }>('POST', `/api/game-rounds/${id}/answer`, { answer }),

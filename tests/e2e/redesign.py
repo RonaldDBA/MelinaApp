@@ -50,7 +50,8 @@ HOME_AUDIT = """() => {
   return { little: !!document.querySelector('.garden-home-little'), cards: cards.length,
     path: document.querySelectorAll('.path-step').length, bars: document.querySelectorAll('.card-game .card-level-bar').length,
     stars: document.querySelectorAll('.little-tile-stars').length, speakers: document.querySelectorAll('.little-tile-listen').length,
-    cropped, titles, overflowX: home.scrollWidth > home.clientWidth };
+    cropped, titles, overflowX: home.scrollWidth > home.clientWidth,
+    wide: [...home.querySelectorAll('*')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map(el => `${el.tagName}.${el.className}`) };
 }"""
 
 

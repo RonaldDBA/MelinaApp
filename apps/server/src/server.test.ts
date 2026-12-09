@@ -7,8 +7,8 @@ import { loadConfig } from './config';
 import { openDatabase } from './db';
 import { bootstrap, listGames, learnerProfile, recoverFiles, type Ctx } from './service';
 import { almostTags, conqueredTags, initialState as initialStateFor } from '@melina/adaptive-engine';
-import { evaluate, games, soundAlikes } from '@melina/curriculum';
-import type { ExerciseInstance } from '@melina/shared';
+import { evaluate, firstGamesPlay, games, isPlayGame, solvePlay, soundAlikes } from '@melina/curriculum';
+import type { ExerciseInstance, PlaySpec } from '@melina/shared';
 
 process.env.MELINA_SKIP_ENV_FILE = '1';
 const fixtures = join(__dirname, '../../../tests/fixtures');
@@ -61,7 +61,9 @@ function snapshotOf(assignmentId: string): ExerciseInstance {
 }
 
 function expectedOf(assignmentId: string) {
-  const e = snapshotOf(assignmentId).expected;
+  const snapshot = snapshotOf(assignmentId);
+  const e = snapshot.expected;
+  if (e.type === 'play') return solvePlay(snapshot.game as PlaySpec);
   if (e.type === 'memory') return e.pairs.flat().join(',');
   if (e.type === 'alphabet-race') return e.correctIds.map((waves: string[]) => waves[0]).join(',');
   return e.type === 'number' ? String(e.value) : e.type === 'sequence' ? e.values.join(', ') : e.type === 'word' ? e.value : e.display;
@@ -88,6 +90,12 @@ function wrongForAudit(exercise: ExerciseInstance): string {
     letters[position] = game.final.letters.find(letter => evaluate(exercise, letters.with(position, letter).join('')).result === 'incorrect')!;
     return letters.join('');
   }
+  // coding: too many blocks; motor games: a gesture that misses
+  if (game?.game === 'coding') return Array(game.maxBlocks + 1).fill('U').join(',');
+  if (game?.game === 'stop-go') return '-';
+  if (game?.game === 'trace') return '0:0';
+  if (game?.game === 'drag') return `${game.seeds[0]!.id}:-`;
+  if (game?.game === 'rhythm') return '0';
   if (expected.type === 'sequence') return expected.values.with(0, (expected.values[0]! + 1) % 10000).join(',');
   if (expected.type === 'number') return String((expected.value + 1) % 10000);
   throw new Error(`Missing failure case for ${exercise.exerciseId}`);
@@ -724,7 +732,7 @@ describe('on-screen mini-games', () => {
     expect((await play()).statusCode).toBe(409);
     await grade(2);
     const catalogue = (await app.inject({ method: 'GET', url: '/api/games', headers: H })).json();
-    expect(catalogue.filter((game: { id: string; available: boolean }) => game.id.startsWith('game.math-workshop-') && game.available)).toHaveLength(18);
+    expect(catalogue.filter((game: { id: string; available: boolean }) => game.id.startsWith('game.math-workshop-') && game.available)).toHaveLength(23);
     expect(catalogue.filter((game: { recommended?: boolean }) => game.recommended)).toHaveLength(1);
     for (let count = 0; count < 3; count++) {
       const round = (await play()).json();
@@ -1396,6 +1404,9 @@ it.each(games)('$id resumes after a restart, preserves a retry, and lowers pract
   let easier = wrong.state === 'retry' ? await start() : resumed;
   if (preschool) expect(easier.exercise.difficulty).toBe(harder.exercise.difficulty);
   else expect(easier.exercise.difficulty).toBeLessThan(harder.exercise.difficulty);
+  // reasoning and motor games start above level 1 (playStartLevel): each assisted round takes one step down
+  const play = isPlayGame(game.id);
+  let previous = easier.exercise.difficulty;
   for (let i = 0; i < 2; i++) {
     expect((await start()).id).toBe(easier.id);
     const miss = wrongForAudit(snapshotOf(easier.id));
@@ -1408,9 +1419,10 @@ it.each(games)('$id resumes after a restart, preserves a retry, and lowers pract
     expect(outcome.help).toBe('hint');
     if (alternate) expect(outcome.result).toBe('incorrect');
     easier = await start();
-    expect(easier.exercise.difficulty).toBe(1);
+    expect(easier.exercise.difficulty).toBe(play ? Math.max(1, previous - 1) : 1);
+    previous = easier.exercise.difficulty;
   }
-  expect(listGames(ctx).find(entry => entry.id === game.id)).toMatchObject({ level: 1, officialLevel: 1 });
+  expect(listGames(ctx).find(entry => entry.id === game.id)).toMatchObject(play ? { level: previous, officialLevel: 1 } : { level: 1, officialLevel: 1 });
   await app.close();
 });
 
@@ -1470,8 +1482,10 @@ it('offers the preschool collection to three-year-olds regardless of their optio
   const profile = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Lou', age: 3, ageConfirmed: true } })).json();
   const headers = { ...H, 'x-melina-profile': profile.id };
   const catalog = async () => (await app.inject({ method: 'GET', url: '/api/games', headers })).json().filter((game: { available: boolean }) => game.available).map((game: { id: string }) => game.id);
-  const first = ['shapes', 'baskets', 'animals', 'count-flowers', 'match-butterflies', 'colors', 'hide', 'stories', 'feelings',
+  const preschoolFirst = ['shapes', 'baskets', 'animals', 'count-flowers', 'match-butterflies', 'colors', 'hide', 'stories', 'feelings',
     'sounds', 'dance', 'teamwork', 'market', 'sizes'].map(activity => `game.preschool-${activity}`);
+  // plus the reasoning and motor games whose first level suits a 3-year-old
+  const first = [...preschoolFirst, ...games.filter(game => firstGamesPlay.has(game.id)).map(game => game.id)];
   expect(await catalog()).toEqual(first);
   expect((await app.inject({ method: 'POST', url: '/api/game-rounds', headers, payload: { gameId: 'game.alphabet-race' } })).statusCode).toBe(409);
   await app.inject({ method: 'PATCH', url: `/api/profiles/${profile.id}`, headers: H, payload: { grade: 2 } });
@@ -1577,5 +1591,23 @@ it('keeps the enrolled year, reviews one earlier grade at a time, and returns af
   const game = listGames(ctx).find(entry => entry.id === gameId);
   expect(game).toMatchObject({ skills: ['social.grade-4'], officialLevel: 1 });
   expect((await play(4)).exercise.game.schoolGrade).toBeUndefined();
+  await app.close();
+});
+
+it('counts the days in the garden: it only grows, with no streak to lose', async () => {
+  const app = await makeApp();
+  const days = async () => (await app.inject({ method: 'GET', url: '/api/garden-days', headers: H })).json().days;
+  expect(await days()).toBe(0);
+  const playOne = async () => {
+    const round = (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.apple-crates' } })).json();
+    await app.inject({ method: 'POST', url: `/api/game-rounds/${round.id}/answer`, headers: H, payload: { answer: expectedOf(round.id) } });
+  };
+  await playOne();
+  await playOne();
+  expect(await days()).toBe(1);
+  clock = new Date(clock.getTime() + 3 * 86400000); // three days away: nothing is lost
+  expect(await days()).toBe(1);
+  await playOne();
+  expect(await days()).toBe(2);
   await app.close();
 });

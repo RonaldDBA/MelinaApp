@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
-import { ageInMonths, buildSkillLines, preschoolHint, schoolSkillLimit, type ReportAttempt } from '@melina/curriculum';
+import { ageInMonths, buildSkillLines, firstGamesPlay, gradePlay, isPlayGame, playStartLevel, preschoolHint, schoolSkillLimit, type ReportAttempt } from '@melina/curriculum';
 import { readHandwriting, ReadingError } from '@melina/ai';
 import { evaluate, games, generateExercise, generateGameRound, getGame, getMission, gradeAlphabetRaceTrace, gradeMemoryTrace, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
 import { imageLimits, kindForResponse, selectSamples, sniffImage, stripMetadata, type SampleCandidate } from '@melina/handwriting';
@@ -14,6 +14,7 @@ import type {
   HelpLevel,
   HiddenWordsSpec,
   MasteryState,
+  PlaySpec,
   PublicExercise,
   ReviewStatus,
   SelectionDecision,
@@ -461,9 +462,14 @@ function gamePractice(c: Ctx, gameId: string | null, maximum: Difficulty, skillI
     correct: row.result === 'correct',
     help: row.help as 'none' | 'hint' | 'adult',
   }));
-  const practice = sessionLevel(answers, 1, 1, maximum, undefined, preschool ? 2 : 1);
+  // reasoning and motor games start a little below the grade's usual level (playStartLevel), the others at 1
+  const start = gameId && isPlayGame(gameId) ? playStartLevel(schoolScope(c).grade) : 1;
+  const practice = sessionLevel(answers, start, 1, maximum, undefined, preschool ? 2 : 1);
+  // the level before the last answer: a level-up is celebrated only when that answer raised it (not when a parent
+  // chose an easier round below the practice level)
+  const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, undefined, preschool ? 2 : 1).level;
   const lastMiss = answers.findLastIndex(answer => !answer.correct || answer.help !== 'none');
-  return { level: practice.level, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
+  return { level: practice.level, previous, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
 }
 
 function applyLearner(c: Ctx, decision: SelectionDecision, seed: number, practiceLevel = 1): { decision: SelectionDecision; plan: RoundPlan | null } {
@@ -1396,6 +1402,15 @@ function spellingAnswerFits(g: HiddenWordsSpec, answer: string): boolean {
 const starsFor = (result: string, help: string) => (result === 'correct' ? (help === 'none' ? 3 : 2) : 0);
 
 /**
+ * Days in the garden: every day with at least one answer, counted since the start. It only grows: no streak to lose and
+ * no reminder to come back (research: streak pressure is a dark pattern for children).
+ */
+export function gardenDays(c: Ctx): { days: number } {
+  const rows = all(c, 'SELECT created_at FROM attempts WHERE profile_id = ?', pid(c)) as Array<{ created_at: string }>;
+  return { days: new Set(rows.map(row => localDay(String(row.created_at)))).size };
+}
+
+/**
  * Game cards: instead of a star total that grows just by playing, they show competence —
  * the current level of the game's skills and the flowers earned (confirmed level or overcome weak point).
  */
@@ -1432,7 +1447,7 @@ export function listGames(c: Ctx) {
     const levels = gameSkills.map((s) => todayLevel(c, s));
     const official = gameSkills.map((s) => getMastery(c, s)?.level ?? 1);
     const flowers = flowerKeys.filter((k) => gameSkills.some((s) => k.startsWith(`flower.${s}.`) || k.startsWith(`flower.tag.${s}.`))).length;
-    const max = firstGames && !g.id.startsWith('game.preschool-') ? 0
+    const max = firstGames && !g.id.startsWith('game.preschool-') && !firstGamesPlay.has(g.id) ? 0
       : Math.max(0, ...gameSkills.map(skill => gradeLimit(grade, skill) ?? 0));
     const gameLevel = grade === null && max > 0 ? gamePractice(c, g.id, max as Difficulty) : null;
     const level = max === 0 ? 1 : g.id.startsWith('game.preschool-') ? gamePractice(c, g.id, max as Difficulty, undefined, true).level : gameLevel
@@ -1471,7 +1486,7 @@ function roundView(c: Ctx, id: string) {
     sessionId: String(row.session_id),
     sessionProgress: { completed: Number(sessionProgress?.completed ?? 0), independent: Number(sessionProgress?.independent ?? 0) },
     ...(attempt && ex.game?.game === 'preschool'
-      ? { practiceLevel: gamePractice(c, ex.exerciseId, skillMax(ex.skillId), undefined, true).level }
+      ? (({ level, previous }) => ({ practiceLevel: level, practiceBefore: previous }))(gamePractice(c, ex.exerciseId, skillMax(ex.skillId), undefined, true))
       : {}),
     ...(options ? { wrongOptions: json<string[]>(row.wrong_answers as string | null, []).filter(answer => options.includes(answer)) } : {}),
     outcome: attempt ? { ...outcomeView(c, attempt, ex), stars: starsFor(String(attempt.result), String(attempt.help)) } : null,
@@ -1514,7 +1529,7 @@ export function startGameRound(c: Ctx, body: { gameId?: unknown; sessionId?: unk
   const { grade, firstGames } = schoolScope(c);
   const candidates = skills.filter(s => game.skills.includes(s.id) && gradeLimit(grade, s.id) !== null
     && (grade !== null || game.collection || !s.id.startsWith('math.workshop-')));
-  if (!candidates.length || (firstGames && !game.id.startsWith('game.preschool-'))) {
+  if (!candidates.length || (firstGames && !game.id.startsWith('game.preschool-') && !firstGamesPlay.has(game.id))) {
     throw new HttpError(409, 'game-not-available', 'Choisis un jeu de ton année scolaire.');
   }
   const socialYear = game.subject === 'social-studies' ? grade : null;
@@ -1579,7 +1594,7 @@ export function startGameRound(c: Ctx, body: { gameId?: unknown; sessionId?: unk
     // one level above where she is playing TODAY (the session staircase), not only above the official level
     const base = Math.max(practiceLevel, decision.difficulty, todayLevel(c, decision.skillId));
     const mastery = states[decision.skillId];
-    if (grade !== null && grade > 0 && grade < 3 && mastery
+    if (grade !== null && grade > 0 && grade < 6 && mastery
       && mastery.level >= schoolMax && mastery.estimate >= engineParams(c).masteredEstimate) {
       selectionMax = Math.min(schoolMax + 1, gradeLimit(grade + 1, decision.skillId) ?? schoolMax) as Difficulty;
     }
@@ -1655,6 +1670,9 @@ export function startGameRound(c: Ctx, body: { gameId?: unknown; sessionId?: unk
  * - right on the 2nd or 3rd (after a hint): success with help (lower weight, no advancement);
  * - 3 mistakes: incorrect answer, with a demonstration.
  */
+/** Rounds of the coding and motor games, graded from their own spec (`gradePlay`). */
+const PLAY_SPECS = new Set(['coding', 'stop-go', 'trace', 'drag', 'rhythm']);
+
 export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) {
   const { row, ex } = loadAssignment(c, id);
   if (row.input_mode !== 'screen') throw new HttpError(400, 'not-a-game-round', 'Cet exercice n’est pas une manche de jeu.');
@@ -1679,6 +1697,8 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
         ? memoryGrade !== null
       : ex.game?.game === 'alphabet-race'
         ? alphabetRaceGrade !== null
+      : exp.type === 'play' && ex.game && PLAY_SPECS.has(ex.game.game)
+        ? gradePlay(ex.game as PlaySpec, answer) !== null
       : exp.type === 'sequence'
         ? // up to 4 digits: level 6 «Défi» goes up to the thousands (1000 → 9000)
           new RegExp(`^\\d{1,4}(,\\d{1,4}){${exp.values.length - 1}}$`).test(answer)
@@ -1691,11 +1711,13 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
   const ev = evaluate(ex, answer);
   const correct = ev.result === 'correct';
   const now = iso(c);
+  // a traced path is thousands of points: only its score is kept (a ladybug program is short and is kept)
+  const kept = exp.type === 'play' && answer.length > 300 ? ev.normalizedAnswer : answer;
 
   // every wrong try is kept, in order: it tells the parents WHAT she confuses
   const wrongAnswer = ex.game?.game === 'alphabet-race'
       ? `alphabet-race-errors:${alphabetRaceGrade?.mistakes ?? 0}`
-      : answer;
+      : kept;
   const wrongs = correct ? null : JSON.stringify([...priorWrongs, wrongAnswer]);
   if (!correct && (repeatedWrong || tries < (preschool ? PRESCHOOL_TRIES : MAX_TRIES))) {
     const hint = ex.game?.game === 'preschool' ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene) : ex.hint;
@@ -1730,7 +1752,7 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
   const attemptId = randomUUID();
   const reviewId = randomUUID();
   tx(c.db, () => {
-    run(c, "INSERT INTO ai_reviews (id, assignment_id, source, status, reading_origin, final_text, draft_text, created_at, updated_at, confirmed_at) VALUES (?, ?, 'manual', 'confirmed', 'screen', ?, ?, ?, ?, ?)", reviewId, id, answer, answer, now, now, now);
+    run(c, "INSERT INTO ai_reviews (id, assignment_id, source, status, reading_origin, final_text, draft_text, created_at, updated_at, confirmed_at) VALUES (?, ?, 'manual', 'confirmed', 'screen', ?, ?, ?, ?, ?)", reviewId, id, kept, kept, now, now, now);
     run(
       c,
       `INSERT INTO attempts (id, assignment_id, review_id, profile_id, skill_id, exercise_id, exercise_version, difficulty, confirmed_answer, normalized_answer,
@@ -1744,7 +1766,7 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
       ex.exerciseId,
       ex.exerciseVersion,
       ex.difficulty,
-      answer,
+      kept,
       ev.normalizedAnswer,
       ev.result,
       help,

@@ -6,7 +6,9 @@ import {
   stripAccents,
   type EvaluationResult,
   type ExerciseInstance,
+  type PlaySpec,
 } from '@melina/shared';
+import { gradePlay, playDisplay } from './play';
 import { gradeMemoryTrace } from './memory';
 import { gradeAlphabetRaceTrace } from './alphabet-race';
 
@@ -91,6 +93,14 @@ export function evaluate(instance: ExerciseInstance, confirmedText: string): Eva
       normalized = grade ? `alphabet-race-errors:${grade.mistakes}` : 'alphabet-race-invalid';
       correct = grade?.correct ?? false;
       display = exp.sequence.join(' → ');
+      break;
+    }
+    case 'play': {
+      const spec = instance.game && ['coding', 'stop-go', 'trace', 'drag', 'rhythm'].includes(instance.game.game) ? (instance.game as PlaySpec) : null;
+      const grade = spec ? gradePlay(spec, raw) : null;
+      normalized = grade ? `play-score:${grade.score.toFixed(2)}` : 'play-invalid';
+      correct = !!grade && grade.passed && grade.score >= exp.pass;
+      display = spec ? playDisplay(spec) : '';
       break;
     }
   }

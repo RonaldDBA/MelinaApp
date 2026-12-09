@@ -1,5 +1,14 @@
 # Next steps
 
+## Reasoning, motor and 2e cycle (08/12/2026, report `reports/Reasoning games engagement and cycle 2.md`)
+- Done: 5 logic games, the coding ladybug and 4 motor games, 8 levels each; «Pause-mouvement»; first games audit fixes
+  (no repeated prompt in a session, harder baskets 3 and hide 2, «le bateau moyen», no false level-up, icons, larger targets);
+  6 workshops of 3e and 4e année open from 2e année, with the report naming the school year of each level.
+- To do: levels 4 to 6 for the first games (they still stop at 3); a stricter mastery rule for 2-choice levels in the game
+  itself (the report already asks 8 of 10); English of the 2e cycle (themes, longer listening); validate the 3e/4e split of
+  each topic and the reasoning age bands with the school or a professional.
+- Ideas kept from the research and not built: sibling mode (two players on one screen), printable parent cards.
+
 ## Mini-games and visuals
 - Done: fixed 1920×1080 stage with illustrated scenery; twelve games, including *Les paires du jardin* and *La course des lettres*; art studio with parent approval; realistic-photography style guide; Lila's victory clip; OpenAI tested for real.
 - Done (17/11/2026): the whole app in French; school word list in *Les mots cachés*, with the week chosen by the parents.

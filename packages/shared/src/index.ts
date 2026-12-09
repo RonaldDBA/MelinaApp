@@ -9,3 +9,4 @@ export * from './preschool-shapes';
 export * from './preschool-numbers';
 export * from './preschool-garden';
 export * from './preschool-play';
+export * from './play';

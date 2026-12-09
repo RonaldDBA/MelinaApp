@@ -58,7 +58,9 @@ function chooseCard(cards: Card[], recent: readonly string[], rng: Rng, level: n
   if (new Set(cards.map(card => card.answer)).size === 2 && last !== history[1]?.[2]) {
     return rng.pick(cards);
   }
-  const fresh = cards.filter(card => card.answer !== last);
+  const answers = new Set(cards.map(card => card.answer)).size;
+  const avoid = new Set(history.slice(0, answers >= 3 ? 2 : 1).map(key => key[2]));
+  const fresh = cards.filter(card => !avoid.has(card.answer));
   const pool = fresh.length ? fresh : cards;
   const unseenScenes = pool.filter(card => !history.slice(0, 4).some(key => key[3] === card.scene));
   return rng.pick(unseenScenes.length ? unseenScenes : pool);
@@ -83,8 +85,9 @@ export function gardenRound(activity: Activity, level: number, rng: Rng, recent:
       const scenes = level === 1 ? ['bench'] as const : ['bench', 'box'] as const;
       focus = level === 2 ? ['dans', 'devant'] : level === 3 ? ['derrière'] : [];
       cards = scenes.flatMap(scene => {
-        const places = Object.entries(gardenHideouts[scene]).slice(0, level === 3 ? 3 : 2);
-        return places.map(([answer, place]) => ({
+        // level 2: three places to tell apart, «derrière» only as a wrong choice; level 3: «derrière» is asked too
+        const places = Object.entries(gardenHideouts[scene]).slice(0, level === 1 ? 2 : 3);
+        return places.slice(0, level === 3 ? 3 : 2).map(([answer, place]) => ({
           answer, scene, prompt: `Cherche ${place}.`, explanation: `Lila était ${place} !`,
           choices: places.map(([id]) => id).filter(id => id !== answer),
         }));
