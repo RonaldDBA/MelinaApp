@@ -259,7 +259,7 @@ def exercise(base: str, folder: Path):
         def play_session():
             seen = len(rounds)
             for _ in range(3):
-                deadline = time.time() + 15
+                deadline = time.time() + 40  # the next round comes after the praise; slower when the PC is busy
                 while len(rounds) <= seen and time.time() < deadline:
                     page.wait_for_timeout(100)
                 assert len(rounds) > seen, 'no new round'

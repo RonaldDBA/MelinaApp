@@ -130,6 +130,9 @@ code { background: #eef3ea; padding: 0 4px; border-radius: 4px; }
    pieces reach their place immediately, without waiting for the safety timer */
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  /* the stage's scale follows the window and must never be a transition: even 0.01 ms waits for the next frame, and a
+     page without frames (hidden, or a headless test) kept the previous scale */
+  .stage { transition: none !important; }
 }
 
 /* ---- art studio (parents' area) */

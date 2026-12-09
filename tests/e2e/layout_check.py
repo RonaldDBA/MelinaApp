@@ -162,6 +162,9 @@ def main():
                         except Exception:
                             pass  # the scale check below reports the problem
                         page.wait_for_timeout(60)
+                        # entrances last 0.01 ms with reduced motion, but end only on the next painted frame, and a
+                        # headless page paints late: finish them so the check measures the final places
+                        page.evaluate("() => document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })")
                         m = page.evaluate(MEASURE)
                         audit(m, f'{name} | {phase} | {w}×{h}', scene)
                         ref = reference.setdefault(phase, flat(m))

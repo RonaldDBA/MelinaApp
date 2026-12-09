@@ -27,13 +27,22 @@
   `alphabet_race.py` and `redesign.py` pass. `redesign.py` failed once with «no new round» while the whole suite ran at
   the same time, then passed on the rerun: possibly timing under load.
 
-**Already failing before this change:** `layout_check.py` («few crates» stage: after a window resize the stage keeps the
-previous scale for some sizes). It fails the same way on the committed build of e06a9fc (48 of 17 000 checks), so it is
-not caused by the redesign; it still needs its own fix.
+**Fixed after the redesign (same day):**
+- `layout_check.py` failed before the redesign too (e06a9fc: 48 of 17 000 checks). Cause: with reduced motion, a global
+  rule gives every element a 0.01 ms transition; the stage's scale became a transition and, in a page that paints late
+  (headless test, hidden window), stayed at the previous size. The stage now never transitions
+  (`styles.css`). The check also finishes the 0.01 ms entrance animations before measuring (crates and count labels were
+  measured mid-entrance). Now 20 900 / 20 900.
+- `redesign.py` waits up to 40 s for the next round (it once took longer than 15 s while the whole suite ran at once).
+- `smoke_copy.py` ran for the first time on a copy of the real data: a temporary copy (no `backups` folder), a test
+  password set on the copy's administrator only, a local server with no API key, and the copy deleted afterwards. It was
+  out of date and was fixed: Melina's card is found by profile id (the family account is also named «melina» and shows on
+  her brother's card); the answer oracle reads the round by the id the server returned (the real data keeps older open
+  rounds that the app resumes); the home check accepts the larger catalogue. Result 15/15: the ten first games graded by
+  the server with 3 stars, parents' area, «Art du jeu», no console error.
 
-**Could not be tested here:** `smoke_copy.py` needs the family's app running on a copy of the database.
-
-**Not tested:** the real voice and sound on the family computer (tests are muted); the look on a real tablet.
+**Not tested:** the real voice and sound (rule 9: the tests make no sound), and the look on a real tablet (tablet sizes
+are emulated only).
 
 ## Local administrator and student sign-in (18/11/2026)
 

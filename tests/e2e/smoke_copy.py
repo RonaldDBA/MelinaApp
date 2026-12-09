@@ -24,10 +24,11 @@ def check(cond, msg):
     print(('  ✔ ' if cond else '  ✘ ') + msg, flush=True)
 
 
-def open_round(db_file, gid):
-    """Open round of this game (the real database may have open rounds of other games)."""
+def open_round(db_file, round_id):
+    """The round on screen, by the id the server gave when it opened it (the real database keeps older open rounds,
+    which the app resumes, so «the latest open round of this game» can be another one)."""
     con = sqlite3.connect(f'file:{db_file}?mode=ro', uri=True)
-    row = con.execute("SELECT snapshot_json FROM assignments WHERE input_mode = 'screen' AND exercise_id = ? AND status = 'presented' ORDER BY created_at DESC LIMIT 1", (f'game.{gid}',)).fetchone()
+    row = con.execute("SELECT snapshot_json FROM assignments WHERE id = ?", (round_id,)).fetchone()
     con.close()
     return json.loads(row[0])
 
@@ -100,7 +101,8 @@ def main():
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(args.base + '/admin')
         page.get_by_test_id('admin-dashboard').wait_for()
-        page.locator('.student-admin-card').filter(has_text='Melina').get_by_role('button', name='Entrer dans son jardin').click()
+        # by profile id: the family account's name can also be «melina», shown on her brother's card
+        page.locator(f'.student-admin-card[data-profile-id="{melina["profileId"]}"]').get_by_role('button', name='Entrer dans son jardin').click()
         page.get_by_role('button', name=re.compile('jardin de Lila')).wait_for()
         page.wait_for_timeout(500)
         page.screenshot(path=str(OUT / '01-start.png'))
@@ -108,10 +110,13 @@ def main():
         games = [('apple-crates', 'Les caisses de pommes'), ('number-train', 'Le train des nombres'), ('frog-jump', 'Saute-grenouille'),
                  ('word-fishing', 'La pêche aux mots'), ('mystery-story', 'L’histoire mystère'), ('number-path', 'Le chemin des nombres'),
                  ('hidden-words', 'Les mots cachés'), ('dominoes', 'Les dominos des nombres'), ('listen-garden', 'Le potager qui écoute'), ('garden-says', 'La jardinière dit')]
-        check(page.locator('[data-game]').count() == len(games), f'home screen with the {len(games)} games')
+        shown = set(page.locator('.card-game[data-game]').evaluate_all('cards => cards.map(card => card.dataset.game)'))
+        check(all(f'game.{gid}' in shown for gid, _ in games), f'home screen: the {len(games)} first games are among the {len(shown)} game cards')
         for gid, label in games:
             before = screen_attempts(db_file)
-            page.locator(f'[data-game="game.{gid}"]').click()
+            with page.expect_response(lambda r: r.url.endswith('/api/game-rounds') and r.request.method == 'POST') as started:
+                page.locator(f'[data-game="game.{gid}"]').click()
+            round_id = started.value.json()['id']
             if gid == 'apple-crates':
                 page.locator('.game[data-phase=pack]').wait_for()
                 page.wait_for_timeout(250)
@@ -121,7 +126,7 @@ def main():
                 # search (not graded): tap the first and the last letter of each word
                 page.locator('.game[data-phase=search]').wait_for()
                 page.wait_for_timeout(500)
-                g = open_round(db_file, gid)['game']
+                g = open_round(db_file, round_id)['game']
                 for w in g['words']:
                     a, z = locate(g['grid'], w['word'], g['directions'])
                     for cell in (a, z):
@@ -129,7 +134,7 @@ def main():
                     page.wait_for_timeout(150)
             page.locator('.game[data-phase=question]').wait_for()
             page.wait_for_timeout(1200)
-            snap = open_round(db_file, gid)
+            snap = open_round(db_file, round_id)
             ex = snap['expected']
             right = answer_text(ex)
             if gid == 'number-path':
@@ -155,7 +160,11 @@ def main():
                 norm = lambda s: s.replace('.', '').strip().lower()
                 good = [o for o in options if norm(o) == norm(right)] or [o for o in options if o == str(ex.get('value'))]
                 page.locator(f'[data-option="{good[0]}"]').click(force=True)
-            page.locator('.game[data-phase=result]').wait_for()
+            try:
+                page.locator('.game[data-phase=result]').wait_for()
+            except Exception:
+                page.screenshot(path=str(OUT / f'fail-{gid}.png'))  # what the screen showed instead of the result
+                raise
             page.wait_for_timeout(900)
             page.screenshot(path=str(OUT / f'10-{gid}.png'))
             stars = page.locator('.stars img.on').count()
