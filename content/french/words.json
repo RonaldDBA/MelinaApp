@@ -247,6 +247,66 @@
       "rule": "s"
     },
     {
+      "singular": "un crayon",
+      "plural": "des crayons",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "une étoile",
+      "plural": "des étoiles",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "un arbre",
+      "plural": "des arbres",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "une porte",
+      "plural": "des portes",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "un lapin",
+      "plural": "des lapins",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "une balle",
+      "plural": "des balles",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "un vélo",
+      "plural": "des vélos",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "une chaise",
+      "plural": "des chaises",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "un sac",
+      "plural": "des sacs",
+      "level": 1,
+      "rule": "s"
+    },
+    {
+      "singular": "une tomate",
+      "plural": "des tomates",
+      "level": 1,
+      "rule": "s"
+    },
+    {
       "singular": "le ballon",
       "plural": "les ballons",
       "level": 2,
@@ -297,6 +357,54 @@
     {
       "singular": "un noyau",
       "plural": "des noyaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un cadeau",
+      "plural": "des cadeaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un drapeau",
+      "plural": "des drapeaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un manteau",
+      "plural": "des manteaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un râteau",
+      "plural": "des râteaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un rideau",
+      "plural": "des rideaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un pinceau",
+      "plural": "des pinceaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un morceau",
+      "plural": "des morceaux",
+      "level": 2,
+      "rule": "x"
+    },
+    {
+      "singular": "un neveu",
+      "plural": "des neveux",
       "level": 2,
       "rule": "x"
     },
@@ -353,6 +461,66 @@
       "plural": "des feux",
       "level": 3,
       "rule": "x"
+    },
+    {
+      "singular": "une voix",
+      "plural": "des voix",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un pois",
+      "plural": "des pois",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un repas",
+      "plural": "des repas",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un colis",
+      "plural": "des colis",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un radis",
+      "plural": "des radis",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un ananas",
+      "plural": "des ananas",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un autobus",
+      "plural": "des autobus",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un matelas",
+      "plural": "des matelas",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "une croix",
+      "plural": "des croix",
+      "level": 3,
+      "rule": "same"
+    },
+    {
+      "singular": "un jus",
+      "plural": "des jus",
+      "level": 3,
+      "rule": "same"
     },
     {
       "singular": "un bijou",
@@ -433,6 +601,54 @@
       "rule": "eus"
     },
     {
+      "singular": "un toutou",
+      "plural": "des toutous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un matou",
+      "plural": "des matous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un bambou",
+      "plural": "des bambous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un coucou",
+      "plural": "des coucous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un verrou",
+      "plural": "des verrous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un sou",
+      "plural": "des sous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un tatou",
+      "plural": "des tatous",
+      "level": 4,
+      "rule": "sou"
+    },
+    {
+      "singular": "un émeu",
+      "plural": "des émeus",
+      "level": 4,
+      "rule": "eus"
+    },
+    {
       "singular": "un chat gris",
       "plural": "des chats gris",
       "level": 5,
@@ -489,6 +705,66 @@
     {
       "singular": "le grand bateau",
       "plural": "les grands bateaux",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "une grande tasse",
+      "plural": "des grandes tasses",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "un petit oiseau",
+      "plural": "des petits oiseaux",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "une belle fleur",
+      "plural": "des belles fleurs",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "un vieux bateau",
+      "plural": "des vieux bateaux",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "un joli bijou",
+      "plural": "des jolis bijoux",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "une souris grise",
+      "plural": "des souris grises",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "un long cou",
+      "plural": "des longs cous",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "un nouveau manteau",
+      "plural": "des nouveaux manteaux",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "une voix douce",
+      "plural": "des voix douces",
+      "level": 5,
+      "rule": "gn"
+    },
+    {
+      "singular": "un feu rouge",
+      "plural": "des feux rouges",
       "level": 5,
       "rule": "gn"
     },
@@ -561,6 +837,90 @@
     {
       "singular": "un éventail",
       "plural": "des éventails",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un bocal",
+      "plural": "des bocaux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un signal",
+      "plural": "des signaux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un cristal",
+      "plural": "des cristaux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un métal",
+      "plural": "des métaux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un local",
+      "plural": "des locaux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un corail",
+      "plural": "des coraux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un végétal",
+      "plural": "des végétaux",
+      "level": 6,
+      "rule": "aux"
+    },
+    {
+      "singular": "un récital",
+      "plural": "des récitals",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un chacal",
+      "plural": "des chacals",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un régal",
+      "plural": "des régals",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un rail",
+      "plural": "des rails",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un portail",
+      "plural": "des portails",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un épouvantail",
+      "plural": "des épouvantails",
+      "level": 6,
+      "rule": "als"
+    },
+    {
+      "singular": "un détail",
+      "plural": "des détails",
       "level": 6,
       "rule": "als"
     }

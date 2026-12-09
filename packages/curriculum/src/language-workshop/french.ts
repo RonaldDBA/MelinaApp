@@ -18,9 +18,22 @@ const nouns = [
   ['chat', 'chatte', 'petit', 'petite'], ['chien', 'chienne', 'brun', 'brune'],
   ['lapin', 'lapine', 'blanc', 'blanche'], ['ami', 'amie', 'favori', 'favorite'],
   ['voisin', 'voisine', 'content', 'contente'], ['ruban', 'corde', 'long', 'longue'],
-  ['sac', 'poche', 'vert', 'verte'], ['gilet', 'veste', 'doux', 'douce'],
+  ['sac', 'poche', 'vert', 'verte'], ['gilet', 'veste', 'chaud', 'chaude'],
   ['camion', 'voiture', 'bleu', 'bleue'], ['panier', 'boîte', 'joli', 'jolie'],
   ['renard', 'renarde', 'malin', 'maligne'], ['poussin', 'poule', 'jaune', 'jaune'],
+  // every noun and adjective below takes a plain «s» in the plural (the generator adds it)
+  ['cousin', 'cousine', 'gentil', 'gentille'], ['marchand', 'marchande', 'souriant', 'souriante'],
+  ['loup', 'louve', 'fort', 'forte'], ['canard', 'cane', 'mouillé', 'mouillée'],
+  ['crayon', 'efface', 'neuf', 'neuve'], ['chandail', 'tuque', 'rayé', 'rayée'],
+  ['soulier', 'botte', 'noir', 'noire'], ['jardin', 'cour', 'fleuri', 'fleurie'],
+  ['vélo', 'trottinette', 'léger', 'légère'], ['dessin', 'peinture', 'coloré', 'colorée'],
+  ['biscuit', 'tarte', 'sucré', 'sucrée'], ['arbre', 'branche', 'haut', 'haute'],
+  ['jouet', 'poupée', 'préféré', 'préférée'], ['oncle', 'tante', 'patient', 'patiente'],
+  ['écureuil', 'marmotte', 'gourmand', 'gourmande'], ['lion', 'lionne', 'endormi', 'endormie'],
+  ['chanteur', 'chanteuse', 'amusant', 'amusante'], ['patineur', 'patineuse', 'prudent', 'prudente'],
+  ['bol', 'tasse', 'plein', 'pleine'], ['pain', 'brioche', 'doré', 'dorée'],
+  ['fruit', 'pomme', 'mûr', 'mûre'], ['foulard', 'mitaine', 'tricoté', 'tricotée'],
+  ['gardien', 'gardienne', 'attentif', 'attentive'], ['champion', 'championne', 'fier', 'fière'],
 ] as const;
 
 export const agreement: LanguageGenerator = (rng, level) => {
@@ -86,6 +99,30 @@ const spellings = [
   ['diaeresis', 'Elle mange un fruit appelé ma__s.', 'ï', ['i', 'î', 'é'], 'Le tréma signale que les deux voyelles se prononcent séparément.', 'maïs'],
   ['apostrophe', 'Nous regardons __ arbre.', 'l’', ['le', 'la', 'les'], 'Devant une voyelle, « le » ou « la » devient « l’ » dans cet exemple.', 'l’arbre'],
   ['apostrophe', '__ écoute les oiseaux.', 'J’', ['Je', 'Tu', 'Ils'], 'Devant le e d’« écoute », « je » devient « j’ ».', 'J’écoute'],
+  ['soft-g', 'Le pi__on picore des graines.', 'ge', ['g', 'gu', 'j'], 'Pour garder le son de « girafe » devant a ou o, on ajoute un e après g.', 'pigeon'],
+  ['soft-g', 'Nous man__ons une soupe chaude.', 'ge', ['g', 'gu', 'j'], 'Pour garder le son de « girafe » devant a ou o, on ajoute un e après g.', 'mangeons'],
+  ['soft-g', 'Arthur fait un plon__on dans le lac.', 'ge', ['g', 'gu', 'j'], 'Pour garder le son de « girafe » devant a ou o, on ajoute un e après g.', 'plongeon'],
+  ['hard-g', 'Une __êpe vole près des fleurs.', 'gu', ['g', 'ge', 'j'], 'Devant i ou e, « gu » garde le son de « gant ».', 'guêpe'],
+  ['hard-g', 'La ba__e brille au doigt de tante Julie.', 'gu', ['g', 'ge', 'j'], 'Devant i ou e, « gu » garde le son de « gant ».', 'bague'],
+  ['hard-g', 'Après la course, Théo est fati__é.', 'gu', ['g', 'ge', 'j'], 'Devant i ou e, « gu » garde le son de « gant ».', 'fatigué'],
+  ['soft-c', 'Charlotte apprend sa le__on de piano.', 'ç', ['c', 's', 'z'], 'La cédille donne le son s à la lettre c devant a, o ou u.', 'leçon'],
+  ['soft-c', 'Le gla__on fond dans mon verre.', 'ç', ['c', 's', 'z'], 'La cédille donne le son s à la lettre c devant a, o ou u.', 'glaçon'],
+  ['soft-c', 'Nathan a re__u une carte de sa grand-mère.', 'ç', ['c', 's', 'z'], 'La cédille donne le son s à la lettre c devant a, o ou u.', 'reçu'],
+  ['hard-c', 'Le __anard nage sur l’étang.', 'c', ['ç', 's', 'z'], 'Devant a, o ou u, la lettre c sans cédille garde le son de « cube ».', 'canard'],
+  ['hard-c', 'La __olle tient les deux feuilles ensemble.', 'c', ['ç', 's', 'z'], 'Devant a, o ou u, la lettre c sans cédille garde le son de « cube ».', 'colle'],
+  ['hard-c', 'Juliette mange un __ornet de crème glacée.', 'c', ['ç', 's', 'z'], 'Devant a, o ou u, la lettre c sans cédille garde le son de « cube ».', 'cornet'],
+  ['double-s', 'Ma chau__ure est bien attachée.', 'ss', ['s', 'z', 'c'], 'Entre deux voyelles, « ss » donne le son de « soleil ».', 'chaussure'],
+  ['double-s', 'Grand-papa boit une boi__on chaude.', 'ss', ['s', 'z', 'c'], 'Entre deux voyelles, « ss » donne le son de « soleil ».', 'boisson'],
+  ['double-s', 'On met de la ca__onade sur le gruau.', 'ss', ['s', 'z', 'c'], 'Entre deux voyelles, « ss » donne le son de « soleil ».', 'cassonade'],
+  ['single-s', 'Une ro__e pousse dans le jardin.', 's', ['ss', 'ç', 'c'], 'Entre deux voyelles, un seul s peut donner le son de « zèbre ».', 'rose'],
+  ['single-s', 'Olivia cueille une ceri__e.', 's', ['ss', 'ç', 'c'], 'Entre deux voyelles, un seul s peut donner le son de « zèbre ».', 'cerise'],
+  ['accent', 'La f__te de Gabriel est demain.', 'ê', ['é', 'è', 'e'], 'Dans « fête », le e prend un accent circonflexe.', 'fête'],
+  ['accent', 'Mon p__re prépare le souper.', 'è', ['é', 'e', 'ê'], 'Dans « père », le e prend un accent grave.', 'père'],
+  ['accent', 'Une __toile brille dans le ciel.', 'é', ['è', 'e', 'ê'], 'Dans « étoile », le e du début prend un accent aigu.', 'étoile'],
+  ['accent', 'Nous allons __ la plage.', 'à', ['a', 'as'], 'Ici, on ne peut pas dire « avait » à la place : « à » prend un accent grave.', 'à la plage'],
+  ['diaeresis', 'Le sapin de No__l brille dans le salon.', 'ë', ['e', 'é', 'è'], 'Le tréma signale que les deux voyelles se prononcent séparément.', 'Noël'],
+  ['apostrophe', 'Je verse de __ eau dans le vase.', 'l’', ['le', 'la', 'les'], 'Devant une voyelle, « le » ou « la » devient « l’ » dans cet exemple.', 'l’eau'],
+  ['apostrophe', 'Samuel __ aime pas le bruit.', 'n’', ['ne', 'n', 'ni'], 'Devant le a d’« aime », « ne » devient « n’ ».', 'n’aime'],
 ] as const;
 
 export const spellingRules: LanguageGenerator = (rng, level) => {
@@ -95,6 +132,10 @@ export const spellingRules: LanguageGenerator = (rng, level) => {
       ['Je dis à Jules : « ___ deux pas. »', 'Recule de', 'Recule-de', 'Reculede'],
       ['Je parle à mon ami : « ___ la boîte. »', 'Passe-moi', 'Passe moi', 'Passemoi'],
       ['La bibliothécaire dit : « ___ la page. »', 'Montre-moi', 'Montre moi', 'Montremoi'],
+      ['Je demande à Laurence : « ___ à porter le sac. »', 'Aide-moi', 'Aide moi', 'Aidemoi'],
+      ['Je dis à mon frère : « ___ au coin de la rue. »', 'Attends-moi', 'Attends moi', 'Attendsmoi'],
+      ['Je demande à Rosalie : « ___ ton efface, s’il te plaît. »', 'Prête-moi', 'Prête moi', 'Prêtemoi'],
+      ['La guide dit aux enfants : « ___ dans le sentier. »', 'Suivez-moi', 'Suivez moi', 'Suivezmoi'],
     ] as const);
     return { tag: 'hyphen', prompt: `Choisis la bonne écriture. ${sentence}`, answer, wrong: [without, double], hint: 'Vérifie si « moi » est placé juste après un verbe qui donne un ordre.', explanation: `On écrit « ${answer} ». Après ce type de verbe, on relie « moi » au verbe par un trait d’union. Dans « recule de », « de » reste séparé.` };
   }
@@ -108,8 +149,24 @@ const lexiconRows = [
   ['dent', 'dentiste', 'doigt', 'main'], ['vert', 'verte', 'jaune', 'brun'],
   ['bois', 'boisé', 'herbe', 'terre'], ['chant', 'chanter', 'danse', 'musique'],
   ['renard', 'renarde', 'hibou', 'souris'], ['bord', 'bordure', 'coin', 'ligne'],
+  // each word ends with a silent d, t or s that the family member makes heard
+  ['sport', 'sportif', 'jeu', 'ballon'], ['gris', 'grise', 'rose', 'noir'],
+  ['rond', 'ronde', 'carré', 'ligne'], ['froid', 'froide', 'neige', 'hiver'],
+  ['chaud', 'chaude', 'soleil', 'été'], ['bavard', 'bavarde', 'calme', 'silence'],
+  ['saut', 'sauter', 'course', 'marche'], ['tricot', 'tricoter', 'bouton', 'tissu'],
+  ['blond', 'blonde', 'roux', 'brun'], ['lourd', 'lourde', 'léger', 'mince'],
+  ['gourmand', 'gourmandise', 'repas', 'faim'], ['repos', 'reposer', 'lit', 'nuit'],
+  ['regard', 'regarder', 'œil', 'lunettes'], ['début', 'débuter', 'fin', 'milieu'],
+  ['art', 'artiste', 'musée', 'tableau'], ['toit', 'toiture', 'mur', 'fenêtre'],
+  ['gros', 'grosse', 'mince', 'petit'], ['lent', 'lente', 'vite', 'rapide'],
+  ['vent', 'venteux', 'pluie', 'nuage'], ['chocolat', 'chocolatier', 'bonbon', 'gâteau'],
 ] as const;
-const proper = [['Léa', 'fille', 'école', 'cour'], ['Montréal', 'ville', 'rue', 'pont'], ['Émile', 'garçon', 'ami', 'cahier'], ['Toronto', 'quartier', 'bâtiment', 'parc'], ['Zoé', 'enfant', 'chat', 'classe'], ['Lévis', 'route', 'autobus', 'maison']] as const;
+const proper = [
+  ['Léa', 'fille', 'école', 'cour'], ['Montréal', 'ville', 'rue', 'pont'], ['Émile', 'garçon', 'ami', 'cahier'], ['Toronto', 'quartier', 'bâtiment', 'parc'], ['Zoé', 'enfant', 'chat', 'classe'], ['Lévis', 'route', 'autobus', 'maison'],
+  ['Québec', 'ville', 'fleuve', 'château'], ['Gaspésie', 'région', 'mer', 'phare'], ['Rosalie', 'fille', 'sœur', 'pupitre'], ['Saguenay', 'rivière', 'montagne', 'bateau'],
+  ['Olivier', 'garçon', 'cousin', 'vélo'], ['Sherbrooke', 'lac', 'parc', 'quartier'], ['Félix', 'frère', 'ami', 'tuque'], ['Trois-Rivières', 'pont', 'fleuve', 'quai'],
+  ['Béatrice', 'voisine', 'grand-mère', 'jardin'], ['Tadoussac', 'baleine', 'village', 'dune'],
+] as const;
 
 export const vocabulary: LanguageGenerator = (rng, level) => {
   const mode = rng.int(0, level === 1 ? 1 : 2);
@@ -161,6 +218,26 @@ const stories = [
   ['Les livres', 'Amir emprunte deux livres.', 'Il en ouvre un à la maison et le lit avec sa mère.', 'Le lendemain, il raconte son passage préféré.'],
   ['Le bateau', 'Alice plie un bateau en papier.', 'Elle le pose dans l’eau. Il penche d’un côté.', 'Elle déplace le bateau et il flotte bien.'],
   ['La cloche', 'Émile joue dans la cour.', 'La cloche sonne. Il range le ballon avec son ami.', 'La classe commence.'],
+  ['Le bonhomme de neige', 'Rosalie roule une grosse boule de neige dans la cour.', 'Son frère l’aide à poser une boule plus petite sur le dessus.', 'Ils ajoutent une carotte et une tuque. Le bonhomme est terminé.'],
+  ['La cabane à sucre', 'Olivier arrive à la cabane à sucre avec sa famille.', 'On verse de la tire d’érable chaude sur la neige.', 'Olivier enroule la tire sur un bâton et la goûte.'],
+  ['La patinoire', 'Clara attache ses patins près de la patinoire.', 'Elle avance lentement en tenant la main de sa tante.', 'Bientôt, elle fait un tour toute seule.'],
+  ['Les feuilles d’automne', 'Mathis prend un râteau dans le cabanon.', 'Il ramasse les feuilles rouges et jaunes en un gros tas.', 'Il saute dans le tas en riant.'],
+  ['La lettre', 'Juliette écrit une lettre à son grand-père.', 'Elle colle un timbre et dépose la lettre dans la boîte aux lettres.', 'Quelques jours plus tard, son grand-père l’appelle pour la remercier.'],
+  ['Le pique-nique', 'Xavier prépare des sandwichs avec son père.', 'Ils étendent une nappe sur l’herbe du parc.', 'Ils mangent ensemble à l’ombre d’un arbre.'],
+  ['Le chaton', 'Béatrice entend un petit miaulement dans le jardin.', 'Elle regarde sous la galerie et trouve le chaton de la voisine.', 'Elle rapporte le chaton à la voisine, qui la remercie.'],
+  ['Le gâteau', 'Félix et sa mère sortent la farine, les œufs et le sucre.', 'Ils mélangent tout et mettent le gâteau au four.', 'Le soir, toute la famille partage le gâteau.'],
+  ['Le château de sable', 'Éloïse arrive à la plage avec une pelle et un seau.', 'Elle construit un château de sable avec trois tours.', 'Elle décore son château avec des coquillages.'],
+  ['Le marché', 'Raphaël va au marché avec sa grand-mère.', 'Ils choisissent des fraises et des carottes.', 'À la maison, ils lavent les fraises pour la collation.'],
+  ['L’autobus', 'Charlie attend l’autobus scolaire au coin de la rue.', 'L’autobus arrive. Charlie monte et s’assoit près de son amie.', 'L’autobus s’arrête devant l’école et les enfants descendent.'],
+  ['La cabane d’oiseaux', 'Gabriel et son oncle construisent une cabane d’oiseaux.', 'Ils l’accrochent à une branche du pommier.', 'Le lendemain, une mésange vient s’y poser.'],
+  ['La dent', 'Maëlle sent qu’une de ses dents bouge.', 'Au souper, la dent tombe dans sa serviette.', 'Le soir, elle met la dent sous son oreiller.'],
+  ['Le casse-tête', 'Samuel vide une boîte de casse-tête sur la table.', 'Il place d’abord les pièces du bord. Sa sœur l’aide pour le ciel.', 'Il pose la dernière pièce et admire l’image.'],
+  ['La glissade', 'Alexis monte en haut de la côte avec son traîneau.', 'Il s’assoit sur le traîneau et glisse jusqu’en bas.', 'Il remonte la côte pour glisser encore une fois.'],
+  ['La piscine', 'Léonie met son maillot pour aller à la piscine.', 'Elle nage d’un bout à l’autre avec sa planche.', 'Après la baignade, elle se sèche avec une grande serviette.'],
+  ['Le spectacle', 'La classe de Florence prépare un spectacle de chansons.', 'Pendant des semaines, les élèves répètent chaque matin.', 'Le jour du spectacle, les parents applaudissent.'],
+  ['La promenade du chien', 'William attache la laisse au collier de son chien.', 'Ils marchent jusqu’au parc et le chien renifle les arbres.', 'De retour à la maison, le chien boit de l’eau et se couche.'],
+  ['Le parapluie', 'Il commence à pleuvoir quand Inès sort de l’école.', 'Son amie Chloé ouvre un grand parapluie et le partage avec elle.', 'Elles marchent ensemble jusqu’à la maison, bien au sec.'],
+  ['Le verger', 'Antoine va au verger avec sa famille.', 'Il cueille des pommes et remplit un grand sac.', 'Le soir, son père prépare une compote avec les pommes.'],
 ] as const;
 
 export const reading: LanguageGenerator = (rng, level) => {

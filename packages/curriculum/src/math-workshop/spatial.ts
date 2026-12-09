@@ -5,7 +5,53 @@ const lines = ['ligne droite', 'ligne courbe', 'ligne brisée', 'ligne mixte'] a
 const figures = ['triangle', 'carré', 'rectangle', 'losange', 'cercle'] as const;
 const solids = ['cube', 'prisme', 'pyramide', 'cylindre', 'cône', 'boule'] as const;
 
+// Text riddles (09/12/2026): the pictures only gave 16 different rounds at the top level. Everyday objects and properties
+// need no new drawing. [clue, answer]
+const figureRiddles = [
+  ['J’ai trois côtés droits et trois sommets. Qui suis-je ?', 'triangle'],
+  ['J’ai quatre côtés de même longueur et quatre coins droits. Qui suis-je ?', 'carré'],
+  ['J’ai quatre coins droits, et deux de mes côtés sont plus longs que les deux autres. Qui suis-je ?', 'rectangle'],
+  ['J’ai quatre côtés de même longueur, mais aucun de mes coins n’est droit. Qui suis-je ?', 'losange'],
+  ['Je n’ai aucun côté droit et aucun sommet. Qui suis-je ?', 'cercle'],
+  ['Le panneau « Cédez le passage » a cette forme. Laquelle ?', 'triangle'],
+  ['Une feuille de papier de ton cahier a cette forme. Laquelle ?', 'rectangle'],
+  ['Une case d’un jeu de dames a cette forme. Laquelle ?', 'carré'],
+  ['Une roue de vélo, vue de côté, a cette forme. Laquelle ?', 'cercle'],
+  ['Si on tourne un carré pour qu’il tienne sur une pointe, puis qu’on l’aplatit un peu, on obtient quatre côtés égaux sans coin droit. Quelle figure ?', 'losange'],
+  ['Le dessus d’une assiette a cette forme. Laquelle ?', 'cercle'],
+  ['La porte de la classe a cette forme. Laquelle ?', 'rectangle'],
+] as const;
+const solidRiddles = [
+  ['Un dé à jouer ressemble à quel solide ?', 'cube', 'Ses six faces sont des carrés pareils.'],
+  ['Une canette de jus ressemble à quel solide ?', 'cylindre', 'Elle a deux bases rondes et une surface courbe.'],
+  ['Un cornet de crème glacée ressemble à quel solide ?', 'cône', 'Il a une base ronde et une pointe.'],
+  ['Un ballon de soccer ressemble à quel solide ?', 'boule', 'Sa surface est courbe partout.'],
+  ['Une tente de camping avec deux murs penchés ressemble à quel solide ?', 'prisme', 'Ses deux bases triangulaires sont pareilles et des rectangles les relient.'],
+  ['Une boîte à chaussures ressemble à quel solide ?', 'prisme', 'C’est un prisme à base rectangulaire : deux bases pareilles reliées par des rectangles.'],
+  ['Un rouleau de papier essuie-tout ressemble à quel solide ?', 'cylindre', 'Il a deux bases rondes et une surface courbe.'],
+  ['Une orange ressemble à quel solide ?', 'boule', 'Sa surface est courbe dans toutes les directions.'],
+  ['Un chapeau de fête pointu ressemble à quel solide ?', 'cône', 'Il a une base ronde et une pointe.'],
+  ['Les grandes pyramides d’Égypte ressemblent à quel solide ?', 'pyramide', 'Leurs faces triangulaires se rejoignent en une pointe.'],
+  ['J’ai six faces, et ce sont toutes des carrés. Qui suis-je ?', 'cube', 'Le cube a six faces carrées.'],
+  ['J’ai deux bases rondes et une surface courbe. Qui suis-je ?', 'cylindre', 'Le cylindre roule quand on le couche.'],
+  ['J’ai une seule base ronde et une pointe. Qui suis-je ?', 'cône', 'Le cône a une base ronde et un sommet.'],
+  ['Je n’ai aucune face plate et je roule dans toutes les directions. Qui suis-je ?', 'boule', 'La boule a seulement une surface courbe.'],
+  ['Mes faces triangulaires se rejoignent en une pointe au-dessus de ma base. Qui suis-je ?', 'pyramide', 'La pyramide a une base et des faces triangulaires qui se rejoignent.'],
+] as const;
+const solidCounts = [
+  ['Combien de sommets (de coins) a un cube ?', 8, [6, 12, 4], 'Le cube a 4 sommets en haut et 4 en bas : 8 sommets.'],
+  ['Combien d’arêtes a un cube ?', 12, [6, 8, 10], 'Le cube a 4 arêtes en haut, 4 en bas et 4 debout : 12 arêtes.'],
+  ['Combien de faces a un cube ?', 6, [4, 8, 12], 'Le cube a 6 faces carrées.'],
+  ['Combien de sommets a une pyramide à base carrée ?', 5, [4, 6, 8], 'Elle a 4 sommets autour de la base et 1 pointe : 5 sommets.'],
+  ['Combien d’arêtes a une pyramide à base carrée ?', 8, [4, 5, 6], 'Elle a 4 arêtes autour de la base et 4 qui montent vers la pointe : 8 arêtes.'],
+  ['Combien de bases rondes a un cylindre ?', 2, [0, 1, 3], 'Le cylindre a une base ronde en haut et une en bas.'],
+] as const;
+
 export const geometry: ItemGenerator = (rng, level) => {
+  if (level >= 3 && rng.int(0, 3) === 0) {
+    const [clue, answer] = pick(rng, figureRiddles);
+    return item('riddle', clue, answer, [...figures], 'Pense au nombre de côtés droits, à leur longueur et aux coins.', `C’est un ${answer}.`);
+  }
   const form = pick(rng, level < 3 ? ['line', 'open', 'figure'] : ['line', 'open', 'figure', 'sides']);
   if (form === 'line') {
     const model = pick(rng, lines);
@@ -31,6 +77,15 @@ export const geometry: ItemGenerator = (rng, level) => {
 };
 
 export const solidShapes: ItemGenerator = (rng, level) => {
+  if (level >= 4 && rng.int(0, 4) === 0) {
+    const [question, answer, wrong, explanation] = pick(rng, solidCounts);
+    return item('count', question, answer, [...wrong], 'Imagine le solide dans ta main et compte une partie à la fois.', explanation);
+  }
+  if (rng.int(0, 3) === 0) {
+    const pool = level >= 3 ? solidRiddles : solidRiddles.slice(0, 10);
+    const [question, answer, explanation] = pick(rng, pool);
+    return item('riddle', question, answer, [...solids], 'Pense aux faces plates, aux surfaces courbes et aux pointes.', explanation);
+  }
   if (level >= 3 && rng.int(0, 3) === 0) {
     const base = pick(rng, ['carrée', 'rectangulaire', 'triangulaire'] as const);
     const sides = base === 'triangulaire' ? 3 : 4;

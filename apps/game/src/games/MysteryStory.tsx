@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ChoiceSpec, Rect } from '@melina/shared';
 import scene from '../../../../content/scenes/mystery-story.json';
 import { speak } from '../audio';
@@ -18,6 +19,20 @@ export function MysteryStory({ onExit }: { onExit: () => void }) {
   const text = round?.exercise.visual?.kind === 'text' ? round.exercise.visual : null;
   const outcome = round?.outcome ?? null;
   const { wrong, choose } = useChoices(rounds);
+  // the page's type size: long stories start small; any story that does not fit steps down (09/12/2026: five level-3
+  // paragraphs at the full size pushed the last line and «Écouter» out of the book)
+  const book = useRef<HTMLElement>(null);
+  const sizes = ['', 'medium', 'long'] as const;
+  const firstSize = text && text.paragraphs.length > 5 ? 2 : 0;
+  const [fit, setFit] = useState({ key: '', size: 0 });
+  const key = text ? `${text.title}|${text.paragraphs.length}` : '';
+  const size = fit.key === key ? fit.size : firstSize;
+  useLayoutEffect(() => {
+    const el = book.current;
+    if (!el || !key) return;
+    if (el.scrollHeight > el.clientHeight + 2 && size < sizes.length - 1) setFit({ key, size: size + 1 });
+    else if (fit.key !== key) setFit({ key, size });
+  });
 
   return (
     <Stage background={art(scene.background)} className="game story-game" data-phase={status === 'playing' ? 'question' : status}>
@@ -26,7 +41,7 @@ export function MysteryStory({ onExit }: { onExit: () => void }) {
       {status === 'error' && <ErrorPanel rect={zones.panel} rounds={rounds} />}
 
       {text && (status === 'playing' || status === 'result') && (
-        <article className={`book ${text.paragraphs.length > 5 ? 'long' : ''}`} style={at(zones.book)}>
+        <article ref={book} className={`book ${sizes[size]}`} data-size={sizes[size] || 'full'} style={at(zones.book)}>
           <h2>
             <img src={icon('open_book')} alt="" /> {text.title}
           </h2>

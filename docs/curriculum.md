@@ -300,11 +300,13 @@ Common mistakes identified: tens/ones reversal, forgotten zero, forgotten incomp
 
 ## Known limitations
 
-- **Small content banks at the top level** (audit of 09/12/2026, 400 rounds per game at its last level): most math,
-  logic and motor games make new rounds without end, but these repeat a few items: *Le mystère* comprehension (8 different
-  rounds), *La pêche aux mots* (12), the shapes workshop (16), spelling (17), the English reply (18), solids (21), the
-  English story (23), vocabulary (26), agreement (36) and the French stories (40). A child who stays at the top sees the
-  same items again.
+- **Content banks at the top level** (audit of 09/12/2026, 400 rounds per game at its last level). Most math, logic and
+  motor games make new rounds without end. The banks that repeated were enlarged the same day (different rounds at the
+  top level, before → after): *L’histoire mystère* 8 → 20 (6 texts per level instead of 2: 24 new texts), *La pêche aux
+  mots* 12 → 26 (61 → 121 words over the 6 levels), shapes 16 → 28 and solids 21 → 42 (text riddles: everyday objects,
+  properties, counting faces, edges and vertices), spelling 17 → 45, English reply 18 → 50, English story 23 → 63,
+  vocabulary 26 → 75, agreement 36 → 107, French stories 40 → 118. The new French and English items are original and
+  were reviewed by Claude only: they still need a parent's or teacher's eye («à valider»).
 - The number ranges follow the 1er cycle expectation (< 1000) and must be **validated against the PDA and with the school**.
 - The short answer uses keywords. Opinion answers ("Pourquoi?") are not included yet and would need a rubric with human review.
 - There is no audio dictation, sentence production, or geometry, measurement, time, money and charts yet (see `docs/roadmap.md`).

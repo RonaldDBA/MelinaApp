@@ -50186,7 +50186,50 @@ var calculator = (rng, level) => {
 var lines = ["ligne droite", "ligne courbe", "ligne bris\xE9e", "ligne mixte"];
 var figures = ["triangle", "carr\xE9", "rectangle", "losange", "cercle"];
 var solids = ["cube", "prisme", "pyramide", "cylindre", "c\xF4ne", "boule"];
+var figureRiddles = [
+  ["J\u2019ai trois c\xF4t\xE9s droits et trois sommets. Qui suis-je ?", "triangle"],
+  ["J\u2019ai quatre c\xF4t\xE9s de m\xEAme longueur et quatre coins droits. Qui suis-je ?", "carr\xE9"],
+  ["J\u2019ai quatre coins droits, et deux de mes c\xF4t\xE9s sont plus longs que les deux autres. Qui suis-je ?", "rectangle"],
+  ["J\u2019ai quatre c\xF4t\xE9s de m\xEAme longueur, mais aucun de mes coins n\u2019est droit. Qui suis-je ?", "losange"],
+  ["Je n\u2019ai aucun c\xF4t\xE9 droit et aucun sommet. Qui suis-je ?", "cercle"],
+  ["Le panneau \xAB C\xE9dez le passage \xBB a cette forme. Laquelle ?", "triangle"],
+  ["Une feuille de papier de ton cahier a cette forme. Laquelle ?", "rectangle"],
+  ["Une case d\u2019un jeu de dames a cette forme. Laquelle ?", "carr\xE9"],
+  ["Une roue de v\xE9lo, vue de c\xF4t\xE9, a cette forme. Laquelle ?", "cercle"],
+  ["Si on tourne un carr\xE9 pour qu\u2019il tienne sur une pointe, puis qu\u2019on l\u2019aplatit un peu, on obtient quatre c\xF4t\xE9s \xE9gaux sans coin droit. Quelle figure ?", "losange"],
+  ["Le dessus d\u2019une assiette a cette forme. Laquelle ?", "cercle"],
+  ["La porte de la classe a cette forme. Laquelle ?", "rectangle"]
+];
+var solidRiddles = [
+  ["Un d\xE9 \xE0 jouer ressemble \xE0 quel solide ?", "cube", "Ses six faces sont des carr\xE9s pareils."],
+  ["Une canette de jus ressemble \xE0 quel solide ?", "cylindre", "Elle a deux bases rondes et une surface courbe."],
+  ["Un cornet de cr\xE8me glac\xE9e ressemble \xE0 quel solide ?", "c\xF4ne", "Il a une base ronde et une pointe."],
+  ["Un ballon de soccer ressemble \xE0 quel solide ?", "boule", "Sa surface est courbe partout."],
+  ["Une tente de camping avec deux murs pench\xE9s ressemble \xE0 quel solide ?", "prisme", "Ses deux bases triangulaires sont pareilles et des rectangles les relient."],
+  ["Une bo\xEEte \xE0 chaussures ressemble \xE0 quel solide ?", "prisme", "C\u2019est un prisme \xE0 base rectangulaire : deux bases pareilles reli\xE9es par des rectangles."],
+  ["Un rouleau de papier essuie-tout ressemble \xE0 quel solide ?", "cylindre", "Il a deux bases rondes et une surface courbe."],
+  ["Une orange ressemble \xE0 quel solide ?", "boule", "Sa surface est courbe dans toutes les directions."],
+  ["Un chapeau de f\xEAte pointu ressemble \xE0 quel solide ?", "c\xF4ne", "Il a une base ronde et une pointe."],
+  ["Les grandes pyramides d\u2019\xC9gypte ressemblent \xE0 quel solide ?", "pyramide", "Leurs faces triangulaires se rejoignent en une pointe."],
+  ["J\u2019ai six faces, et ce sont toutes des carr\xE9s. Qui suis-je ?", "cube", "Le cube a six faces carr\xE9es."],
+  ["J\u2019ai deux bases rondes et une surface courbe. Qui suis-je ?", "cylindre", "Le cylindre roule quand on le couche."],
+  ["J\u2019ai une seule base ronde et une pointe. Qui suis-je ?", "c\xF4ne", "Le c\xF4ne a une base ronde et un sommet."],
+  ["Je n\u2019ai aucune face plate et je roule dans toutes les directions. Qui suis-je ?", "boule", "La boule a seulement une surface courbe."],
+  ["Mes faces triangulaires se rejoignent en une pointe au-dessus de ma base. Qui suis-je ?", "pyramide", "La pyramide a une base et des faces triangulaires qui se rejoignent."]
+];
+var solidCounts = [
+  ["Combien de sommets (de coins) a un cube ?", 8, [6, 12, 4], "Le cube a 4 sommets en haut et 4 en bas : 8 sommets."],
+  ["Combien d\u2019ar\xEAtes a un cube ?", 12, [6, 8, 10], "Le cube a 4 ar\xEAtes en haut, 4 en bas et 4 debout : 12 ar\xEAtes."],
+  ["Combien de faces a un cube ?", 6, [4, 8, 12], "Le cube a 6 faces carr\xE9es."],
+  ["Combien de sommets a une pyramide \xE0 base carr\xE9e ?", 5, [4, 6, 8], "Elle a 4 sommets autour de la base et 1 pointe : 5 sommets."],
+  ["Combien d\u2019ar\xEAtes a une pyramide \xE0 base carr\xE9e ?", 8, [4, 5, 6], "Elle a 4 ar\xEAtes autour de la base et 4 qui montent vers la pointe : 8 ar\xEAtes."],
+  ["Combien de bases rondes a un cylindre ?", 2, [0, 1, 3], "Le cylindre a une base ronde en haut et une en bas."]
+];
 var geometry = (rng, level) => {
+  if (level >= 3 && rng.int(0, 3) === 0) {
+    const [clue, answer] = pick(rng, figureRiddles);
+    return item("riddle", clue, answer, [...figures], "Pense au nombre de c\xF4t\xE9s droits, \xE0 leur longueur et aux coins.", `C\u2019est un ${answer}.`);
+  }
   const form = pick(rng, level < 3 ? ["line", "open", "figure"] : ["line", "open", "figure", "sides"]);
   if (form === "line") {
     const model2 = pick(rng, lines);
@@ -50211,6 +50254,15 @@ var geometry = (rng, level) => {
   return item(form, "Quel nom d\xE9crit le plus pr\xE9cis\xE9ment cette figure ?", model, [...figures], "Compte les c\xF4t\xE9s droits. Observe leur longueur et les coins.", properties[model], visual);
 };
 var solidShapes = (rng, level) => {
+  if (level >= 4 && rng.int(0, 4) === 0) {
+    const [question, answer, wrong, explanation2] = pick(rng, solidCounts);
+    return item("count", question, answer, [...wrong], "Imagine le solide dans ta main et compte une partie \xE0 la fois.", explanation2);
+  }
+  if (rng.int(0, 3) === 0) {
+    const pool = level >= 3 ? solidRiddles : solidRiddles.slice(0, 10);
+    const [question, answer, explanation2] = pick(rng, pool);
+    return item("riddle", question, answer, [...solids], "Pense aux faces plates, aux surfaces courbes et aux pointes.", explanation2);
+  }
   if (level >= 3 && rng.int(0, 3) === 0) {
     const base2 = pick(rng, ["carr\xE9e", "rectangulaire", "triangulaire"]);
     const sides = base2 === "triangulaire" ? 3 : 4;
@@ -50751,21 +50803,45 @@ var scenes = {
     ["Sara has two pencils. She gives one pencil to Ben.", "Qu\u2019est-ce que Sara donne \xE0 Ben ?", "Un crayon", "Un livre", "Un sac"],
     ["Look! A cat is on the bed.", "Quel animal est sur le lit ?", "Un chat", "Un chien", "Un lapin"],
     ["Noah has a big red ball.", "De quelle couleur est la balle de Noah ?", "Rouge", "Bleue", "Verte"],
-    ["Ben has a yellow hat.", "De quelle couleur est le chapeau de Ben ?", "Jaune", "Rouge", "Noir"]
+    ["Ben has a yellow hat.", "De quelle couleur est le chapeau de Ben ?", "Jaune", "Rouge", "Noir"],
+    ["Look! A duck is in the water.", "Quel animal est dans l\u2019eau ?", "Un canard", "Un cochon", "Un lapin"],
+    ["Clara has a purple dress.", "De quelle couleur est la robe de Clara ?", "Violette", "Verte", "Brune"],
+    ["Adam has four books on his desk.", "Combien de livres Adam a-t-il ?", "Quatre", "Trois", "Cinq"],
+    ["Maya eats a yellow banana.", "Quel fruit Maya mange-t-elle ?", "Une banane", "Une pomme", "Une fraise"],
+    ["Lucas has a little white rabbit.", "De quelle couleur est le lapin de Lucas ?", "Blanc", "Noir", "Brun"],
+    ["Olivia drinks a glass of milk.", "Que boit Olivia ?", "Du lait", "Du jus", "De l\u2019eau"],
+    ["Nina has an orange fish.", "De quelle couleur est le poisson de Nina ?", "Orange", "Rouge", "Vert"],
+    ["Hugo has a teddy bear. He hugs it at bedtime.", "Quel jouet Hugo a-t-il ?", "Un ourson en peluche", "Un robot", "Un ballon"]
   ],
   // 2. Actions et lieux: where she is, what she does
   2: [
     ["It is raining. Liam puts on his boots.", "Qu\u2019est-ce que Liam met \xE0 ses pieds ?", "Des bottes", "Des chaussettes", "Des sandales"],
     ["A red ball is under the chair. Ella picks it up.", "O\xF9 se trouve la balle au d\xE9but ?", "Sous la chaise", "Sur la chaise", "Pr\xE8s de la porte"],
     ["The children are in the park. They play on the swings.", "O\xF9 sont les enfants ?", "Au parc", "\xC0 l\u2019\xE9cole", "\xC0 la maison"],
-    ["Zoe is in the bathroom. She is washing her hands.", "Que fait Zo\xE9 ?", "Elle se lave les mains", "Elle mange", "Elle dessine"]
+    ["Zoe is in the bathroom. She is washing her hands.", "Que fait Zo\xE9 ?", "Elle se lave les mains", "Elle mange", "Elle dessine"],
+    ["Omar is in the kitchen. He is making a sandwich.", "O\xF9 est Omar ?", "Dans la cuisine", "Dans la chambre", "Dans le jardin"],
+    ["Jade is at the pool. She is swimming.", "Que fait Jade ?", "Elle nage", "Elle court", "Elle dort"],
+    ["The cat is sleeping on the couch.", "O\xF9 dort le chat ?", "Sur le divan", "Sous la table", "Dans la bo\xEEte"],
+    ["It is snowing. Kim and her dad are building a snowman.", "Que construisent Kim et son papa ?", "Un bonhomme de neige", "Un ch\xE2teau de sable", "Une tour de blocs"],
+    ["Simon is at the library. He is reading a book about whales.", "O\xF9 est Simon ?", "\xC0 la biblioth\xE8que", "\xC0 la piscine", "Au magasin"],
+    ["Grandma is in the garden. She is watering the flowers.", "Que fait grand-maman ?", "Elle arrose les fleurs", "Elle lit un livre", "Elle fait un g\xE2teau"],
+    ["Isaac is at the park. He is riding his bike.", "Que fait Isaac au parc ?", "Il fait du v\xE9lo", "Il nage", "Il patine"],
+    ["The children are on the school bus. They are singing a song.", "O\xF9 sont les enfants ?", "Dans l\u2019autobus scolaire", "Dans la classe", "Au parc"]
   ],
   // 3. Détails dans un récit: two or three sentences, one detail to keep
   3: [
     ["The class goes outside. Mia has a ball, but she leaves it in the classroom.", "O\xF9 Mia laisse-t-elle sa balle ?", "Dans la classe", "Dans la cour", "Dans son sac"],
     ["Leo sees two birds in the tree. One bird flies away. The other bird stays in the tree.", "Combien d\u2019oiseaux restent dans l\u2019arbre ?", "Un", "Deux", "Aucun"],
     ["Emma draws a green leaf. Her friend draws a yellow flower. They put both pictures on the wall.", "Que dessine l\u2019amie d\u2019Emma ?", "Une fleur jaune", "Une feuille verte", "Une fleur rouge"],
-    ["At school, Sam cannot find his pencil. Ava gives him a pencil. Sam says thank you.", "Qui donne un crayon \xE0 Sam ?", "Ava", "Sam", "La personne qui enseigne"]
+    ["At school, Sam cannot find his pencil. Ava gives him a pencil. Sam says thank you.", "Qui donne un crayon \xE0 Sam ?", "Ava", "Sam", "La personne qui enseigne"],
+    ["Victor goes to the store with his mom. They buy bread, milk and eggs. Victor holds the eggs.", "Qu\u2019est-ce que Victor tient dans ses mains ?", "Les \u0153ufs", "Le pain", "Le lait"],
+    ["It is Lucy\u2019s birthday. Her grandpa gives her a kite. It is red and yellow.", "Quel cadeau Lucy re\xE7oit-elle ?", "Un cerf-volant", "Un ballon", "Un livre"],
+    ["Oscar has a little dog. The dog\u2019s name is Pepper. Pepper likes to run in the snow.", "O\xF9 Pepper aime-t-il courir ?", "Dans la neige", "Dans l\u2019eau", "Dans la maison"],
+    ["Yara and Amir go to the beach. Yara makes a sand castle. Amir swims in the water.", "Que fait Amir ?", "Il nage", "Il fait un ch\xE2teau de sable", "Il dort"],
+    ["In the morning, it is cold. Hana puts on her scarf and her mittens. Her mittens are blue.", "De quelle couleur sont les mitaines de Hana ?", "Bleues", "Rouges", "Vertes"],
+    ["The teacher reads a story about a bear. The bear is tired. He sleeps all winter.", "Quand l\u2019ours dort-il ?", "Tout l\u2019hiver", "Tout l\u2019\xE9t\xE9", "Tout l\u2019automne"],
+    ["Daniel has a fish tank. There are four orange fish in it. Every morning, Daniel gives them food.", "Combien de poissons y a-t-il dans l\u2019aquarium ?", "Quatre", "Deux", "Six"],
+    ["Sofia looks for her cat. She finds it in a big box. The cat is sleeping.", "O\xF9 Sofia trouve-t-elle son chat ?", "Dans une bo\xEEte", "Sous le lit", "Sur le divan"]
   ],
   // 4. Ordre des actions: first, then, last
   4: [
@@ -50773,14 +50849,30 @@ var scenes = {
     ["Ben has a small plant. First he puts it by the window. Then he gives it water.", "Que fait Ben apr\xE8s avoir plac\xE9 la plante ?", "Il l\u2019arrose", "Il ouvre la fen\xEAtre", "Il change le pot"],
     ["First, Lily brushes her teeth. Then she puts on her pyjamas. Then she goes to bed.", "Que fait Lily en premier ?", "Elle se brosse les dents", "Elle met son pyjama", "Elle va au lit"],
     ["Max puts on his coat. Next, he takes his bag. Last, he opens the door.", "Que fait Max en dernier ?", "Il ouvre la porte", "Il met son manteau", "Il prend son sac"],
-    ["First, Ana makes a snowball. Then she throws it to her dad.", "Que fait Ana avec la boule de neige ?", "Elle la lance \xE0 son papa", "Elle la mange", "Elle la met dans son sac"]
+    ["First, Ana makes a snowball. Then she throws it to her dad.", "Que fait Ana avec la boule de neige ?", "Elle la lance \xE0 son papa", "Elle la mange", "Elle la met dans son sac"],
+    ["First, Jacob washes his hands. Then he eats his lunch.", "Que fait Jacob en premier ?", "Il se lave les mains", "Il mange son d\xEEner", "Il joue dehors"],
+    ["First, Alice puts on her boots. Then she puts on her coat. Last, she puts on her hat.", "Que met Alice en dernier ?", "Son chapeau", "Ses bottes", "Son manteau"],
+    ["First, Grace cuts the paper. Then she glues it. Last, she shows her picture to her dad.", "Que fait Grace en dernier ?", "Elle montre son image \xE0 son papa", "Elle d\xE9coupe le papier", "Elle colle le papier"],
+    ["The bus stops. First, the children get off. Then they walk into the school.", "Que font les enfants apr\xE8s \xEAtre descendus de l\u2019autobus ?", "Ils entrent dans l\u2019\xE9cole", "Ils mangent une collation", "Ils remontent dans l\u2019autobus"],
+    ["First, Ivy opens her book. Next, she reads a page. Last, she closes the book and goes to sleep.", "Que fait Ivy en premier ?", "Elle ouvre son livre", "Elle lit une page", "Elle s\u2019endort"],
+    ["It is Halloween. First, Rosa puts on her costume. Then she takes her bag. Last, she rings the doorbell.", "Que fait Rosa juste apr\xE8s avoir mis son costume ?", "Elle prend son sac", "Elle sonne \xE0 la porte", "Elle mange des bonbons"],
+    ["Eli gets up. First, he eats his breakfast. Then he brushes his teeth.", "Que fait Eli apr\xE8s avoir mang\xE9 ?", "Il se brosse les dents", "Il se l\xE8ve", "Il va au lit"],
+    ["First, the snow falls. Then Leah and her brother go outside. Last, they make a snow angel.", "Que font Leah et son fr\xE8re \xE0 la fin ?", "Ils font un ange dans la neige", "Ils sortent", "Ils regardent la neige tomber"]
   ],
   // 5. Réécouter pour vérifier: «but», «not», a small count — the kind of detail heard wrong the first time
   5: [
     ["Nora wants to play outside. It starts to rain, so she plays with her blocks inside.", "Pourquoi Nora joue-t-elle \xE0 l\u2019int\xE9rieur ?", "Il pleut", "Elle a faim", "Il fait nuit"],
     ["Jack has three apples. He eats one apple and gives one apple to his sister.", "Combien de pommes reste-t-il \xE0 Jack ?", "Une", "Deux", "Trois"],
     ["Mia likes cats, but she does not like dogs. Her brother likes dogs.", "Quel animal Mia n\u2019aime-t-elle pas ?", "Les chiens", "Les chats", "Les oiseaux"],
-    ["On Monday, Leo goes to the library. On Friday, he goes to the pool.", "O\xF9 va L\xE9o le vendredi ?", "\xC0 la piscine", "\xC0 la biblioth\xE8que", "Au parc"]
+    ["On Monday, Leo goes to the library. On Friday, he goes to the pool.", "O\xF9 va L\xE9o le vendredi ?", "\xC0 la piscine", "\xC0 la biblioth\xE8que", "Au parc"],
+    ["Jonah has five cookies. He eats two cookies.", "Combien de biscuits reste-t-il \xE0 Jonah ?", "Trois", "Deux", "Cinq"],
+    ["Lina likes milk, but she does not like juice.", "Qu\u2019est-ce que Lina n\u2019aime pas ?", "Le jus", "Le lait", "L\u2019eau"],
+    ["On Saturday, Molly and her mom go skating. On Sunday, they bake a cake.", "Que font Molly et sa maman le dimanche ?", "Elles font un g\xE2teau", "Elles patinent", "Elles vont \xE0 la piscine"],
+    ["The dog is not in the garden. It is under the table.", "O\xF9 est le chien ?", "Sous la table", "Dans le jardin", "Sur le lit"],
+    ["There are six ducks on the pond. Two ducks fly away.", "Combien de canards restent sur l\u2019\xE9tang ?", "Quatre", "Six", "Deux"],
+    ["Owen wants his red cap, but he cannot find it. So he wears his green cap.", "De quelle couleur est la casquette qu\u2019Owen porte ?", "Verte", "Rouge", "Bleue"],
+    ["On Tuesday, Mila has music class. On Thursday, she has gym class.", "Quel jour Mila a-t-elle son cours de musique ?", "Le mardi", "Le jeudi", "Le lundi"],
+    ["It is sunny, but it is very cold. Rami puts on his mittens.", "Pourquoi Rami met-il ses mitaines ?", "Il fait tr\xE8s froid", "Il fait chaud", "Il pleut"]
   ]
 };
 var stageOf = (level) => Math.min(5, Math.max(1, level));
@@ -50809,28 +50901,60 @@ var dialogues = {
     ["How old are you?", "I\u2019m seven", "See you tomorrow", "My name is Alex", "Quelqu\u2019un te demande ton \xE2ge. Imagine que tu as sept ans."],
     ["Good morning, class!", "Good morning", "Thank you for your help", "I\u2019m seven", "La classe entend une salutation du matin."],
     ["It\u2019s time to go home. See you tomorrow!", "See you tomorrow", "Good morning", "Yes, please", "Quelqu\u2019un te dit au revoir jusqu\u2019\xE0 demain."],
-    ["Nice to meet you!", "Nice to meet you too", "I like apples", "It\u2019s blue", "Un nouvel ami te dit qu\u2019il est content de te rencontrer."]
+    ["Nice to meet you!", "Nice to meet you too", "I like apples", "It\u2019s blue", "Un nouvel ami te dit qu\u2019il est content de te rencontrer."],
+    ["Hi! I\u2019m Lucy.", "Hi, Lucy", "Good night", "I\u2019m seven", "Une nouvelle amie te dit bonjour et son pr\xE9nom."],
+    ["Good night!", "Good night", "Good morning", "Nice to meet you too", "C\u2019est l\u2019heure de dormir. Quelqu\u2019un te dit bonne nuit."],
+    ["Goodbye!", "Bye! See you soon", "Hello", "I\u2019m fine, thank you", "Ton amie part et te dit au revoir."],
+    ["What grade are you in?", "I\u2019m in grade two", "I\u2019m fine, thank you", "Good night", "Quelqu\u2019un te demande en quelle ann\xE9e tu es. Tu es en 2e ann\xE9e."],
+    ["I\u2019m happy today. And you?", "I\u2019m happy too", "My name is Alex", "Good night", "Une amie te dit qu\u2019elle est contente et te demande comment tu te sens. Toi aussi, tu te sens bien."],
+    ["This is my brother, Sam.", "Hello, Sam", "Good night", "I\u2019m seven", "Une amie te pr\xE9sente son fr\xE8re Sam."],
+    ["Good afternoon!", "Good afternoon", "Good night", "See you tomorrow", "Quelqu\u2019un te salue l\u2019apr\xE8s-midi."],
+    ["Who is this in the picture?", "It\u2019s my grandma", "I\u2019m seven", "Good morning", "Tu montres une photo de ta grand-maman."]
   ],
   // 2. Offrir et remercier
   2: [
     ["Would you like some water?", "Yes, please", "I\u2019m seven", "You\u2019re welcome", "On t\u2019offre de l\u2019eau et tu en veux."],
     ["Thank you for your help!", "You\u2019re welcome", "I\u2019m seven", "Yes, please", "Quelqu\u2019un te remercie pour ton aide."],
     ["Can I borrow a pencil, please?", "Here you go", "I\u2019m fine, thank you", "I\u2019m seven", "Quelqu\u2019un veut emprunter un crayon et tu peux le lui pr\xEAter."],
-    ["I\u2019m sorry I dropped your book.", "That\u2019s okay", "Here you go", "I\u2019m seven", "Quelqu\u2019un s\u2019excuse d\u2019avoir \xE9chapp\xE9 ton livre."]
+    ["I\u2019m sorry I dropped your book.", "That\u2019s okay", "Here you go", "I\u2019m seven", "Quelqu\u2019un s\u2019excuse d\u2019avoir \xE9chapp\xE9 ton livre."],
+    ["Here is a cookie for you.", "Thank you", "Good night", "I\u2019m seven", "Une amie t\u2019offre un biscuit."],
+    ["Would you like some juice?", "No, thank you", "Nice to meet you", "I\u2019m seven", "On t\u2019offre du jus, mais tu n\u2019as pas soif."],
+    ["Can you pass the crayons, please?", "Sure, here you go", "Good morning", "I\u2019m fine, thank you", "Une amie te demande les crayons de cire et tu les lui donnes."],
+    ["Happy birthday!", "Thank you", "You\u2019re welcome", "Good morning", "C\u2019est ta f\xEAte et une amie te souhaite bonne f\xEAte."],
+    ["Thank you for the present!", "You\u2019re welcome", "Yes, please", "Good night", "Tu as donn\xE9 un cadeau \xE0 ton ami et il te remercie."],
+    ["Excuse me, can I sit here?", "Yes, sure", "Happy birthday", "I\u2019m seven", "Quelqu\u2019un veut s\u2019asseoir \xE0 c\xF4t\xE9 de toi et la place est libre."],
+    ["Do you want more soup?", "Yes, please", "You\u2019re welcome", "Good night", "Au souper, on t\u2019offre encore de la soupe et tu en veux encore."],
+    ["Do you want an apple or a banana?", "A banana, please", "Yes, I am", "You\u2019re welcome", "On t\u2019offre un fruit. Tu choisis la banane."]
   ],
   // 3. Reconnaître une question
   3: [
     ["What colour is the sky today?", "It\u2019s blue", "It\u2019s a bird", "I like apples", "Devant un dessin du ciel bleu, quelqu\u2019un te demande sa couleur."],
     ["Which fruit do you like?", "I like apples", "I\u2019m seven", "I see a dog", "Quelqu\u2019un veut savoir quel fruit tu aimes."],
     ["What do you see in the picture?", "I see a dog", "I\u2019m seven", "Good morning", "Sur l\u2019image, il y a un chien."],
-    ["Where is your bag?", "It\u2019s on my chair", "It\u2019s blue", "Yes, please", "Ton sac est sur ta chaise."]
+    ["Where is your bag?", "It\u2019s on my chair", "It\u2019s blue", "Yes, please", "Ton sac est sur ta chaise."],
+    ["How many cats do you see?", "I see two cats", "I see a dog", "It\u2019s blue", "Sur l\u2019image, il y a deux chats."],
+    ["What\u2019s the weather like today?", "It\u2019s sunny", "It\u2019s on my chair", "I\u2019m seven", "Tu regardes par la fen\xEAtre : il fait soleil."],
+    ["What colour is your coat?", "It\u2019s red", "It\u2019s sunny", "I like apples", "Ton manteau est rouge."],
+    ["What is your favourite animal?", "I like cats", "It\u2019s red", "I\u2019m seven", "Ton animal pr\xE9f\xE9r\xE9 est le chat."],
+    ["Where is the cat?", "It\u2019s under the table", "It\u2019s blue", "I like apples", "Sur l\u2019image, le chat est sous la table."],
+    ["What day is it today?", "It\u2019s Monday", "It\u2019s sunny", "I see a dog", "Aujourd\u2019hui, c\u2019est lundi."],
+    ["What is in your lunch box?", "A sandwich and an apple", "It\u2019s Monday", "I see two cats", "Dans ta bo\xEEte \xE0 lunch, il y a un sandwich et une pomme."],
+    ["Can you count to five?", "One, two, three, four, five", "It\u2019s red", "It\u2019s Monday", "On te demande de compter jusqu\u2019\xE0 cinq."]
   ],
   // 4. Répondre dans une situation familière
   4: [
     ["Do you need help with your bag?", "Yes, please", "My name is Alex", "I like apples", "On te propose de l\u2019aide et tu veux l\u2019accepter."],
     ["Do you want to play with me?", "Yes, let\u2019s play", "I\u2019m fine, thank you", "It\u2019s a pencil", "Un ami t\u2019invite \xE0 jouer et tu as envie de jouer."],
     ["Are you hungry?", "Yes, I am", "My name is Alex", "See you tomorrow", "C\u2019est l\u2019heure de la collation et tu as faim."],
-    ["Is this your pencil?", "Yes, thank you", "I\u2019m seven", "It\u2019s blue", "Quelqu\u2019un te tend ton crayon, que tu avais perdu."]
+    ["Is this your pencil?", "Yes, thank you", "I\u2019m seven", "It\u2019s blue", "Quelqu\u2019un te tend ton crayon, que tu avais perdu."],
+    ["Are you tired?", "No, I\u2019m not", "Yes, please", "My name is Alex", "C\u2019est le matin et tu te sens plein d\u2019\xE9nergie."],
+    ["Can you help me, please?", "Yes, of course", "No, thank you", "It\u2019s Monday", "Un ami a besoin d\u2019aide pour ramasser ses crayons et tu veux l\u2019aider."],
+    ["Let\u2019s build a snowman!", "Good idea!", "Good night", "It\u2019s blue", "Il a neig\xE9 et ton ami propose de faire un bonhomme de neige. Tu es d\u2019accord."],
+    ["Trick or treat!", "Here\u2019s a candy", "Happy birthday", "Good morning", "C\u2019est l\u2019Halloween. Des enfants costum\xE9s sonnent \xE0 ta porte et tu leur donnes un bonbon."],
+    ["Is it your turn?", "Yes, it\u2019s my turn", "No, thank you", "I\u2019m seven", "Vous jouez \xE0 un jeu et c\u2019est \xE0 toi de jouer."],
+    ["You fell! Are you okay?", "Yes, I\u2019m okay", "Happy birthday", "Here you go", "Tu as gliss\xE9 dans la cour, mais tu n\u2019as pas mal."],
+    ["Put your coat on, please. It\u2019s cold!", "Okay, Dad", "Good night", "I like apples", "Ton papa te demande de mettre ton manteau avant de sortir."],
+    ["Do you like pizza?", "Yes, I love pizza", "No, I\u2019m not", "It\u2019s Monday", "On mange de la pizza et c\u2019est ton repas pr\xE9f\xE9r\xE9."]
   ],
   // 5. Révision des échanges: everything above
   5: []
@@ -50858,11 +50982,36 @@ var nouns = [
   ["voisin", "voisine", "content", "contente"],
   ["ruban", "corde", "long", "longue"],
   ["sac", "poche", "vert", "verte"],
-  ["gilet", "veste", "doux", "douce"],
+  ["gilet", "veste", "chaud", "chaude"],
   ["camion", "voiture", "bleu", "bleue"],
   ["panier", "bo\xEEte", "joli", "jolie"],
   ["renard", "renarde", "malin", "maligne"],
-  ["poussin", "poule", "jaune", "jaune"]
+  ["poussin", "poule", "jaune", "jaune"],
+  // every noun and adjective below takes a plain «s» in the plural (the generator adds it)
+  ["cousin", "cousine", "gentil", "gentille"],
+  ["marchand", "marchande", "souriant", "souriante"],
+  ["loup", "louve", "fort", "forte"],
+  ["canard", "cane", "mouill\xE9", "mouill\xE9e"],
+  ["crayon", "efface", "neuf", "neuve"],
+  ["chandail", "tuque", "ray\xE9", "ray\xE9e"],
+  ["soulier", "botte", "noir", "noire"],
+  ["jardin", "cour", "fleuri", "fleurie"],
+  ["v\xE9lo", "trottinette", "l\xE9ger", "l\xE9g\xE8re"],
+  ["dessin", "peinture", "color\xE9", "color\xE9e"],
+  ["biscuit", "tarte", "sucr\xE9", "sucr\xE9e"],
+  ["arbre", "branche", "haut", "haute"],
+  ["jouet", "poup\xE9e", "pr\xE9f\xE9r\xE9", "pr\xE9f\xE9r\xE9e"],
+  ["oncle", "tante", "patient", "patiente"],
+  ["\xE9cureuil", "marmotte", "gourmand", "gourmande"],
+  ["lion", "lionne", "endormi", "endormie"],
+  ["chanteur", "chanteuse", "amusant", "amusante"],
+  ["patineur", "patineuse", "prudent", "prudente"],
+  ["bol", "tasse", "plein", "pleine"],
+  ["pain", "brioche", "dor\xE9", "dor\xE9e"],
+  ["fruit", "pomme", "m\xFBr", "m\xFBre"],
+  ["foulard", "mitaine", "tricot\xE9", "tricot\xE9e"],
+  ["gardien", "gardienne", "attentif", "attentive"],
+  ["champion", "championne", "fier", "fi\xE8re"]
 ];
 var agreement = (rng, level) => {
   const [masc, fem, adjective, feminine2] = rng.pick(nouns);
@@ -50928,7 +51077,31 @@ var spellings = [
   ["accent", "Je pr\xEAte ma r__gle \xE0 L\xE9a.", "\xE8", ["\xE9", "e", "\xE0"], "Dans \xAB r\xE8gle \xBB, le e prend un accent grave.", "r\xE8gle"],
   ["diaeresis", "Elle mange un fruit appel\xE9 ma__s.", "\xEF", ["i", "\xEE", "\xE9"], "Le tr\xE9ma signale que les deux voyelles se prononcent s\xE9par\xE9ment.", "ma\xEFs"],
   ["apostrophe", "Nous regardons __ arbre.", "l\u2019", ["le", "la", "les"], "Devant une voyelle, \xAB le \xBB ou \xAB la \xBB devient \xAB l\u2019 \xBB dans cet exemple.", "l\u2019arbre"],
-  ["apostrophe", "__ \xE9coute les oiseaux.", "J\u2019", ["Je", "Tu", "Ils"], "Devant le e d\u2019\xAB \xE9coute \xBB, \xAB je \xBB devient \xAB j\u2019 \xBB.", "J\u2019\xE9coute"]
+  ["apostrophe", "__ \xE9coute les oiseaux.", "J\u2019", ["Je", "Tu", "Ils"], "Devant le e d\u2019\xAB \xE9coute \xBB, \xAB je \xBB devient \xAB j\u2019 \xBB.", "J\u2019\xE9coute"],
+  ["soft-g", "Le pi__on picore des graines.", "ge", ["g", "gu", "j"], "Pour garder le son de \xAB girafe \xBB devant a ou o, on ajoute un e apr\xE8s g.", "pigeon"],
+  ["soft-g", "Nous man__ons une soupe chaude.", "ge", ["g", "gu", "j"], "Pour garder le son de \xAB girafe \xBB devant a ou o, on ajoute un e apr\xE8s g.", "mangeons"],
+  ["soft-g", "Arthur fait un plon__on dans le lac.", "ge", ["g", "gu", "j"], "Pour garder le son de \xAB girafe \xBB devant a ou o, on ajoute un e apr\xE8s g.", "plongeon"],
+  ["hard-g", "Une __\xEApe vole pr\xE8s des fleurs.", "gu", ["g", "ge", "j"], "Devant i ou e, \xAB gu \xBB garde le son de \xAB gant \xBB.", "gu\xEApe"],
+  ["hard-g", "La ba__e brille au doigt de tante Julie.", "gu", ["g", "ge", "j"], "Devant i ou e, \xAB gu \xBB garde le son de \xAB gant \xBB.", "bague"],
+  ["hard-g", "Apr\xE8s la course, Th\xE9o est fati__\xE9.", "gu", ["g", "ge", "j"], "Devant i ou e, \xAB gu \xBB garde le son de \xAB gant \xBB.", "fatigu\xE9"],
+  ["soft-c", "Charlotte apprend sa le__on de piano.", "\xE7", ["c", "s", "z"], "La c\xE9dille donne le son s \xE0 la lettre c devant a, o ou u.", "le\xE7on"],
+  ["soft-c", "Le gla__on fond dans mon verre.", "\xE7", ["c", "s", "z"], "La c\xE9dille donne le son s \xE0 la lettre c devant a, o ou u.", "gla\xE7on"],
+  ["soft-c", "Nathan a re__u une carte de sa grand-m\xE8re.", "\xE7", ["c", "s", "z"], "La c\xE9dille donne le son s \xE0 la lettre c devant a, o ou u.", "re\xE7u"],
+  ["hard-c", "Le __anard nage sur l\u2019\xE9tang.", "c", ["\xE7", "s", "z"], "Devant a, o ou u, la lettre c sans c\xE9dille garde le son de \xAB cube \xBB.", "canard"],
+  ["hard-c", "La __olle tient les deux feuilles ensemble.", "c", ["\xE7", "s", "z"], "Devant a, o ou u, la lettre c sans c\xE9dille garde le son de \xAB cube \xBB.", "colle"],
+  ["hard-c", "Juliette mange un __ornet de cr\xE8me glac\xE9e.", "c", ["\xE7", "s", "z"], "Devant a, o ou u, la lettre c sans c\xE9dille garde le son de \xAB cube \xBB.", "cornet"],
+  ["double-s", "Ma chau__ure est bien attach\xE9e.", "ss", ["s", "z", "c"], "Entre deux voyelles, \xAB ss \xBB donne le son de \xAB soleil \xBB.", "chaussure"],
+  ["double-s", "Grand-papa boit une boi__on chaude.", "ss", ["s", "z", "c"], "Entre deux voyelles, \xAB ss \xBB donne le son de \xAB soleil \xBB.", "boisson"],
+  ["double-s", "On met de la ca__onade sur le gruau.", "ss", ["s", "z", "c"], "Entre deux voyelles, \xAB ss \xBB donne le son de \xAB soleil \xBB.", "cassonade"],
+  ["single-s", "Une ro__e pousse dans le jardin.", "s", ["ss", "\xE7", "c"], "Entre deux voyelles, un seul s peut donner le son de \xAB z\xE8bre \xBB.", "rose"],
+  ["single-s", "Olivia cueille une ceri__e.", "s", ["ss", "\xE7", "c"], "Entre deux voyelles, un seul s peut donner le son de \xAB z\xE8bre \xBB.", "cerise"],
+  ["accent", "La f__te de Gabriel est demain.", "\xEA", ["\xE9", "\xE8", "e"], "Dans \xAB f\xEAte \xBB, le e prend un accent circonflexe.", "f\xEAte"],
+  ["accent", "Mon p__re pr\xE9pare le souper.", "\xE8", ["\xE9", "e", "\xEA"], "Dans \xAB p\xE8re \xBB, le e prend un accent grave.", "p\xE8re"],
+  ["accent", "Une __toile brille dans le ciel.", "\xE9", ["\xE8", "e", "\xEA"], "Dans \xAB \xE9toile \xBB, le e du d\xE9but prend un accent aigu.", "\xE9toile"],
+  ["accent", "Nous allons __ la plage.", "\xE0", ["a", "as"], "Ici, on ne peut pas dire \xAB avait \xBB \xE0 la place : \xAB \xE0 \xBB prend un accent grave.", "\xE0 la plage"],
+  ["diaeresis", "Le sapin de No__l brille dans le salon.", "\xEB", ["e", "\xE9", "\xE8"], "Le tr\xE9ma signale que les deux voyelles se prononcent s\xE9par\xE9ment.", "No\xEBl"],
+  ["apostrophe", "Je verse de __ eau dans le vase.", "l\u2019", ["le", "la", "les"], "Devant une voyelle, \xAB le \xBB ou \xAB la \xBB devient \xAB l\u2019 \xBB dans cet exemple.", "l\u2019eau"],
+  ["apostrophe", "Samuel __ aime pas le bruit.", "n\u2019", ["ne", "n", "ni"], "Devant le a d\u2019\xAB aime \xBB, \xAB ne \xBB devient \xAB n\u2019 \xBB.", "n\u2019aime"]
 ];
 var spellingRules = (rng, level) => {
   if (level >= 3 && rng.int(0, 3) === 0) {
@@ -50936,7 +51109,11 @@ var spellingRules = (rng, level) => {
       ["Maman me dit : \xAB ___ un crayon. \xBB", "Donne-moi", "Donne moi", "Donnemoi"],
       ["Je dis \xE0 Jules : \xAB ___ deux pas. \xBB", "Recule de", "Recule-de", "Reculede"],
       ["Je parle \xE0 mon ami : \xAB ___ la bo\xEEte. \xBB", "Passe-moi", "Passe moi", "Passemoi"],
-      ["La biblioth\xE9caire dit : \xAB ___ la page. \xBB", "Montre-moi", "Montre moi", "Montremoi"]
+      ["La biblioth\xE9caire dit : \xAB ___ la page. \xBB", "Montre-moi", "Montre moi", "Montremoi"],
+      ["Je demande \xE0 Laurence : \xAB ___ \xE0 porter le sac. \xBB", "Aide-moi", "Aide moi", "Aidemoi"],
+      ["Je dis \xE0 mon fr\xE8re : \xAB ___ au coin de la rue. \xBB", "Attends-moi", "Attends moi", "Attendsmoi"],
+      ["Je demande \xE0 Rosalie : \xAB ___ ton efface, s\u2019il te pla\xEEt. \xBB", "Pr\xEAte-moi", "Pr\xEAte moi", "Pr\xEAtemoi"],
+      ["La guide dit aux enfants : \xAB ___ dans le sentier. \xBB", "Suivez-moi", "Suivez moi", "Suivezmoi"]
     ]);
     return { tag: "hyphen", prompt: `Choisis la bonne \xE9criture. ${sentence2}`, answer: answer2, wrong: [without, double], hint: "V\xE9rifie si \xAB moi \xBB est plac\xE9 juste apr\xE8s un verbe qui donne un ordre.", explanation: `On \xE9crit \xAB ${answer2} \xBB. Apr\xE8s ce type de verbe, on relie \xAB moi \xBB au verbe par un trait d\u2019union. Dans \xAB recule de \xBB, \xAB de \xBB reste s\xE9par\xE9.` };
   }
@@ -50953,9 +51130,47 @@ var lexiconRows = [
   ["bois", "bois\xE9", "herbe", "terre"],
   ["chant", "chanter", "danse", "musique"],
   ["renard", "renarde", "hibou", "souris"],
-  ["bord", "bordure", "coin", "ligne"]
+  ["bord", "bordure", "coin", "ligne"],
+  // each word ends with a silent d, t or s that the family member makes heard
+  ["sport", "sportif", "jeu", "ballon"],
+  ["gris", "grise", "rose", "noir"],
+  ["rond", "ronde", "carr\xE9", "ligne"],
+  ["froid", "froide", "neige", "hiver"],
+  ["chaud", "chaude", "soleil", "\xE9t\xE9"],
+  ["bavard", "bavarde", "calme", "silence"],
+  ["saut", "sauter", "course", "marche"],
+  ["tricot", "tricoter", "bouton", "tissu"],
+  ["blond", "blonde", "roux", "brun"],
+  ["lourd", "lourde", "l\xE9ger", "mince"],
+  ["gourmand", "gourmandise", "repas", "faim"],
+  ["repos", "reposer", "lit", "nuit"],
+  ["regard", "regarder", "\u0153il", "lunettes"],
+  ["d\xE9but", "d\xE9buter", "fin", "milieu"],
+  ["art", "artiste", "mus\xE9e", "tableau"],
+  ["toit", "toiture", "mur", "fen\xEAtre"],
+  ["gros", "grosse", "mince", "petit"],
+  ["lent", "lente", "vite", "rapide"],
+  ["vent", "venteux", "pluie", "nuage"],
+  ["chocolat", "chocolatier", "bonbon", "g\xE2teau"]
 ];
-var proper = [["L\xE9a", "fille", "\xE9cole", "cour"], ["Montr\xE9al", "ville", "rue", "pont"], ["\xC9mile", "gar\xE7on", "ami", "cahier"], ["Toronto", "quartier", "b\xE2timent", "parc"], ["Zo\xE9", "enfant", "chat", "classe"], ["L\xE9vis", "route", "autobus", "maison"]];
+var proper = [
+  ["L\xE9a", "fille", "\xE9cole", "cour"],
+  ["Montr\xE9al", "ville", "rue", "pont"],
+  ["\xC9mile", "gar\xE7on", "ami", "cahier"],
+  ["Toronto", "quartier", "b\xE2timent", "parc"],
+  ["Zo\xE9", "enfant", "chat", "classe"],
+  ["L\xE9vis", "route", "autobus", "maison"],
+  ["Qu\xE9bec", "ville", "fleuve", "ch\xE2teau"],
+  ["Gasp\xE9sie", "r\xE9gion", "mer", "phare"],
+  ["Rosalie", "fille", "s\u0153ur", "pupitre"],
+  ["Saguenay", "rivi\xE8re", "montagne", "bateau"],
+  ["Olivier", "gar\xE7on", "cousin", "v\xE9lo"],
+  ["Sherbrooke", "lac", "parc", "quartier"],
+  ["F\xE9lix", "fr\xE8re", "ami", "tuque"],
+  ["Trois-Rivi\xE8res", "pont", "fleuve", "quai"],
+  ["B\xE9atrice", "voisine", "grand-m\xE8re", "jardin"],
+  ["Tadoussac", "baleine", "village", "dune"]
+];
 var vocabulary = (rng, level) => {
   const mode = rng.int(0, level === 1 ? 1 : 2);
   if (mode === 0) {
@@ -51016,7 +51231,27 @@ var stories = [
   ["Le cerf-volant", "Sara apporte un cerf-volant au parc.", "Le vent tombe. Sara attend avec son p\xE8re.", "Le vent revient et le cerf-volant monte."],
   ["Les livres", "Amir emprunte deux livres.", "Il en ouvre un \xE0 la maison et le lit avec sa m\xE8re.", "Le lendemain, il raconte son passage pr\xE9f\xE9r\xE9."],
   ["Le bateau", "Alice plie un bateau en papier.", "Elle le pose dans l\u2019eau. Il penche d\u2019un c\xF4t\xE9.", "Elle d\xE9place le bateau et il flotte bien."],
-  ["La cloche", "\xC9mile joue dans la cour.", "La cloche sonne. Il range le ballon avec son ami.", "La classe commence."]
+  ["La cloche", "\xC9mile joue dans la cour.", "La cloche sonne. Il range le ballon avec son ami.", "La classe commence."],
+  ["Le bonhomme de neige", "Rosalie roule une grosse boule de neige dans la cour.", "Son fr\xE8re l\u2019aide \xE0 poser une boule plus petite sur le dessus.", "Ils ajoutent une carotte et une tuque. Le bonhomme est termin\xE9."],
+  ["La cabane \xE0 sucre", "Olivier arrive \xE0 la cabane \xE0 sucre avec sa famille.", "On verse de la tire d\u2019\xE9rable chaude sur la neige.", "Olivier enroule la tire sur un b\xE2ton et la go\xFBte."],
+  ["La patinoire", "Clara attache ses patins pr\xE8s de la patinoire.", "Elle avance lentement en tenant la main de sa tante.", "Bient\xF4t, elle fait un tour toute seule."],
+  ["Les feuilles d\u2019automne", "Mathis prend un r\xE2teau dans le cabanon.", "Il ramasse les feuilles rouges et jaunes en un gros tas.", "Il saute dans le tas en riant."],
+  ["La lettre", "Juliette \xE9crit une lettre \xE0 son grand-p\xE8re.", "Elle colle un timbre et d\xE9pose la lettre dans la bo\xEEte aux lettres.", "Quelques jours plus tard, son grand-p\xE8re l\u2019appelle pour la remercier."],
+  ["Le pique-nique", "Xavier pr\xE9pare des sandwichs avec son p\xE8re.", "Ils \xE9tendent une nappe sur l\u2019herbe du parc.", "Ils mangent ensemble \xE0 l\u2019ombre d\u2019un arbre."],
+  ["Le chaton", "B\xE9atrice entend un petit miaulement dans le jardin.", "Elle regarde sous la galerie et trouve le chaton de la voisine.", "Elle rapporte le chaton \xE0 la voisine, qui la remercie."],
+  ["Le g\xE2teau", "F\xE9lix et sa m\xE8re sortent la farine, les \u0153ufs et le sucre.", "Ils m\xE9langent tout et mettent le g\xE2teau au four.", "Le soir, toute la famille partage le g\xE2teau."],
+  ["Le ch\xE2teau de sable", "\xC9lo\xEFse arrive \xE0 la plage avec une pelle et un seau.", "Elle construit un ch\xE2teau de sable avec trois tours.", "Elle d\xE9core son ch\xE2teau avec des coquillages."],
+  ["Le march\xE9", "Rapha\xEBl va au march\xE9 avec sa grand-m\xE8re.", "Ils choisissent des fraises et des carottes.", "\xC0 la maison, ils lavent les fraises pour la collation."],
+  ["L\u2019autobus", "Charlie attend l\u2019autobus scolaire au coin de la rue.", "L\u2019autobus arrive. Charlie monte et s\u2019assoit pr\xE8s de son amie.", "L\u2019autobus s\u2019arr\xEAte devant l\u2019\xE9cole et les enfants descendent."],
+  ["La cabane d\u2019oiseaux", "Gabriel et son oncle construisent une cabane d\u2019oiseaux.", "Ils l\u2019accrochent \xE0 une branche du pommier.", "Le lendemain, une m\xE9sange vient s\u2019y poser."],
+  ["La dent", "Ma\xEBlle sent qu\u2019une de ses dents bouge.", "Au souper, la dent tombe dans sa serviette.", "Le soir, elle met la dent sous son oreiller."],
+  ["Le casse-t\xEAte", "Samuel vide une bo\xEEte de casse-t\xEAte sur la table.", "Il place d\u2019abord les pi\xE8ces du bord. Sa s\u0153ur l\u2019aide pour le ciel.", "Il pose la derni\xE8re pi\xE8ce et admire l\u2019image."],
+  ["La glissade", "Alexis monte en haut de la c\xF4te avec son tra\xEEneau.", "Il s\u2019assoit sur le tra\xEEneau et glisse jusqu\u2019en bas.", "Il remonte la c\xF4te pour glisser encore une fois."],
+  ["La piscine", "L\xE9onie met son maillot pour aller \xE0 la piscine.", "Elle nage d\u2019un bout \xE0 l\u2019autre avec sa planche.", "Apr\xE8s la baignade, elle se s\xE8che avec une grande serviette."],
+  ["Le spectacle", "La classe de Florence pr\xE9pare un spectacle de chansons.", "Pendant des semaines, les \xE9l\xE8ves r\xE9p\xE8tent chaque matin.", "Le jour du spectacle, les parents applaudissent."],
+  ["La promenade du chien", "William attache la laisse au collier de son chien.", "Ils marchent jusqu\u2019au parc et le chien renifle les arbres.", "De retour \xE0 la maison, le chien boit de l\u2019eau et se couche."],
+  ["Le parapluie", "Il commence \xE0 pleuvoir quand In\xE8s sort de l\u2019\xE9cole.", "Son amie Chlo\xE9 ouvre un grand parapluie et le partage avec elle.", "Elles marchent ensemble jusqu\u2019\xE0 la maison, bien au sec."],
+  ["Le verger", "Antoine va au verger avec sa famille.", "Il cueille des pommes et remplit un grand sac.", "Le soir, son p\xE8re pr\xE9pare une compote avec les pommes."]
 ];
 var reading = (rng, level) => {
   const [title, first, middle, last] = rng.pick(stories);
@@ -53533,6 +53768,247 @@ var texts_default = {
       ]
     },
     {
+      id: "flocons",
+      level: 1,
+      title: "Les flocons",
+      paragraphs: [
+        "Ce matin, Arthur regarde par la fen\xEAtre.",
+        "Il neige sur la cour de l'\xE9cole.",
+        "Arthur met sa tuque verte et sort jouer.",
+        "Il attrape des flocons avec sa langue. C'est dr\xF4le!"
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Qui regarde par la fen\xEAtre?",
+          variants: [
+            [
+              "arthur"
+            ]
+          ],
+          display: "Arthur.",
+          distractors: [
+            "Samuel.",
+            "Nora.",
+            "Jules."
+          ]
+        },
+        {
+          id: "q2",
+          q: "De quelle couleur est la tuque d'Arthur?",
+          variants: [
+            [
+              "vert"
+            ]
+          ],
+          display: "Verte.",
+          distractors: [
+            "Rouge.",
+            "Bleue.",
+            "Jaune."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Avec quoi Arthur attrape-t-il des flocons?",
+          variants: [
+            [
+              "langue"
+            ]
+          ],
+          display: "Avec sa langue.",
+          distractors: [
+            "Avec ses mitaines.",
+            "Avec un seau.",
+            "Avec sa tuque."
+          ]
+        }
+      ]
+    },
+    {
+      id: "autobus",
+      level: 1,
+      title: "L'autobus jaune",
+      paragraphs: [
+        "Tous les matins, Chlo\xE9 prend l'autobus jaune.",
+        "Elle s'assoit \xE0 c\xF4t\xE9 de son ami Victor.",
+        "Ils regardent les vaches par la fen\xEAtre.",
+        "Le chauffeur, monsieur Paul, leur dit bonjour."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "\xC0 c\xF4t\xE9 de qui Chlo\xE9 s'assoit-elle?",
+          variants: [
+            [
+              "victor"
+            ]
+          ],
+          display: "\xC0 c\xF4t\xE9 de son ami Victor.",
+          distractors: [
+            "\xC0 c\xF4t\xE9 de sa s\u0153ur.",
+            "\xC0 c\xF4t\xE9 de monsieur Paul.",
+            "\xC0 c\xF4t\xE9 de son amie Rosa."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qu'est-ce que les enfants regardent par la fen\xEAtre?",
+          variants: [
+            [
+              "vache"
+            ]
+          ],
+          display: "Des vaches.",
+          distractors: [
+            "Des chevaux.",
+            "Des moutons.",
+            "Des canards."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Comment s'appelle le chauffeur de l'autobus?",
+          variants: [
+            [
+              "paul"
+            ]
+          ],
+          display: "Monsieur Paul.",
+          distractors: [
+            "Monsieur Marc.",
+            "Monsieur Jean.",
+            "Monsieur Louis."
+          ]
+        }
+      ]
+    },
+    {
+      id: "bottes",
+      level: 1,
+      title: "Les bottes de pluie",
+      paragraphs: [
+        "Il pleut sur le quartier depuis le matin.",
+        "Ad\xE8le met ses bottes de pluie mauves.",
+        "Avec son papa, elle va au parc.",
+        "Elle saute dans toutes les flaques et elle rit."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "De quelle couleur sont les bottes d'Ad\xE8le?",
+          variants: [
+            [
+              "mauve"
+            ]
+          ],
+          display: "Mauves.",
+          distractors: [
+            "Roses.",
+            "Jaunes.",
+            "Rouges."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Avec qui Ad\xE8le va-t-elle au parc?",
+          variants: [
+            [
+              "papa"
+            ],
+            [
+              "pere"
+            ]
+          ],
+          display: "Avec son papa.",
+          distractors: [
+            "Avec sa maman.",
+            "Avec son grand fr\xE8re.",
+            "Avec son amie Rosa."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Dans quoi Ad\xE8le saute-t-elle?",
+          variants: [
+            [
+              "flaque"
+            ]
+          ],
+          display: "Dans les flaques.",
+          distractors: [
+            "Dans la neige.",
+            "Dans le sable.",
+            "Dans les feuilles."
+          ]
+        }
+      ]
+    },
+    {
+      id: "fraises",
+      level: 1,
+      title: "Les fraises de l'\xE9t\xE9",
+      paragraphs: [
+        "Dimanche, Rosa cueille des fraises avec sa tante H\xE9l\xE8ne.",
+        "Le champ est plein de fraises rouges.",
+        "Rosa remplit un petit panier.",
+        "Elle mange aussi trois fraises. Miam!"
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Quel jour Rosa cueille-t-elle des fraises?",
+          variants: [
+            [
+              "dimanche"
+            ]
+          ],
+          display: "Dimanche.",
+          distractors: [
+            "Samedi.",
+            "Jeudi.",
+            "Mardi."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Avec qui Rosa cueille-t-elle des fraises?",
+          variants: [
+            [
+              "helene"
+            ],
+            [
+              "tante"
+            ]
+          ],
+          display: "Avec sa tante H\xE9l\xE8ne.",
+          distractors: [
+            "Avec sa grand-maman.",
+            "Avec son cousin.",
+            "Avec sa maman."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Combien de fraises Rosa mange-t-elle?",
+          variants: [
+            [
+              "trois"
+            ],
+            [
+              "3"
+            ]
+          ],
+          display: "Trois fraises.",
+          distractors: [
+            "Deux fraises.",
+            "Cinq fraises.",
+            "Dix fraises."
+          ]
+        }
+      ]
+    },
+    {
       id: "bibliotheque",
       level: 2,
       title: "Une visite \xE0 la biblioth\xE8que",
@@ -53683,6 +54159,256 @@ var texts_default = {
             "Avec ses amis de l'\xE9cole.",
             "Avec sa grand-maman.",
             "Avec le castor Bruno."
+          ]
+        }
+      ]
+    },
+    {
+      id: "epicerie",
+      level: 2,
+      title: "\xC0 l'\xE9picerie",
+      paragraphs: [
+        "Jeudi soir, Mathis va \xE0 l'\xE9picerie avec son papa.",
+        "Ils ont une liste : du lait, des \u0153ufs et des bananes.",
+        "Mathis pousse le panier dans les all\xE9es.",
+        "\xC0 la caisse, il range les fruits dans un sac en tissu."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Quel jour Mathis va-t-il \xE0 l'\xE9picerie?",
+          variants: [
+            [
+              "jeudi"
+            ]
+          ],
+          display: "Jeudi soir.",
+          distractors: [
+            "Mardi matin.",
+            "Samedi matin.",
+            "Dimanche soir."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Nomme une chose \xE9crite sur la liste.",
+          variants: [
+            [
+              "lait"
+            ],
+            [
+              "oeuf"
+            ],
+            [
+              "banane"
+            ]
+          ],
+          display: "Du lait, des \u0153ufs ou des bananes.",
+          distractors: [
+            "Du fromage.",
+            "Des pommes.",
+            "Du pain."
+          ]
+        },
+        {
+          id: "q3",
+          q: "O\xF9 Mathis range-t-il les fruits?",
+          variants: [
+            [
+              "sac"
+            ]
+          ],
+          display: "Dans un sac en tissu.",
+          distractors: [
+            "Dans une bo\xEEte en carton.",
+            "Dans ses poches.",
+            "Dans le frigo."
+          ]
+        }
+      ]
+    },
+    {
+      id: "hockey",
+      level: 2,
+      title: "Le hockey dans la rue",
+      paragraphs: [
+        "Apr\xE8s l'\xE9cole, Ana\xEFs et ses amis jouent au hockey dans la rue.",
+        "Ana\xEFs est la gardienne de but.",
+        "Omar lance la balle orange tr\xE8s fort.",
+        "Ana\xEFs l'attrape avec son gant, et tout le monde applaudit."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Qui est la gardienne de but?",
+          variants: [
+            [
+              "anais"
+            ]
+          ],
+          display: "Ana\xEFs.",
+          distractors: [
+            "Clara.",
+            "Juliette.",
+            "Camille."
+          ]
+        },
+        {
+          id: "q2",
+          q: "De quelle couleur est la balle?",
+          variants: [
+            [
+              "orange"
+            ]
+          ],
+          display: "Orange.",
+          distractors: [
+            "Blanche.",
+            "Verte.",
+            "Bleue."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Avec quoi Ana\xEFs attrape-t-elle la balle?",
+          variants: [
+            [
+              "gant"
+            ]
+          ],
+          display: "Avec son gant.",
+          distractors: [
+            "Avec son b\xE2ton.",
+            "Avec ses deux mains.",
+            "Avec son casque."
+          ]
+        }
+      ]
+    },
+    {
+      id: "mangeoire",
+      level: 2,
+      title: "La mangeoire d'oiseaux",
+      paragraphs: [
+        "\xC9lo\xEFse installe une mangeoire dans le grand sapin de la cour.",
+        "Elle la remplit de graines de tournesol.",
+        "Le lendemain, un geai bleu et deux m\xE9sanges viennent manger.",
+        "\xC9lo\xEFse les regarde par la fen\xEAtre de la cuisine."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "O\xF9 \xC9lo\xEFse installe-t-elle la mangeoire?",
+          variants: [
+            [
+              "sapin"
+            ]
+          ],
+          display: "Dans le grand sapin de la cour.",
+          distractors: [
+            "Sur le balcon.",
+            "Dans le jardin de l'\xE9cole.",
+            "Sur le toit du garage."
+          ]
+        },
+        {
+          id: "q2",
+          q: "De quoi \xC9lo\xEFse remplit-elle la mangeoire?",
+          variants: [
+            [
+              "graine"
+            ],
+            [
+              "tournesol"
+            ]
+          ],
+          display: "De graines de tournesol.",
+          distractors: [
+            "De morceaux de pain.",
+            "De noix.",
+            "De ma\xEFs."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Quels oiseaux viennent manger?",
+          variants: [
+            [
+              "geai"
+            ],
+            [
+              "mesange"
+            ]
+          ],
+          display: "Un geai bleu et deux m\xE9sanges.",
+          distractors: [
+            "Des canards.",
+            "Un hibou.",
+            "Des pigeons."
+          ]
+        }
+      ]
+    },
+    {
+      id: "natation",
+      level: 2,
+      title: "Le cours de natation",
+      paragraphs: [
+        "Le dimanche, Jules a son cours de natation \xE0 la piscine.",
+        "Sa monitrice s'appelle Gabrielle.",
+        "Aujourd'hui, Jules apprend \xE0 flotter sur le dos.",
+        "\xC0 la fin du cours, il re\xE7oit un autocollant en forme d'\xE9toile."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Comment s'appelle la monitrice de Jules?",
+          variants: [
+            [
+              "gabrielle"
+            ]
+          ],
+          display: "Gabrielle.",
+          distractors: [
+            "Sophie.",
+            "Florence.",
+            "\xC9milie."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qu'est-ce que Jules apprend aujourd'hui?",
+          variants: [
+            [
+              "flott"
+            ],
+            [
+              "dos"
+            ]
+          ],
+          display: "\xC0 flotter sur le dos.",
+          distractors: [
+            "\xC0 plonger.",
+            "\xC0 nager sous l'eau.",
+            "\xC0 sauter du tremplin."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Que re\xE7oit Jules \xE0 la fin du cours?",
+          variants: [
+            [
+              "autocollant"
+            ],
+            [
+              "etoile"
+            ]
+          ],
+          display: "Un autocollant en forme d'\xE9toile.",
+          distractors: [
+            "Une m\xE9daille.",
+            "Un ballon.",
+            "Un biscuit."
           ]
         }
       ]
@@ -53868,6 +54594,250 @@ var texts_default = {
       ]
     },
     {
+      id: "glissade",
+      level: 3,
+      title: "La glissade",
+      paragraphs: [
+        "Samedi, Samuel et sa cousine Laura vont glisser sur la grosse butte.",
+        "Samuel a un tra\xEEneau rouge et Laura, un tapis bleu.",
+        "Ils montent la butte dix fois.",
+        "Le tapis de Laura va plus vite que le tra\xEEneau!",
+        "Pour se r\xE9chauffer, ils boivent une soupe aux l\xE9gumes."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Qui a un tapis bleu?",
+          variants: [
+            [
+              "laura"
+            ]
+          ],
+          display: "Laura.",
+          distractors: [
+            "Samuel.",
+            "Leur ami Nathan.",
+            "La maman de Samuel."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qu'est-ce qui va le plus vite sur la butte?",
+          variants: [
+            [
+              "tapis"
+            ]
+          ],
+          display: "Le tapis de Laura.",
+          distractors: [
+            "Le tra\xEEneau de Samuel.",
+            "La tra\xEEne sauvage de Nathan.",
+            "Le toboggan de papa."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Que boivent-ils pour se r\xE9chauffer?",
+          variants: [
+            [
+              "soupe"
+            ]
+          ],
+          display: "Une soupe aux l\xE9gumes.",
+          distractors: [
+            "Un chocolat chaud.",
+            "Un verre de lait.",
+            "Un jus de pomme."
+          ]
+        }
+      ]
+    },
+    {
+      id: "dent",
+      level: 3,
+      title: "La dent qui bouge",
+      paragraphs: [
+        "Depuis lundi, une dent de No\xE9mie bouge.",
+        "Mercredi, en croquant une pomme, la dent tombe enfin!",
+        "No\xE9mie la met dans une petite bo\xEEte sous son oreiller.",
+        "Le lendemain matin, elle trouve une pi\xE8ce brillante \xE0 la place.",
+        "Quand elle sourit, on voit un petit trou."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Quand la dent de No\xE9mie tombe-t-elle?",
+          variants: [
+            [
+              "mercredi"
+            ],
+            [
+              "pomme"
+            ]
+          ],
+          display: "Mercredi, en croquant une pomme.",
+          distractors: [
+            "Lundi, en se brossant les dents.",
+            "Jeudi, \xE0 l'\xE9cole.",
+            "Mardi, en mangeant une carotte."
+          ]
+        },
+        {
+          id: "q2",
+          q: "O\xF9 No\xE9mie met-elle la petite bo\xEEte?",
+          variants: [
+            [
+              "oreiller"
+            ]
+          ],
+          display: "Sous son oreiller.",
+          distractors: [
+            "Sous son lit.",
+            "Dans son sac d'\xE9cole.",
+            "Sur sa table de chevet."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Qu'est-ce que No\xE9mie trouve le lendemain matin?",
+          variants: [
+            [
+              "piece"
+            ]
+          ],
+          display: "Une pi\xE8ce brillante.",
+          distractors: [
+            "Une lettre.",
+            "Un bonbon.",
+            "Une fleur."
+          ]
+        }
+      ]
+    },
+    {
+      id: "cerf-volant",
+      level: 3,
+      title: "Le cerf-volant",
+      paragraphs: [
+        "Dimanche, il vente fort au bord du fleuve.",
+        "Florence et son grand fr\xE8re Gabriel sortent leur cerf-volant jaune.",
+        "Gabriel tient la ficelle et Florence court pour le lancer.",
+        "Le cerf-volant monte tr\xE8s haut, plus haut que les arbres.",
+        "Un chien noir aboie en le regardant."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "O\xF9 Florence et Gabriel font-ils voler le cerf-volant?",
+          variants: [
+            [
+              "fleuve"
+            ]
+          ],
+          display: "Au bord du fleuve.",
+          distractors: [
+            "Dans la cour de l'\xE9cole.",
+            "Au parc du quartier.",
+            "Sur la plage d'un lac."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qui tient la ficelle?",
+          variants: [
+            [
+              "gabriel"
+            ],
+            [
+              "frere"
+            ]
+          ],
+          display: "Gabriel, le grand fr\xE8re de Florence.",
+          distractors: [
+            "Florence.",
+            "Leur papa.",
+            "Leur voisine."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Quel animal regarde le cerf-volant?",
+          variants: [
+            [
+              "chien"
+            ]
+          ],
+          display: "Un chien noir.",
+          distractors: [
+            "Un chat gris.",
+            "Un \xE9cureuil.",
+            "Un go\xE9land."
+          ]
+        }
+      ]
+    },
+    {
+      id: "verger",
+      level: 3,
+      title: "Au verger",
+      paragraphs: [
+        "En septembre, la classe de monsieur Karim va au verger.",
+        "Chaque enfant cueille cinq pommes et les met dans un sac.",
+        "Olivia trouve une pomme toute petite, grosse comme une bille.",
+        "Au retour, ils font une compote dans la cuisine de l'\xE9cole."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "En quel mois la classe va-t-elle au verger?",
+          variants: [
+            [
+              "septembre"
+            ]
+          ],
+          display: "En septembre.",
+          distractors: [
+            "En juin.",
+            "En octobre.",
+            "En mai."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Combien de pommes chaque enfant cueille-t-il?",
+          variants: [
+            [
+              "cinq"
+            ],
+            [
+              "5"
+            ]
+          ],
+          display: "Cinq pommes.",
+          distractors: [
+            "Deux pommes.",
+            "Dix pommes.",
+            "Trois pommes."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Que font les enfants au retour?",
+          variants: [
+            [
+              "compote"
+            ]
+          ],
+          display: "Ils font une compote.",
+          distractors: [
+            "Ils font une tarte.",
+            "Ils font un jus de pomme.",
+            "Ils font un dessin."
+          ]
+        }
+      ]
+    },
+    {
       id: "tempete",
       level: 4,
       title: "La temp\xEAte de neige",
@@ -54030,6 +55000,280 @@ var texts_default = {
             "Depuis une semaine.",
             "Depuis ce matin.",
             "Depuis un mois."
+          ]
+        }
+      ]
+    },
+    {
+      id: "voisin",
+      level: 4,
+      title: "Le nouveau voisin",
+      paragraphs: [
+        "Samedi matin, un camion de d\xE9m\xE9nagement s'arr\xEAte devant chez Lucie.",
+        "Une nouvelle famille arrive dans la maison bleue.",
+        "Lucie voit un gar\xE7on assis sur les marches, l'air un peu triste.",
+        "Il s'appelle Kofi et il ne conna\xEEt personne dans le quartier.",
+        "Lucie va chercher son ballon et lui demande s'il veut jouer.",
+        "Ils jouent au soccer dans la ruelle jusqu'au souper.",
+        "Le soir, Kofi dit \xE0 sa maman qu'il a d\xE9j\xE0 une amie."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi Kofi a-t-il l'air triste?",
+          variants: [
+            [
+              "personne"
+            ],
+            [
+              "connai"
+            ],
+            [
+              "seul"
+            ]
+          ],
+          display: "Il ne conna\xEEt personne dans le quartier.",
+          distractors: [
+            "Il a perdu son ballon.",
+            "Il a mal \xE0 la t\xEAte.",
+            "Il n'aime pas la maison bleue."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Que fait Lucie pour aider Kofi?",
+          variants: [
+            [
+              "ballon"
+            ],
+            [
+              "jouer"
+            ]
+          ],
+          display: "Elle lui demande s'il veut jouer au ballon.",
+          distractors: [
+            "Elle lui donne un biscuit.",
+            "Elle appelle sa maman.",
+            "Elle lui pr\xEAte son v\xE9lo."
+          ]
+        },
+        {
+          id: "q3",
+          q: "O\xF9 Lucie et Kofi jouent-ils au soccer?",
+          variants: [
+            [
+              "ruelle"
+            ]
+          ],
+          display: "Dans la ruelle.",
+          distractors: [
+            "Au parc.",
+            "Dans la cour de l'\xE9cole.",
+            "Devant la maison bleue."
+          ]
+        }
+      ]
+    },
+    {
+      id: "chateau",
+      level: 4,
+      title: "Le ch\xE2teau de sable",
+      paragraphs: [
+        "En juillet, Simone passe une semaine au chalet de sa tante, pr\xE8s du lac.",
+        "Un matin, elle d\xE9cide de construire un grand ch\xE2teau de sable.",
+        "Elle prend du sable mouill\xE9, parce que le sable sec s'\xE9croule.",
+        "Son cousin Elliot ramasse des coquillages pour d\xE9corer les tours.",
+        "Le ch\xE2teau a bient\xF4t quatre tours et un petit pont en b\xE2tons.",
+        "Comme ses parents sont rest\xE9s en ville, Simone prend une photo du ch\xE2teau.",
+        "Le soir, elle leur envoie la photo avec le t\xE9l\xE9phone de sa tante."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi Simone prend-elle du sable mouill\xE9?",
+          variants: [
+            [
+              "sec"
+            ],
+            [
+              "ecroul"
+            ]
+          ],
+          display: "Parce que le sable sec s'\xE9croule.",
+          distractors: [
+            "Parce qu'il est plus joli.",
+            "Parce que son seau est trop petit.",
+            "Parce qu'il fait tr\xE8s chaud."
+          ]
+        },
+        {
+          id: "q2",
+          q: "\xC0 quoi servent les coquillages d'Elliot?",
+          variants: [
+            [
+              "decor"
+            ],
+            [
+              "tour"
+            ]
+          ],
+          display: "\xC0 d\xE9corer les tours du ch\xE2teau.",
+          distractors: [
+            "\xC0 faire un collier.",
+            "\xC0 remplir le seau.",
+            "\xC0 jouer aux billes."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Pourquoi Simone prend-elle une photo du ch\xE2teau?",
+          variants: [
+            [
+              "parent"
+            ],
+            [
+              "montrer"
+            ],
+            [
+              "ville"
+            ]
+          ],
+          display: "Pour la montrer \xE0 ses parents, rest\xE9s en ville.",
+          distractors: [
+            "Pour participer \xE0 un concours.",
+            "Pour la mettre dans un livre.",
+            "Pour l'afficher dans sa classe."
+          ]
+        }
+      ]
+    },
+    {
+      id: "feuilles",
+      level: 4,
+      title: "Les feuilles d'automne",
+      paragraphs: [
+        "En octobre, les \xE9rables de la cour deviennent rouges et orange.",
+        "Bient\xF4t, le gazon est couvert de feuilles.",
+        "Papa demande \xE0 Rapha\xEBl et \xE0 sa s\u0153ur Alice de l'aider \xE0 les ramasser.",
+        "Rapha\xEBl trouve que c'est long, alors Alice invente un jeu.",
+        "Celui qui remplit son sac le premier choisit le dessert du souper.",
+        "Rapha\xEBl gagne la course et choisit une tarte aux pommes.",
+        "Avant de remplir le dernier sac, ils sautent tous dans le gros tas de feuilles!"
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi Alice invente-t-elle un jeu?",
+          variants: [
+            [
+              "long"
+            ],
+            [
+              "ennui"
+            ]
+          ],
+          display: "Parce que Rapha\xEBl trouve que c'est long.",
+          distractors: [
+            "Parce qu'il pleut.",
+            "Parce que papa est fatigu\xE9.",
+            "Parce qu'ils ont perdu le r\xE2teau."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qui gagne la course des sacs de feuilles?",
+          variants: [
+            [
+              "raphael"
+            ]
+          ],
+          display: "Rapha\xEBl.",
+          distractors: [
+            "Alice.",
+            "Papa.",
+            "Leur voisin."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Quel dessert Rapha\xEBl choisit-il?",
+          variants: [
+            [
+              "tarte"
+            ]
+          ],
+          display: "Une tarte aux pommes.",
+          distractors: [
+            "Un g\xE2teau au chocolat.",
+            "De la cr\xE8me glac\xE9e.",
+            "Des biscuits \xE0 l'avoine."
+          ]
+        }
+      ]
+    },
+    {
+      id: "carte",
+      level: 4,
+      title: "Une carte pour grand-papa",
+      paragraphs: [
+        "Vendredi, ce sera l'anniversaire de grand-papa Gilles.",
+        "Zack veut lui faire une carte, mais il n'a plus de papier de couleur.",
+        "Il prend alors une bo\xEEte de c\xE9r\xE9ales vide et la d\xE9coupe.",
+        "Sur le carton, il dessine grand-papa qui p\xEAche dans sa chaloupe.",
+        "Il colle des brins de laine bleue pour faire l'eau du lac.",
+        "Vendredi, grand-papa ouvre la carte et rit tr\xE8s fort.",
+        "Il l'accroche sur son frigo, \xE0 c\xF4t\xE9 de la photo de Zack."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi Zack utilise-t-il une bo\xEEte de c\xE9r\xE9ales?",
+          variants: [
+            [
+              "papier"
+            ],
+            [
+              "plus de"
+            ]
+          ],
+          display: "Il n'a plus de papier de couleur.",
+          distractors: [
+            "Parce qu'il aime les c\xE9r\xE9ales.",
+            "Parce que grand-papa le demande.",
+            "Parce que le carton est bleu."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Que dessine Zack sur la carte?",
+          variants: [
+            [
+              "pech"
+            ],
+            [
+              "chaloupe"
+            ]
+          ],
+          display: "Grand-papa qui p\xEAche dans sa chaloupe.",
+          distractors: [
+            "Un g\xE2teau d'anniversaire.",
+            "Sa maison avec un arbre.",
+            "Un chat sur le frigo."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Avec quoi Zack fait-il l'eau du lac?",
+          variants: [
+            [
+              "laine"
+            ]
+          ],
+          display: "Avec des brins de laine bleue.",
+          distractors: [
+            "Avec de la peinture bleue.",
+            "Avec du papier bleu.",
+            "Avec des crayons de cire."
           ]
         }
       ]
@@ -54246,6 +55490,284 @@ var texts_default = {
       ]
     },
     {
+      id: "corde",
+      level: 5,
+      title: "La corde \xE0 danser",
+      paragraphs: [
+        "\xC0 la r\xE9cr\xE9ation, les amies de Clara font de la corde \xE0 danser.",
+        "Clara aimerait jouer avec elles, mais elle n'ose pas le demander.",
+        "Elle reste pr\xE8s de la cl\xF4ture et regarde la corde tourner.",
+        "Yasmine, qui tourne la corde depuis longtemps, a les bras fatigu\xE9s.",
+        "Elle crie : \xAB Qui veut tourner \xE0 ma place? \xBB",
+        "Clara l\xE8ve la main et court vers le groupe.",
+        "Elle tourne la corde en chantant une comptine avec les autres.",
+        "\xC0 la cloche, Yasmine lui dit : \xAB Demain, c'est toi qui sautes en premier! \xBB"
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Au d\xE9but, pourquoi Clara reste-t-elle pr\xE8s de la cl\xF4ture?",
+          variants: [
+            [
+              "ose"
+            ],
+            [
+              "gene"
+            ],
+            [
+              "timide"
+            ]
+          ],
+          display: "Elle n'ose pas demander de jouer.",
+          distractors: [
+            "Elle a mal au pied.",
+            "Elle attend son fr\xE8re.",
+            "Elle n'aime pas la corde \xE0 danser."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Comment Clara r\xE9ussit-elle enfin \xE0 jouer avec le groupe?",
+          variants: [
+            [
+              "tourn"
+            ],
+            [
+              "place"
+            ],
+            [
+              "main"
+            ]
+          ],
+          display: "Elle tourne la corde \xE0 la place de Yasmine.",
+          distractors: [
+            "Elle apporte sa propre corde.",
+            "Elle le demande \xE0 l'enseignante.",
+            "Elle saute la premi\xE8re."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Que promet Yasmine \xE0 Clara pour demain?",
+          variants: [
+            [
+              "premier"
+            ],
+            [
+              "saut"
+            ]
+          ],
+          display: "Clara sautera en premier.",
+          distractors: [
+            "Elle lui pr\xEAtera sa corde.",
+            "Elle jouera au ballon avec elle.",
+            "Elle lui donnera une collation."
+          ]
+        }
+      ]
+    },
+    {
+      id: "casse-tete",
+      level: 5,
+      title: "Le casse-t\xEAte",
+      paragraphs: [
+        "Dimanche, il pleut depuis le matin et Math\xE9o s'ennuie.",
+        "Sa grand-maman Louise sort du placard un casse-t\xEAte de cinq cents morceaux.",
+        "D'abord, ils trouvent tous les morceaux du contour.",
+        "Ensuite, ils assemblent le ciel bleu, morceau par morceau.",
+        "Enfin, ils placent le phare rouge au milieu de l'image.",
+        "Il manque un seul morceau! Math\xE9o cherche partout.",
+        "Il le trouve enfin sous le tapis, \xE0 c\xF4t\xE9 du chat qui dort.",
+        "Math\xE9o dit : \xAB La pluie, finalement, ce n'est pas si ennuyant! \xBB"
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi Math\xE9o s'ennuie-t-il au d\xE9but?",
+          variants: [
+            [
+              "pleu"
+            ],
+            [
+              "pluie"
+            ]
+          ],
+          display: "Parce qu'il pleut depuis le matin.",
+          distractors: [
+            "Parce que son ami est en voyage.",
+            "Parce que le chat dort.",
+            "Parce qu'il a fini ses devoirs."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qu'est-ce qu'ils assemblent en premier?",
+          variants: [
+            [
+              "contour"
+            ],
+            [
+              "bord"
+            ]
+          ],
+          display: "Les morceaux du contour.",
+          distractors: [
+            "Le ciel bleu.",
+            "Le phare rouge.",
+            "Les nuages blancs."
+          ]
+        },
+        {
+          id: "q3",
+          q: "O\xF9 Math\xE9o trouve-t-il le morceau qui manque?",
+          variants: [
+            [
+              "tapis"
+            ]
+          ],
+          display: "Sous le tapis, \xE0 c\xF4t\xE9 du chat.",
+          distractors: [
+            "Sous le divan.",
+            "Dans la bo\xEEte du casse-t\xEAte.",
+            "Dans la poche de grand-maman."
+          ]
+        }
+      ]
+    },
+    {
+      id: "tetards",
+      level: 5,
+      title: "Les t\xEAtards de la classe",
+      paragraphs: [
+        "Au printemps, madame Sylvie apporte un aquarium en classe.",
+        "Dedans, il y a de l'eau d'\xE9tang et une dizaine de t\xEAtards.",
+        "Chaque jour, B\xE9atrice et Ludovic les observent \xE0 la loupe.",
+        "Ils dessinent ce qu'ils voient dans un cahier sp\xE9cial.",
+        "Apr\xE8s deux semaines, des pattes arri\xE8re apparaissent.",
+        "Puis les pattes avant poussent et la queue raccourcit.",
+        "Un matin, les grenouilles sont pr\xEAtes \xE0 quitter l'aquarium.",
+        "Toute la classe va les rel\xE2cher doucement dans l'\xE9tang."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Qu'est-ce qui appara\xEEt en premier sur les t\xEAtards?",
+          variants: [
+            [
+              "arriere"
+            ]
+          ],
+          display: "Les pattes arri\xE8re.",
+          distractors: [
+            "Les pattes avant.",
+            "Une longue queue.",
+            "Des ailes."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Que font B\xE9atrice et Ludovic dans leur cahier sp\xE9cial?",
+          variants: [
+            [
+              "dessin"
+            ]
+          ],
+          display: "Ils dessinent ce qu'ils voient.",
+          distractors: [
+            "Ils \xE9crivent une histoire.",
+            "Ils comptent les jours.",
+            "Ils collent des photos."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Pourquoi la classe rel\xE2che-t-elle les grenouilles dans l'\xE9tang?",
+          variants: [
+            [
+              "pret"
+            ],
+            [
+              "quitter"
+            ]
+          ],
+          display: "Parce qu'elles sont pr\xEAtes \xE0 quitter l'aquarium.",
+          distractors: [
+            "Parce que l'aquarium est bris\xE9.",
+            "Parce que madame Sylvie part en voyage.",
+            "Parce que les enfants n'en veulent plus."
+          ]
+        }
+      ]
+    },
+    {
+      id: "souper",
+      level: 5,
+      title: "Le souper surprise",
+      paragraphs: [
+        "Ce soir, maman rentre tard, car elle a une grosse r\xE9union.",
+        "Papa, Romane et son petit fr\xE8re Nathan pr\xE9parent un souper surprise.",
+        "Romane lave la laitue et Nathan met la table avec les beaux napperons.",
+        "Papa fait cuire des p\xE2tes avec une sauce aux tomates.",
+        "Comme maman adore les fleurs, Romane cueille trois tulipes dans la cour.",
+        "Elle les met dans un pot de confiture vide, au milieu de la table.",
+        "Quand maman ouvre la porte, tout le monde crie : \xAB Surprise! \xBB",
+        "Maman dit que c'est le meilleur souper de la semaine."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi maman rentre-t-elle tard ce soir?",
+          variants: [
+            [
+              "reunion"
+            ]
+          ],
+          display: "Elle a une grosse r\xE9union.",
+          distractors: [
+            "Elle fait l'\xE9picerie.",
+            "Elle est chez grand-maman.",
+            "L'autobus est en retard."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Pourquoi Romane cueille-t-elle des tulipes?",
+          variants: [
+            [
+              "adore"
+            ],
+            [
+              "aime"
+            ]
+          ],
+          display: "Parce que maman adore les fleurs.",
+          distractors: [
+            "Pour d\xE9corer sa chambre.",
+            "Pour les donner \xE0 son professeur.",
+            "Parce que papa le demande."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Que fait Nathan pour aider?",
+          variants: [
+            [
+              "table"
+            ],
+            [
+              "napperon"
+            ]
+          ],
+          display: "Il met la table avec les beaux napperons.",
+          distractors: [
+            "Il lave la laitue.",
+            "Il fait cuire les p\xE2tes.",
+            "Il cueille des tulipes."
+          ]
+        }
+      ]
+    },
+    {
       id: "lunch",
       level: 6,
       title: "La bo\xEEte \xE0 lunch oubli\xE9e",
@@ -54450,6 +55972,327 @@ var texts_default = {
             "En hiver.",
             "Au printemps.",
             "En automne."
+          ]
+        }
+      ]
+    },
+    {
+      id: "velo",
+      level: 6,
+      title: "Le v\xE9lo sans petites roues",
+      paragraphs: [
+        "Depuis des semaines, J\xE9r\xE9mie essaie de rouler sans petites roues.",
+        "Chaque fois, il perd l'\xE9quilibre apr\xE8s quelques coups de p\xE9dale.",
+        "Sa voisine Awa lui dit : \xAB Regarde loin devant, pas tes pieds! \xBB",
+        "J\xE9r\xE9mie fixe le gros ch\xEAne au bout de la rue et p\xE9dale doucement.",
+        "Cette fois, il roule jusqu'au ch\xEAne sans poser le pied par terre.",
+        "Le soir, il range les petites roues au fond du garage, pour de bon."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Quel conseil Awa donne-t-elle \xE0 J\xE9r\xE9mie?",
+          variants: [
+            [
+              "loin"
+            ],
+            [
+              "devant"
+            ],
+            [
+              "pied"
+            ]
+          ],
+          display: "De regarder loin devant lui, pas ses pieds.",
+          distractors: [
+            "De p\xE9daler tr\xE8s vite.",
+            "De mettre un casque neuf.",
+            "De rouler dans le parc."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Pourquoi J\xE9r\xE9mie fixe-t-il le gros ch\xEAne?",
+          variants: [
+            [
+              "conseil"
+            ],
+            [
+              "loin"
+            ],
+            [
+              "devant"
+            ],
+            [
+              "awa"
+            ]
+          ],
+          display: "Il suit le conseil d'Awa : regarder loin devant.",
+          distractors: [
+            "Il veut grimper dans l'arbre.",
+            "Il voit un \xE9cureuil dedans.",
+            "Il cherche son ballon."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Pourquoi J\xE9r\xE9mie range-t-il les petites roues pour de bon?",
+          variants: [
+            [
+              "sait"
+            ],
+            [
+              "reussi"
+            ],
+            [
+              "capable"
+            ],
+            [
+              "plus besoin"
+            ],
+            [
+              "roule"
+            ]
+          ],
+          display: "Il sait maintenant rouler sans elles.",
+          distractors: [
+            "Elles sont bris\xE9es.",
+            "Son p\xE8re le lui demande.",
+            "Il veut un nouveau v\xE9lo."
+          ]
+        }
+      ]
+    },
+    {
+      id: "pique-nique",
+      level: 6,
+      title: "Le pique-nique au salon",
+      paragraphs: [
+        "Toute la semaine, Oc\xE9ane a attendu le pique-nique au parc avec sa famille.",
+        "Mais samedi matin, de gros nuages gris couvrent le ciel et il pleut \xE0 verse.",
+        "Oc\xE9ane colle son nez sur la vitre, les yeux pleins d'eau.",
+        "Son papa \xE9tend alors une nappe \xE0 carreaux sur le plancher du salon.",
+        "Ils mangent leurs sandwichs par terre, avec une lampe en guise de soleil.",
+        "Oc\xE9ane rit et dit que c'est le pique-nique le plus dr\xF4le de l'ann\xE9e."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi le pique-nique n'a-t-il pas lieu au parc?",
+          variants: [
+            [
+              "pleu"
+            ],
+            [
+              "pluie"
+            ],
+            [
+              "nuage"
+            ]
+          ],
+          display: "Parce qu'il pleut \xE0 verse.",
+          distractors: [
+            "Parce que le parc est ferm\xE9.",
+            "Parce que papa est fatigu\xE9.",
+            "Parce qu'il fait trop chaud."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Comment se sent Oc\xE9ane quand elle colle son nez sur la vitre?",
+          variants: [
+            [
+              "triste"
+            ],
+            [
+              "decu"
+            ],
+            [
+              "peine"
+            ]
+          ],
+          display: "Elle est triste.",
+          distractors: [
+            "Elle est f\xE2ch\xE9e contre papa.",
+            "Elle est tr\xE8s contente.",
+            "Elle a sommeil."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Que fait papa pour remplacer le parc?",
+          variants: [
+            [
+              "nappe"
+            ],
+            [
+              "salon"
+            ]
+          ],
+          display: "Il \xE9tend une nappe sur le plancher du salon.",
+          distractors: [
+            "Il ach\xE8te des billets de cin\xE9ma.",
+            "Il appelle les voisins.",
+            "Il fait un g\xE2teau."
+          ]
+        }
+      ]
+    },
+    {
+      id: "haricots",
+      level: 6,
+      title: "Les deux haricots",
+      paragraphs: [
+        "Pour un projet de sciences, Maxime plante deux haricots dans deux pots.",
+        "Il place le premier pot pr\xE8s de la fen\xEAtre, au soleil.",
+        "Il range le deuxi\xE8me pot dans une armoire sombre du sous-sol.",
+        "Il arrose les deux pots chaque matin avec la m\xEAme quantit\xE9 d'eau.",
+        "Apr\xE8s dix jours, le haricot de la fen\xEAtre est grand et bien vert.",
+        "Celui de l'armoire est petit, p\xE2le et tout pench\xE9."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Qu'est-ce qui est diff\xE9rent entre les deux pots?",
+          variants: [
+            [
+              "soleil"
+            ],
+            [
+              "lumiere"
+            ],
+            [
+              "fenetre"
+            ],
+            [
+              "armoire"
+            ],
+            [
+              "sombre"
+            ]
+          ],
+          display: "Un pot est au soleil, l'autre est dans le noir.",
+          distractors: [
+            "Un pot re\xE7oit plus d'eau.",
+            "Un pot est arros\xE9 le soir.",
+            "Un pot est dehors, dans le jardin."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Apr\xE8s dix jours, comment est le haricot de l'armoire?",
+          variants: [
+            [
+              "petit"
+            ],
+            [
+              "pale"
+            ],
+            [
+              "penche"
+            ]
+          ],
+          display: "Petit, p\xE2le et tout pench\xE9.",
+          distractors: [
+            "Grand et bien vert.",
+            "Couvert de fleurs jaunes.",
+            "Exactement comme l'autre."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Pourquoi le haricot de la fen\xEAtre pousse-t-il mieux, selon toi?",
+          variants: [
+            [
+              "soleil"
+            ],
+            [
+              "lumiere"
+            ],
+            [
+              "clair"
+            ]
+          ],
+          display: "Parce qu'il re\xE7oit le soleil.",
+          distractors: [
+            "Parce qu'il re\xE7oit plus d'eau.",
+            "Parce que son pot est plus beau.",
+            "Parce que Maxime lui parle chaque jour."
+          ]
+        }
+      ]
+    },
+    {
+      id: "mitaine",
+      level: 6,
+      title: "La mitaine mauve",
+      paragraphs: [
+        "\xC0 la fin de la r\xE9cr\xE9ation, Benjamin trouve une mitaine mauve dans la neige.",
+        "Sur l'\xE9tiquette, quelqu'un a \xE9crit \xAB LOU \xBB au crayon feutre.",
+        "Benjamin ne conna\xEEt pas de Lou dans sa classe.",
+        "Il va donc porter la mitaine au secr\xE9tariat de l'\xE9cole.",
+        "Le lendemain, une petite fille de maternelle vient le voir avec sa maman.",
+        "Elle porte les deux mitaines mauves et lui dit merci avec un grand sourire."
+      ],
+      questions: [
+        {
+          id: "q1",
+          q: "Pourquoi Benjamin apporte-t-il la mitaine au secr\xE9tariat?",
+          variants: [
+            [
+              "connai"
+            ],
+            [
+              "classe"
+            ],
+            [
+              "lou"
+            ]
+          ],
+          display: "Il ne conna\xEEt pas de Lou dans sa classe.",
+          distractors: [
+            "Il veut la garder.",
+            "La secr\xE9taire le demande.",
+            "Il a froid aux mains."
+          ]
+        },
+        {
+          id: "q2",
+          q: "Qui est Lou, la propri\xE9taire de la mitaine?",
+          variants: [
+            [
+              "maternelle"
+            ],
+            [
+              "petite fille"
+            ]
+          ],
+          display: "Une petite fille de maternelle.",
+          distractors: [
+            "Une amie de Benjamin.",
+            "La secr\xE9taire de l'\xE9cole.",
+            "L'enseignante de Benjamin."
+          ]
+        },
+        {
+          id: "q3",
+          q: "Comment se sent la petite fille \xE0 la fin?",
+          variants: [
+            [
+              "content"
+            ],
+            [
+              "heureuse"
+            ],
+            [
+              "joyeuse"
+            ]
+          ],
+          display: "Elle est contente.",
+          distractors: [
+            "Elle est triste.",
+            "Elle est f\xE2ch\xE9e.",
+            "Elle a peur."
           ]
         }
       ]
@@ -54707,6 +56550,66 @@ var words_default = {
       rule: "s"
     },
     {
+      singular: "un crayon",
+      plural: "des crayons",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "une \xE9toile",
+      plural: "des \xE9toiles",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "un arbre",
+      plural: "des arbres",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "une porte",
+      plural: "des portes",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "un lapin",
+      plural: "des lapins",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "une balle",
+      plural: "des balles",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "un v\xE9lo",
+      plural: "des v\xE9los",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "une chaise",
+      plural: "des chaises",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "un sac",
+      plural: "des sacs",
+      level: 1,
+      rule: "s"
+    },
+    {
+      singular: "une tomate",
+      plural: "des tomates",
+      level: 1,
+      rule: "s"
+    },
+    {
       singular: "le ballon",
       plural: "les ballons",
       level: 2,
@@ -54757,6 +56660,54 @@ var words_default = {
     {
       singular: "un noyau",
       plural: "des noyaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un cadeau",
+      plural: "des cadeaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un drapeau",
+      plural: "des drapeaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un manteau",
+      plural: "des manteaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un r\xE2teau",
+      plural: "des r\xE2teaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un rideau",
+      plural: "des rideaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un pinceau",
+      plural: "des pinceaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un morceau",
+      plural: "des morceaux",
+      level: 2,
+      rule: "x"
+    },
+    {
+      singular: "un neveu",
+      plural: "des neveux",
       level: 2,
       rule: "x"
     },
@@ -54813,6 +56764,66 @@ var words_default = {
       plural: "des feux",
       level: 3,
       rule: "x"
+    },
+    {
+      singular: "une voix",
+      plural: "des voix",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un pois",
+      plural: "des pois",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un repas",
+      plural: "des repas",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un colis",
+      plural: "des colis",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un radis",
+      plural: "des radis",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un ananas",
+      plural: "des ananas",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un autobus",
+      plural: "des autobus",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un matelas",
+      plural: "des matelas",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "une croix",
+      plural: "des croix",
+      level: 3,
+      rule: "same"
+    },
+    {
+      singular: "un jus",
+      plural: "des jus",
+      level: 3,
+      rule: "same"
     },
     {
       singular: "un bijou",
@@ -54893,6 +56904,54 @@ var words_default = {
       rule: "eus"
     },
     {
+      singular: "un toutou",
+      plural: "des toutous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un matou",
+      plural: "des matous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un bambou",
+      plural: "des bambous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un coucou",
+      plural: "des coucous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un verrou",
+      plural: "des verrous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un sou",
+      plural: "des sous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un tatou",
+      plural: "des tatous",
+      level: 4,
+      rule: "sou"
+    },
+    {
+      singular: "un \xE9meu",
+      plural: "des \xE9meus",
+      level: 4,
+      rule: "eus"
+    },
+    {
       singular: "un chat gris",
       plural: "des chats gris",
       level: 5,
@@ -54949,6 +57008,66 @@ var words_default = {
     {
       singular: "le grand bateau",
       plural: "les grands bateaux",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "une grande tasse",
+      plural: "des grandes tasses",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "un petit oiseau",
+      plural: "des petits oiseaux",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "une belle fleur",
+      plural: "des belles fleurs",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "un vieux bateau",
+      plural: "des vieux bateaux",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "un joli bijou",
+      plural: "des jolis bijoux",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "une souris grise",
+      plural: "des souris grises",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "un long cou",
+      plural: "des longs cous",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "un nouveau manteau",
+      plural: "des nouveaux manteaux",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "une voix douce",
+      plural: "des voix douces",
+      level: 5,
+      rule: "gn"
+    },
+    {
+      singular: "un feu rouge",
+      plural: "des feux rouges",
       level: 5,
       rule: "gn"
     },
@@ -55021,6 +57140,90 @@ var words_default = {
     {
       singular: "un \xE9ventail",
       plural: "des \xE9ventails",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un bocal",
+      plural: "des bocaux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un signal",
+      plural: "des signaux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un cristal",
+      plural: "des cristaux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un m\xE9tal",
+      plural: "des m\xE9taux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un local",
+      plural: "des locaux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un corail",
+      plural: "des coraux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un v\xE9g\xE9tal",
+      plural: "des v\xE9g\xE9taux",
+      level: 6,
+      rule: "aux"
+    },
+    {
+      singular: "un r\xE9cital",
+      plural: "des r\xE9citals",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un chacal",
+      plural: "des chacals",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un r\xE9gal",
+      plural: "des r\xE9gals",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un rail",
+      plural: "des rails",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un portail",
+      plural: "des portails",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un \xE9pouvantail",
+      plural: "des \xE9pouvantails",
+      level: 6,
+      rule: "als"
+    },
+    {
+      singular: "un d\xE9tail",
+      plural: "des d\xE9tails",
       level: 6,
       rule: "als"
     }

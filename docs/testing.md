@@ -1,5 +1,16 @@
 # Tests run
 
+## Bigger content banks (09/12/2026)
+
+**Tested (seen):** tsc clean; vitest **561/561** (the existing content tests check every new item: one right option,
+distractors never graded correct, no repeated prompt in a session); `check-language.py --all` clean. Audit of 400 rounds
+per game at its top level: see `docs/curriculum.md` (Known limitations). The three helpers that wrote the French texts,
+the French workshop rows and the English rows each checked thousands of generated rounds (no duplicate option, the answer
+never among the wrong ones). Scratch browser probe: each of the 36 mystery texts was shown in the real game screen (the
+round's text swapped in the server response): **7 texts were cut before the fix** (the last line and «Écouter» outside the
+book: 3 old texts and 4 new ones); after the type-size step, none.
+On the final build: `run_e2e.py` **180/180**, `family.py` PASS, `redesign.py` PASS, `layout_check.py` **24840/24840**.
+
 ## Level 4 of «Les amis du jardin» (09/12/2026)
 
 **Tested (seen):** vitest **561/561**. `games2.test.ts` now rotates the 40 animals of level 4 and checks each spoken

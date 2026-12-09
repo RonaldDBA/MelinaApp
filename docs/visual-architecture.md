@@ -101,6 +101,9 @@ Local data             SQLite + files in data/art, all on the PC
     sheet as a style reference (the prompt held only object descriptions). The fraction tile was retouched to show 1/2
     and 2/4, and every object was re-centred in its own cell. Tiles 10 and 11 (a sunflower, two dice) are spares. No card
     shows an emoji any more.
+  - **Story page fits its text** (09/12/2026): `MysteryStory.tsx` steps the book's type size down (full → `medium` →
+    `long`) until the story fits. Before, five level-3 paragraphs at the full size pushed the last line and «Écouter» out
+    of the book (7 texts: 3 old, 4 new). A scratch probe showed each of the 36 texts through the real screen.
   - **Level-4 animals** (09/12/2026): `preschool-animals-world.webp` (4 × 3, white ground) holds the 12 new animals of
     *Les amis du jardin*. It was generated with the app's image settings and the farm sheet as a style reference, then
     each animal was cut by its own outline and centred in its cell (some crossed into the next cell). `Preschool.tsx`

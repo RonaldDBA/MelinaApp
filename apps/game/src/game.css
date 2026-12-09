@@ -1041,6 +1041,12 @@
   font-size: 41px;
   line-height: 1.34;
 }
+/* a story that does not fit at the full size (MysteryStory.tsx steps down until it fits) */
+.book.medium { gap: 10px; padding-top: 28px; }
+.book.medium h2 { font-size: 46px; margin-bottom: 0; }
+.book.medium h2 img { width: 60px; height: 60px; }
+.book.medium p { font-size: 35px; line-height: 1.26; }
+.book.medium .listen { height: 62px; }
 /* long stories (levels 4 and 5): slightly smaller font to fit on the page */
 .book.long {
   gap: 6px;
