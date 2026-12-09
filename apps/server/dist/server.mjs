@@ -24520,8 +24520,8 @@ var require_formats = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
-    function fmtDef(validate, compare) {
-      return { validate, compare };
+    function fmtDef(validate, compare2) {
+      return { validate, compare: compare2 };
     }
     exports.fullFormats = {
       // date: http://tools.ietf.org/html/rfc3339#section-5.6
@@ -29779,8 +29779,8 @@ var require_compare = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare.js"(exports, module) {
     "use strict";
     var SemVer = require_semver();
-    var compare = (a, b, loose) => new SemVer(a, loose).compare(new SemVer(b, loose));
-    module.exports = compare;
+    var compare2 = (a, b, loose) => new SemVer(a, loose).compare(new SemVer(b, loose));
+    module.exports = compare2;
   }
 });
 
@@ -29788,8 +29788,8 @@ var require_compare = __commonJS({
 var require_rcompare = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/rcompare.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var rcompare = (a, b, loose) => compare(b, a, loose);
+    var compare2 = require_compare();
+    var rcompare = (a, b, loose) => compare2(b, a, loose);
     module.exports = rcompare;
   }
 });
@@ -29798,8 +29798,8 @@ var require_rcompare = __commonJS({
 var require_compare_loose = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/compare-loose.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var compareLoose = (a, b) => compare(a, b, true);
+    var compare2 = require_compare();
+    var compareLoose = (a, b) => compare2(a, b, true);
     module.exports = compareLoose;
   }
 });
@@ -29842,8 +29842,8 @@ var require_rsort = __commonJS({
 var require_gt = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gt.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var gt = (a, b, loose) => compare(a, b, loose) > 0;
+    var compare2 = require_compare();
+    var gt = (a, b, loose) => compare2(a, b, loose) > 0;
     module.exports = gt;
   }
 });
@@ -29852,8 +29852,8 @@ var require_gt = __commonJS({
 var require_lt = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lt.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var lt = (a, b, loose) => compare(a, b, loose) < 0;
+    var compare2 = require_compare();
+    var lt = (a, b, loose) => compare2(a, b, loose) < 0;
     module.exports = lt;
   }
 });
@@ -29862,8 +29862,8 @@ var require_lt = __commonJS({
 var require_eq = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/eq.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var eq = (a, b, loose) => compare(a, b, loose) === 0;
+    var compare2 = require_compare();
+    var eq = (a, b, loose) => compare2(a, b, loose) === 0;
     module.exports = eq;
   }
 });
@@ -29872,8 +29872,8 @@ var require_eq = __commonJS({
 var require_neq = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/neq.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var neq = (a, b, loose) => compare(a, b, loose) !== 0;
+    var compare2 = require_compare();
+    var neq = (a, b, loose) => compare2(a, b, loose) !== 0;
     module.exports = neq;
   }
 });
@@ -29882,8 +29882,8 @@ var require_neq = __commonJS({
 var require_gte = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/gte.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var gte = (a, b, loose) => compare(a, b, loose) >= 0;
+    var compare2 = require_compare();
+    var gte = (a, b, loose) => compare2(a, b, loose) >= 0;
     module.exports = gte;
   }
 });
@@ -29892,8 +29892,8 @@ var require_gte = __commonJS({
 var require_lte = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/lte.js"(exports, module) {
     "use strict";
-    var compare = require_compare();
-    var lte = (a, b, loose) => compare(a, b, loose) <= 0;
+    var compare2 = require_compare();
+    var lte = (a, b, loose) => compare2(a, b, loose) <= 0;
     module.exports = lte;
   }
 });
@@ -31030,12 +31030,12 @@ var require_simplify = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/ranges/simplify.js"(exports, module) {
     "use strict";
     var satisfies = require_satisfies();
-    var compare = require_compare();
+    var compare2 = require_compare();
     module.exports = (versions, range, options) => {
       const set = [];
       let first = null;
       let prev = null;
-      const v = versions.sort((a, b) => compare(a, b, options));
+      const v = versions.sort((a, b) => compare2(a, b, options));
       for (const version of v) {
         const included = satisfies(version, range, options);
         if (included) {
@@ -31083,7 +31083,7 @@ var require_subset = __commonJS({
     var Comparator = require_comparator();
     var { ANY } = Comparator;
     var satisfies = require_satisfies();
-    var compare = require_compare();
+    var compare2 = require_compare();
     var subset = (sub, dom, options = {}) => {
       if (sub === dom) {
         return true;
@@ -31143,7 +31143,7 @@ var require_subset = __commonJS({
       }
       let gtltComp;
       if (gt && lt) {
-        gtltComp = compare(gt.semver, lt.semver, options);
+        gtltComp = compare2(gt.semver, lt.semver, options);
         if (gtltComp > 0) {
           return null;
         } else if (gtltComp === 0 && (gt.operator !== ">=" || lt.operator !== "<=")) {
@@ -31223,14 +31223,14 @@ var require_subset = __commonJS({
       if (!a) {
         return b;
       }
-      const comp = compare(a.semver, b.semver, options);
+      const comp = compare2(a.semver, b.semver, options);
       return comp > 0 ? a : comp < 0 ? b : b.operator === ">" && a.operator === ">=" ? b : a;
     };
     var lowerLT = (a, b, options) => {
       if (!a) {
         return b;
       }
-      const comp = compare(a.semver, b.semver, options);
+      const comp = compare2(a.semver, b.semver, options);
       return comp < 0 ? a : comp > 0 ? b : b.operator === "<" && a.operator === "<=" ? b : a;
     };
     module.exports = subset;
@@ -31254,7 +31254,7 @@ var require_semver2 = __commonJS({
     var minor = require_minor();
     var patch = require_patch();
     var prerelease = require_prerelease();
-    var compare = require_compare();
+    var compare2 = require_compare();
     var rcompare = require_rcompare();
     var compareLoose = require_compare_loose();
     var compareBuild = require_compare_build();
@@ -31293,7 +31293,7 @@ var require_semver2 = __commonJS({
       minor,
       patch,
       prerelease,
-      compare,
+      compare: compare2,
       rcompare,
       compareLoose,
       compareBuild,
@@ -56656,6 +56656,7 @@ var scope = {
   "en.listen-words": [null, 6, 6, 6],
   "en.commands": [null, 6, 6, 6]
 };
+var hasSchoolScope = (skillId3) => Object.hasOwn(scope, skillId3);
 function schoolSkillLimit(grade, skillId3, maximum) {
   if (skillId3.startsWith("cognitive.preschool-")) return grade === 0 ? maximum : null;
   if (skillId3.startsWith("social.grade-")) return skillId3 === `social.grade-${grade}` ? maximum : null;
@@ -56665,6 +56666,141 @@ function schoolSkillLimit(grade, skillId3, maximum) {
   if (grade === null || !row) return maximum;
   const limit = row[Math.min(grade, 3)];
   return limit === null ? null : Math.min(limit, maximum);
+}
+
+// packages/curriculum/src/skill-report.ts
+var firstGameAges = {
+  shapes: { 1: [30, 36], 2: [36, 42], 3: [42, 54] },
+  baskets: { 1: [30, 36], 2: [36, 42], 3: [36, 42] },
+  "count-flowers": { 1: [30, 36], 2: [36, 42], 3: [42, 48] },
+  "match-butterflies": { 1: [30, 36], 2: [36, 42], 3: [42, 48] },
+  animals: { 1: [24, 36], 2: [30, 42], 3: [36, 48] },
+  colors: { 1: [30, 36], 2: [36, 42], 3: [36, 48] },
+  hide: { 1: [30, 36], 2: [36, 42], 3: [42, 48] },
+  stories: { 1: [36, 42], 2: [42, 48], 3: [42, 54] },
+  feelings: { 1: [30, 36], 2: [42, 54], 3: [48, 60] },
+  sounds: { 1: [24, 36], 2: [30, 42], 3: [36, 48] },
+  dance: { 1: [30, 36], 2: [36, 42], 3: [42, 54] },
+  teamwork: { 1: [30, 36], 2: [36, 42], 3: [48, 54] },
+  market: { 1: [30, 36], 2: [42, 48], 3: [48, 54] },
+  sizes: { 1: [30, 36], 2: [36, 42], 3: [36, 48] }
+};
+var FIRST = "cognitive.preschool-";
+function levelAgeBand(skillId3, level) {
+  if (!skillId3.startsWith(FIRST)) return null;
+  return firstGameAges[skillId3.slice(FIRST.length)]?.[level] ?? null;
+}
+function choicesAt(skillId3, level) {
+  if (!skillId3.startsWith(FIRST)) return 4;
+  const activity = skillId3.slice(FIRST.length);
+  if (level <= 1) return 2;
+  if (activity === "hide" && level === 2) return 2;
+  return 3;
+}
+function masteryWindow(skillId3, level) {
+  return choicesAt(skillId3, level) <= 2 ? { size: 10, need: 8 } : { size: 6, need: 5 };
+}
+var monthsText = (m) => {
+  const years = Math.floor(m / 12);
+  const rest = m - years * 12;
+  return rest >= 6 ? `${years} ans et demi` : `${years} ans`;
+};
+function ageBandText([from, to]) {
+  const a = monthsText(from);
+  const b = monthsText(to);
+  return a === b ? `vers ${a}` : `entre ${a} et ${b}`;
+}
+var gradeName = (grade) => grade === 0 ? "au pr\xE9scolaire" : grade === 1 ? "en 1re ann\xE9e" : `en ${grade}e ann\xE9e`;
+function masteredLevels(skillId3, attempts) {
+  const done = /* @__PURE__ */ new Map();
+  const byLevel = /* @__PURE__ */ new Map();
+  for (const a of attempts) {
+    const list = byLevel.get(a.level) ?? [];
+    list.push(a);
+    byLevel.set(a.level, list);
+    if (done.has(a.level)) continue;
+    const { size, need } = masteryWindow(skillId3, a.level);
+    const recent = list.slice(-size);
+    const independent = recent.filter((x) => x.independent);
+    if (independent.length >= need && new Set(independent.map((x) => x.day)).size >= 2) done.set(a.level, a.day);
+  }
+  for (const [level, day] of [...done.entries()].sort(([a], [b]) => b - a)) {
+    for (const lower of byLevel.keys()) if (lower < level && !done.has(lower)) done.set(lower, day);
+  }
+  return { done, byLevel };
+}
+function buildSkillLines(skills2, attempts, ageMonths, grade, maxLevel2) {
+  const lines2 = [];
+  for (const skill2 of skills2) {
+    const own = attempts.filter((a) => a.skillId === skill2.id);
+    if (!own.length) continue;
+    const { done, byLevel } = masteredLevels(skill2.id, own);
+    const current = own[own.length - 1].level;
+    const highestMastered = Math.max(0, ...done.keys());
+    const levels = [...byLevel.entries()].sort(([a], [b]) => a - b).map(([level, list]) => {
+      const { size } = masteryWindow(skill2.id, level);
+      const recent = list.slice(-size);
+      return {
+        level,
+        description: skill2.levels[String(level)] ?? "",
+        rounds: list.length,
+        recentIndependent: recent.filter((x) => x.independent).length,
+        recentOf: recent.length,
+        helped: list.filter((x) => x.helped).length,
+        masteredOn: done.get(level) ?? null,
+        days: new Set(list.map((x) => x.day)).size,
+        ageBand: levelAgeBand(skill2.id, level),
+        ageText: levelAgeBand(skill2.id, level) ? `Habituellement r\xE9ussi ${ageBandText(levelAgeBand(skill2.id, level))}` : null
+      };
+    });
+    const now = levels.find((l) => l.level === current);
+    const status = now.masteredOn ? "mastered" : now.recentOf && now.recentIndependent / now.recentOf >= 0.5 ? "progressing" : "discovering";
+    const { comparison, reference } = compare(skill2, highestMastered, ageMonths, grade, maxLevel2(skill2.id));
+    lines2.push({ skillId: skill2.id, title: skill2.titleFr || skill2.title, subject: skill2.subject, current, highestMastered, status, comparison, label: comparisonLabel(skill2.id, comparison, grade), reference, levels });
+  }
+  return lines2;
+}
+function comparisonLabel(skillId3, comparison, grade) {
+  if (comparison === "none") return "Sans comparaison";
+  if (skillId3.startsWith(FIRST)) {
+    return comparison === "beyond" ? "Au-del\xE0 de ce qui est habituel pour son \xE2ge dans ce jeu" : comparison === "usual" ? "Dans ce qui est habituel pour son \xE2ge" : "Pas encore observ\xE9 dans le jeu";
+  }
+  const year = gradeName(grade ?? 0);
+  return comparison === "beyond" ? `Au-del\xE0 de ce qui est travaill\xE9 ${year} dans ce jeu` : comparison === "usual" ? `Au niveau attendu ${year}` : `\xC0 consolider ${year}`;
+}
+function compare(skill2, mastered, ageMonths, grade, max) {
+  if (skill2.id.startsWith(FIRST)) {
+    if (ageMonths === null) return { comparison: "none", reference: "\xC2ge inconnu : pas de comparaison." };
+    const bands = Array.from({ length: max }, (_, i) => levelAgeBand(skill2.id, i + 1));
+    const usual = bands.reduce((best, band, i) => band && band[0] <= ageMonths ? i + 1 : best, 0);
+    const beyondBand = mastered ? bands[mastered - 1] : null;
+    if (beyondBand && beyondBand[0] >= ageMonths + 12) {
+      return { comparison: "beyond", reference: `Niveau ${mastered} habituellement r\xE9ussi ${ageBandText(beyondBand)}.` };
+    }
+    if (usual === 0) return { comparison: mastered ? "beyond" : "none", reference: "Ce jeu commence au-del\xE0 de son \xE2ge." };
+    const usualBand = bands[usual - 1];
+    if (mastered >= usual) return { comparison: "usual", reference: `Niveau ${usual} habituellement r\xE9ussi ${ageBandText(usualBand)}.` };
+    return { comparison: "not-yet", reference: `Niveau ${usual} habituellement r\xE9ussi ${ageBandText(usualBand)}.` };
+  }
+  if (grade === null) return { comparison: "none", reference: "Ann\xE9e scolaire inconnue : pas de comparaison." };
+  const limit = schoolSkillLimit(grade, skill2.id, max);
+  const before = grade > 0 ? schoolSkillLimit(grade - 1, skill2.id, max) : null;
+  if (!hasSchoolScope(skill2.id)) return { comparison: "none", reference: "Jeu sans rep\xE8re scolaire (habilet\xE9 pratiqu\xE9e, pas une mati\xE8re not\xE9e)." };
+  if (limit === null) return { comparison: "none", reference: `Ce jeu n\u2019est pas pr\xE9vu ${gradeName(grade)}.` };
+  if (mastered > limit) return { comparison: "beyond", reference: `Les niveaux ${gradeName(grade)} vont jusqu\u2019au niveau ${limit}.` };
+  const first = (before ?? 0) + 1;
+  if (mastered >= Math.min(first, limit)) return { comparison: "usual", reference: `Les niveaux travaill\xE9s ${gradeName(grade)} vont de ${Math.min(first, limit)} \xE0 ${limit}.` };
+  return { comparison: "not-yet", reference: `Les niveaux travaill\xE9s ${gradeName(grade)} vont de ${Math.min(first, limit)} \xE0 ${limit}.` };
+}
+function ageInMonths(today, birth, confirmedAge, confirmedAt) {
+  if (birth && /^\d{4}-\d{2}$/.test(birth)) {
+    const [y, m] = birth.split("-").map(Number);
+    return (today.getFullYear() - y) * 12 + (today.getMonth() + 1 - m) - (today.getDate() < 15 ? 1 : 0);
+  }
+  if (!Number.isInteger(confirmedAge)) return null;
+  const at = confirmedAt ? new Date(confirmedAt) : today;
+  const since = Math.max(0, (today.getFullYear() - at.getFullYear()) * 12 + today.getMonth() - at.getMonth() - (today.getDate() < at.getDate() ? 1 : 0));
+  return confirmedAge * 12 + 6 + since;
 }
 
 // packages/curriculum/src/index.ts
@@ -58900,6 +59036,25 @@ function createProfile(c, body) {
   run(c, "INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, ?, ?, ?)", id, name, grade ?? 2, JSON.stringify({ avatar, age, schoolGrade: grade }), iso(c));
   return profileView(one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id));
 }
+function cleanBirth(c, v) {
+  if (v === null || v === "") return null;
+  const m = typeof v === "string" ? /^(\d{4})-(\d{2})$/.exec(v) : null;
+  const now = c.now();
+  const months = m ? (now.getFullYear() - Number(m[1])) * 12 + now.getMonth() + 1 - Number(m[2]) : -1;
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12 || months < 24 || months > 19 * 12) {
+    throw new HttpError(400, "invalid-birth", "Choisis un mois de naissance valide (2 \xE0 18 ans).");
+  }
+  return v;
+}
+function setBirth(c, profileId, value) {
+  if (value === void 0) return;
+  const birth = cleanBirth(c, value);
+  run(
+    c,
+    birth ? "UPDATE profiles SET prefs_json = json_set(prefs_json, '$.birth', ?) WHERE id = ?" : "UPDATE profiles SET prefs_json = json_remove(prefs_json, '$.birth') WHERE id = ?",
+    ...birth ? [birth, profileId] : [profileId]
+  );
+}
 function updateProfile(c, id, body) {
   const row = one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id);
   if (!row) throw new HttpError(404, "unknown-profile", "Joueur inconnu.");
@@ -58910,6 +59065,7 @@ function updateProfile(c, id, body) {
   tx(c.db, () => {
     run(c, "UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?", name, JSON.stringify(prefs), id);
     setSchoolGrade(c, id, body.grade);
+    setBirth(c, id, body.birth);
   });
   return profileView(one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id));
 }
@@ -59684,6 +59840,29 @@ function confirmReview(c, reviewId, body) {
   });
   const attempt = one(c, "SELECT * FROM attempts WHERE id = ?", attemptId);
   return { outcome: "evaluated", duplicate: false, assignment: getAssignment(c, assignmentId), result: outcomeView(c, attempt, ex), rewards: newRewards };
+}
+function skillReport(c) {
+  const profile = one(c, "SELECT display_name, prefs_json, created_at FROM profiles WHERE id = ?", pid(c));
+  if (!profile) throw new HttpError(404, "unknown-profile", "Joueur inconnu.");
+  const prefs = json(String(profile.prefs_json ?? "{}"), {});
+  const attempts = all(c, "SELECT skill_id, difficulty, result, help, created_at FROM attempts WHERE profile_id = ? ORDER BY created_at, id", pid(c)).map((r) => ({
+    skillId: String(r.skill_id),
+    level: Number(r.difficulty),
+    at: String(r.created_at),
+    day: localDay(String(r.created_at)),
+    independent: r.result === "correct" && r.help === "none",
+    helped: r.help !== "none"
+  }));
+  const ageMonths = ageInMonths(c.now(), prefs.birth, prefs.age, String(profile.created_at));
+  const grade = schoolScope(c).grade;
+  return {
+    name: String(profile.display_name),
+    birth: prefs.birth ?? null,
+    age: Number.isInteger(prefs.age) ? prefs.age : null,
+    ageMonths,
+    grade,
+    lines: buildSkillLines(skills, attempts, ageMonths, grade, skillMax)
+  };
 }
 function progress(c) {
   const states = allMastery(c);
@@ -60966,7 +61145,7 @@ function children(c, family) {
   const rows = c.db.prepare("SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id").all(family);
   return rows.map((row) => {
     const prefs = JSON.parse(String(row.prefs_json));
-    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
+    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, birth: prefs.birth ?? null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
   });
 }
 function attachChild(c, family, child2) {
@@ -60991,6 +61170,7 @@ function saveChild(c, family, body, existing) {
       c.db.prepare("UPDATE profiles SET display_name=?,prefs_json=json_set(prefs_json,'$.age',?,'$.avatar',?) WHERE id=?").run(name, age, avatar, id);
     }
     setSchoolGrade(c, id, body.grade);
+    setBirth(c, id, body.birth);
     if (body.photo !== void 0) {
       const photo = body.photo;
       if (photo !== null && (typeof photo !== "string" || photo.length > 12e4 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) throw new HttpError(400, "invalid-photo", "Choisis une photo valide.");
@@ -61207,6 +61387,7 @@ function createStudentAccess(c, body) {
   const username = cleanUsername(body.username);
   const pin = cleanPin(body.pin);
   const age = cleanProfileAge(body.age);
+  if (body.birth !== void 0) cleanBirth(c, body.birth);
   if (body.ageConfirmed !== true) return fail(400, "age-confirmation-required", "Un parent ou tuteur doit confirmer l\u2019\xE2ge de l\u2019enfant.");
   let profileId = typeof body.profileId === "string" && body.profileId ? body.profileId : null;
   const createdAt = c.now().toISOString();
@@ -61228,6 +61409,7 @@ function createStudentAccess(c, body) {
         const profile = createProfile(c, { name: body.name, avatar: body.avatar, age: body.age, ageConfirmed: body.ageConfirmed, grade: body.grade });
         profileId = profile.id;
       }
+      setBirth(c, profileId, body.birth);
       c.db.prepare("INSERT INTO app_users (id, username, role, credential_hash, profile_id, created_at) VALUES (?, ?, 'student', ?, ?, ?)").run(`u-${randomUUID4()}`, username, hashCredential(pin), profileId, createdAt);
     });
   } catch (e) {
@@ -61298,7 +61480,7 @@ async function buildApp(c) {
   const requestUsers = /* @__PURE__ */ new WeakMap();
   const adminOnly = (url) => {
     const path = url.split("?")[0] ?? url;
-    return path === "/api/profiles" || path.startsWith("/api/profiles/") || path === "/api/settings" || path.startsWith("/api/settings/") || path === "/api/progress" || path === "/api/history" || path === "/api/report" || path === "/api/reading-stats" || path.startsWith("/api/handwriting-samples") || path.startsWith("/api/reviews") || path.startsWith("/api/photos/") || /^\/api\/assignments\/[^/]+\/manual$/.test(path) || path.startsWith("/api/admin/") || path.startsWith("/api/backups") || path.startsWith("/api/art/studio") || path.startsWith("/api/art/specs") || path.startsWith("/api/art/candidates") || path.startsWith("/api/art/assets/") || path.startsWith("/api/art/packs") || path.startsWith("/api/art/pack-files");
+    return path === "/api/profiles" || path.startsWith("/api/profiles/") || path === "/api/settings" || path.startsWith("/api/settings/") || path === "/api/progress" || path === "/api/history" || path === "/api/report" || path === "/api/skill-report" || path === "/api/reading-stats" || path.startsWith("/api/handwriting-samples") || path.startsWith("/api/reviews") || path.startsWith("/api/photos/") || /^\/api\/assignments\/[^/]+\/manual$/.test(path) || path.startsWith("/api/admin/") || path.startsWith("/api/backups") || path.startsWith("/api/art/studio") || path.startsWith("/api/art/specs") || path.startsWith("/api/art/candidates") || path.startsWith("/api/art/assets/") || path.startsWith("/api/art/packs") || path.startsWith("/api/art/pack-files");
   };
   app.addHook("onRequest", async (req, reply2) => {
     const host = String(req.headers.host ?? "");
@@ -61398,6 +61580,12 @@ async function buildApp(c) {
     if (!ownsChild(c, user.id, id(req))) throw new HttpError(403, "profile-forbidden", "Profil inaccessible.");
     return listGames({ ...c, profileId: id(req) }).filter((game) => game.roundsPlayed);
   });
+  app.post("/api/family/children/:id/skill-report", async (req) => {
+    const user = familyUser(req);
+    familyAdult(c, user, body(req).pin);
+    if (!ownsChild(c, user.id, id(req))) throw new HttpError(403, "profile-forbidden", "Profil inaccessible.");
+    return skillReport({ ...c, profileId: id(req) });
+  });
   app.post("/api/family/feedback", async (req, reply2) => {
     const user = familyUser(req);
     const { pin, message, requestId } = body(req);
@@ -61475,6 +61663,7 @@ async function buildApp(c) {
     return reply2.send(p.data);
   });
   app.get("/api/progress", async (req) => progress(cx(req)));
+  app.get("/api/skill-report", async (req) => skillReport(cx(req)));
   app.get("/api/history", async (req) => history(cx(req)));
   app.get("/api/report", async (req) => {
     const q = req.query;

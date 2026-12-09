@@ -33,7 +33,7 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
   const adminOnly = (url: string) => {
     const path = url.split('?')[0] ?? url;
     return path === '/api/profiles' || path.startsWith('/api/profiles/') || path === '/api/settings' || path.startsWith('/api/settings/') ||
-      path === '/api/progress' || path === '/api/history' || path === '/api/report' || path === '/api/reading-stats' ||
+      path === '/api/progress' || path === '/api/history' || path === '/api/report' || path === '/api/skill-report' || path === '/api/reading-stats' ||
       path.startsWith('/api/handwriting-samples') || path.startsWith('/api/reviews') || path.startsWith('/api/photos/') ||
       /^\/api\/assignments\/[^/]+\/manual$/.test(path) ||
       path.startsWith('/api/admin/') ||
@@ -150,6 +150,12 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
     if (!family.ownsChild(c,user.id,id(req))) throw new HttpError(403,'profile-forbidden','Profil inaccessible.');
     return svc.listGames({...c,profileId:id(req)}).filter(game => game.roundsPlayed);
   });
+  app.post('/api/family/children/:id/skill-report',async req => {
+    const user = familyUser(req);
+    auth.familyAdult(c,user,body(req).pin);
+    if (!family.ownsChild(c,user.id,id(req))) throw new HttpError(403,'profile-forbidden','Profil inaccessible.');
+    return svc.skillReport({...c,profileId:id(req)});
+  });
   app.post('/api/family/feedback', async (req, reply) => {
     const user = familyUser(req);
     const { pin, message, requestId } = body(req);
@@ -236,6 +242,7 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
   });
 
   app.get('/api/progress', async (req) => svc.progress(cx(req)));
+  app.get('/api/skill-report', async (req) => svc.skillReport(cx(req)));
   app.get('/api/history', async (req) => svc.history(cx(req)));
   // progress report: ?kind=week|month&offset=0 (current), -1 (previous)…
   app.get('/api/report', async (req) => {

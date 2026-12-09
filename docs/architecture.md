@@ -37,6 +37,15 @@ C:\MelinaApp\
 - A round or sheet of another player is «not found» (404).
 - The learner model's cache is per database and per player. Player-specific settings are stored as `key#profileId`
   (Melina keeps the plain key: no migration).
+- **Per-skill report (08/12/2026), the same for every player:** `GET /api/skill-report` (administrator) and
+  `POST /api/family/children/:id/skill-report` (family, with the parent's PIN, only for its own children) return one line
+  per skill played. The rules live in `packages/curriculum/src/skill-report.ts` (`buildSkillLines`), from the research
+  notes *Preschool progression and age norms* (§2.3, §3.2, §4): screen and paper answers count; a level is mastered with
+  ≥ 5 of the last 6 answers right alone on the first try (≥ 8 of 10 when the level shows 2 pictures), on ≥ 2 days; a
+  level mastered above credits the easier levels played on the way. The comparison is against the age (first games,
+  age bands per level) or the school-year rows of `school.ts` (school games); practised habits without a school row
+  get no comparison. The age comes from the optional month of birth (`prefs.birth`, «YYYY-MM»), else from the age
+  confirmed when the profile was made plus the months since. No IQ, no total, no percentile, no sibling comparison.
 - The app is mounted again for each player (`<App key={player.id} />` in `screens/Players.tsx`), so nothing of the
   previous player stays on screen. A reload of the same window keeps the player (sessionStorage); a new start shows
   the picker.

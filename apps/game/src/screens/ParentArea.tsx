@@ -4,8 +4,9 @@ import { ArtStudio } from './ArtStudio';
 import { i18n, type HelpLevel, type Subject } from '@melina/shared';
 import { Kpi, Report, SKILL_ICON } from './Report';
 import { fmtDate, fmtDateTime, fmtDay, fmtTime } from '../dates';
-import { api, ApiError, type Assignment, type ConfirmResponse, type LearnedSkill, type Review, type Settings, type SkillProgress } from '../api';
+import { api, ApiError, type SkillReport, type Assignment, type ConfirmResponse, type LearnedSkill, type Review, type Settings, type SkillProgress } from '../api';
 import { Visual } from '../components/Visual';
+import { ceQue, SkillReportView } from '../components/SkillReport';
 import { currentPlayer, playerName } from '../player';
 
 const p = i18n.parent;
@@ -453,9 +454,11 @@ function pct(n: number | undefined) {
 function Dashboard() {
   const [data, setData] = useState<{ skills: SkillProgress[]; totals: Record<string, number>; learned: LearnedSkill[] } | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [skillReport, setSkillReport] = useState<SkillReport | null>(null);
   const [choice, setChoice] = useState({ skillId: '', difficulty: '' });
   const reload = useCallback(() => {
     api.progress().then(setData).catch(() => undefined);
+    api.skillReport().then(setSkillReport).catch(() => undefined);
     api.settings().then(setSettings).catch(() => undefined);
   }, []);
   useEffect(reload, [reload]);
@@ -469,6 +472,11 @@ function Dashboard() {
         <Kpi emoji="🤝" color="mint" value={String(data.totals.withHelp)} caption="avec un coup de pouce" delta={null} />
         <Kpi emoji="📷" color="sky" value={String(data.totals.illegible)} caption="photos illisibles (pas des erreurs)" delta={null} />
       </div>
+
+      {skillReport && <>
+        <h3 className="rp-h">🌱 {ceQue(skillReport.name).replace(/^c/, 'C')} réussit, jeu par jeu</h3>
+        <SkillReportView report={skillReport} />
+      </>}
 
       <h3 className="rp-h">🧩 {p.skills}</h3>
       <p className="pa-note">Maîtrise estimée selon des règles simples et vérifiables. Ce n’est pas un diagnostic. Catalogue initial : il ne couvre pas tout le programme.</p>

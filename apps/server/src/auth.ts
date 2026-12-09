@@ -1,4 +1,4 @@
-import { cleanProfileAge, createProfile, profileExists, readSchoolGrade, setSchoolGrade, HttpError, type Ctx } from './service';
+import { cleanBirth, cleanProfileAge, createProfile, profileExists, readSchoolGrade, setBirth, setSchoolGrade, HttpError, type Ctx } from './service';
 import { tx } from './db';
 import { attachChild } from './family';
 export type AccountRole = 'admin' | 'student' | 'family';
@@ -185,6 +185,7 @@ function createStudentAccess(c: Ctx, body: Record<string,unknown>) {
   const username = cleanUsername(body.username);
   const pin = cleanPin(body.pin);
   const age = cleanProfileAge(body.age);
+  if (body.birth !== undefined) cleanBirth(c, body.birth);
   if (body.ageConfirmed !== true) return fail(400, "age-confirmation-required", "Un parent ou tuteur doit confirmer l’âge de l’enfant.");
   let profileId = typeof body.profileId === "string" && body.profileId ? body.profileId : null;
   const createdAt = c.now().toISOString();
@@ -206,6 +207,7 @@ function createStudentAccess(c: Ctx, body: Record<string,unknown>) {
         const profile = createProfile(c, { name: body.name, avatar: body.avatar, age: body.age, ageConfirmed: body.ageConfirmed, grade: body.grade });
         profileId = profile.id;
       }
+      setBirth(c, profileId, body.birth);
       c.db.prepare("INSERT INTO app_users (id, username, role, credential_hash, profile_id, created_at) VALUES (?, ?, 'student', ?, ?, ?)").run(`u-${randomUUID()}`, username, hashCredential(pin), profileId, createdAt);
     });
   } catch (e) {

@@ -1,5 +1,39 @@
 # Tests run
 
+## Per-skill report for parents, for every player (08/12/2026)
+
+The guardian asked for an «IQ level by age average» and a score per level. The research notes
+(*Preschool progression and age norms*, §4) explain why an app cannot give an IQ; the report shows instead, per skill,
+what the child masters, the evidence and a comparison in words with the age (first games) or the school year.
+
+**Tested (seen):**
+- `packages/curriculum/src/skill-report.test.ts` (6 tests): a level is mastered only with ≥ 5 of the last 6 answers right
+  alone on the first try **and** on ≥ 2 days; 8 of 10 when the level shows 2 pictures; a level mastered above credits
+  the easier levels the game moved the child through; first games compare with the age band of each level («usual»
+  at 40 months for shapes level 2, «beyond» for the market game level 3 at 36 months, «none» without an age); school
+  games compare with the rows of `school.ts` (place value in 2e année: levels 3 to 5; level 6 is «beyond»); memory
+  pairs have no school anchor; the age comes from the month of birth or, without it, from the confirmed age.
+- `apps/server/src/skill-report.test.ts` (2 tests): `/api/skill-report` lists only the skills played, with the evidence
+  per level and no «QI», «percentile», «surdoué» or «retard» anywhere; a family reads its own child's report with the
+  PIN (a wrong PIN is refused, the plain route is administrator-only); a month of birth younger than 2, month 13 or
+  «23-05» is refused; erasing it falls back on the confirmed age.
+- `tests/e2e/skill_report.py` (new, temporary database, headless and muted): a parent adds Ana (3 ans, born 2023-03)
+  through the form, the month is kept; Ana answers «Les formes du jardin» until 6 rounds at level 3, the earlier ones moved
+  to the day before; «Progrès» with the PIN shows the «pas un test de QI» header, «3 ans et 8 mois», the CLSC footer,
+  «Maîtrisé», «Dans ce qui est habituel pour son âge», «maîtrisé le …» on all 3 levels, and nothing wider than the screen
+  at 1280 and 390 px; a wrong PIN shows no report. Screenshots: `tests/e2e/output/skill-report-*.png`.
+- `run_e2e.py` (179/179): Melina's dashboard shows «Ce que Melina réussit, jeu par jeu» with one card per skill and
+  none of the words to avoid. This check found that paper answers were left out (the report said «Aucune manche
+  terminée» for a child with 4 evaluated answers); paper answers now count.
+- `family.py`: the «Progrès» view shows the report cards for the 3 first games played, then the folded rounds per game.
+- Whole suite on the final build: `tsc` clean, vitest 413/413, `run_e2e.py` 179/179, `skill_report.py`, `family.py`,
+  `garden_pairs.py`, `alphabet_race.py`, `redesign.py` pass, `layout_check.py` 24170/24170. `redesign.py` failed once
+  with «no new round» while two runs overlapped on the machine and passed alone: same timing-under-load symptom as before.
+
+**Not tested:** the report on the real profiles (Melina, Ethan): never against `data\`. The family's running app
+shows it after a restart (the server part is new). The age bands per level are approximate (research notes §1) and are
+marked «to validate».
+
 ## Redesigned picker, homes and preschool end screen (08/12/2026)
 
 **Tested (seen):**

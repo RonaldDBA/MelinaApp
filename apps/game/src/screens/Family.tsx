@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { req, type GameInfo, type ManagedStudent } from '../api';
+import { req, type GameInfo, type ManagedStudent, type SkillReport } from '../api';
+import { SkillReportView } from '../components/SkillReport';
+import { BirthMonth } from './BirthMonth';
 import { speak } from '../audio';
 import { icon } from '../stage/art';
 import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
 import { feedbackTitle, ParentFeedback } from './Feedback';
 
-type Child = {id:string; name:string; avatar:string; age:number|null; grade:number|null; photo:string|null};
+type Child = {id:string; name:string; avatar:string; age:number|null; birth?:string|null; grade:number|null; photo:string|null};
 type Action = 'add' | 'edit' | 'report' | 'logout' | 'feedback';
 const avatars = ['🦔','🦊','🐼','🐸','🦁','🐰','🐢','🦄','🐧','🐙','🦋','🐝'];
 
@@ -36,6 +38,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const [name,setName]=useState('');
   const [avatar,setAvatar]=useState('🦊');
   const [age,setAge]=useState('');
+  const [birth,setBirth]=useState('');
   const [grade,setGrade]=useState('');
   const [confirmed,setConfirmed]=useState(false);
   const [photo,setPhoto]=useState<string|null>(null);
@@ -43,12 +46,13 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [report,setReport]=useState<GameInfo[]|null>(null);
+  const [skills,setSkills]=useState<SkillReport|null>(null);
   const load=async()=>{setKids(await req<Child[]>('GET','/api/family/children'));setReady(true);};
   useEffect(()=>{void load().catch(e=>setError(e.message));},[]);
   function open(next:Action|null, child?:Child) {
-    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));
+    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));setBirth(child?.birth??'');
     setGrade(child ? String(child.grade ?? 'unspecified') : '');
-    setAvatar(child?.avatar??'🦊');setPhoto(child?.photo??null);setConfirmed(false);setPin('');setError('');setReport(null);
+    setAvatar(child?.avatar??'🦊');setPhoto(child?.photo??null);setConfirmed(false);setPin('');setError('');setReport(null);setSkills(null);
   }
   async function submit(e:FormEvent) {
     e.preventDefault();
@@ -56,8 +60,11 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
     setBusy(true);setError('');
     try {
       if (action==='logout') {await req('POST','/api/auth/logout',{pin});onLogout();return;}
-      if (action==='report') {setReport(await req<GameInfo[]>('POST','/api/family/children/'+id+'/progress',{pin}));setPin('');return;}
-      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
+      if (action==='report') {
+        const [games,lines]=await Promise.all([req<GameInfo[]>('POST','/api/family/children/'+id+'/progress',{pin}),req<SkillReport>('POST','/api/family/children/'+id+'/skill-report',{pin})]);
+        setReport(games);setSkills(lines);setPin('');return;
+      }
+      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),birth,grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
       await load();open(null);
     } catch(e){setError((e as Error).message);} finally{setBusy(false);}
   }
@@ -103,13 +110,14 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
       {editing&&<>
         <label>Prénom <input required maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
         <label>Âge <select aria-label="Âge" required value={age} onChange={e=>{setAge(e.target.value);setConfirmed(false);}}><option value="">Choisir</option>{Array.from({length:16},(_,i)=><option key={i} value={i+3}>{i===15?'18 ans ou plus':(i+3)+' ans'}</option>)}</select></label>
+        <BirthMonth value={birth} onChange={value => { setBirth(value); setConfirmed(false); }} />
         <SchoolGradeSelect value={grade} onChange={value => { setGrade(value); setConfirmed(false); }} />
         <label className="family-consent"><input type="checkbox" required checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Je confirme cet âge et l’année scolaire en tant que parent ou tuteur.</label>
         <div className="family-avatars">{avatars.map(a=><button type="button" key={a} aria-pressed={!photo&&avatar===a} onClick={()=>{setAvatar(a);setPhoto(null);}}>{a}</button>)}</div>
         <label>Photo facultative <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];if(file){setBusy(true);try{setPhoto(await portrait(file));setError('');}catch(x){setError((x as Error).message);}finally{setBusy(false);}}}}/></label>
         {photo&&<img className="family-thumb" src={photo} alt="Photo choisie"/>}
       </>}
-      {report?<div>{report.length?report.map(g=><p key={g.id}>{g.title} · {g.roundsPlayed} {g.roundsPlayed === 1 ? 'manche' : 'manches'} · niveau de pratique {g.level}</p>):<p>Aucune manche terminée.</p>}</div>:<>
+      {report?<div className="family-report">{skills&&<SkillReportView report={skills}/>}<details><summary>Manches par jeu</summary>{report.length?report.map(g=><p key={g.id}>{g.title} · {g.roundsPlayed} {g.roundsPlayed === 1 ? 'manche' : 'manches'} · niveau de pratique {g.level}</p>):<p>Aucune manche terminée.</p>}</details></div>:<>
         <label>NIP du parent <input type="password" autoComplete="off" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e=>setPin(e.target.value)}/></label>
         <button className="garden-button garden-button-primary" disabled={busy}>{editing?'Enregistrer':action==='report'?'Afficher les progrès':'Déconnexion'}</button>
       </>}

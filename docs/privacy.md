@@ -8,7 +8,7 @@ Everything stays inside `C:\MelinaApp\data\`: local profiles (first names and, f
 - Passwords and six-digit student PINs are stored as salted scrypt hashes. Student sign-in is rate-limited after repeated failed attempts. Login sessions use random tokens; only their hashes are stored in the database and the browser cookie is HttpOnly.
 - The server only accepts connections from the computer itself.
 - **Local storage is not encrypted.** Anyone with access to the Windows account can read `data\`. Protect the account with a password.
-- The app does not ask for or keep the full name, school or date of birth. A new profile stores only the child's age (3–18); the age is not sent outside the computer and does not set the game level.
+- The app does not ask for or keep the full name, school or full date of birth. A new profile stores the child's age (3–18) and, only if a parent fills it in, the **month and year** of birth («2023-03», never the day; 08/12/2026). Both stay on the computer: they are not sent outside and do not set the game level. They only choose the age band in the parents' per-skill report, and a parent can erase the month in «Modifier».
 
 ## Accounts and student profiles (since 18/11/2026)
 

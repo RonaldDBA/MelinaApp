@@ -47,6 +47,13 @@ Local data             SQLite + files in data/art, all on the PC
   numerals, so no download was needed. The 6-picture layout has two rows that stay above Lila's bubble.
 - **La jardinière dit** (`content/scenes/garden-says.json`): the same speaker, and five layouts by number of objects (4, 5, 6, and 4 or 6 with the basket and the box on the right). Each tap shows a number badge; an object put in a container fades and shows inside it.
 - **La course des lettres** (`content/scenes/alphabet-race.json`): the orchard circuit has a perspective track drawn over an illustrated landscape. The distant landscape pans gently as the car steers and the road curves. Roadside trees, grass and markers grow and pass toward the foreground. The scenery, track, car and letter gates share a frame clock, so pausing freezes the approach. At the contact line, the game records the collision in the car's current lane. Arrow keys and touch controls steer. The server checks the letter sequence and records each round.
+- **Per-skill report for parents (08/12/2026, `components/SkillReport.tsx`, `skill-report.css`):** shown in the
+  administrator's dashboard («Ce que Melina réussit, jeu par jeu») and in the family's «Progrès». A calm header says it
+  is not an IQ test; then one white card per skill with a status chip (Découvre / En progrès / Maîtrisé), the comparison
+  in words with a coloured left border (the words carry the meaning, the colour only repeats it), and the levels played,
+  newest first, each with «Réussi seul du premier coup X fois sur Y, sur N jours», the date mastered and the usual age.
+  The footer sends a worried parent to the doctor or the CLSC. Cards wrap to one column on a phone. The family form and
+  the administrator's student form have an optional «Mois de naissance» (`screens/BirthMonth.tsx`).
 - **Redesigned screens (08/12/2026):**
   - **«Qui joue ?»** (`screens/Family.tsx`): a speaker reads the question aloud, each card has a soft tone and an age tag
     («3 ans · Petits jeux», «7 ans · 2e année»), and «Ajouter un enfant» is a dashed card inside the grid.

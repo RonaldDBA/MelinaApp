@@ -365,6 +365,18 @@ export const artApi = {
   usePackFile: (fileId: string, specId: string, file: Blob | null, meta?: { inset: number[] }) => sendForm<ArtSpecView>(`/api/art/pack-files/${fileId}/use`, { specId, meta }, file),
 };
 
+/** Per-skill report for parents (one line per skill played): evidence per level and a comparison, never a score. */
+export interface SkillReportLevel {
+  level: number; description: string; rounds: number; recentIndependent: number; recentOf: number;
+  helped: number; masteredOn: string | null; days: number; ageText: string | null;
+}
+export interface SkillReportLine {
+  skillId: string; title: string; subject: string; current: number; highestMastered: number;
+  status: 'discovering' | 'progressing' | 'mastered'; comparison: 'not-yet' | 'usual' | 'beyond' | 'none';
+  label: string; reference: string; levels: SkillReportLevel[];
+}
+export interface SkillReport { name: string; birth: string | null; age: number | null; ageMonths: number | null; grade: number | null; lines: SkillReportLine[] }
+
 export const api = {
   authStatus: () => req<{ app: string; setupRequired: boolean }>('GET', '/api/auth/status'),
   authMe: () => req<AuthUser>('GET', '/api/auth/me'),
@@ -372,7 +384,7 @@ export const api = {
   login: (b: { username: string; role: 'admin' | 'student' | 'family'; password?: string; pin?: string }) => req<AuthUser>('POST', '/api/auth/login', b),
   logout: () => req<{ ok: boolean }>('POST', '/api/auth/logout', {}),
   adminStudents: () => req<ManagedStudent[]>('GET', '/api/admin/students'),
-  createStudentAccess: (b: { profileId?: string; name?: string; avatar?: string; age: number; ageConfirmed: boolean; grade?: number | null; username: string; pin: string }) => req<ManagedStudent>('POST', '/api/admin/students', b),
+  createStudentAccess: (b: { profileId?: string; name?: string; avatar?: string; age: number; ageConfirmed: boolean; grade?: number | null; birth?: string; username: string; pin: string }) => req<ManagedStudent>('POST', '/api/admin/students', b),
   resetStudentPin: (profileId: string, pin: string) => req<{ ok: boolean }>('POST', `/api/admin/students/${profileId}/pin`, { pin }),
   setStudentEnabled: (profileId: string, enabled: boolean) => req<{ ok: boolean; enabled: boolean }>('PATCH', `/api/admin/students/${profileId}/enabled`, { enabled }),
   games: () => req<GameInfo[]>('GET', '/api/games'),
@@ -420,6 +432,8 @@ export const api = {
   createProfile: (b: { name: string; avatar: string; age: number; ageConfirmed: boolean }) => req<PlayerInfo>('POST', '/api/profiles', b),
   updateProfile: (id: string, b: { name?: string; avatar?: string }) => req<PlayerInfo>('PATCH', `/api/profiles/${id}`, b),
   report: (kind: 'week' | 'month', offset: number) => req<ProgressReport>('GET', `/api/report?kind=${kind}&offset=${offset}`),
+  skillReport: () => req<SkillReport>('GET', '/api/skill-report'),
+  familySkillReport: (profileId: string, pin: string) => req<SkillReport>('POST', `/api/family/children/${profileId}/skill-report`, { pin }),
   progress: () => req<{ skills: SkillProgress[]; totals: Record<string, number>; learned: LearnedSkill[] }>('GET', '/api/progress'),
   history: () => req<Array<Record<string, unknown>>>('GET', '/api/history'),
   missions: () => req<unknown[]>('GET', '/api/missions'),

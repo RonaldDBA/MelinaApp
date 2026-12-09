@@ -413,6 +413,12 @@ def main():
             shot('15-dashboard')
             # what the model learned: table per skill in the parent panel
             check(page.get_by_text('Ce que le jeu a appris de Melina').is_visible() and page.locator('[data-testid=learned] [data-skill]').count() >= 1, 'parent panel: «Ce que le jeu a appris» with one row per skill already practised')
+            # per-skill report (every player): one card per skill played, the comparison in words, never an IQ
+            sr = page.get_by_test_id('skill-report')
+            sr_text = sr.inner_text()
+            check(sr.is_visible() and page.locator('[data-testid=skill-report-line]').count() >= 1 and 'Ce n’est pas un test de QI' in sr_text and 'CLSC' in sr_text
+                  and not any(w in sr_text.lower() for w in ('surdoué', 'retard', 'percentile', 'en dessous de la moyenne')),
+                  'parent panel: «Ce que Melina réussit, jeu par jeu», one card per skill played, no IQ score and no forbidden words')
             # weekly and monthly report
             page.get_by_role('button', name='Rapports').click()
             page.locator('[data-testid=report-title]').wait_for()

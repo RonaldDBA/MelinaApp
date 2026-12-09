@@ -7,6 +7,7 @@ import { Stage } from '../stage/Stage';
 import { App } from '../App';
 import { FamilyPicker, FamilyLink } from './Family';
 import { AdminFeedback, feedbackTitle } from './Feedback';
+import { BirthMonth } from './BirthMonth';
 import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
 import './account.css';
 
@@ -237,16 +238,18 @@ function StudentAccessForm({ existing, busy, error, onCancel, onSubmit }: {
   const [age, setAge] = useState(existing?.age ? String(existing.age) : '');
   const [grade, setGrade] = useState(String(existing?.grade ?? 'unspecified'));
   const [confirmed, setConfirmed] = useState(false);
+  const [birth, setBirth] = useState('');
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   return (
-    <form className="panel student-access-form" data-testid="student-access-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ ...(existing ? { profileId: existing.profileId } : { name, avatar }), age: Number(age), grade: selectedSchoolGrade(grade), ageConfirmed: confirmed, username, pin }); }}>
+    <form className="panel student-access-form" data-testid="student-access-form" onSubmit={(e) => { e.preventDefault(); onSubmit({ ...(existing ? { profileId: existing.profileId } : { name, avatar }), age: Number(age), ...(birth ? { birth } : {}), grade: selectedSchoolGrade(grade), ageConfirmed: confirmed, username, pin }); }}>
       <h2>{existing ? `Créer l’accès de ${existing.name}` : 'Nouveau profil élève'}</h2>
       {!existing && <label>Prénom<input autoFocus maxLength={20} value={name} onChange={(e) => setName(e.target.value)} required /></label>}
       {!existing && <div className="admin-avatar-grid" role="radiogroup" aria-label="Animal">{AVATARS.map((a) => <button key={a} type="button" role="radio" aria-checked={a === avatar} className={a === avatar ? 'selected' : ''} onClick={() => setAvatar(a)}>{a}</button>)}</div>}
       <label>Nom d’utilisateur<input autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={24} pattern={String.raw`[A-Za-z0-9._\-]{3,24}`} required /></label>
       <label>NIP de 6 chiffres<input type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} maxLength={6} pattern="[0-9]{6}" required /></label>
       <label>Âge de l’enfant<select required value={age} onChange={(e) => setAge(e.target.value)}><option value="">Choisir</option>{Array.from({ length: 16 }, (_, i) => i + 3).map((n) => <option key={n} value={n}>{n === 18 ? '18 ans ou plus' : `${n} ans`}</option>)}</select></label>
+      <BirthMonth value={birth} onChange={value => { setBirth(value); setConfirmed(false); }} />
       <SchoolGradeSelect value={grade} onChange={value => { setGrade(value); setConfirmed(false); }} />
       <label className="age-confirm"><input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> Je confirme cet âge en tant que parent ou tuteur.</label>
       {error && <p className="error" role="alert">{error}</p>}

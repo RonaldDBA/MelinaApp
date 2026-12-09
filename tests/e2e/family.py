@@ -705,6 +705,11 @@ def exercise(base, database):
         page.locator(".family-cards article").filter(has=button("Léon")).get_by_text("Progrès").click()
         label("NIP du parent").fill("681402")
         button("Afficher les progrès").click()
+        # the per-skill report comes first, one card per first game played; the rounds per game are folded below it
+        expect(page.get_by_test_id("skill-report")).to_be_visible()
+        for skill in ("shapes", "baskets", "animals"):
+            expect(page.locator(f'[data-testid=skill-report-line][data-skill="cognitive.preschool-{skill}"]')).to_be_visible()
+        page.get_by_text("Manches par jeu", exact=True).click()
         for title in ("Les formes du jardin", "Les petits paniers", "Les amis du jardin"):
             completed = "3 manches" if title == "Les amis du jardin" else "1 manche"
             expect(page.get_by_text(f"{title} · {completed} · niveau de pratique 1")).to_be_visible()

@@ -16,6 +16,9 @@ const scope: Record<string, readonly [Difficulty | null, Difficulty, Difficulty,
   'en.commands': [null, 6, 6, 6],
 };
 
+/** Whether a skill has a per-year row (the others have no school-year anchor: practised habits, workshops). */
+export const hasSchoolScope = (skillId: string) => Object.hasOwn(scope, skillId);
+
 export function schoolSkillLimit(grade: number | null, skillId: string, maximum: Difficulty): Difficulty | null {
   if (skillId.startsWith('cognitive.preschool-')) return grade === 0 ? maximum : null;
   if (skillId.startsWith('social.grade-')) return skillId === `social.grade-${grade}` ? maximum : null;

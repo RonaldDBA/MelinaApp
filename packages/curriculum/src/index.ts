@@ -44,3 +44,4 @@ export function toPublic(i: ExerciseInstance): PublicExercise {
   };
 }
 export { schoolSkillLimit } from './school';
+export { buildSkillLines, comparisonLabel, ageInMonths, ageBandText, levelAgeBand, choicesAt, masteryWindow, gradeName, type ReportAttempt, type SkillLine, type LevelLine, type Comparison } from './skill-report';

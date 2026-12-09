@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
-import { preschoolHint, schoolSkillLimit } from '@melina/curriculum';
+import { ageInMonths, buildSkillLines, preschoolHint, schoolSkillLimit, type ReportAttempt } from '@melina/curriculum';
 import { readHandwriting, ReadingError } from '@melina/ai';
 import { evaluate, games, generateExercise, generateGameRound, getGame, getMission, gradeAlphabetRaceTrace, gradeMemoryTrace, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
 import { imageLimits, kindForResponse, selectSamples, sniffImage, stripMetadata, type SampleCandidate } from '@melina/handwriting';
@@ -186,7 +186,26 @@ export function createProfile(c: Ctx, body: { name?: unknown; avatar?: unknown; 
   return profileView(one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id) as Record<string, unknown>);
 }
 
-export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar?: unknown; grade?: unknown }) {
+/** Month of birth, «YYYY-MM» (optional; only the month and year, for the age comparison in the parents' report). */
+export function cleanBirth(c: Ctx, v: unknown): string | null {
+  if (v === null || v === '') return null;
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})$/.exec(v) : null;
+  const now = c.now();
+  const months = m ? (now.getFullYear() - Number(m[1])) * 12 + now.getMonth() + 1 - Number(m[2]) : -1;
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12 || months < 24 || months > 19 * 12) {
+    throw new HttpError(400, 'invalid-birth', 'Choisis un mois de naissance valide (2 à 18 ans).');
+  }
+  return v as string;
+}
+
+export function setBirth(c: Ctx, profileId: string, value: unknown) {
+  if (value === undefined) return;
+  const birth = cleanBirth(c, value);
+  run(c, birth ? "UPDATE profiles SET prefs_json = json_set(prefs_json, '$.birth', ?) WHERE id = ?" : "UPDATE profiles SET prefs_json = json_remove(prefs_json, '$.birth') WHERE id = ?",
+    ...(birth ? [birth, profileId] : [profileId]));
+}
+
+export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar?: unknown; grade?: unknown; birth?: unknown }) {
   const row = one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id);
   if (!row) throw new HttpError(404, 'unknown-profile', 'Joueur inconnu.');
   const prefs = json<Record<string, unknown>>(String(row.prefs_json ?? '{}'), {});
@@ -196,6 +215,7 @@ export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar
   tx(c.db, () => {
     run(c, 'UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?', name, JSON.stringify(prefs), id);
     setSchoolGrade(c, id, body.grade);
+    setBirth(c, id, body.birth);
   });
   return profileView(one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id) as Record<string, unknown>);
 }
@@ -1147,6 +1167,28 @@ export function confirmReview(c: Ctx, reviewId: string, body: ConfirmBody) {
 }
 
 // ------------------------------------------------------------------ progress, history, samples
+
+/**
+ * Per-skill report for parents (every player): mastered levels with their evidence, a per-level score (independent
+ * first-try answers among the last ones) and a comparison with the age (first games) or the school year. Never an IQ.
+ */
+export function skillReport(c: Ctx) {
+  const profile = one(c, 'SELECT display_name, prefs_json, created_at FROM profiles WHERE id = ?', pid(c));
+  if (!profile) throw new HttpError(404, 'unknown-profile', 'Joueur inconnu.');
+  const prefs = json<{ age?: number; birth?: string }>(String(profile.prefs_json ?? '{}'), {});
+  // answers on the screen and on paper (read and confirmed by a parent) both count
+  const attempts: ReportAttempt[] = all(c, "SELECT skill_id, difficulty, result, help, created_at FROM attempts WHERE profile_id = ? ORDER BY created_at, id", pid(c))
+    .map((r) => ({
+      skillId: String(r.skill_id), level: Number(r.difficulty), at: String(r.created_at), day: localDay(String(r.created_at)),
+      independent: r.result === 'correct' && r.help === 'none', helped: r.help !== 'none',
+    }));
+  const ageMonths = ageInMonths(c.now(), prefs.birth, prefs.age, String(profile.created_at));
+  const grade = schoolScope(c).grade;
+  return {
+    name: String(profile.display_name), birth: prefs.birth ?? null, age: Number.isInteger(prefs.age) ? prefs.age! : null, ageMonths, grade,
+    lines: buildSkillLines(skills, attempts, ageMonths, grade, skillMax),
+  };
+}
 
 export function progress(c: Ctx) {
   const states = allMastery(c);
