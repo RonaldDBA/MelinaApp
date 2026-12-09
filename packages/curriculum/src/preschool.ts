@@ -1,4 +1,4 @@
-import { gardenPositionExamples, isPreschoolNumberActivity, preschoolAnimalLevels, preschoolGardenCards, preschoolNumberCards, preschoolPlayCards, preschoolQuantity, preschoolShapeLevels, type PreschoolSpec, type Rng, type SkillDefinition } from '@melina/shared';
+import { gardenPositionExamples, isPreschoolNumberActivity, preschoolAnimalLevels, preschoolGardenCards, preschoolNumberCards, preschoolPlayCards, preschoolQuantity, preschoolShapeLevels, preschoolShapes, shapeNamingShare, type PreschoolSpec, type Rng, type SkillDefinition } from '@melina/shared';
 import type { GameDefinition } from './games';
 import { gardenHints, gardenLevels, gardenRound } from './preschool-garden';
 import { playHints, playLevels, playRound } from './preschool-play';
@@ -54,7 +54,9 @@ export function basketPrompt(sample: string): string {
   return `Touche le panier avec ${quantities[Number(sample)]}.`;
 }
 
-export function preschoolHint(activity: Activity, sample?: string, scene?: string): string {
+export function preschoolHint(activity: Activity, sample?: string, scene?: string, variation?: number): string {
+  // a shape asked by its name: a clue about that shape (its sides, corners or curves)
+  if (activity === 'shapes' && variation === 1 && sample && sample in preschoolShapes) return preschoolShapes[sample as keyof typeof preschoolShapes].clue;
   if (activity === 'animals') return preschoolAnimalHint;
   if (activity === 'baskets') return 'Compte les pommes une à une.';
   if (activity === 'shapes') return 'Regarde les contours de la forme et compare-les.';
@@ -95,14 +97,17 @@ const existingGames: GameDefinition[] = names.map(activity => {
         ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? [])
         : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
       const animalName = `${animalArticles.get(sample) ?? ''}${sample}`;
-      const statement = activity === 'baskets' ? basketPrompt(sample) : activity === 'animals' ? `Touche ${animalName}.` : prompt;
+      const shape = activity === 'shapes' ? preschoolShapes[sample as keyof typeof preschoolShapes] : undefined;
+      const naming = shape !== undefined && rng.next() < shapeNamingShare[levelIndex]!;
+      const statement = activity === 'baskets' ? basketPrompt(sample) : activity === 'animals' ? `Touche ${animalName}.`
+        : naming ? `Touche ${shape.the}${sample}.` : prompt;
       return {
         exerciseId: this.id, exerciseVersion: this.version, skillId, subject: this.subject, responseType: this.responseType, difficulty, seed,
-        questionKey: `preschool:${activity}:${sample}:${options.join('.')}`, instruction: statement, statement,
-        game: { game: 'preschool', activity, sample, options },
+        questionKey: `preschool:${activity}:${sample}:${options.join('.')}${naming ? ':name' : ''}`, instruction: statement, statement,
+        game: { game: 'preschool', activity, sample, options, ...(naming ? { variation: 1 } : {}) },
         expected: { type: 'word', value: sample, accentsMatter: true },
         answerFormat: 'un choix', readingHint: 'le choix sélectionné', commonErrors: [],
-        hint: preschoolHint(activity),
+        hint: preschoolHint(activity, sample, undefined, naming ? 1 : undefined),
         explanation: activity === 'baskets' ? `Il y a ${quantities[Number(sample)]}.`
           : activity === 'animals' ? `Tu cherchais ${animalName}.`
             : activity === 'count-flowers' ? `Il y a ${preschoolQuantity(Number(sample), 'fleur')}.`

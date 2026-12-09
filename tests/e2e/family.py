@@ -169,7 +169,12 @@ def exercise(base, database):
                                 && new Set(art.map(tile => tile.backgroundImage + tile.backgroundPosition)).size === buttons.length;
                         }""")
                     elif game == "shapes":
-                        sample = page.locator(".little-sample").get_attribute("aria-label").split(" · ")[1]
+                        named = re.fullmatch(r"Touche (?:le |la |l’)(.+)\.", instruction)
+                        if named:  # asked by its name: no model on the screen
+                            sample = named.group(1)
+                            expect(page.locator(".little-sample")).to_have_count(0)
+                        else:
+                            sample = page.locator(".little-sample").get_attribute("aria-label").split(" · ")[1]
                     else:
                         sample = re.fullmatch(r"Touche le panier avec (.+)\.", instruction).group(1)
                         expect(page.locator(".little-sample")).to_have_count(0)

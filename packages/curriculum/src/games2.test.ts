@@ -377,6 +377,29 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
     }
   });
 
+  it('asks some shapes by their name, more of them as the level rises, with the right article and a clue', () => {
+    const named: number[] = [];
+    for (const [index, allowed] of preschoolShapeLevels.entries()) {
+      let count = 0;
+      for (let seed = 1; seed <= 300; seed++) {
+        const exercise = generateGameRound('game.preschool-shapes', 'cognitive.preschool-shapes', (index + 1) as Difficulty, seed * 7919);
+        if (exercise.game?.game !== 'preschool') throw new Error('Expected shape cards');
+        const { sample, options, variation } = exercise.game;
+        expect(options.filter(option => evaluate(exercise, option).result === 'correct')).toEqual([sample]);
+        if (variation !== 1) continue;
+        count++;
+        expect(exercise.statement).toBe(`Touche ${sample === 'ovale' || sample === 'étoile' ? 'l’' : 'le '}${sample}.`);
+        expect(exercise.questionKey.endsWith(':name')).toBe(true);
+        expect(exercise.hint).toMatch(/côté|coin|pointe|courbé/);
+        expect(allowed).toContain(sample);
+      }
+      named.push(count);
+    }
+    expect(named[0]).toBeGreaterThan(60);
+    expect(named[0]).toBeLessThan(named[1]!);
+    expect(named[1]).toBeLessThan(named[2]!);
+  });
+
   it('the catalog has the games, each one linked to existing skills', () => {
     expect(games.filter(game => !game.collection).map(g => g.id)).toEqual(['game.apple-crates', 'game.number-train', 'game.frog-jump', 'game.word-fishing', 'game.mystery-story', 'game.number-path', 'game.hidden-words', 'game.dominoes', 'game.listen-garden', 'game.garden-says', 'game.garden-pairs', 'game.alphabet-race']);
     for (const g of games) for (const s of g.skills) expect(skills.some((k) => k.id === s), `${g.id} → ${s}`).toBe(true);

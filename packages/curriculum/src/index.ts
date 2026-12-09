@@ -36,7 +36,7 @@ export function toPublic(i: ExerciseInstance): PublicExercise {
     instruction: preschoolStatement ?? i.instruction,
     statement: preschoolStatement ?? i.statement,
     visual: i.visual,
-    hint: i.game?.game === 'preschool' ? preschoolHint(i.game.activity, i.game.sample, i.game.scene)
+    hint: i.game?.game === 'preschool' ? preschoolHint(i.game.activity, i.game.sample, i.game.scene, i.game.variation)
       : i.game && i.questionKey.startsWith('language:') ? undefined : i.hint,
     answerFormat: i.answerFormat,
     readingHint: i.readingHint,

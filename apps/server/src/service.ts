@@ -1739,7 +1739,7 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
       : kept;
   const wrongs = correct ? null : JSON.stringify([...priorWrongs, wrongAnswer]);
   if (!correct && (repeatedWrong || tries < (preschool ? PRESCHOOL_TRIES : MAX_TRIES))) {
-    const hint = ex.game?.game === 'preschool' ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene) : ex.hint;
+    const hint = ex.game?.game === 'preschool' ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene, ex.game.variation) : ex.hint;
     if (!repeatedWrong) run(c, 'UPDATE assignments SET tries = ?, wrong_answers = ?, updated_at = ? WHERE id = ?', tries, wrongs, now, id);
     return {
       state: 'retry' as const,

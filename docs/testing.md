@@ -1,5 +1,13 @@
 # Tests run
 
+## Shapes asked by their name (09/12/2026)
+
+**Tested (seen):** tsc clean; vitest with a new test in `games2.test.ts` (300 rounds per level: named rounds say «le»/«l’»
+correctly, have a clue hint and exactly one right card, and grow from level 1 to 3). Scratch browser probe with a
+3-year-old: «Touche le carré.» and «Touche le rond.» showed no model; a wrong try showed the model and the hint «Le carré
+a quatre côtés pareils et quatre coins.»; model rounds («Touche la même forme.») unchanged. `family.py` now accepts both
+kinds of shape round.
+
 ## Bigger content banks (09/12/2026)
 
 **Tested (seen):** tsc clean; vitest **561/561** (the existing content tests check every new item: one right option,

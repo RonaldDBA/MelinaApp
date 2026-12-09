@@ -178,7 +178,8 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
       {isChoice && <div className="little-task" data-activity={spec.activity} data-level={level} data-guided={wrong.length > 0}>
         <h2>{statement}</h2>
         {numberActivity && <NumberSample key={round?.id} activity={numberActivity} count={Number(spec.sample)} level={level} />}
-        {(spec.activity === 'shapes' || (spec.activity === 'baskets' && wrong.length > 0)) && <div className="little-sample" role="img" aria-label={`Modèle · ${pictureLabel(spec.activity, spec.sample)}`}>
+        {/* a shape asked by its name shows no model; after a wrong try the model appears, to learn the word */}
+        {((spec.activity === 'shapes' && (spec.variation !== 1 || wrong.length > 0)) || (spec.activity === 'baskets' && wrong.length > 0)) && <div className="little-sample" role="img" aria-label={`Modèle · ${pictureLabel(spec.activity, spec.sample)}`}>
           <Picture activity={spec.activity} value={spec.sample} sample level={level} />
         </div>}
         {gardenScene ? <PreschoolGarden key={round?.id} spec={spec} wrong={wrong} busy={busy} choose={select} reveal={false}

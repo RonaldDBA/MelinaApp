@@ -232,6 +232,11 @@ able keeps climbing past the usual age; seven of them (`firstGamesPlay`) are als
   l’ours, le loup, le chevreuil, le suisse, le huard, la bernache, le harfang, le béluga, le phoque, l’éléphant, la girafe,
   le lion. Levels 1–3 did not change, so a level already earned stays the same. The names are said by the local voice
   (no recording needed). Pictures: `preschool-animals-world.webp`.
+- *Les formes du jardin* (09/12/2026, guardian's request): some rounds now ask for a shape **by its name**
+  («Touche le carré.», «Touche l’ovale.»), with no model to copy: matching a model alone never taught the words. Share of
+  these rounds: 1/3 at level 1, 1/2 at level 2, 2/3 at level 3 (`shapeNamingShare`). After a wrong try the model appears
+  and the hint describes the shape («Le carré a quatre côtés pareils et quatre coins.»); the praise still says the name
+  and an everyday example. Same shapes per level as before.
 
 ## Against guessing, and the older games checked again (08/12/2026)
 

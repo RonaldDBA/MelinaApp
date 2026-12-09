@@ -49436,6 +49436,16 @@ var preschoolAnimalLevels = [
 ];
 
 // packages/shared/src/preschool-shapes.ts
+var preschoolShapes = {
+  rond: { article: "un", the: "le ", example: "une assiette vue de dessus", clue: "Le rond est tout courb\xE9, sans aucun coin." },
+  carr\u00E9: { article: "un", the: "le ", example: "un carreau de mosa\xEFque", clue: "Le carr\xE9 a quatre c\xF4t\xE9s pareils et quatre coins." },
+  triangle: { article: "un", the: "le ", example: "un fanion de f\xEAte", clue: "Le triangle a trois c\xF4t\xE9s et trois pointes." },
+  rectangle: { article: "un", the: "le ", example: "une porte", clue: "Le rectangle a quatre coins et deux c\xF4t\xE9s plus longs." },
+  ovale: { article: "un", the: "l\u2019", example: "un ballon de rugby vu de c\xF4t\xE9", clue: "L\u2019ovale est courb\xE9 et allong\xE9, comme un \u0153uf." },
+  losange: { article: "un", the: "le ", example: "un cerf-volant", clue: "Le losange a quatre c\xF4t\xE9s pareils et il tient sur une pointe." },
+  \u00E9toile: { article: "une", the: "l\u2019", example: "une d\xE9coration en papier", clue: "L\u2019\xE9toile a des pointes tout autour." }
+};
+var shapeNamingShare = [1 / 3, 1 / 2, 2 / 3];
 var preschoolShapeLevels = [
   ["rond", "carr\xE9", "triangle"],
   ["rond", "carr\xE9", "triangle", "rectangle", "ovale"],
@@ -52014,7 +52024,8 @@ function visualChoices(activity, rng, available, count, recentKeys) {
 function basketPrompt(sample) {
   return `Touche le panier avec ${quantities[Number(sample)]}.`;
 }
-function preschoolHint(activity, sample, scene) {
+function preschoolHint(activity, sample, scene, variation) {
+  if (activity === "shapes" && variation === 1 && sample && sample in preschoolShapes) return preschoolShapes[sample].clue;
   if (activity === "animals") return preschoolAnimalHint;
   if (activity === "baskets") return "Compte les pommes une \xE0 une.";
   if (activity === "shapes") return "Regarde les contours de la forme et compare-les.";
@@ -52060,7 +52071,9 @@ var existingGames = names.map((activity) => {
       const count = difficulty === 1 ? 2 : 3;
       const { options: options2, sample } = activity === "shapes" || activity === "animals" ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? []) : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
       const animalName = `${animalArticles.get(sample) ?? ""}${sample}`;
-      const statement = activity === "baskets" ? basketPrompt(sample) : activity === "animals" ? `Touche ${animalName}.` : prompt;
+      const shape = activity === "shapes" ? preschoolShapes[sample] : void 0;
+      const naming = shape !== void 0 && rng.next() < shapeNamingShare[levelIndex];
+      const statement = activity === "baskets" ? basketPrompt(sample) : activity === "animals" ? `Touche ${animalName}.` : naming ? `Touche ${shape.the}${sample}.` : prompt;
       return {
         exerciseId: this.id,
         exerciseVersion: this.version,
@@ -52069,15 +52082,15 @@ var existingGames = names.map((activity) => {
         responseType: this.responseType,
         difficulty,
         seed,
-        questionKey: `preschool:${activity}:${sample}:${options2.join(".")}`,
+        questionKey: `preschool:${activity}:${sample}:${options2.join(".")}${naming ? ":name" : ""}`,
         instruction: statement,
         statement,
-        game: { game: "preschool", activity, sample, options: options2 },
+        game: { game: "preschool", activity, sample, options: options2, ...naming ? { variation: 1 } : {} },
         expected: { type: "word", value: sample, accentsMatter: true },
         answerFormat: "un choix",
         readingHint: "le choix s\xE9lectionn\xE9",
         commonErrors: [],
-        hint: preschoolHint(activity),
+        hint: preschoolHint(activity, sample, void 0, naming ? 1 : void 0),
         explanation: activity === "baskets" ? `Il y a ${quantities[Number(sample)]}.` : activity === "animals" ? `Tu cherchais ${animalName}.` : activity === "count-flowers" ? `Il y a ${preschoolQuantity(Number(sample), "fleur")}.` : activity === "match-butterflies" ? `Chaque groupe a ${preschoolQuantity(Number(sample), "papillon")}.` : `Tu cherchais la forme \xAB ${sample} \xBB.`,
         retryMessage: "On essaie ensemble.",
         origin: "Activit\xE9 originale \xB7 premiers apprentissages"
@@ -61235,7 +61248,7 @@ function toPublic(i) {
     instruction: preschoolStatement ?? i.instruction,
     statement: preschoolStatement ?? i.statement,
     visual: i.visual,
-    hint: i.game?.game === "preschool" ? preschoolHint(i.game.activity, i.game.sample, i.game.scene) : i.game && i.questionKey.startsWith("language:") ? void 0 : i.hint,
+    hint: i.game?.game === "preschool" ? preschoolHint(i.game.activity, i.game.sample, i.game.scene, i.game.variation) : i.game && i.questionKey.startsWith("language:") ? void 0 : i.hint,
     answerFormat: i.answerFormat,
     readingHint: i.readingHint,
     game: i.game
@@ -64748,7 +64761,7 @@ function answerGameRound(c, id, body) {
   const wrongAnswer = ex.game?.game === "alphabet-race" ? `alphabet-race-errors:${alphabetRaceGrade?.mistakes ?? 0}` : kept;
   const wrongs = correct ? null : JSON.stringify([...priorWrongs, wrongAnswer]);
   if (!correct && (repeatedWrong || tries < (preschool ? PRESCHOOL_TRIES : MAX_TRIES))) {
-    const hint = ex.game?.game === "preschool" ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene) : ex.hint;
+    const hint = ex.game?.game === "preschool" ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene, ex.game.variation) : ex.hint;
     if (!repeatedWrong) run(c, "UPDATE assignments SET tries = ?, wrong_answers = ?, updated_at = ? WHERE id = ?", tries, wrongs, now, id);
     return {
       state: "retry",
