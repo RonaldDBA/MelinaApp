@@ -1,5 +1,14 @@
 # Tests run
 
+## Clay pictures on the game cards (09/12/2026)
+
+**Tested (seen):** a scratch probe (temporary database, headless) opened the homes of a 3-, 5- and 9-year-old and listed
+how each card draws its picture; screenshots of the 12 changed cards were checked by eye (no visible square around the
+cream-ground tiles after switching them to `darken`). vitest 561/561; `family.py` PASS (new: 8 atlas tiles on the
+2e-année home, all different, and the stop-go, coding and quartier cards use one); `redesign.py` PASS.
+
+**Not tested:** `run_e2e.py` and `layout_check.py` were not rerun for this change.
+
 ## Ethan's name said à la française (09/12/2026)
 
 **Tested (seen):**

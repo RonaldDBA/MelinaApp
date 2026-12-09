@@ -157,8 +157,17 @@
   background: url('/art/lila-hide-scenes.webp') 100% 0 / 200% 200% no-repeat;
 }
 /* sprite pictures never get wider than their box and keep their own proportions (square sheets, the wide story) */
-.garden-home :is(.card-art-lila, .card-art-lila-hide, .little-butterfly) { max-width: 88%; height: auto; aspect-ratio: 1; }
+.garden-home :is(.card-art-lila, .card-art-lila-hide, .little-butterfly, .card-art-tile) { max-width: 88%; height: auto; aspect-ratio: 1; }
 .garden-home .card-art-lila-story { max-width: 92%; height: auto; aspect-ratio: 1672 / 941; }
+/* one tile of a clay atlas (Home.tsx atlasCards); multiply melts the sheets' pale backgrounds into the card */
+.garden-home .card-art-tile { width: clamp(70px, 8.6vw, 112px); background: no-repeat; mix-blend-mode: multiply; }
+.garden-home .card-art-tile[data-sheet='animals'] { background-image: url('/art/preschool-animals.webp'); background-size: 400% 400%; }
+.garden-home .card-art-tile[data-sheet='woodland'] { background-image: url('/art/preschool-animals-woodland.webp'); background-size: 400% 300%; }
+.garden-home .card-art-tile[data-sheet='props'] { background-image: url('/art/lila-play-props.webp'); background-size: 400% 400%; }
+.garden-home .card-art-tile[data-sheet='toys'] { background-image: url('/art/lila-size-toys.webp'); background-size: 200% 200%; }
+.garden-home .card-art-tile[data-sheet='quartier'] { background-image: url('/art/quartier-landmarks.webp'); background-size: 400% 200%; }
+/* these sheets have a cream or pale ground: «darken» keeps the card's own colour wherever it is darker than the ground */
+.garden-home .card-art-tile:is([data-sheet='props'], [data-sheet='toys'], [data-sheet='quartier']) { mix-blend-mode: darken; }
 .garden-home .card-art-symbol { display: grid; place-items: center; font: clamp(2.2rem, 4.2vw, 3.5rem)/1 'Segoe UI Emoji', sans-serif; }
 .garden-home .card-art-diorama {
   width: clamp(90px, 10.5vw, 145px);
@@ -171,13 +180,6 @@
 }
 .garden-home .card-art-diorama[data-sheet='workshops'] { background-image: url('/art/home-workshop-dioramas.webp'); background-size: 400% 400%; }
 .garden-home .card-art-diorama[data-sheet='distinct'] { background-image: url('/art/home-distinct-dioramas.webp'); }
-.garden-home [data-game='game.explore-quartier'] .card-art {
-  width: min(84%, 182px);
-  height: auto;
-  border: 3px solid #f9fbf0;
-  border-radius: 8px;
-  box-shadow: 0 6px 13px #173b3937;
-}
 
 .card-copy { display: grid; align-content: start; gap: 5px; padding: 12px 9px 13px; }
 .card-subject { color: var(--card-accent); font: 600 .69rem/1.08 Fredoka, 'Segoe UI', sans-serif; letter-spacing: .015em; }
@@ -257,7 +259,6 @@
     width: min(100%, clamp(81px, 15.3dvh, 172px));
     clip-path: inset(1.5%);
   }
-  .garden-home [data-game='game.explore-quartier'] .card-art { width: 88%; }
   .card-copy { align-content: center; gap: 4px; min-width: 0; padding: 5px 4px 4px 0; }
   .garden-home .card-title { font-size: clamp(.99rem, 1.54vw, 1.37rem); }
   .garden-home .card-sub { font-size: clamp(.75rem, 1.03vw, .91rem); }
@@ -351,7 +352,7 @@
 .garden-home-little .card-picture { flex: none; height: calc(var(--tile-art) + 34px); min-height: 0; grid-row: auto; border-radius: 19px; }
 .garden-home-little .card-art { height: var(--tile-art); max-width: 88%; }
 /* sprite pictures keep their own proportions: square ones, and the wide story scene */
-.garden-home-little :is(.card-art-lila, .card-art-lila-hide, .little-butterfly) {
+.garden-home-little :is(.card-art-lila, .card-art-lila-hide, .little-butterfly, .card-art-tile) {
   width: min(var(--tile-art), 88%) !important; height: auto; aspect-ratio: 1;
 }
 .garden-home-little .card-art-symbol { width: var(--tile-art); font-size: calc(var(--tile-art) * .78); }

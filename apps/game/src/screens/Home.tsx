@@ -22,7 +22,7 @@ const catalogCards: Record<string, [description: string, illustration: string, c
   'game.garden-says': ['Suis les consignes en anglais', 'basket', 'honey'],
   'game.garden-pairs': ['Retrouve les images pareilles', 'sparkles', 'rose'],
   'game.alphabet-race': ['Suis l’ordre de l’alphabet', '/art/race/car-formula.png', 'sky'],
-  'game.explore-quartier': ['Lis des cartes et découvre l’histoire', '/art/world-land.png', 'aqua'],
+  'game.explore-quartier': ['Lis des cartes et découvre l’histoire', 'park', 'aqua'],
   'game.logic-patterns': ['Trouve la perle qui continue le collier', '📿', 'rose'],
   'game.logic-sorting': ['Trouve celui qui ne va pas avec les autres', '🥕', 'leaf'],
   'game.logic-matrix': ['Complète le carré magique', '🧩', 'plum'],
@@ -179,7 +179,35 @@ function HoldButton({ label, testId, onOpen, children }: { label: string; testId
   </button>;
 }
 
+/**
+ * Cards drawn with a tile of the clay atlases the games already use (09/12/2026: the flat emoji and icon pictures did
+ * not match the rest of the home). [sheet, tile]; tiles are counted left to right, top to bottom.
+ */
+const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2] } as const;
+type AtlasSheet = keyof typeof atlasSheets;
+const atlasCards: Record<string, [AtlasSheet, number]> = {
+  'game.preschool-animals': ['animals', 11], // hedgehog
+  'game.motor-stop-go': ['animals', 10], // frog
+  'game.motor-trace': ['woodland', 6], // snail
+  'game.logic-coding': ['woodland', 3], // ladybug
+  'game.logic-detective': ['woodland', 5], // owl
+  'game.preschool-baskets': ['props', 9], // basket
+  'game.motor-drag': ['props', 8], // flower pot
+  'game.motor-rhythm': ['props', 1], // bell
+  'game.logic-sorting': ['props', 12], // carrot
+  'game.preschool-colors': ['props', 13], // blue balloon
+  'game.preschool-shapes': ['toys', 3], // wooden block
+  'game.explore-quartier': ['quartier', 2], // the park
+};
+
+export function atlasTileStyle(sheet: AtlasSheet, tile: number) {
+  const [columns, rows] = atlasSheets[sheet];
+  return { backgroundPosition: `${(tile % columns) * 100 / (columns - 1)}% ${Math.floor(tile / columns) * 100 / (rows - 1)}%` };
+}
+
 function CardArt({ gameId, illustration }: { gameId: string; illustration: string }) {
+  const atlas = atlasCards[gameId];
+  if (atlas) return <span className="card-art card-art-tile" data-sheet={atlas[0]} style={atlasTileStyle(...atlas)} />;
   if (gameId === 'game.preschool-match-butterflies') return <span className="card-art little-butterfly" />;
   if (gameId === 'game.preschool-feelings') {
     return <span className="card-art card-art-lila garden-lila-portrait" data-feeling="joie" />;

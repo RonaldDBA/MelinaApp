@@ -27,9 +27,8 @@ export interface PreschoolPlayProps {
 
 function PlayProp({ name, size }: { name: string; size?: string }) {
   if (name === 'dance') return <span className="play-dancer" aria-hidden="true" />;
-  if (name === 'grenouille') return <img className="play-prop play-prop-image" src={icon('frog')} alt="" />;
   if (name === 'pas') return <span className="play-prop play-prop-steps" aria-hidden="true" />;
-  if (name === 'chien') {
+  if (name === 'chien' || name === 'grenouille') { // the clay animals, not the flat icon
     const tile = preschoolAnimals.findIndex(([animal]) => animal === name);
     return <span className="play-prop play-prop-animal" aria-hidden="true"
       style={{ backgroundPosition: `${tile % 4 * 100 / 3}% ${Math.floor(tile / 4) * 100 / 3}%` }} />;
