@@ -18,9 +18,17 @@ export function currentPlayer(): Player | null {
   return current;
 }
 
-/** First name to show on screen («Bravo, Léo!»). Never spoken by the voice and never sent outside this computer. */
+/** First name shown on screen. Named praise uses a local voice only. */
 export function playerName(): string {
   return current?.name ?? 'Melina';
+}
+
+export function playerGardenTitle(): string {
+  const name = playerName().trim();
+  const initialSound = name.normalize('NFD').replace(/\p{M}/gu, '');
+  // French elides before vowels and familiar names with a silent h.
+  const elides = /^(?:[aeiouæœ]|yves\b|h(?:adrien|ector|elen|elois|enri|onor|ortens|ubert|ugues?|ugo))/i.test(initialSound);
+  return `Le jardin ${elides ? 'd’' : 'de '}${name}`;
 }
 
 const SESSION = 'melina.session.player';

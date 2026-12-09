@@ -378,6 +378,70 @@ CREATE INDEX idx_assignments_profile ON assignments(profile_id, created_at);
     // It tells the parents WHAT she confuses (research report on English, «diagnostic distractors»).
     sql: `ALTER TABLE assignments ADD COLUMN wrong_answers TEXT;`,
   },
+  {
+    version: 8,
+    name: 'local administrator and student accounts',
+    sql: `
+CREATE TABLE app_users (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role TEXT NOT NULL CHECK (role IN ('admin','student')),
+  credential_hash TEXT NOT NULL,
+  profile_id TEXT UNIQUE REFERENCES profiles(id),
+  disabled_at TEXT,
+  created_at TEXT NOT NULL,
+  last_login_at TEXT,
+  CHECK ((role = 'admin' AND profile_id IS NULL) OR (role = 'student' AND profile_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX idx_app_users_single_admin ON app_users(role) WHERE role = 'admin';
+CREATE TABLE auth_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX idx_auth_sessions_expiry ON auth_sessions(expires_at);
+`,
+  },
+  {
+    version: 9,
+    name: 'family accounts and child memberships',
+    rebuild: true,
+    sql: `
+CREATE TABLE family_users_new (
+  id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role TEXT NOT NULL CHECK(role IN ('admin','student','family')),
+  credential_hash TEXT NOT NULL, profile_id TEXT UNIQUE REFERENCES profiles(id),
+  disabled_at TEXT, created_at TEXT NOT NULL, last_login_at TEXT,
+  CHECK ((role='student') = (profile_id IS NOT NULL))
+);
+INSERT INTO family_users_new SELECT id,username,role,credential_hash,profile_id,disabled_at,created_at,last_login_at FROM app_users;
+DROP TABLE app_users;
+ALTER TABLE family_users_new RENAME TO app_users;
+CREATE UNIQUE INDEX idx_app_users_single_admin ON app_users(role) WHERE role='admin';
+CREATE TABLE family_children (
+  profile_id TEXT PRIMARY KEY REFERENCES profiles(id), family_id TEXT NOT NULL REFERENCES app_users(id),
+  photo TEXT
+);
+CREATE INDEX family_children_by_owner ON family_children(family_id);
+CREATE TRIGGER family_capacity BEFORE INSERT ON family_children
+WHEN (SELECT count(*) FROM family_children WHERE family_id=NEW.family_id)>=3
+BEGIN SELECT RAISE(ABORT,'family full'); END;`,
+  },
+  {
+    version: 10,
+    name: 'private family feedback',
+    sql: `
+CREATE TABLE family_feedback (
+  id INTEGER PRIMARY KEY,
+  family_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  request_id TEXT NOT NULL,
+  message TEXT NOT NULL CHECK(length(message) BETWEEN 1 AND 2000),
+  created_at TEXT NOT NULL,
+  UNIQUE(family_id, request_id)
+);
+`,
+  },
 ];
 
 export function openDatabase(file: string): DB {

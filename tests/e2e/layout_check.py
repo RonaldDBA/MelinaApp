@@ -120,20 +120,34 @@ def main():
     try:
         for _ in range(50):
             try:
-                urllib.request.urlopen(BASE + '/api/health', timeout=1)
+                urllib.request.urlopen(BASE + '/api/auth/status', timeout=1)
                 break
             except Exception:
                 time.sleep(0.2)
+        def post(path, body, cookie=None):
+            headers = {'content-type': 'application/json', 'x-melina-client': '1'}
+            if cookie:
+                headers['Cookie'] = cookie
+            request = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), method='POST', headers=headers)
+            response = urllib.request.urlopen(request)
+            return json.load(response), response.headers.get('Set-Cookie')
+        admin, admin_set_cookie = post('/api/auth/setup', {'username': 'admin', 'password': 'test-admin-password-123', 'passwordConfirm': 'test-admin-password-123'})
+        admin_cookie = admin_set_cookie.split(';')[0]
+        post('/api/admin/students', {'profileId': 'local-profile', 'age': 8, 'ageConfirmed': True, 'username': 'melina', 'pin': '314159'}, admin_cookie)
+        _, student_set_cookie = post('/api/auth/login', {'username': 'melina', 'pin': '314159', 'role': 'student'})
+        student_cookie = student_set_cookie.split(';')[0].split('=', 1)[1]
+        admin_opener = urllib.request.build_opener()
+        admin_opener.addheaders.append(('Cookie', admin_cookie))
+        urllib.request.install_opener(admin_opener)
         with sync_playwright() as p:
             browser = plat.launch_browser(p)
             for name, choice in SCENARIOS:
                 req = urllib.request.Request(BASE + '/api/settings', data=json.dumps({'parent.nextChoice': choice}).encode(), method='PATCH', headers={'content-type': 'application/json', 'x-melina-client': '1', 'Origin': BASE})
                 urllib.request.urlopen(req)
-                page = browser.new_page(viewport={'width': viewports[0][0], 'height': viewports[0][1]}, reduced_motion='reduce')
-                page.goto(BASE)
-                # «Qui joue?» first (one page per scenario, so the picker shows every time)
-                page.get_by_test_id('players').wait_for()
-                page.locator('.player-card[data-player="Melina"]').click()
+                context = browser.new_context(viewport={'width': viewports[0][0], 'height': viewports[0][1]}, reduced_motion='reduce')
+                context.add_cookies([{'name': 'melina_session', 'value': student_cookie, 'url': BASE}])
+                page = context.new_page()
+                page.goto(BASE + '/eleve')
                 page.locator('[data-game="game.apple-crates"]').click()
                 page.locator('.game[data-phase=pack]').wait_for()
                 n = int(page.locator('.game').get_attribute('data-remaining'))

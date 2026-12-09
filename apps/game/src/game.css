@@ -675,176 +675,6 @@
   .confetti { display: none; }
 }
 
-/* ------------------------------------------------------------------ home screen */
-
-.home-title {
-  position: absolute;
-  left: 90px;
-  top: 40px;
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-.home-title img {
-  width: 190px;
-  height: 190px;
-  filter: drop-shadow(0 10px 8px rgba(20, 60, 20, 0.3));
-  animation: bob 3s ease-in-out infinite;
-}
-.home-title h1 {
-  margin: 0;
-  font-size: 100px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 6px 0 #1f5f9c, 0 12px 26px rgba(0, 0, 0, 0.25);
-}
-.home-title p {
-  margin: 14px 0 0;
-  font-size: 46px;
-  font-weight: 600;
-  color: #124a80;
-}
-.cards {
-  position: absolute;
-  left: 75px;
-  top: 280px;
-  width: 1770px;
-  display: flex;
-  gap: 30px;
-}
-.card-game {
-  position: relative;
-  width: 330px;
-  height: 440px;
-  padding: 26px 20px 22px;
-  box-sizing: border-box;
-  border-radius: 48px;
-  border: 8px solid #fff;
-  background: linear-gradient(170deg, var(--c1, #fff), var(--c2, #eaf4ff));
-  box-shadow: var(--panel-shadow);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.16s;
-}
-.card-game:hover,
-.card-game:focus-visible {
-  transform: translateY(-14px) rotate(-1.5deg) scale(1.03);
-  outline: none;
-}
-.card-game:focus-visible {
-  border-color: #ffc93c;
-}
-.card-game .card-art {
-  width: 176px;
-  height: 176px;
-  filter: drop-shadow(0 12px 10px rgba(31, 45, 71, 0.25));
-}
-.card-title {
-  font-size: 38px;
-  font-weight: 700;
-  line-height: 1.08;
-}
-.card-sub {
-  font-family: 'Andika', sans-serif;
-  font-size: 25px;
-  line-height: 1.15;
-  color: #46566f;
-}
-.card-play {
-  margin-top: auto;
-  height: 58px;
-  padding: 0 34px;
-  border-radius: 999px;
-  background: #3ecf8e;
-  border-bottom: 7px solid #26a56c;
-  color: #fff;
-  font-size: 30px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-.card-badge {
-  position: absolute;
-  right: 16px;
-  top: 16px;
-  height: 52px;
-  padding: 0 18px;
-  border-radius: 999px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 26px;
-  font-weight: 700;
-  box-shadow: 0 5px 0 rgba(31, 45, 71, 0.16);
-}
-.card-game.c-red {
-  --c1: #fff1f1;
-  --c2: #ffc9cf;
-}
-.card-game.c-blue {
-  --c1: #f0f8ff;
-  --c2: #bfe0ff;
-}
-.card-game.c-green {
-  --c1: #f2fff0;
-  --c2: #c3efb9;
-}
-.card-game.c-teal {
-  --c1: #effffb;
-  --c2: #b6ecdf;
-}
-.card-game.c-purple {
-  --c1: #f8f3ff;
-  --c2: #dcc9ff;
-}
-.card-game.soon {
-  cursor: default;
-  filter: saturate(0.45);
-}
-.card-game.soon .card-art {
-  opacity: 0.75;
-}
-.card-game.soon:hover {
-  transform: none;
-}
-.card-game.soon .card-play {
-  background: #7d8aa0;
-  border-bottom-color: #5d6a80;
-}
-.paper {
-  position: absolute;
-  left: 75px;
-  top: 770px;
-  width: 1770px;
-  height: 150px;
-  padding: 0 40px;
-  box-sizing: border-box;
-  border-radius: 44px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 10px 0 rgba(31, 45, 71, 0.12);
-  display: flex;
-  align-items: center;
-  gap: 26px;
-}
-.paper h2 {
-  margin: 0 14px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 38px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.paper h2 img {
-  width: 56px;
-  height: 56px;
-}
 .pill {
   height: 84px;
   padding: 0 34px 0 22px;
@@ -868,22 +698,6 @@
   width: 50px;
   height: 50px;
 }
-.home-foot {
-  position: absolute;
-  left: 75px;
-  top: 952px;
-  width: 1770px;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-.home-foot .status {
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  font-size: 24px;
-  color: #fff;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stage *,
   .stage *::before {
@@ -1631,11 +1445,6 @@
   width: 96px;
   font-family: 'Andika', sans-serif;
 }
-.card-game.c-yellow {
-  --c1: #fffbea;
-  --c2: #ffe9a3;
-}
-
 /* ------------------------------------------------------------------ Les dominos des nombres */
 
 .domino {
@@ -1773,60 +1582,7 @@
 .domino-game .panel.result h2 {
   font-size: 60px;
 }
-.card-game.c-pink {
-  --c1: #fff2f8;
-  --c2: #ffc8e2;
-}
-
 /* ------------------------------------------------------------------ home screen with more than 5 games: 4 per row */
-
-.cards.many {
-  top: 262px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px 30px;
-}
-.cards.many .card-game {
-  width: auto;
-  height: 222px;
-  padding: 18px 20px;
-  border-radius: 40px;
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  grid-template-rows: auto 1fr;
-  column-gap: 16px;
-  row-gap: 6px;
-  align-items: start;
-  text-align: left;
-}
-.cards.many .card-game .card-art {
-  grid-row: 1 / span 2;
-  width: 140px;
-  height: 140px;
-  align-self: center;
-}
-.cards.many .card-title {
-  font-size: 30px;
-  line-height: 1.05;
-}
-.cards.many .card-sub {
-  font-size: 20px;
-}
-.cards.many .card-game:not(.soon) .card-play {
-  display: none;
-}
-.cards.many .card-badge {
-  top: auto;
-  right: auto;
-  bottom: 12px;
-  left: 12px;
-  height: 44px;
-  font-size: 25px;
-}
-.card-game.c-orange {
-  --c1: #fff7ec;
-  --c2: #ffd9a8;
-}
 
 /* ------------------------------------------------------------------ pieces with an approved photo (art catalogue)
    Without approved art, the rules above draw the pond, water lilies and wagons in code. With approved art,
@@ -1915,21 +1671,6 @@
   font-weight: 700;
 }
 
-.home-offline {
-  position: absolute;
-  left: 50%;
-  top: 200px;
-  transform: translateX(-50%);
-  z-index: 8;
-  margin: 0;
-  padding: 16px 28px;
-  border-radius: 28px;
-  background: #fff4e5;
-  color: #6b3d00;
-  font-size: 30px;
-  box-shadow: 0 5px 0 rgba(31, 45, 71, 0.16);
-}
-
 /* ------------------------------------------------------------------ result / end panels always fit */
 
 /* content wrapper of result and end panels: keeps its natural size and is scaled down by useFitToPanel when needed */
@@ -1965,30 +1706,6 @@
 }
 
 /* ------------------------------------------------------------------ home screen with more than 8 games: 5 per row */
-
-.card-game.c-mint {
-  --c1: #f1fff6;
-  --c2: #bff0d2;
-}
-.cards.many.lots {
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px 24px;
-}
-.cards.many.lots .card-game {
-  grid-template-columns: 104px 1fr;
-  column-gap: 12px;
-  padding: 18px 16px;
-}
-.cards.many.lots .card-game .card-art {
-  width: 100px;
-  height: 100px;
-}
-.cards.many.lots .card-title {
-  font-size: 27px;
-}
-.cards.many.lots .card-sub {
-  font-size: 18px;
-}
 
 /* ------------------------------------------------------------------ Le potager qui écoute (English by ear) */
 
@@ -2095,10 +1812,6 @@
 
 /* ------------------------------------------------------------------ La jardinière dit (English commands) */
 
-.card-game.c-lime {
-  --c1: #fbfff0;
-  --c2: #e2f5b3;
-}
 .says-item.picked,
 .says-container.picked {
   outline: 10px solid #ffc83d;
@@ -2256,6 +1969,37 @@
   font-size: 40px;
   font-weight: 700;
   margin: 10px 0 18px;
+}
+.new-player-age {
+  display: block;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.new-player-age select {
+  font: inherit;
+  padding: 5px 12px;
+  border: 4px solid #b8c4d0;
+  border-radius: 14px;
+  background: #fff;
+}
+.new-player-confirm {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font-size: 25px;
+  margin: 0 0 14px;
+}
+.new-player-confirm input {
+  width: 30px;
+  height: 30px;
+  accent-color: #23824e;
+}
+.player-age {
+  color: #45627b;
+  font-size: 28px;
+  font-weight: 600;
 }
 .avatar-grid {
   display: grid;

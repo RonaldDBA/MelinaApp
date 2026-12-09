@@ -8,7 +8,7 @@ Usage:  python tests/e2e/smoke_copy.py --base http://127.0.0.1:3001 --data C:\\p
 - Opens the parents' area and the «Art du jeu» tab.
 - Saves screenshots in tests/e2e/output/smoke/.
 """
-import argparse, json, os, re, sqlite3, sys, urllib.request
+import argparse, getpass, json, os, re, secrets, sqlite3, sys, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -62,11 +62,30 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--base', default='http://127.0.0.1:3001')
     ap.add_argument('--data', required=True)
+    ap.add_argument('--username', help='administrator username; prompted when omitted')
     args = ap.parse_args()
     data = Path(args.data).resolve()
     if data == (ROOT / 'data').resolve():
         sys.exit('Refused: --data points to the real data\\ folder. Use a copy.')
     db_file = str(data / 'melina.db')
+    username = args.username or input('Administrator username: ').strip()
+    password = getpass.getpass('Administrator password: ')
+    login_req = urllib.request.Request(args.base + '/api/auth/login', data=json.dumps({'username': username, 'password': password, 'role': 'admin'}).encode(), method='POST', headers={'content-type': 'application/json', 'x-melina-client': '1'})
+    login_res = urllib.request.urlopen(login_req, timeout=5)
+    session_cookie = login_res.headers.get('Set-Cookie').split(';')[0]
+    opener = urllib.request.build_opener()
+    opener.addheaders.append(('Cookie', session_cookie))
+    urllib.request.install_opener(opener)
+    students = json.load(urllib.request.urlopen(args.base + '/api/admin/students', timeout=5))
+    melina = next((s for s in students if s['profileId'] == 'local-profile'), None)
+    if melina and not melina['username']:
+        smoke_user = f"smoke{secrets.token_hex(3)}"
+        smoke_pin = f"{secrets.randbelow(1_000_000):06d}"
+        body = {'profileId': melina['profileId'], 'age': melina['age'] or 8, 'ageConfirmed': True, 'username': smoke_user, 'pin': smoke_pin}
+        req = urllib.request.Request(args.base + '/api/admin/students', data=json.dumps(body).encode(), method='POST', headers={'content-type': 'application/json', 'x-melina-client': '1', 'Origin': args.base})
+        melina = json.load(urllib.request.urlopen(req, timeout=5))
+    if not melina or not melina['enabled']:
+        sys.exit('The local Melina profile has no active student access. Create or reactivate it in the administrator dashboard.')
     health = json.load(urllib.request.urlopen(f'{args.base}/api/health', timeout=5))
     check(health.get('ok'), 'server answered on /api/health')
     OUT.mkdir(parents=True, exist_ok=True)
@@ -74,12 +93,14 @@ def main():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = plat.launch_browser(pw)
-        page = browser.new_page(viewport={'width': 1366, 'height': 768})
+        context = browser.new_context(viewport={'width': 1366, 'height': 768})
+        context.add_cookies([{'name': 'melina_session', 'value': session_cookie.split('=', 1)[1], 'url': args.base}])
+        page = context.new_page()
         page.on('console', lambda m: m.type == 'error' and errors.append(m.text))
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(args.base)
-        page.get_by_test_id('players').wait_for()  # «Qui joue?» first
-        page.locator('.player-card[data-player="Melina"]').click()
+        page.goto(args.base + '/admin')
+        page.get_by_test_id('admin-dashboard').wait_for()
+        page.locator('.student-admin-card').filter(has_text='Melina').get_by_role('button', name='Entrer dans son jardin').click()
         page.get_by_role('button', name=re.compile('jardin de Lila')).wait_for()
         page.wait_for_timeout(500)
         page.screenshot(path=str(OUT / '01-start.png'))

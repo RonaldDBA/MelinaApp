@@ -8,6 +8,9 @@
  *   the English content (children understand one talker better than several), a bit slower than normal.
  */
 
+import { preschoolBurstCount, preschoolBursts, preschoolCelebration } from './preschoolCelebration';
+import { currentPlayer } from './player';
+
 const KEY = 'melina.muted';
 let muted = false;
 try {
@@ -205,14 +208,14 @@ function whistle(o: Out, at: number, pan: number) {
 }
 
 /** Confetti popper: a low «pof!» and a short hiss. */
-function popper(o: Out, at: number, pan: number) {
+function popper(o: Out, at: number, pan: number, volume = 1) {
   const { a, dest } = o;
   const t = o.t0 + at;
   const osc = a.createOscillator();
   const g = a.createGain();
   osc.frequency.setValueAtTime(220, t);
   osc.frequency.exponentialRampToValueAtTime(55, t + 0.12);
-  g.gain.setValueAtTime(0.5, t);
+  g.gain.setValueAtTime(0.5 * volume, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
   const p = a.createStereoPanner();
   p.pan.value = pan;
@@ -225,7 +228,7 @@ function popper(o: Out, at: number, pan: number) {
   hp.type = 'highpass';
   hp.frequency.value = 2500;
   const gn = a.createGain();
-  gn.gain.setValueAtTime(0.35, t);
+  gn.gain.setValueAtTime(0.35 * volume, t);
   gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
   src.connect(hp).connect(gn).connect(p);
   src.start(t);
@@ -316,6 +319,28 @@ function note(freq: number, at = 0, dur = 0.18, gain = 0.16, type: OscillatorTyp
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
 
 export const sfx = {
+  unlock() {
+    audio();
+  },
+  preschoolParty(milestone: boolean, roundIndex: number) {
+    stopSpeaking();
+    if (muted) return;
+    const effect = preschoolCelebration(roundIndex, milestone);
+    audioLog('sfx', `preschool-${effect}`);
+    play((o) => {
+      if (effect === 'stars') {
+        sparkle(o, 0.08, 9);
+        noteOn(o, 1046.5, 0.22, 0.55, 0.04, 'sine');
+        return;
+      }
+      preschoolBursts.slice(0, preschoolBurstCount(milestone)).forEach(({ x, at, size }) => {
+        popper(o, at, (x - 50) / 65, 0.17 * size);
+      });
+      [1046.5, 1318.51, 1567.98, 2093].forEach((frequency, index) => {
+        noteOn(o, frequency, 0.08 + index * 0.15, 0.4, 0.045, 'sine');
+      });
+    });
+  },
   /** fruit dropping into the crate: the note rises with each fruit, from 1 to 10 */
   pop(index: number) {
     note(PENTA[index % 10] ?? 523.25, 0, 0.2, 0.15);
@@ -425,6 +450,9 @@ export async function measureSound(name: keyof typeof SOUNDS): Promise<{ seconds
 // ------------------------------------------------------------------ voice
 
 let voice: SpeechSynthesisVoice | null = null;
+let localFrenchVoice: SpeechSynthesisVoice | null = null;
+let praiseRecording: { profileId: string; takes: Map<number, AudioBuffer> } | undefined;
+let stopPraiseRecording: (() => void) | undefined;
 const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 function rank(v: SpeechSynthesisVoice): number {
@@ -444,19 +472,20 @@ function pickVoice() {
     .getVoices()
     .map((v) => ({ v, r: rank(v) }))
     .filter((x) => x.r > 0)
-    .sort((a, b) => b.r - a.r)[0];
-  voice = best?.v ?? null;
+    .sort((a, b) => b.r - a.r);
+  voice = best[0]?.v ?? null;
+  localFrenchVoice = best.find(({ v }) => v.localService)?.v ?? null;
 }
 if (hasSpeech) {
   pickVoice();
   window.speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 }
 
-function utter(text: string, rate: number, pitch: number): SpeechSynthesisUtterance | null {
-  if (!voice) return null;
+function utter(text: string, rate: number, pitch: number, selectedVoice = voice): SpeechSynthesisUtterance | null {
+  if (!selectedVoice) return null;
   const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = voice.lang;
+  u.voice = selectedVoice;
+  u.lang = selectedVoice.lang;
   u.rate = rate;
   u.pitch = pitch;
   // effects below the voice while it speaks
@@ -472,7 +501,7 @@ function utter(text: string, rate: number, pitch: number): SpeechSynthesisUttera
  * Log of audio events (so the browser test can check the ORDER: applause, then speech). The voice is disabled
  * in tests, so this log is the only way to see when speech would start. Keeps only the last 40.
  */
-function audioLog(ev: 'sfx' | 'cheer' | 'en', what: string) {
+function audioLog(ev: 'sfx' | 'cheer' | 'en' | 'praise', what: string) {
   try {
     const w = window as unknown as { __melinaAudioLog?: Array<{ ev: string; what: string; t: number }> };
     const log = (w.__melinaAudioLog ??= []);
@@ -506,18 +535,103 @@ export function cheerAfter(sound: keyof typeof APPLAUSE_MS, shout: string, then 
   pendingCheer = { timer: window.setTimeout(run, APPLAUSE_MS[sound]), run };
 }
 
-export function speak(text: string) {
+export function speak(text: string, options: {
+  queue?: boolean; onDone?: () => void; completionTimeoutMs?: number; localOnly?: boolean; rate?: number; pitch?: number;
+} = {}) {
+  const { queue, onDone, completionTimeoutMs = 2500, localOnly, rate = 0.9, pitch = 1.05 } = options;
+  stopPraiseRecording?.();
   cancelPendingCheer(); // a new utterance replaces the sentence that was waiting for the applause
-  if (muted || !hasSpeech) return;
-  if (!voice) pickVoice();
-  if (!voice) return; // no French voice: better to stay silent than to read with the wrong accent
+  if (muted || !hasSpeech) return onDone?.();
+  if (!(localOnly ? localFrenchVoice : voice)) pickVoice();
+  const selectedVoice = localOnly ? localFrenchVoice : voice;
+  if (!selectedVoice) return onDone?.(); // no French voice: better to stay silent than to read with the wrong accent
+  let timeout: number | undefined;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(timeout);
+    onDone?.();
+  };
   try {
-    window.speechSynthesis.cancel();
-    const u = utter(text, 0.9, 1.05);
-    if (u) window.speechSynthesis.speak(u);
+    if (!queue) window.speechSynthesis.cancel();
+    const u = utter(text, rate, pitch, selectedVoice);
+    if (!u) return finish();
+    if (onDone) {
+      u.addEventListener('end', finish, { once: true });
+      u.addEventListener('error', finish, { once: true });
+      // Some speech engines fail silently. They must never hold up the round.
+      timeout = window.setTimeout(finish, completionTimeoutMs);
+    }
+    window.speechSynthesis.speak(u);
   } catch {
-    /* speech is an extra: it never interrupts the game */
+    finish();
   }
+}
+
+export function preloadPlayerPraise(profileId: string) {
+  const request = new AbortController();
+  const takes = new Map<number, AudioBuffer>();
+  const recording = { profileId, takes };
+  praiseRecording = recording;
+  for (const take of [0, 1, 2]) {
+    void fetch(`/api/player/praise/${take}`, { headers: { 'x-melina-profile': profileId }, signal: request.signal }).then(async response => {
+      if (response.status !== 200 || request.signal.aborted) return;
+      const decoder = new OfflineAudioContext(1, 1, 22050);
+      takes.set(take, await decoder.decodeAudioData(await response.arrayBuffer()));
+    }).catch(() => { /* This profile can use the local French system voice. */ });
+  }
+  return () => {
+    request.abort();
+    if (praiseRecording === recording) praiseRecording = undefined;
+  };
+}
+
+/** Personal names are spoken by locally produced recordings or by a local French system voice. */
+export function speakBravo(name: string, { answer, onDone = () => {}, roundIndex }: { answer?: string; onDone?: () => void; roundIndex: number }) {
+  if (muted) return onDone();
+  const take = roundIndex % 3;
+  const clip = praiseRecording?.profileId === currentPlayer()?.id ? praiseRecording?.takes.get(take) : undefined;
+  const followUp = answer ? `${answer}${/[.!?…]$/.test(answer) ? '' : ' !'}` : '';
+  if (clip && playPraiseClip(clip, () => {
+    if (followUp) speak(followUp, { onDone, completionTimeoutMs: 4500 });
+    else onDone();
+  }, onDone)) return;
+  if (muted || !hasSpeech) return onDone();
+  if (!localFrenchVoice) pickVoice();
+  const localOnly = Boolean(name && localFrenchVoice);
+  const phrases = [
+    { text: 'Bravo', rate: 1.01, pitch: 1.12 },
+    { text: 'Bien joué', rate: 0.99, pitch: 1.1 },
+    { text: 'Super', rate: 1.03, pitch: 1.13 },
+  ] as const;
+  const { text, rate, pitch } = phrases[take] ?? phrases[0];
+  const praise = localOnly ? `${text} ${name} !` : 'Bravo !';
+  speak(followUp ? `${praise} ${followUp}` : praise, { localOnly, onDone, rate, pitch, completionTimeoutMs: 5200 });
+}
+
+function playPraiseClip(clip: AudioBuffer, onEnd: () => void, onCancel: () => void): boolean {
+  const context = audio();
+  if (!context || context.state !== 'running' || !master) return false;
+  stopSpeaking();
+  const source = context.createBufferSource();
+  source.buffer = clip;
+  source.connect(master);
+  const finish = (cancelled: boolean) => {
+    stopPraiseRecording = undefined;
+    source.onended = null;
+    if (cancelled) source.stop();
+    source.disconnect();
+    duck(false);
+    if (cancelled) onCancel();
+    else onEnd();
+  };
+  source.start();
+  source.onended = () => finish(false);
+  stopPraiseRecording = () => finish(true);
+  duck(true);
+  audioLog('praise', 'profile-recording');
+  return true;
 }
 
 /**
@@ -543,6 +657,7 @@ export function cheer(shout: string, then = '') {
 
 export function stopSpeaking() {
   cancelPendingCheer();
+  stopPraiseRecording?.();
   try {
     if (hasSpeech) window.speechSynthesis.cancel();
   } catch {

@@ -6,6 +6,7 @@ import { art, artGrid, icon, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, NumberQuestion, ResultPanel, focusedControl, useLater, useRounds } from './shell';
 import { playerName } from '../player';
+import { readRoundDraft, writeRoundDraft } from './roundDraft';
 
 const ROUNDS = 3;
 const END = 'Merci! Grâce à toi, Lila peut préparer une tarte aux pommes!';
@@ -24,6 +25,7 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
   useArtCatalog();
   const rounds = useRounds('game.apple-crates', ROUNDS, (r) => {
     const g = r.exercise.game as AppleCratesSpec;
+    if (g.pallets || g.perCrate !== 10) return r.exercise.instruction;
     return g.packed > 0
       ? `Lila a déjà rempli ${g.packed} ${g.packed > 1 ? 'caisses' : 'caisse'}. Range les autres ${g.fruitLabel}! Clique sur les fruits.`
       : `Aide Lila à ranger les ${g.fruitLabel}! Clique sur les fruits. Chaque caisse contient dix ${g.fruitLabel}.`;
@@ -36,6 +38,7 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
   const [landed, setLanded] = useState(0); // fruits that have already reached the crates
   const [flights, setFlights] = useState<Flight[]>([]);
   const [asking, setAsking] = useState(false);
+  const [exchanged, setExchanged] = useState(false);
   const [counting, setCounting] = useState(false);
   const sentRef = useRef<number[]>([]);
   const flightKey = useRef(0);
@@ -43,25 +46,34 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
 
   // new round: restart the sorting
   useEffect(() => {
-    sentRef.current = [];
-    setSent([]);
-    setLanded(0);
+    const saved = readRoundDraft<number[]>(round, 'fruit', []);
+    sentRef.current = saved;
+    setSent(saved);
+    setLanded(saved.length);
     setFlights([]);
     setAsking(false);
-    setCounting(false);
+    setExchanged(readRoundDraft(round, 'pallet-exchange', false));
+    setCounting((round?.tries ?? 0) > 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roundId]);
 
-  const phase = status === 'playing' ? (asking ? 'question' : 'pack') : status;
+  const canExchange = Boolean(spec?.exchange && !exchanged && landed === spec.loose);
+  const phase = status === 'playing' ? (asking ? 'question' : canExchange ? 'exchange' : 'pack') : status;
   const fruitArt = art(`fruit.${spec?.fruit ?? 'red_apple'}`);
+  const perCrate = spec?.perCrate ?? 10;
   const grid = (artGrid(scene.crate.art) ?? scene.crate.grid) as GridSpec;
 
   // ---------------------------------------------------------------- geometry (stage points)
 
   const pile = useMemo(() => (spec ? pileSpots(spec.loose, zones.pile, createRng(seedOf(roundId, spec)).next) : []), [spec, roundId]);
-  const openCount = spec ? Math.ceil(spec.loose / 10) : 0;
+  const openCount = spec ? Math.ceil(spec.loose / perCrate) : 0;
   const rects = useMemo(() => (spec ? crateRects(spec.packed + openCount, zones.crates, scene.crate.aspect, scene.crate.gapX, scene.crate.gapY) : []), [spec, openCount]);
   const spots = useMemo(() => rects.map((r) => slotSpots(r, grid)), [rects, grid]);
-  const slotAt = useCallback((slot: number): Spot | undefined => (spec ? spots[spec.packed + Math.floor(slot / 10)]?.[slot % 10] : undefined), [spec, spots]);
+  const slotAt = useCallback((slot: number): Spot | undefined => {
+    if (!spec) return undefined;
+    if (spec.share) return spots[slot % openCount]?.[Math.floor(slot / openCount)];
+    return spots[spec.packed + Math.floor(slot / perCrate)]?.[slot % perCrate];
+  }, [spec, spots, openCount, perCrate]);
 
   // ---------------------------------------------------------------- sorting the fruits
 
@@ -71,14 +83,14 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
     arrived.current.add(key);
     setFlights((f) => f.filter((x) => x.key !== key));
     setLanded((l) => l + 1);
-    sfx.pop(slot % 10);
-    if (slot % 10 === 9) {
+    sfx.pop(slot % perCrate);
+    if (!spec?.share && slot % perCrate === perCrate - 1) {
       later(() => {
         sfx.crate();
-        speak('Dix!');
+        speak(`${perCrate} !`);
       }, 120);
     }
-  }, [later]);
+  }, [later, perCrate, spec?.share]);
 
   const sendFruit = useCallback(
     (index: number) => {
@@ -89,13 +101,14 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
       if (slot >= spec.loose || !from || !to) return;
       sentRef.current = [...sentRef.current, index];
       setSent(sentRef.current);
+      writeRoundDraft(round, 'fruit', sentRef.current);
       sfx.tap();
       const key = ++flightKey.current;
       setFlights((f) => [...f, { key, slot, from, to }]);
       // safety: if the animation does not run (background tab), the fruit arrives anyway
       later(() => arrive(slot, key), 900);
     },
-    [phase, spec, pile, slotAt, arrive, later],
+    [phase, spec, pile, slotAt, arrive, later, round],
   );
 
   const sendNext = useCallback(() => {
@@ -134,21 +147,23 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
 
   // ---------------------------------------------------------------- drawing
 
-  const started = spec ? Math.min(openCount, Math.max(1, Math.ceil(sent.length / 10) + (sent.length % 10 === 0 && sent.length > 0 && sent.length < spec.loose ? 1 : 0))) : 0;
+  const started = spec?.share ? openCount : Math.min(openCount, Math.floor(sent.length / perCrate) + 1);
+  const packedInPallet = exchanged ? 10 : 0;
   const crates = spec
     ? rects.slice(0, spec.packed + started).map((rect, i) => {
         const open = i - spec.packed;
-        const filled = open < 0 ? 10 : Math.max(0, Math.min(10, landed - open * 10));
-        return { rect, filled, spots: spots[i] ?? [], firstSlot: open < 0 ? null : open * 10 };
-      })
+        const filled = open < 0 ? perCrate : spec.share ? Math.ceil((landed - open) / openCount) : Math.max(0, Math.min(perCrate, landed - open * perCrate));
+        return { rect, filled, spots: (spots[i] ?? []).slice(0, spec.share ? 10 : perCrate), firstSlot: open < 0 ? null : open * perCrate };
+      }).slice(packedInPallet)
     : [];
 
-  let running = 0;
+  let running = ((spec?.pallets ?? 0) + Number(exchanged)) * 100;
   const labels = crates.map((c, i) => {
     if (!spec) return '';
     if (spec.question === 'crates') return c.filled > 0 ? String(i + 1) : '';
+    if (spec.question === 'per-crate') return String(c.filled);
     running += c.filled;
-    return c.filled === 10 ? String(running) : c.filled > 0 ? `+${c.filled}` : '';
+    return c.filled === perCrate ? String(running) : c.filled > 0 ? `+${c.filled}` : '';
   });
 
   const inPlay = spec && status !== 'loading' && status !== 'error' && status !== 'end';
@@ -187,9 +202,13 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
               })}
           </section>
 
+          {spec.pallets && <section className="orchard-pallets" aria-label={`${spec.pallets + Number(exchanged)} palettes de 100 fruits`}>
+            {Array.from({ length: spec.pallets + Number(exchanged) }, (_, index) => <div className="orchard-pallet" key={index}><span>100</span></div>)}
+          </section>}
+
           <section aria-label="Caisses">
             {crates.map((c, ci) => (
-              <div key={ci} className={`crate ${c.filled === 10 ? 'closed' : ''} ${counting && labels[ci] ? 'counted' : ''}`} data-crate={ci} style={at(c.rect)}>
+              <div key={ci + packedInPallet} className={`crate ${c.filled === perCrate && !spec.share ? 'closed' : ''} ${counting && labels[ci] ? 'counted' : ''}`} data-crate={ci} style={at(c.rect)}>
                 <img className="crate-art" src={art(scene.crate.art)} alt="" draggable={false} />
                 {c.spots.map((s, si) => (
                   <div
@@ -201,8 +220,8 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
                     {si < c.filled && <img src={fruitArt} alt="" draggable={false} />}
                   </div>
                 ))}
-                {c.filled === 10 && <span className="ten">10</span>}
-                {c.filled < 10 && c.filled > 0 && phase === 'pack' && <span className="count">{c.filled}</span>}
+                {c.filled === perCrate && !spec.share && <span className="ten">{perCrate}</span>}
+                {(spec.share || c.filled < perCrate) && c.filled > 0 && phase === 'pack' && <span className="count">{c.filled}</span>}
                 {counting && labels[ci] && (
                   <span className="count-label" style={{ animationDelay: `${ci * 0.35}s` }}>
                     {labels[ci]}
@@ -233,7 +252,16 @@ export function AppleCrates({ onExit }: { onExit: () => void }) {
         </>
       )}
 
-      {phase === 'question' && <NumberQuestion rect={zones.panel} rounds={rounds} onRetry={(r) => r.feedback?.showCounting && setCounting(true)} />}
+      {phase === 'exchange' && (
+        <button className="btn orchard-exchange" type="button" onClick={() => {
+          writeRoundDraft(round, 'pallet-exchange', true);
+          setExchanged(true);
+          sfx.crate();
+          rounds.say('Dix caisses deviennent une palette de cent fruits.');
+        }}>Échanger 10 caisses contre 1 palette</button>
+      )}
+
+      {phase === 'question' && <NumberQuestion rect={zones.panel} rounds={rounds} onRetry={() => setCounting(true)} />}
       {status === 'result' && <ResultPanel rect={zones.panel} rounds={rounds} endMessage={END} />}
       {status === 'end' && <EndPanel rect={zones.endPanel} rounds={rounds} image={icon('pie')} title={`Merci, ${playerName()}!`} text="Lila prépare une tarte aux pommes pour te remercier." onExit={onExit} />}
       {(status === 'result' && outcome?.result === 'correct') || status === 'end' ? <Confetti key={`${roundId}-${status}`} big={rounds.milestone !== null} small={status === 'result' && rounds.milestone === null} /> : null}

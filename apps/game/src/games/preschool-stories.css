@@ -1,0 +1,137 @@
+.stage.little-game[data-game='game.preschool-stories'] {
+  background: radial-gradient(ellipse at 15% 10%, #fff0d3 0%, transparent 60%),
+    radial-gradient(ellipse at 85% 92%, #c9d8bc 0%, transparent 65%), #efe7d7;
+}
+.little-game[data-game='game.preschool-stories'] :is(.little-bar, .little-status-bar, .little-board) {
+  width: min(100%, 1100px);
+}
+.little-game[data-game='game.preschool-stories'][data-celebrating=false] .little-bar {
+  background: #233f33;
+  box-shadow: 0 4px 0 #172f25;
+}
+.little-game[data-game='game.preschool-stories'] .little-board[data-celebrating=false] {
+  min-height: min(52dvh, 420px);
+  border-color: #d4c4a9;
+  background: #fff9eb;
+  box-shadow: 0 7px 0 #d4c4aa, 0 17px 40px #4a422017;
+}
+.little-game[data-game='game.preschool-stories'] .little-task > h2 {
+  max-width: 32ch;
+  text-wrap: balance;
+}
+.garden-story-layout {
+  --story-paper: #f4e8d7;
+  --story-edge: #cdb698;
+  --story-ink: #513c29;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: clamp(12px, 2.3vw, 26px);
+}
+.garden-story-layout[data-theme=snack] { --story-paper: #eaf1dc; --story-edge: #b8c8a1; --story-ink: #34503a; }
+.garden-story-layout[data-theme=rain] { --story-paper: #e7edf3; --story-edge: #aabfcd; --story-ink: #28485d; }
+.garden-story-layout[data-reveal=true] { max-width: 690px; }
+.garden-story-layout .garden-story-stage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 2px solid #fff8e9;
+  border-radius: clamp(15px, 2vw, 26px);
+  background: #314b3b;
+  box-shadow: 0 0 0 1px #bdab8e, 0 8px 19px #3c33222c;
+}
+.garden-story-frame {
+  display: block;
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+}
+.garden-story-frame[data-atlas=opening] {
+  background-image: url('/art/lila-story-opening-atlas.webp');
+  background-size: 100% 300%;
+}
+.garden-story-frame[data-atlas=action] { background-image: url('/art/lila-story-action-atlas.webp'); }
+.garden-story-frame[data-atlas=choice] {
+  aspect-ratio: 1;
+  background-image: url('/art/lila-story-choice-atlas.webp');
+}
+.garden-story-stage > .garden-story-frame { position: absolute; inset: 0; }
+.garden-story-stage > .garden-story-frame[data-atlas=opening] { inset-inline: -6.25%; }
+.garden-story-stage > .garden-story-frame[data-effect=true] { animation: garden-story-reveal .72s cubic-bezier(.17,.7,.3,1) both; }
+.garden-story-stage[data-action=pousser] > .garden-story-frame { transform-origin: 70% 79%; }
+.garden-story-stage[data-action=sauter] > .garden-story-frame[data-effect=true] { animation-name: garden-story-splash; }
+.garden-action-tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.7vw, 16px);
+  width: 100%;
+  max-width: 625px;
+}
+.garden-action-tray[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 450px; }
+.garden-action-card {
+  display: grid;
+  grid-template-rows: auto minmax(2.1em, auto);
+  justify-items: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 88px;
+  padding: clamp(5px, 1.1vw, 11px);
+  border: 1px solid var(--story-edge);
+  border-radius: clamp(11px, 2vw, 17px);
+  background: radial-gradient(circle at 50% 15%, #fffdf5, transparent 65%), var(--story-paper);
+  color: var(--story-ink);
+  box-shadow: 0 4px 0 var(--story-edge);
+  cursor: pointer;
+  text-align: center;
+  text-wrap: balance;
+  font: 600 clamp(13px, 3.1vw, 20px)/1.12 Fredoka, sans-serif;
+  transition: background-color .18s, border-color .18s, transform .18s;
+}
+.garden-action-card:enabled:hover { border-color: var(--story-ink); transform: translateY(-2px); }
+.garden-action-card:enabled:active { transform: translateY(2px); }
+.garden-action-card:disabled { cursor: default; }
+.garden-action-card[data-tried=true] { opacity: .55; box-shadow: none; }
+.garden-action-card .garden-story-frame { width: min(100%, 93px); filter: drop-shadow(0 4px 4px #4a33252d); }
+.garden-story-caption {
+  margin: 0;
+  padding: 6px 17px;
+  border: 1px solid var(--story-edge);
+  border-radius: 999px;
+  color: var(--story-ink);
+  background: var(--story-paper);
+  font-size: clamp(19px, 3.8vw, 30px);
+}
+.garden-story-example { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
+.garden-story-example .garden-story-frame { width: clamp(34px, 8vw, 55px); }
+.little-game[data-game='game.preschool-stories'] .little-hint:empty { display: none; }
+@media (min-width: 790px) {
+  .garden-story-layout[data-reveal=false] {
+    grid-template-columns: minmax(0, 1.9fr) minmax(200px, 1fr);
+    align-items: center;
+  }
+  .garden-action-tray, .garden-action-tray[data-count='2'] { grid-template-columns: minmax(0, 1fr); }
+  .garden-action-card {
+    grid-template: minmax(62px, auto) / clamp(60px, 8vw, 88px) 1fr;
+    justify-items: start;
+    gap: 10px;
+    min-height: 76px;
+    text-align: start;
+    padding: 7px 14px;
+  }
+  .garden-action-card .garden-story-frame { width: clamp(58px, 7vw, 78px); }
+}
+@media (max-width: 460px) and (max-height: 680px) {
+  .little-task[data-guided=true] .garden-story-stage { max-width: 260px; }
+}
+@keyframes garden-story-reveal {
+  from { opacity: .72; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes garden-story-splash {
+  0% { opacity: .72; transform: translateY(2%) scale(1.05); }
+  55% { opacity: 1; transform: translateY(-1%) scale(1.045); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-story-stage > .garden-story-frame[data-effect=true] { animation: none; }
+  .garden-action-card { transition: none; }
+}

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
+import { i18n } from '@melina/shared';
 import { buildApp } from './app';
 import { createBackup } from './backup';
 import { loadConfig } from './config';
@@ -51,9 +52,9 @@ function openBrowser(url: string) {
 
 async function alreadyRunning(url: string): Promise<boolean> {
   try {
-    const res = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(2000) });
-    const body = (await res.json()) as { app?: string };
-    return body.app === 'melina';
+    const res = await fetch(`${url}/api/auth/status`, { signal: AbortSignal.timeout(2000) });
+    const body = (await res.json()) as { app?: string; setupRequired?: boolean };
+    return res.ok && body.app === 'melina' && typeof body.setupRequired === 'boolean';
   } catch {
     return false;
   }
@@ -202,7 +203,7 @@ async function main() {
   }
 
   console.log('');
-  console.log('  Le jardin de Melina est en marche.');
+  console.log(`  ${i18n.child.appTitle} est en marche.`);
   console.log(`  Ouvrez dans le navigateur : ${url}`);
   console.log(`  Données dans : ${cfg.dataDir}`);
   console.log(`  IA (Claude) : ${cfg.apiKey ? 'clé configurée' : 'aucune clé — transcription manuelle'}`);

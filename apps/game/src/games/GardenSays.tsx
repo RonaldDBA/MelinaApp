@@ -6,6 +6,7 @@ import { art, icon, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, ResultPanel, useRounds } from './shell';
 import { playerName } from '../player';
+import { readRoundDraft, writeRoundDraft } from './roundDraft';
 
 /**
  * « La jardinière dit » — English commands (research report «English learning games for kids»: in Cycle One, children
@@ -56,8 +57,28 @@ function CommandRounds({ onExit }: { onExit: () => void }) {
   const plays = useRef<{ id: string | undefined; n: number }>({ id: undefined, n: 0 });
   const latest = useRef<string[]>([]); // taps of this round, up to date even between two renders
   const sending = useRef(false);
+  const save = (list: string[]) => {
+    latest.current = list;
+    setTaps({ id: round?.id, list });
+    writeRoundDraft(round, `commands-${round?.tries ?? 0}`, list);
+  };
+
+  const send = async (list: string[]) => {
+    sending.current = true;
+    const result = await rounds.submit(list.join(','));
+    sending.current = false;
+    if (result?.state === 'retry' && spec) {
+      save([]);
+      speakEnglish(spec.say, { slow: true, queue: true });
+    }
+  };
+
   useEffect(() => {
-    latest.current = []; // a new round starts with no taps
+    const list = readRoundDraft<string[]>(round, `commands-${round?.tries ?? 0}`, []);
+    latest.current = list;
+    setTaps({ id: round?.id, list });
+    if (spec && list.length === spec.steps) void send(list);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id]);
 
   // a new round: the English command right after Lila's French instruction
@@ -77,25 +98,16 @@ function CommandRounds({ onExit }: { onExit: () => void }) {
   const tap = async (thing: string) => {
     if (!spec || !round || busy || status !== 'playing') return;
     if (latest.current[latest.current.length - 1] === thing && !sending.current) {
-      latest.current = latest.current.slice(0, -1);
-      setTaps({ id: round.id, list: latest.current }); // changed her mind: the last tap goes back
+      save(latest.current.slice(0, -1)); // changed her mind: the last tap goes back
       return;
     }
-    if (latest.current.includes(thing) || sending.current) return;
+    if (latest.current.includes(thing) || sending.current || latest.current.length >= spec.steps) return;
     sfx.tap();
     // taps are read from the ref, not from the last render: two taps in the same frame must both count, in order
     const list = [...latest.current, thing];
-    latest.current = list;
-    setTaps({ id: round.id, list });
+    save(list);
     if (list.length < spec.steps) return;
-    sending.current = true;
-    const r = await rounds.submit(list.join(','));
-    sending.current = false;
-    latest.current = [];
-    if (r?.state === 'retry') {
-      setTaps({ id: round.id, list: [] });
-      speakEnglish(spec.say, { slow: true, queue: true });
-    }
+    await send(list);
   };
 
   const layout = spec ? layouts[`${spec.items.length}${spec.containers.length ? 'c' : ''}`] ?? layouts['4']! : layouts['4']!;

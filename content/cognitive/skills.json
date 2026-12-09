@@ -1,0 +1,26 @@
+{
+  "skills": [
+    {
+      "id": "cognitive.visual-memory",
+      "version": 1,
+      "subject": "cognitive",
+      "cycle": 1,
+      "grade": 1,
+      "title": "Mémoire visuelle",
+      "titleFr": "Je me souviens des images",
+      "description": "Retrouve des paires d’images en te rappelant où elles se trouvent. La progression décrit seulement la réussite dans ce jeu.",
+      "prerequisites": [],
+      "exerciseTypes": ["memory-pairs"],
+      "levels": {
+        "1": "Retrouver 2 paires parmi 4 cartes.",
+        "2": "Retrouver 3 paires parmi 6 cartes.",
+        "3": "Retrouver 4 paires parmi 8 cartes.",
+        "4": "Retrouver 5 paires parmi 10 cartes.",
+        "5": "Retrouver 6 paires parmi 12 cartes.",
+        "6": "Défi : retrouver 8 paires parmi 16 cartes."
+      },
+      "curriculumRef": "Habileté cognitive pratiquée dans le jeu; ce n’est pas une compétence scolaire mesurée et aucun transfert général n’est revendiqué.",
+      "reviewStatus": "to-validate"
+    }
+  ]
+}

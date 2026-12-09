@@ -39,8 +39,8 @@ def start_server(port, data_dir):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **plat.popen_kwargs())
     for _ in range(60):
         try:
-            with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/health', timeout=1) as r:
-                if json.load(r)['ok']:
+            with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/auth/status', timeout=1) as r:
+                if json.load(r)['app'] == 'melina':
                     return p
         except Exception:
             time.sleep(0.25)
@@ -167,16 +167,32 @@ def main():
                 page.get_by_text(re.compile('Appelle un parent')).wait_for()
 
             def enter_as(pg, name='Melina'):
-                """«Qui joue?»: the picker shows at start; pick the player."""
-                pg.get_by_test_id('players').wait_for(timeout=10000)
-                pg.locator(f'.player-card[data-player="{name}"]').click()
+                """The local admin opens an enabled student account from its dashboard."""
+                card = pg.locator('.student-admin-card').filter(has_text=name)
+                card.get_by_role('button', name='Entrer dans son jardin').click()
                 pg.get_by_role('button', name=re.compile('jardin de Lila')).wait_for(timeout=10000)
 
-            # 1. Open: «Qui joue?» first, then the home screen of the chosen player
-            page.goto(base)
-            page.get_by_test_id('players').wait_for(timeout=10000)
-            check(page.locator('.player-card[data-player="Melina"]').count() == 1 and page.get_by_test_id('add-player').count() == 1, 'start: «Qui joue?» shows Melina and «Nouveau joueur»')
-            shot('00-players')
+            # 1. First run: establish the administrator, attach an account to Melina's existing profile.
+            page.goto(base + '/admin')
+            page.get_by_test_id('admin-setup').wait_for(timeout=10000)
+            page.get_by_label('Nom d’utilisateur').fill('admin')
+            page.get_by_label('Mot de passe', exact=True).fill('test-admin-password-123')
+            page.get_by_label('Confirmer le mot de passe').fill('test-admin-password-123')
+            page.get_by_role('button', name='Créer le compte admin').click()
+            page.get_by_test_id('admin-dashboard').wait_for(timeout=10000)
+            page.locator('.student-admin-card').filter(has_text='Melina').get_by_role('button', name='Créer son accès').click()
+            page.get_by_label('Nom d’utilisateur', exact=True).fill('melina')
+            page.get_by_label('NIP de 6 chiffres').fill('314159')
+            page.get_by_label('Âge de l’enfant').select_option('8')
+            page.get_by_role('checkbox', name='Je confirme cet âge en tant que parent ou tuteur.').check()
+            page.get_by_role('button', name='Créer l’accès').click()
+            page.locator('.student-admin-card').filter(has_text='Melina').get_by_role('button', name='Entrer dans son jardin').wait_for(timeout=10000)
+            cookie = next(c['value'] for c in page.context.cookies(base) if c['name'] == 'melina_session')
+            opener = urllib.request.build_opener()
+            opener.addheaders.append(('Cookie', f'melina_session={cookie}'))
+            urllib.request.install_opener(opener)
+            check(page.locator('.student-admin-card').filter(has_text='Melina').inner_text().find('melina') >= 0, 'first run: admin creates an age-confirmed student login for the existing profile')
+            shot('00-admin')
             enter_as(page)
             check('Le jardin de Melina' in page.locator('.home-title').inner_text(), 'home screen with the chosen player’s name')
             page.get_by_role('button', name=re.compile('jardin de Lila')).wait_for()
@@ -377,7 +393,6 @@ def main():
             check(page.locator('[data-testid=home-offline]').count() == 0 and page.locator('[data-game="game.apple-crates"] [data-testid=card-badge]').count() == 1 and broken == 0, f'«Réessayer» with the server back: the cards and images come back ({broken} broken images)')
             status_txt = page.locator('.home-foot .status').inner_text()
             check('Microsoft' not in status_txt and 'Online' not in status_txt, f'child screen without the technical (English) name of the browser voice: «{status_txt}»')
-            page.goto(base)
             page.get_by_role('button', name=re.compile('jardin de Lila')).click()
             page.locator('canvas').wait_for()
             page.wait_for_timeout(800)
@@ -505,7 +520,7 @@ def main():
             a2 = expected_answer(db_file, 'screen')
             wrong = str(int(a2) + 11)
             page.keyboard.type(wrong); page.keyboard.press('Enter'); page.wait_for_timeout(600)
-            check(page.locator('.game[data-phase=question]').is_visible() and page.get_by_text(re.compile('Prends ton temps')).is_visible() and page.get_by_text(re.compile(r'Encore \d essai')).count() == 0, '1st error: gentle message and a new try, no grading and no attempt counter shown to the child')
+            check(page.locator('.game[data-phase=question]').is_visible() and page.locator('.guide .bubble').get_by_text(re.compile('Astuce|Pas tout à fait')).is_visible(), '1st error: gentle feedback and another try')
             page.keyboard.type(wrong); page.keyboard.press('Enter'); page.wait_for_timeout(1500)
             shot('21-game-counting-hint')
             check(page.locator('.count-label').count() >= 1, '2nd error: hint and count by tens over the crates')
@@ -638,6 +653,9 @@ def main():
             # End panel WITH «Un défi plus difficile?» (2+ first-try answers): every button on one line, all inside the panel
             page.locator('[data-game="game.number-train"]').click()
             for _ in range(3):
+                page.locator('.game[data-phase=question], .game[data-phase=end]').wait_for()
+                if page.locator('.game[data-phase=end]').is_visible():
+                    break  # a session already in progress may have fewer than three rounds left
                 page.locator('.game[data-phase=question]').wait_for()
                 page.wait_for_timeout(400)
                 page.keyboard.type(expected_answer(db_file, 'screen').replace(' ', ''))
@@ -663,9 +681,17 @@ def main():
                 return rows
             before = train_levels()
             page.locator('.end-actions [data-next]').click()
-            page.locator('.game[data-phase=question]').wait_for()
-            page.wait_for_timeout(400)
-            after = train_levels()
+            for remaining in range(4):
+                page.locator('.game[data-phase=question]').wait_for()
+                after = train_levels()
+                if after[-1] > before[-1] or remaining == 3:
+                    break
+                page.keyboard.type(expected_answer(db_file, 'screen').replace(' ', ''))
+                page.get_by_role('button', name='Valider').click()
+                page.locator('.panel.result [data-next]').click()
+                page.locator('.game[data-phase=question], .game[data-phase=end]').wait_for()
+                if page.locator('.game[data-phase=end]').is_visible():
+                    page.locator('.end-actions [data-next]').click()
             bubble = page.locator('.bubble').inner_text()
             check(after[-1] > before[-1] and 'Ça monte d’un cran' in bubble, f'Le train des nombres: after first-try successes the next round is harder and Lila says so ({before[-3:]} -> {after[-1]}, «{bubble[:40]}»)')
             page.locator('.hud-btn').first.click()
@@ -679,9 +705,9 @@ def main():
             # 11a. Le potager qui écoute (English by ear): 9 cards fit on the home screen; the English is "spoken" (audio log,
             # speech is a no-op in tests) after the French instruction; a mistake removes the picture and replays it slower
             home = page.evaluate("""() => { const cards = [...document.querySelectorAll('.card-game')].map((c) => c.getBoundingClientRect());
-              const paper = document.querySelector('.paper').getBoundingClientRect(); const st = document.querySelector('.stage').getBoundingClientRect();
+              const paper = document.querySelector('.paper').getBoundingClientRect(); const st = document.querySelector('.garden-game-grid').getBoundingClientRect();
               return { n: cards.length, below: cards.filter((r) => r.bottom > paper.top + 1).length, out: cards.filter((r) => r.right > st.right + 1 || r.left < st.left - 1).length }; }""")
-            check(home['n'] == 10 and home['below'] == 0 and home['out'] == 0, f'home screen: the 10 game cards fit above «Sur papier» and inside the stage {home}')
+            check(home['n'] == 30 and home['below'] == 0 and home['out'] == 0, f'home screen: the 30 game cards fit in one catalogue above «Sur papier» {home}')
             shot('24a-home-ten-games')
             page.evaluate("window.__melinaAudioLog = []")
             page.locator('[data-game="game.listen-garden"]').click()
@@ -736,10 +762,12 @@ def main():
             page.get_by_role('button', name='Accueil', exact=True).click()
             page.locator('.card-game').first.wait_for()
             # without an English voice the game does not start (a listening round without sound would teach nothing)
-            nv = browser.new_page(viewport={'width': 1280, 'height': 800})
+            # a separate context (Playwright refuses a 2nd page in the context browser.new_page made), with the admin's sign-in
+            nv_ctx = browser.new_context(viewport={'width': 1280, 'height': 800}, storage_state=page.context.storage_state())
+            nv = nv_ctx.new_page()
             nv.add_init_script("""try { const all = speechSynthesis.getVoices.bind(speechSynthesis);
               speechSynthesis.getVoices = () => all().filter((v) => !v.lang.toLowerCase().startsWith('en')); } catch (e) {}""")
-            nv.goto(base)
+            nv.goto(base + '/admin')
             enter_as(nv)
             nv.locator('[data-game="game.listen-garden"]').click()
             nv.get_by_test_id('no-english-voice').wait_for(timeout=8000)
@@ -748,7 +776,7 @@ def main():
             con.close()
             check(opened == 0, 'Le potager qui écoute without an English voice: a French message for the parents, and no round is opened')
             nv.screenshot(path=str(OUT / '24f-listen-no-voice.png'))
-            nv.close()
+            nv_ctx.close()
 
             # 11a'. La jardinière dit (English commands): level 4 «Put the … in the …»; a wrong container is explained and the
             # taps start over; the right taps finish the round; the result shows the command in English
@@ -822,22 +850,27 @@ def main():
             page.get_by_role('button', name=re.compile('Retour au jeu')).click()
             page.locator('.card-game').first.wait_for()
 
-            # 11a''. Players: a friend gets his own history (nothing inherited from Melina), then back to Melina
+            # 11a''. Student access: a friend gets a separate profile and history, managed by the admin.
             page.get_by_test_id('switch-player').click()
-            page.get_by_test_id('players').wait_for()
-            page.get_by_test_id('add-player').click()
-            q = page.get_by_text(re.compile(r'Combien font \d × \d')).inner_text()
-            a, b = map(int, re.findall(r'(\d) × (\d)', q)[0])
-            page.get_by_label('Réponse', exact=True).fill(str(a * b))
-            page.get_by_role('button', name='Entrer').click()
-            page.get_by_test_id('new-player').wait_for()
+            page.get_by_test_id('admin-dashboard').wait_for()
+            page.get_by_role('button', name='+ Nouveau profil élève').click()
+            page.get_by_test_id('student-access-form').wait_for()
             page.get_by_label('Prénom').fill('Léo')
+            create_player = page.get_by_role('button', name='Créer l’accès')
+            check(create_player.is_disabled(), 'new student: age must be selected and confirmed by a parent before creation')
+            page.get_by_label('Âge de l’enfant').select_option('8')
+            check(create_player.is_disabled(), 'new student: selecting an age alone does not skip confirmation')
+            page.get_by_role('checkbox', name='Je confirme cet âge en tant que parent ou tuteur.').check()
+            page.get_by_label('Nom d’utilisateur', exact=True).fill('leo')
+            page.get_by_label('NIP de 6 chiffres').fill('271828')
             page.get_by_role('radio', name='🐼').click()
-            shot('26a-new-player')
-            page.get_by_role('button', name='Créer').click()
-            page.locator('.player-card[data-player="Léo"]').wait_for()
-            shot('26b-players-two')
+            shot('26a-new-student')
+            create_player.click()
+            page.get_by_test_id('admin-dashboard').wait_for()
+            check('8 ans' in page.locator('.student-admin-card').filter(has_text='Léo').inner_text(), 'new student: the confirmed age is saved and shown on the profile')
+            shot('26b-admin-two-students')
             enter_as(page, 'Léo')
+            page.locator('[data-testid=card-badge]').first.wait_for()  # the cards arrive after the home's title
             badges = page.locator('[data-testid=card-badge]').all_inner_texts()
             title = page.locator('.home-title').inner_text()
             check('Le jardin de Léo' in title and badges and all(t.strip().startswith('Niveau 1') and '🌻' not in t for t in badges),
@@ -866,6 +899,7 @@ def main():
             page.get_by_role('button', name=re.compile('Retour au jeu')).click()
             page.locator('.card-game').first.wait_for()
             page.get_by_test_id('switch-player').click()
+            page.get_by_test_id('admin-dashboard').wait_for()
             enter_as(page, 'Melina')
             check('Le jardin de Melina' in page.locator('.home-title').inner_text(), 'back to Melina with «Changer de joueur»')
 

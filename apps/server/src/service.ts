@@ -2,8 +2,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
+import { preschoolHint, schoolSkillLimit } from '@melina/curriculum';
 import { readHandwriting, ReadingError } from '@melina/ai';
-import { evaluate, games, generateExercise, generateGameRound, getGame, getMission, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
+import { evaluate, games, generateExercise, generateGameRound, getGame, getMission, gradeAlphabetRaceTrace, gradeMemoryTrace, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
 import { imageLimits, kindForResponse, selectSamples, sniffImage, stripMetadata, type SampleCandidate } from '@melina/handwriting';
 import type {
   AssignmentStatus,
@@ -18,7 +19,7 @@ import type {
   SelectionDecision,
   Subject,
 } from '@melina/shared';
-import { maxLevel } from '@melina/shared';
+import { maxLevel, preschoolAnimalLevels, soundSources } from '@melina/shared';
 import type { AppConfig } from './config';
 import { tx, type DB } from './db';
 
@@ -117,9 +118,38 @@ export const AVATARS = ['🦔', '🦊', '🐼', '🐸', '🦁', '🐰', '🐢', 
 
 export const profileExists = (c: Ctx, id: string) => Boolean(one(c, 'SELECT id FROM profiles WHERE id = ?', id));
 
+export function readSchoolGrade(prefsJson: unknown): number | null {
+  const grade = json<{ schoolGrade?: number }>(String(prefsJson ?? '{}'), {})?.schoolGrade;
+  return typeof grade === 'number' && Number.isInteger(grade) && grade >= 0 && grade <= 6 ? grade : null;
+}
+
+function schoolScope(c: Ctx) {
+  const raw = one(c, 'SELECT prefs_json FROM profiles WHERE id = ?', pid(c))?.prefs_json;
+  const firstGames = json<{ age?: number }>(String(raw ?? '{}'), {}).age === 3;
+  return { firstGames, grade: firstGames ? 0 : readSchoolGrade(raw) };
+}
+
+export function schoolGrade(c: Ctx): number | null {
+  return schoolScope(c).grade;
+}
+
+export function cleanSchoolGrade(grade: unknown): number | null {
+  if (grade == null) return null;
+  if (typeof grade !== 'number' || !Number.isInteger(grade) || grade < 0 || grade > 6) {
+    throw new HttpError(400, 'invalid-school-grade', 'Choisis le préscolaire ou une année du primaire.');
+  }
+  return grade;
+}
+
+export function setSchoolGrade(c: Ctx, profileId: string, value: unknown) {
+  if (value === undefined) return;
+  const grade = cleanSchoolGrade(value);
+  run(c, "UPDATE profiles SET grade = ?, prefs_json = json_set(prefs_json, '$.schoolGrade', ?) WHERE id = ?", grade ?? 2, grade, profileId);
+}
+
 function profileView(r: Record<string, unknown>) {
-  const prefs = json<{ avatar?: string }>(String(r.prefs_json ?? '{}'), {});
-  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? '🦔' : '🦊'), createdAt: String(r.created_at) };
+  const prefs = json<{ avatar?: string; age?: number }>(String(r.prefs_json ?? '{}'), {});
+  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? '🦔' : '🦊'), age: Number.isInteger(prefs.age) ? prefs.age : null, grade: readSchoolGrade(r.prefs_json), createdAt: String(r.created_at) };
 }
 
 /** Players, oldest first (Melina's original profile is always the first one). */
@@ -127,36 +157,46 @@ export function listProfiles(c: Ctx) {
   return all(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles ORDER BY created_at, id').map(profileView);
 }
 
-const cleanName = (v: unknown) => {
+export const cleanName = (v: unknown) => {
   const name = typeof v === 'string' ? v.normalize('NFC').replace(/\s+/g, ' ').trim() : '';
   if (!/^[\p{L}][\p{L}' -]{0,19}$/u.test(name)) throw new HttpError(400, 'invalid-name', 'Écris un prénom de 1 à 20 lettres.');
   return name;
 };
-const cleanAvatar = (v: unknown) => {
+export const cleanAvatar = (v: unknown) => {
   if (typeof v !== 'string' || !(AVATARS as readonly string[]).includes(v)) throw new HttpError(400, 'invalid-avatar', 'Choisis un des animaux.');
   return v;
 };
+export const cleanProfileAge = (v: unknown) => {
+  if (!Number.isInteger(v) || (v as number) < 3 || (v as number) > 18) throw new HttpError(400, 'invalid-age', 'Choisis un âge de 3 à 18 ans.');
+  return v as number;
+};
 
 /** A new player starts from zero: no history, no level, no settings inherited from another child. */
-export function createProfile(c: Ctx, body: { name?: unknown; avatar?: unknown }) {
+export function createProfile(c: Ctx, body: { name?: unknown; avatar?: unknown; age?: unknown; ageConfirmed?: unknown; grade?: unknown }) {
   const name = cleanName(body.name);
   const avatar = cleanAvatar(body.avatar ?? '🦊');
+  const age = cleanProfileAge(body.age);
+  if (body.ageConfirmed !== true) throw new HttpError(400, 'age-confirmation-required', 'Un parent ou tuteur doit confirmer l’âge de l’enfant.');
   const n = Number((one(c, 'SELECT COUNT(*) AS n FROM profiles') as { n: number }).n);
   if (n >= 8) throw new HttpError(409, 'too-many-profiles', 'Maximum 8 joueurs.');
   if (listProfiles(c).some((p) => p.name.toLocaleLowerCase('fr-CA') === name.toLocaleLowerCase('fr-CA'))) throw new HttpError(409, 'name-taken', 'Ce prénom existe déjà.');
   const id = `p-${randomUUID()}`;
-  run(c, 'INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, 2, ?, ?)', id, name, JSON.stringify({ avatar }), iso(c));
+  const grade = cleanSchoolGrade(body.grade);
+  run(c, 'INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, ?, ?, ?)', id, name, grade ?? 2, JSON.stringify({ avatar, age, schoolGrade: grade }), iso(c));
   return profileView(one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id) as Record<string, unknown>);
 }
 
-export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar?: unknown }) {
+export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar?: unknown; grade?: unknown }) {
   const row = one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id);
   if (!row) throw new HttpError(404, 'unknown-profile', 'Joueur inconnu.');
   const prefs = json<Record<string, unknown>>(String(row.prefs_json ?? '{}'), {});
   if (body.avatar !== undefined) prefs.avatar = cleanAvatar(body.avatar);
   const name = body.name !== undefined ? cleanName(body.name) : String(row.display_name);
   if (name !== row.display_name && listProfiles(c).some((p) => p.id !== id && p.name.toLocaleLowerCase('fr-CA') === name.toLocaleLowerCase('fr-CA'))) throw new HttpError(409, 'name-taken', 'Ce prénom existe déjà.');
-  run(c, 'UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?', name, JSON.stringify(prefs), id);
+  tx(c.db, () => {
+    run(c, 'UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?', name, JSON.stringify(prefs), id);
+    setSchoolGrade(c, id, body.grade);
+  });
   return profileView(one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id) as Record<string, unknown>);
 }
 
@@ -391,7 +431,22 @@ export function todayLevel(c: Ctx, skillId: string): number {
   return sessionLevel(answers, start, current.level, skillMax(skillId)).level;
 }
 
-function applyLearner(c: Ctx, decision: SelectionDecision, seed: number): { decision: SelectionDecision; plan: RoundPlan | null } {
+// A game can alternate skills and share skills with the workshops. Mastery stays per skill.
+function gamePractice(c: Ctx, gameId: string | null, maximum: Difficulty, skillId?: string, preschool = false) {
+  const rows = all(c, `SELECT difficulty, result, help FROM attempts
+    WHERE profile_id = ? AND (exercise_id = ? OR skill_id = ?) AND input_mode = 'screen'
+    ORDER BY created_at, rowid`, pid(c), gameId, skillId ?? null);
+  const answers = rows.map(row => ({
+    difficulty: Number(row.difficulty),
+    correct: row.result === 'correct',
+    help: row.help as 'none' | 'hint' | 'adult',
+  }));
+  const practice = sessionLevel(answers, 1, 1, maximum, undefined, preschool ? 2 : 1);
+  const lastMiss = answers.findLastIndex(answer => !answer.correct || answer.help !== 'none');
+  return { level: practice.level, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
+}
+
+function applyLearner(c: Ctx, decision: SelectionDecision, seed: number, practiceLevel = 1): { decision: SelectionDecision; plan: RoundPlan | null } {
   if (decision.reasonCode === 'parent-choice') return { decision, plan: null };
   // HINT ALARM: help in more than 30 % of the last 10 answers = level too hard for her right now.
   // Instead of moving up or exploring, the round comes one level lower to consolidate; the official level does not
@@ -416,7 +471,7 @@ function applyLearner(c: Ctx, decision: SelectionDecision, seed: number): { deci
     allowExplore: decision.reasonCode !== 'reinforcement' && !helpAlarm,
     pendingLevel: getMastery(c, decision.skillId)?.pendingAdvance?.level ?? null,
     // the staircase only climbs from a round at the official level (not from a review or a parent's choice below it)
-    sessionLevel: decision.difficulty >= (getMastery(c, decision.skillId)?.level ?? 1) ? todayLevel(c, decision.skillId) : undefined,
+    sessionLevel: decision.difficulty >= (getMastery(c, decision.skillId)?.level ?? 1) ? Math.max(practiceLevel, todayLevel(c, decision.skillId)) : undefined,
   });
   if (plan.mode === 'standard') return { decision, plan: null };
   return { decision: { ...decision, difficulty: plan.level, reasonCode: plan.reasonCode, reason: `${plan.reason} ${decision.reason}`.trim() }, plan };
@@ -458,6 +513,16 @@ function skillMax(skillId: string): Difficulty {
   return sk ? maxLevel(sk) : 3;
 }
 
+function gradeLimit(grade: number | null, skillId: string) {
+  return schoolSkillLimit(grade, skillId, skillMax(skillId));
+}
+
+function evidenceLimit(c: Ctx, before: MasteryState, exercise: ExerciseInstance): Difficulty {
+  const limit = gradeLimit(schoolGrade(c), exercise.skillId);
+  // A grade change must preserve evidence from an older sheet or challenge.
+  return Math.max(limit ?? 1, before.level, before.pendingAdvance?.level ?? 1, exercise.difficulty) as Difficulty;
+}
+
 function engineParams(c: Ctx): EngineParams {
   return { ...defaultParams, reviewIntervalsDays: getSettings(c)['engine.reviewIntervalsDays'] };
 }
@@ -490,7 +555,7 @@ export function startSession(c: Ctx, body: { mode?: string; missionId?: string; 
       throw new HttpError(400, 'unknown-mission', 'Mission inconnue.');
     }
   }
-  const subject = body.subject === 'french' || body.subject === 'mathematics' ? body.subject : null;
+  const subject = body.subject === 'french' || body.subject === 'mathematics' || body.subject === 'english' || body.subject === 'cognitive' || body.subject === 'social-studies' ? body.subject : null;
   const id = randomUUID();
   tx(c.db, () => {
     run(c, 'INSERT INTO sessions (id, profile_id, mode, mission_id, subject, started_at) VALUES (?, ?, ?, ?, ?, ?)', id, pid(c), mode, missionId, subject, iso(c));
@@ -521,8 +586,11 @@ export function missionState(c: Ctx, missionId: string) {
 export function createAssignment(c: Ctx, body: { sessionId?: string; missionStep?: number; subject?: string }) {
   const session = one(c, 'SELECT * FROM sessions WHERE id = ? AND profile_id = ?', String(body.sessionId ?? ''), pid(c));
   if (!session) throw new HttpError(404, 'session-not-found', 'Séance introuvable.');
+  const grade = schoolGrade(c);
+  if (grade === 0) throw new HttpError(409, 'paper-not-available', 'Choisis un jeu à l’écran pour le préscolaire.');
 
-  let subject: Subject | 'any' = (body.subject === 'french' || body.subject === 'mathematics' ? body.subject : (session.subject as Subject | null)) ?? 'any';
+  const paperSubject = (value: unknown): Subject | null => (value === 'french' || value === 'mathematics' ? value : null);
+  let subject: Subject | 'any' = paperSubject(body.subject) ?? paperSubject(session.subject) ?? 'any';
   let missionId: string | null = null;
   let missionStep: number | null = null;
 
@@ -553,10 +621,12 @@ export function createAssignment(c: Ctx, body: { sessionId?: string; missionStep
   const states = allMastery(c);
   const lastRow = one(c, 'SELECT skill_id FROM assignments WHERE profile_id = ? ORDER BY created_at DESC LIMIT 1', pid(c));
   // paper only: the English listening skills are played on screen (no paper activity, no reading)
-  const candidates = skillsBySubject(subject).filter((s) => hasPaper(s.id));
+  const choice = settings['parent.nextChoice'];
+  const candidates = skillsBySubject(subject).filter(s => hasPaper(s.id) && gradeLimit(grade, s.id) !== null
+    && (!s.id.startsWith('math.workshop-') || (!missionId && (grade !== null || choice?.skillId === s.id)))
+    && (!s.id.startsWith('fr.workshop-') || !missionId));
 
   let decision;
-  const choice = settings['parent.nextChoice'];
   if (choice && candidates.some((s) => s.id === choice.skillId)) {
     decision = parentChoice(choice.skillId, states[choice.skillId], choice.difficulty);
   } else {
@@ -565,8 +635,13 @@ export function createAssignment(c: Ctx, body: { sessionId?: string; missionStep
 
   const learned = applyLearner(c, decision, seedFrom(id));
   decision = learned.decision;
+  if (decision.reasonCode !== 'parent-choice') {
+    const max = gradeLimit(grade, decision.skillId) ?? 1;
+    decision = { ...decision, difficulty: Math.min(decision.difficulty, max) as Difficulty };
+  }
   const recentKeys = all(c, 'SELECT question_key FROM assignments WHERE profile_id = ? AND skill_id = ? ORDER BY created_at DESC LIMIT 6', pid(c), decision.skillId).map((r) => String(r.question_key));
-  const ex = generateExercise(decision.skillId, decision.difficulty, seedFrom(id), recentKeys, learned.plan?.prefer);
+  const ex = generateExercise(decision.skillId, decision.difficulty, seedFrom(id), recentKeys, learned.plan?.prefer,
+    grade === 2 && !missionId ? { schoolWeek: settings['french.schoolWeek'] } : undefined);
 
   tx(c.db, () => {
     run(
@@ -777,7 +852,11 @@ export function createManualReview(c: Ctx, assignmentId: string) {
 }
 
 export function readPhoto(c: Ctx, photoId: string) {
-  const p = one(c, 'SELECT file_name, mime FROM photos WHERE id = ? AND deleted_at IS NULL', photoId);
+  const p = one(c, `
+    SELECT p.file_name, p.mime FROM photos p
+    JOIN assignments a ON a.id = p.assignment_id
+    WHERE p.id = ? AND p.deleted_at IS NULL AND a.profile_id = ?
+  `, photoId, pid(c));
   if (!p) throw new HttpError(404, 'photo-not-found', 'Photo introuvable.');
   const file = join(photosDir(c), String(p.file_name));
   if (!existsSync(file)) throw new HttpError(404, 'photo-missing', 'Fichier de la photo introuvable.');
@@ -982,7 +1061,7 @@ export function confirmReview(c: Ctx, reviewId: string, body: ConfirmBody) {
   const source = review.reading_origin === 'ai' ? (String(review.suggested_text ?? '').trim() === text ? 'ai' : 'ai-corrected') : 'manual';
   const evalResult = evaluate(ex, text);
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
-  const after = applyEvidence(before, { correct: evalResult.result === 'correct', help, difficulty: ex.difficulty as Difficulty, at: new Date(doneAt) }, engineParams(c), skillMax(ex.skillId));
+  const after = applyEvidence(before, { correct: evalResult.result === 'correct', help, difficulty: ex.difficulty as Difficulty, at: new Date(doneAt) }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c); // to know whether a weak point stopped being weak
   const attemptId = randomUUID();
   const newRewards: Array<{ key: string; label: string }> = [];
@@ -1257,6 +1336,7 @@ export function skillCatalog() {
 // ------------------------------------------------------------------ on-screen mini-games
 
 const MAX_TRIES = 3;
+const PRESCHOOL_TRIES = 2;
 
 /**
  * « Les mots cachés »: the answer is the whole word, the same length as the pattern, with the visible letters
@@ -1278,6 +1358,15 @@ const starsFor = (result: string, help: string) => (result === 'correct' ? (help
  * the current level of the game's skills and the flowers earned (confirmed level or overcome weak point).
  */
 export function listGames(c: Ctx) {
+  const { grade, firstGames } = schoolScope(c);
+  const workshop = skills.filter(skill => skill.id.includes('.workshop-') && gradeLimit(grade, skill.id) !== null);
+  const states = workshop.length ? allMastery(c) : {};
+  const lastWorkshop = workshop.length ? one(c, `SELECT skill_id FROM attempts
+    WHERE profile_id = ? AND skill_id LIKE '%.workshop-%' ORDER BY created_at DESC, rowid DESC LIMIT 1`, pid(c)) : null;
+  const recommended = workshop.length ? selectNext({
+    skills: workshop, states, allStates: states, now: c.now(),
+    lastSkillId: lastWorkshop ? String(lastWorkshop.skill_id) : null, params: engineParams(c),
+  }).skillId : null;
   const stats = all(
     c,
     `SELECT a.exercise_id AS id, COUNT(*) AS rounds
@@ -1287,29 +1376,82 @@ export function listGames(c: Ctx) {
   );
   const flowerKeys = all(c, "SELECT reward_key FROM rewards WHERE profile_id = ? AND reward_key LIKE 'flower.%'", pid(c)).map((r) => String(r.reward_key));
   return games.map((g) => {
-    const st = stats.find((x) => x.id === g.id);
+    const gradeBound = g.subject === 'social-studies';
+    const gameSkills = gradeBound ? g.skills.filter(skill => gradeLimit(grade, skill) !== null) : g.skills;
+    const st = gradeBound ? (gameSkills[0] ? one(c, `SELECT COUNT(*) AS rounds FROM attempts
+      WHERE profile_id = ? AND exercise_id = ? AND skill_id = ? AND input_mode = 'screen'`, pid(c), g.id, gameSkills[0]) : null) : stats.find((x) => x.id === g.id);
     // the level she is playing at today (official level, or the level already proven, raised by today's staircase):
     // it goes up by itself as she succeeds; the official level (confirmed another day) stays in the parents' area
-    const levels = g.skills.map((s) => todayLevel(c, s));
-    const official = g.skills.map((s) => getMastery(c, s)?.level ?? 1);
-    const flowers = flowerKeys.filter((k) => g.skills.some((s) => k.startsWith(`flower.${s}.`) || k.startsWith(`flower.tag.${s}.`))).length;
-    return { id: g.id, title: g.title, description: g.description, skills: g.skills, roundsPerSession: g.roundsPerSession, roundsPlayed: Number(st?.rounds ?? 0), level: Math.max(...levels), officialLevel: Math.max(...official), flowers };
+    const levels = gameSkills.map((s) => todayLevel(c, s));
+    const official = gameSkills.map((s) => getMastery(c, s)?.level ?? 1);
+    const flowers = flowerKeys.filter((k) => gameSkills.some((s) => k.startsWith(`flower.${s}.`) || k.startsWith(`flower.tag.${s}.`))).length;
+    const max = firstGames && !g.id.startsWith('game.preschool-') ? 0
+      : Math.max(0, ...gameSkills.map(skill => gradeLimit(grade, skill) ?? 0));
+    const gameLevel = grade === null && max > 0 ? gamePractice(c, g.id, max as Difficulty) : null;
+    const level = max === 0 ? 1 : g.id.startsWith('game.preschool-') ? gamePractice(c, g.id, max as Difficulty, undefined, true).level : gameLevel
+      ? gameLevel.recovering ? Math.max(gameLevel.level, ...official.map(level => level - 1)) : Math.max(gameLevel.level, ...(g.id === 'game.garden-pairs' ? official : levels))
+      : Math.max(1, ...gameSkills.map((skill, i) => {
+          const limit = gradeLimit(grade, skill);
+          if (limit === null) return 1;
+          const base = g.id === 'game.garden-pairs' ? official[i]! : levels[i]!;
+          const practice = gamePractice(c, gradeBound ? null : g.id, skillMax(skill), skill);
+          return Math.min(limit, practice.recovering ? Math.max(practice.level, official[i]! - 1) : Math.max(base, practice.level));
+        }));
+    return { id: g.id, title: g.title, description: g.description, skills: gameSkills, roundsPerSession: g.roundsPerSession, roundsPlayed: Number(st?.rounds ?? 0), level, officialLevel: Math.max(1, ...official), flowers, available: max > 0, collection: g.collection, ...(g.collection && recommended && gameSkills.includes(recommended) ? { recommended: true } : {}) };
   });
 }
 
 function roundView(c: Ctx, id: string) {
   const { row, ex } = loadAssignment(c, id);
   const attempt = one(c, 'SELECT * FROM attempts WHERE assignment_id = ?', id);
+  const sessionProgress = one(c, `
+    SELECT COUNT(*) AS completed, SUM(t.result = 'correct' AND t.help = 'none') AS independent
+    FROM assignments a JOIN attempts t ON t.assignment_id = a.id
+    WHERE a.profile_id = ? AND a.session_id = ? AND a.exercise_id = ?
+      AND a.rowid < (SELECT rowid FROM assignments WHERE id = ?)
+  `, pid(c), String(row.session_id), ex.exerciseId, id);
+  const options = ex.game && 'options' in ex.game ? ex.game.options : null;
   return {
     id,
     gameId: String(row.exercise_id),
     status: row.status as AssignmentStatus,
     exercise: toPublic(ex),
     tries: Number(row.tries),
-    triesLeft: Math.max(0, MAX_TRIES - Number(row.tries)),
+    triesLeft: Math.max(0, (ex.game?.game === 'preschool' ? PRESCHOOL_TRIES : MAX_TRIES) - Number(row.tries)),
     selectionReason: String(row.selection_reason),
+    sessionId: String(row.session_id),
+    sessionProgress: { completed: Number(sessionProgress?.completed ?? 0), independent: Number(sessionProgress?.independent ?? 0) },
+    ...(attempt && ex.game?.game === 'preschool'
+      ? { practiceLevel: gamePractice(c, ex.exerciseId, skillMax(ex.skillId), undefined, true).level }
+      : {}),
+    ...(options ? { wrongOptions: json<string[]>(row.wrong_answers as string | null, []).filter(answer => options.includes(answer)) } : {}),
     outcome: attempt ? { ...outcomeView(c, attempt, ex), stars: starsFor(String(attempt.result), String(attempt.help)) } : null,
   };
+}
+
+const socialSchoolGrade = "COALESCE(json_extract(a.snapshot_json, '$.game.schoolGrade'), json_extract(a.snapshot_json, '$.game.grade'))";
+
+function socialPractice(c: Ctx, gameId: string, schoolYear: number) {
+  const recent = all(c, `
+    SELECT json_extract(a.snapshot_json, '$.game.grade') AS grade, t.difficulty, t.result, t.help
+    FROM attempts t JOIN assignments a ON a.id = t.assignment_id
+    WHERE t.profile_id = ? AND t.exercise_id = ? AND t.input_mode = 'screen'
+      AND ${socialSchoolGrade} = ?
+    ORDER BY t.created_at DESC, t.rowid DESC LIMIT 3
+  `, pid(c), gameId, schoolYear);
+  const current = Number(recent[0]?.grade ?? schoolYear);
+  const independent = recent.slice(0, 2);
+  if (current < schoolYear && independent.length === 2
+    && independent.every(round => round.grade === current && round.result === 'correct' && round.help === 'none')) {
+    return { grade: current + 1, level: 1 as const };
+  }
+  if (recent.length === 3 && recent.every(round => round.grade === current && (round.result === 'incorrect' || round.help !== 'none'))) {
+    if (current > 1 && recent.every(round => round.difficulty === 1)) {
+      return { grade: current - 1, level: 1 as const };
+    }
+    return { grade: current, level: Math.max(1, Number(recent[0]!.difficulty) - 1) as Difficulty };
+  }
+  return { grade: current, level: current < schoolYear ? 1 as const : null };
 }
 
 /** Starts (or resumes) a mini-game round. The skill and level come from the adaptive engine. */
@@ -1320,46 +1462,119 @@ export function startGameRound(c: Ctx, body: { gameId?: unknown; sessionId?: unk
   } catch {
     throw new HttpError(404, 'unknown-game', 'Jeu inconnu.');
   }
+  const { grade, firstGames } = schoolScope(c);
+  const candidates = skills.filter(s => game.skills.includes(s.id) && gradeLimit(grade, s.id) !== null
+    && (grade !== null || game.collection || !s.id.startsWith('math.workshop-')));
+  if (!candidates.length || (firstGames && !game.id.startsWith('game.preschool-'))) {
+    throw new HttpError(409, 'game-not-available', 'Choisis un jeu de ton année scolaire.');
+  }
+  const socialYear = game.subject === 'social-studies' ? grade : null;
   // Resume: open round of the same game (avoids creating rounds in a row without playing).
-  const open = one(c, "SELECT id FROM assignments WHERE profile_id = ? AND exercise_id = ? AND input_mode = 'screen' AND status = 'presented' ORDER BY created_at DESC LIMIT 1", pid(c), game.id);
+  const open = one(c, `SELECT id FROM assignments a WHERE profile_id = ? AND exercise_id = ? AND input_mode = 'screen' AND status = 'presented'
+    AND (? IS NULL OR ${socialSchoolGrade} = ?) ORDER BY created_at DESC, rowid DESC LIMIT 1`, pid(c), game.id, socialYear, socialYear);
   if (open) return roundView(c, String(open.id));
 
   let sessionId = typeof body.sessionId === 'string' ? body.sessionId : '';
-  if (!sessionId || !one(c, 'SELECT id FROM sessions WHERE id = ? AND profile_id = ?', sessionId, pid(c))) {
+  if (!sessionId && body.challenge !== true) {
+    const recent = one(c, `
+      SELECT session_id, COUNT(*) AS completed FROM assignments a
+      WHERE profile_id = ? AND exercise_id = ? AND input_mode = 'screen' AND status = 'confirmed'
+      AND (? IS NULL OR ${socialSchoolGrade} = ?)
+      GROUP BY session_id ORDER BY MAX(rowid) DESC LIMIT 1
+    `, pid(c), game.id, socialYear, socialYear);
+    if (recent && Number(recent.completed) < game.roundsPerSession) sessionId = String(recent.session_id);
+  }
+  if (!sessionId || !one(c, `SELECT id FROM sessions WHERE id = ? AND profile_id = ? AND (? IS NULL OR NOT EXISTS (
+    SELECT 1 FROM assignments a WHERE session_id = sessions.id AND exercise_id = ? AND ${socialSchoolGrade} <> ?
+  ))`, sessionId, pid(c), socialYear, game.id, socialYear)) {
     sessionId = startSession(c, { mode: 'practice', subject: game.subject }).id;
   }
   const id = randomUUID();
   const now = c.now();
   const settings = getSettings(c);
   const states = allMastery(c);
-  const candidates = skills.filter((s) => game.skills.includes(s.id));
-  const lastRow = one(c, 'SELECT skill_id FROM assignments WHERE profile_id = ? AND exercise_id = ? ORDER BY created_at DESC LIMIT 1', pid(c), game.id);
+  const lastRow = one(c, 'SELECT skill_id FROM assignments WHERE profile_id = ? AND exercise_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1', pid(c), game.id);
   const choice = settings['parent.nextChoice'];
+  const social = socialYear === null ? null : socialPractice(c, game.id, socialYear);
+  const currentSkill = body.challenge === true && candidates.find(skill => skill.id === lastRow?.skill_id);
   let decision =
-    choice && candidates.some((s) => s.id === choice.skillId)
+    social?.level != null
+      ? { skillId: `social.grade-${social.grade}`, difficulty: social.level, reasonCode: 'learner-reinforce' as const,
+          reason: social.grade < socialYear! ? 'Révision des acquis de l’année précédente.' : 'Consolidation des acquis de ton année.' }
+      : choice && candidates.some((s) => s.id === choice.skillId)
       ? parentChoice(choice.skillId, states[choice.skillId], choice.difficulty)
-      : selectNext({ skills: candidates, states, allStates: states, now, lastSkillId: (lastRow?.skill_id as string) ?? null, params: engineParams(c) });
+      : selectNext({ skills: currentSkill ? [currentSkill] : candidates, states, allStates: states, now, lastSkillId: (lastRow?.skill_id as string) ?? null, params: engineParams(c) });
   // last 8 rounds: do not repeat the same round and (Les mots cachés) leave recent words for last
   // English (spaced retrieval): only the last 3 rounds of TODAY are avoided, so a word comes back after a few others
   // and yesterday's words can come back when they are due
   const english = game.subject === 'english';
+  const recentRoundLimit = game.id === 'game.preschool-animals' ? preschoolAnimalLevels[2].length
+    : game.id === 'game.preschool-sounds' ? Object.keys(soundSources).length * 2 : 8;
   const dayStartIso = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const recentKeys = (
     english
       ? all(c, 'SELECT question_key FROM assignments WHERE profile_id = ? AND exercise_id = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 3', pid(c), game.id, dayStartIso)
-      : all(c, 'SELECT question_key FROM assignments WHERE profile_id = ? AND exercise_id = ? ORDER BY created_at DESC LIMIT 8', pid(c), game.id)
+      : all(c, `SELECT question_key FROM assignments WHERE profile_id = ? AND input_mode = 'screen'
+          AND (exercise_id = ? OR skill_id = ?) ORDER BY created_at DESC, rowid DESC LIMIT ?`, pid(c), game.id, decision.skillId, recentRoundLimit)
   ).map((r) => String(r.question_key));
   // autonomy (research): she herself asked for «un défi un peu plus difficile»
-  if (body.challenge === true && decision.reasonCode !== 'parent-choice') {
+  const preschool = game.id.startsWith('game.preschool-');
+  const practice = preschool ? gamePractice(c, game.id, skillMax(decision.skillId), undefined, true) : grade === null
+    ? gamePractice(c, game.id, Math.max(...game.skills.map(skillMax)) as Difficulty)
+    : gamePractice(c, socialYear === null ? game.id : null, skillMax(decision.skillId), decision.skillId);
+  const practiceLevel = practice.level;
+  const practiceForSkill = Math.min(practiceLevel, skillMax(decision.skillId)) as Difficulty;
+  const schoolMax = gradeLimit(grade, decision.skillId) ?? 1;
+  let selectionMax = schoolMax;
+  if (social?.level == null && body.challenge === true && decision.reasonCode !== 'parent-choice') {
     // one level above where she is playing TODAY (the session staircase), not only above the official level
-    const base = Math.max(decision.difficulty, todayLevel(c, decision.skillId));
-    decision = { ...decision, difficulty: Math.min(skillMax(decision.skillId), base + 1) as Difficulty, reasonCode: 'child-choice', reason: `Choix de l’enfant : un défi un peu plus difficile (niveau ${Math.min(skillMax(decision.skillId), base + 1)}).` };
+    const base = Math.max(practiceLevel, decision.difficulty, todayLevel(c, decision.skillId));
+    const mastery = states[decision.skillId];
+    if (grade !== null && grade > 0 && grade < 3 && mastery
+      && mastery.level >= schoolMax && mastery.estimate >= engineParams(c).masteredEstimate) {
+      selectionMax = Math.min(schoolMax + 1, gradeLimit(grade + 1, decision.skillId) ?? schoolMax) as Difficulty;
+    }
+    const next = Math.min(selectionMax, base + 1) as Difficulty;
+    const reason = next > schoolMax ? `Défi de ${grade! + 1}e année, après confirmation des acquis.` : `Choix de l’enfant : défi de niveau ${next}.`;
+    decision = { ...decision, difficulty: next, reasonCode: 'child-choice', reason };
   }
-  const learned = decision.reasonCode === 'child-choice' ? { decision, plan: null } : applyLearner(c, decision, seedFrom(id));
+  let learned: ReturnType<typeof applyLearner> = { decision, plan: null };
+  if (social?.level == null && decision.reasonCode !== 'child-choice' && decision.reasonCode !== 'parent-choice') {
+    if (preschool) {
+      const level = Math.min(practiceLevel, schoolMax) as Difficulty;
+      learned = { decision: { ...decision, difficulty: level, reason: `Niveau de pratique ${level}, calculé à partir des manches terminées.` }, plan: null };
+    } else if (game.id === 'game.garden-pairs') {
+      const official = getMastery(c, decision.skillId)?.level ?? 1;
+      const level = Math.max(practiceLevel, official) as Difficulty;
+      learned = { decision: { ...decision, difficulty: level, reason: `Mémoire visuelle : niveau de pratique ${level}, calculé à partir des manches terminées.` }, plan: null };
+    } else {
+      learned = applyLearner(c, decision, seedFrom(id), practiceForSkill);
+      if (learned.decision.difficulty < practiceForSkill && learned.decision.reasonCode !== 'learner-reinforce') {
+        learned = {
+          decision: {
+            ...decision,
+            difficulty: practiceForSkill,
+            reasonCode: 'learner-explore',
+            reason: `Niveau de pratique ${practiceForSkill}, calculé à partir des manches terminées.`,
+          },
+          plan: null,
+        };
+      }
+    }
+  }
   decision = learned.decision;
+  const recoveryLevel = Math.max(practiceForSkill, (states[decision.skillId]?.level ?? 1) - 1) as Difficulty;
+  if (!preschool && social?.level == null && practice.recovering && decision.reasonCode !== 'parent-choice' && decision.reasonCode !== 'child-choice'
+    && decision.difficulty > recoveryLevel) {
+    decision = decision.reasonCode === 'learner-reinforce' ? { ...decision, difficulty: recoveryLevel }
+      : { ...decision, difficulty: recoveryLevel, reasonCode: 'reinforcement', reason: `On consolide les acquis au niveau ${recoveryLevel}.` };
+  }
+  if (decision.reasonCode !== 'parent-choice' && decision.difficulty > selectionMax) {
+    decision = { ...decision, difficulty: selectionMax, reason: `Niveau de pratique ${selectionMax} dans le parcours scolaire.` };
+  }
   // English words: those due for review today come back (spaced ladder of days)
   const due = decision.skillId === 'en.listen-words' ? dueWords(wordSchedule(englishWordEvents(c)), localDay(now.toISOString())) : undefined;
-  const ex = generateGameRound(game.id, decision.skillId, decision.difficulty, seedFrom(id), recentKeys, { schoolWeek: settings['french.schoolWeek'], recentKeys, prefer: learned.plan?.prefer, due });
+  const ex = generateGameRound(game.id, decision.skillId, decision.difficulty, seedFrom(id), recentKeys, { schoolGrade: grade, schoolWeek: grade === null || grade === 2 ? settings['french.schoolWeek'] : null, recentKeys, prefer: learned.plan?.prefer, due });
   tx(c.db, () => {
     run(
       c,
@@ -1402,6 +1617,8 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
   const answer = exp.type === 'sequence' ? body.answer.replace(/\s+/g, '') : body.answer.trim().normalize('NFC');
   // Choice games: only one of the shown options is valid. Number games: digits only.
   const options = ex.game && 'options' in ex.game ? ex.game.options : null;
+  const memoryGrade = ex.game?.game === 'memory' && exp.type === 'memory' ? gradeMemoryTrace(ex.game, exp, answer) : null;
+  const alphabetRaceGrade = ex.game?.game === 'alphabet-race' && exp.type === 'alphabet-race' ? gradeAlphabetRaceTrace(ex.game, exp, answer) : null;
   const valid = options
     ? options.includes(answer)
     : ex.game?.game === 'commands'
@@ -1409,20 +1626,31 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
         answer.split(',').length === ex.game.steps && answer.split(',').every((t) => (ex.game as CommandsSpec).items.includes(t) || (ex.game as CommandsSpec).containers.includes(t))
       : ex.game?.game === 'hidden-words'
       ? spellingAnswerFits(ex.game, answer)
+      : ex.game?.game === 'memory'
+        ? memoryGrade !== null
+      : ex.game?.game === 'alphabet-race'
+        ? alphabetRaceGrade !== null
       : exp.type === 'sequence'
         ? // up to 4 digits: level 6 «Défi» goes up to the thousands (1000 → 9000)
           new RegExp(`^\\d{1,4}(,\\d{1,4}){${exp.values.length - 1}}$`).test(answer)
         : /^\d{1,4}$/.test(answer);
   if (!valid) throw new HttpError(400, 'invalid-answer', 'Réponse invalide.');
-  const tries = Number(row.tries) + 1;
+  const priorWrongs = json<string[]>(row.wrong_answers as string | null, []);
+  const preschool = ex.game?.game === 'preschool';
+  const repeatedWrong = preschool && priorWrongs.includes(answer);
+  const tries = Number(row.tries) + (repeatedWrong ? 0 : 1);
   const ev = evaluate(ex, answer);
   const correct = ev.result === 'correct';
   const now = iso(c);
 
   // every wrong try is kept, in order: it tells the parents WHAT she confuses
-  const wrongs = correct ? null : JSON.stringify([...json<string[]>(row.wrong_answers as string | null, []), answer]);
-  if (!correct && tries < MAX_TRIES) {
-    run(c, 'UPDATE assignments SET tries = ?, wrong_answers = ?, updated_at = ? WHERE id = ?', tries, wrongs, now, id);
+  const wrongAnswer = ex.game?.game === 'alphabet-race'
+      ? `alphabet-race-errors:${alphabetRaceGrade?.mistakes ?? 0}`
+      : answer;
+  const wrongs = correct ? null : JSON.stringify([...priorWrongs, wrongAnswer]);
+  if (!correct && (repeatedWrong || tries < (preschool ? PRESCHOOL_TRIES : MAX_TRIES))) {
+    const hint = ex.game?.game === 'preschool' ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene) : ex.hint;
+    if (!repeatedWrong) run(c, 'UPDATE assignments SET tries = ?, wrong_answers = ?, updated_at = ? WHERE id = ?', tries, wrongs, now, id);
     return {
       state: 'retry' as const,
       duplicate: false,
@@ -1432,11 +1660,11 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
         // feedback that EXPLAINS (research: far more effective than just "right/wrong"): the recognized error, otherwise the strategy
         message:
           tries === 1
-            ? (ev.errorMessage ?? `${ex.retryMessage ?? 'Pas tout à fait.'}${ex.hint ? ` Astuce : ${ex.hint}` : ''}`)
+            ? (ev.errorMessage ?? `${ex.retryMessage ?? 'Pas tout à fait.'}${hint ? ` Astuce : ${hint}` : ''}`)
             : // 2nd mistake in math: HOW to calculate (the plan and the first step, never the answer)
               (() => {
                 const w = workedFor(ex);
-                return w ? `Voici comment faire : ${workedHint(w)}` : `Astuce : ${ex.hint ?? 'Essaie encore une fois, doucement.'}`;
+                return w ? `Voici comment faire : ${workedHint(w)}` : `Astuce : ${hint ?? 'Essaie encore une fois, doucement.'}`;
               })(),
         showCounting: tries >= 2,
         // sequence: which stones are right (without telling the value of the wrong ones), so she fixes only the others
@@ -1445,9 +1673,10 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
     };
   }
 
-  const help: HelpLevel = correct && tries === 1 ? 'none' : 'hint';
+  // A completed memory board counts as a success. The mistake budget only affects progression.
+  const help: HelpLevel = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false ? 'none' : 'hint';
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
-  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty as Difficulty, at: c.now() }, engineParams(c), skillMax(ex.skillId));
+  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty as Difficulty, at: c.now() }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c); // to know whether a weak point stopped being weak
   const attemptId = randomUUID();
   const reviewId = randomUUID();

@@ -6,10 +6,18 @@ import { buildDominoRound, decoFace, dominoErrors, faceLabel } from './dominoes'
 import { evaluate } from './evaluate';
 import { buildListenRound, listenExplanation } from './english';
 import { buildCommandRound } from './commands';
+import { buildMemoryRound } from './memory';
+import { buildAlphabetRaceRound } from './alphabet-race';
 import { blanksFor, buildGrid, letterBank, letters, LEVELS, pickWords, soundHint } from './hiddenwords';
 import { schoolPool } from './schoolwords';
+import { schoolPluralFor } from './school-plurals';
 import { pickPreferred } from './pick';
 import { pluralDistractors, pluralRule, splitArticle } from './plural';
+import { workshopGames, workshopRound } from './math-workshop';
+import { patternFruit } from './math-workshop/applications';
+import { languageGames, storyStructureRound } from './language-workshop';
+import { socialGame } from './social-studies';
+import { preschoolGames } from './preschool';
 
 /**
  * On-screen mini-games. Each round is a versioned exercise like the paper ones:
@@ -20,6 +28,7 @@ export interface GameDefinition {
   version: number;
   title: string; // fr-CA (the whole app is in French)
   description: string; // fr-CA, parent panel
+  collection?: string;
   skills: string[];
   subject: Subject;
   responseType: ResponseType;
@@ -29,8 +38,9 @@ export interface GameDefinition {
 
 /** Parent choices that change a game's content. */
 export interface GameOptions {
-  /** Les mots cachés: the school-list week the class is at («3.2»); without it, the whole list. */
+  /** The current school-list week («3.2»); without it, the whole list for second year. */
   schoolWeek?: string | null;
+  schoolGrade?: number | null;
   /** English: words due for review today (spaced ladder of days), the most overdue first. */
   due?: string[];
   /** Keys of this game's latest rounds: Les mots cachés avoids repeating the same words. */
@@ -61,12 +71,55 @@ export const appleCrates: GameDefinition = {
   version: 1,
   title: 'Les caisses de pommes',
   description: 'Ranger des fruits dans des caisses de 10 et dire le total ou le nombre de caisses (dénombrement organisé, dizaines et unités).',
-  skills: ['math.place-value', 'math.grouping-tens'],
+  skills: ['math.place-value', 'math.grouping-tens', 'math.workshop-sharing'],
   subject: 'mathematics',
   responseType: 'number',
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId, difficulty, rng, seed, opts) {
     const f = rng.pick(fruits);
+    if (skillId === 'math.workshop-sharing') {
+      const { round, packing } = workshopRound('sharing', rng, difficulty, seed);
+      if (!packing) throw new Error('Missing crate groups');
+      const { groups, perGroup, form } = packing;
+      const total = groups * perGroup;
+      const share = form === 'share';
+      const multiply = form === 'multiply';
+      const question = share ? 'per-crate' : multiply ? 'total' : 'crates';
+      const statement = share ? `Partage ${total} ${f.label} entre ${groups} caisses. Combien de ${f.label} par caisse ?`
+        : multiply ? `Lila a ${groups} caisses de ${perGroup} ${f.label}. Combien de ${f.label} y a-t-il en tout ?`
+          : `Range ${total} ${f.label} dans des caisses de ${perGroup}. Combien de caisses pleines obtiens-tu ?`;
+      const hint = share ? 'Donne un fruit à chaque caisse à tour de rôle. Compte les fruits dans une seule caisse.'
+        : multiply ? 'Additionne le même nombre de fruits pour chaque caisse.' : 'Compte les caisses quand elles sont toutes remplies.';
+      return { ...round, ...gameBase(this, skillId, difficulty, seed), visual: undefined, statement, instruction: statement, hint,
+        explanation: `${groups} caisses de ${perGroup} ${f.label} donnent ${groups} × ${perGroup} = ${total} ${f.label}.`,
+        game: { game: 'apple-crates', loose: multiply ? 0 : total, packed: multiply ? groups : 0, perCrate: perGroup, share, question, fruit: f.fruit, fruitLabel: f.label } };
+    }
+    if (opts.schoolGrade === 2 && difficulty >= 3 && skillId === 'math.place-value' && rng.int(0, 3) !== 0) {
+      const exchange = difficulty >= 4 && rng.int(0, 1) === 0;
+      const pallets = rng.int(1, difficulty === 3 ? 4 : difficulty === 4 && exchange ? 8 : 9);
+      const packed = exchange ? 9 : rng.int(0, 7);
+      const loose = exchange ? (pallets === 9 ? 10 : rng.int(10, 19)) : rng.int(1, 19);
+      const total = 100 * pallets + 10 * packed + loose;
+      const hundreds = Math.floor(total / 100);
+      const tens = Math.floor(total % 100 / 10);
+      const units = total % 10;
+      return {
+        ...gameBase(this, skillId, difficulty, seed),
+        questionKey: `ac-pallet-${pallets}-${packed}-${loose}-${Number(exchange)}`,
+        instruction: 'Range les fruits. Une caisse contient 10 fruits et une palette contient 10 caisses.',
+        statement: `Combien de ${f.label} y a-t-il en tout ?`,
+        hint: 'Compte 100 fruits par palette, puis 10 par caisse pleine. Ajoute les fruits de la dernière caisse.',
+        answerFormat: 'un nombre', readingHint: 'un nombre',
+        game: { game: 'apple-crates', perCrate: 10, loose, packed, pallets, exchange, question: 'total', fruit: f.fruit, fruitLabel: f.label },
+        expected: { type: 'number', value: total },
+        explanation: `${hundreds} × 100 + ${tens} × 10 + ${units} = ${total}.`,
+        commonErrors: [
+          { match: String(packed * 10 + loose), type: 'palettes-oubliees', message: 'Compte aussi les palettes. Chacune contient 100 fruits.' },
+          { match: String(pallets * 10 + packed * 10 + loose), type: 'palettes-comptees-comme-caisses', message: 'Une palette contient dix caisses de dix fruits, donc 100 fruits.' },
+        ],
+        origin: 'Original — valeur de position et échanges, 2e année.', retryMessage: 'Recompte les palettes, les caisses et les fruits à l’unité.',
+      };
+    }
     const question = skillId === 'math.grouping-tens' ? 'crates' : 'total';
     let loose: number;
     let packed = 0;
@@ -173,11 +226,19 @@ export const numberTrain: GameDefinition = {
   version: 1,
   title: 'Le train des nombres',
   description: 'Découvrir la règle d’une suite de nombres et compléter le wagon manquant (compter par bonds de 1, 2, 5 ou 10, en ordre croissant et décroissant).',
-  skills: ['math.sequences'],
+  skills: ['math.sequences', 'math.workshop-patterns'],
   subject: 'mathematics',
   responseType: 'number',
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId, difficulty, rng, seed, opts) {
+    if (skillId === 'math.workshop-patterns') {
+      const { round } = workshopRound('patterns', rng, difficulty, seed);
+      if (round.visual?.kind !== 'math-pattern' || round.game?.game !== 'math-workshop') throw new Error('Missing train pattern');
+      const { objects } = round.visual;
+      return { ...round, ...gameBase(this, skillId, difficulty, seed), responseType: 'word', visual: undefined,
+        statement: 'Quel fruit faut-il charger dans le wagon vide ?',
+        game: { game: 'number-train', pattern: objects, options: round.game.options, symbols: patternFruit } };
+    }
     let step: number;
     let start: number;
     if (difficulty === 1) {
@@ -190,6 +251,11 @@ export const numberTrain: GameDefinition = {
       step = rng.pick([-2, -10, 3, -5, -1]);
       start = step < 0 ? rng.int(55, 95) : rng.int(1, 30);
       if (step === -5) start = rng.int(11, 19) * 5;
+    } else if (opts.schoolGrade === 2 && difficulty <= 5) {
+      step = rng.pick(difficulty === 4 ? [2, 5, 10, -2, -5, -10] : [2, 5, 10, -2, -5, -10, 100, -100]);
+      const maximum = difficulty === 4 ? 500 : 1000;
+      const limit = step * 5;
+      start = rng.int(Math.max(0, -limit), Math.min(maximum, maximum - limit));
     } else {
       ;({ step, start } = bigSequence(rng, difficulty));
     }
@@ -226,11 +292,17 @@ export const frogJump: GameDefinition = {
   version: 1,
   title: 'Saute-grenouille',
   description: 'Additionner et soustraire mentalement : la grenouille part d’un nombre, fait un saut et l’enfant choisit où elle arrive.',
-  skills: ['math.add-sub'],
+  skills: ['math.add-sub', 'math.workshop-mental'],
   subject: 'mathematics',
   responseType: 'number',
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId, difficulty, rng, seed, opts) {
+    if (skillId === 'math.workshop-mental') {
+      const { round, movement } = workshopRound('mental', rng, difficulty, seed);
+      if (round.game?.game !== 'math-workshop' || !movement) throw new Error('Missing mental math movement');
+      return { ...round, ...gameBase(this, skillId, difficulty, seed), visual: undefined,
+        game: { game: 'frog-jump', ...movement, options: round.game.options, line: true } };
+    }
     const op = rng.pick(difficulty === 1 ? (['+', '+', '-'] as const) : (['+', '-'] as const));
     let start: number;
     let jump: number;
@@ -275,7 +347,7 @@ export const frogJump: GameDefinition = {
       hint: how,
       answerFormat: 'un nombre',
       readingHint: 'un nombre',
-      game: { game: 'frog-jump', start, jump, op, options },
+      game: { game: 'frog-jump', start, jump, op, options, ...(opts.schoolGrade === 2 ? { line: true } : {}) },
       expected: { type: 'number', value: target },
       explanation: `${start} ${op === '+' ? '+' : '−'} ${jump} = ${target}.`,
       commonErrors: [
@@ -304,9 +376,12 @@ export const wordFishing: GameDefinition = {
   subject: 'french',
   responseType: 'word',
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId, difficulty, rng, seed, opts) {
     const pool = words.plural.filter((w) => w.level === difficulty);
-    const w = rng.pick(pool.length ? pool : words.plural);
+    const school = opts.schoolGrade === 2 || (opts.schoolGrade == null && opts.schoolWeek)
+      ? schoolPluralFor(rng, difficulty, opts.schoolWeek, opts.recentKeys ?? [])
+      : undefined;
+    const w = school ?? rng.pick(pool.length ? pool : words.plural);
     const [, sing] = splitArticle(w.singular);
     const [article, plural] = splitArticle(w.plural);
     const options = rng.shuffle([plural, ...rng.shuffle(pluralDistractors(sing, plural, w.rule)).slice(0, 2)]);
@@ -328,7 +403,8 @@ export const wordFishing: GameDefinition = {
       expected: { type: 'word', value: plural, accentsMatter: true, alternatives: [w.plural, `des ${plural}`, `les ${plural}`] },
       explanation: `${w.singular} → ${w.plural}. ${pluralRule[w.rule] ?? ''}`,
       commonErrors: errs.filter((e) => options.includes(e.match)),
-      origin: 'Original — règles du pluriel alignées sur l’aide-mémoire de l’école (2e année).',
+      origin: school ? 'Vocabulaire de l’aide-mémoire de l’école (2e année), exercice original.'
+        : 'Original — règles du pluriel alignées sur l’aide-mémoire de l’école (2e année).',
       retryMessage: 'Pas tout à fait. Regarde bien la fin des mots.',
     };
   },
@@ -341,11 +417,17 @@ export const mysteryStory: GameDefinition = {
   version: 1,
   title: 'L’histoire mystère',
   description: 'Lire un court texte original et choisir la réponse à une question portant sur une information écrite dans le texte.',
-  skills: ['fr.comprehension'],
+  skills: ['fr.comprehension', 'fr.workshop-stories'],
   subject: 'french',
   responseType: 'short-text',
   roundsPerSession: 3,
   generate(skillId, difficulty, rng, seed) {
+    if (skillId === 'fr.workshop-stories') {
+      const ex = storyStructureRound(rng, difficulty, seed);
+      if (ex.game?.game !== 'language-workshop') throw new Error('Missing story options');
+      return { ...ex, exerciseId: this.id, exerciseVersion: this.version,
+        game: { game: 'mystery-story', prompt: ex.statement, options: ex.game.options } };
+    }
     const pool = texts.texts.filter((t) => t.level === difficulty);
     const text = rng.pick(pool.length ? pool : texts.texts);
     const q = rng.pick(text.questions);
@@ -565,7 +647,78 @@ export const gardenSays: GameDefinition = {
   },
 };
 
-export const games: GameDefinition[] = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays];
+/** A visual matching game: pair count grows with demonstrated skill, with no speed target. */
+export const gardenPairs: GameDefinition = {
+  id: 'game.garden-pairs',
+  version: 1,
+  title: 'Les paires du jardin',
+  description: 'Mémoire visuelle : retourne deux cartes à la fois et retrouve les images pareilles. Le niveau augmente selon les réussites, jamais selon la vitesse.',
+  skills: ['cognitive.visual-memory'],
+  subject: 'cognitive',
+  responseType: 'word',
+  roundsPerSession: 3,
+  generate(skillId, difficulty, rng, seed) {
+    const { spec, expected } = buildMemoryRound(difficulty, rng);
+    return {
+      exerciseId: this.id,
+      exerciseVersion: this.version,
+      skillId,
+      subject: 'cognitive',
+      difficulty,
+      responseType: 'word',
+      seed,
+      questionKey: `gp-${difficulty}-${spec.cards.map((card) => card.label).sort().join('-')}`,
+      instruction: 'Retourne deux cartes à la fois et retrouve les images pareilles.',
+      statement: 'Prends ton temps. Où as-tu vu cette image?',
+      hint: 'Observe bien où se trouve chaque image avant de choisir la prochaine.',
+      answerFormat: 'toutes les paires',
+      readingHint: 'une suite de cartes retournées',
+      game: spec,
+      expected,
+      explanation: 'Tu as retrouvé toutes les paires. Regarder l’image et sa place aide à la retrouver.',
+      commonErrors: [],
+      origin: 'Original — jeu de mémoire visuelle; la progression mesure la réussite dans ce jeu uniquement.',
+    };
+  },
+};
+
+/** A lane-choice race that practises the next letter in sequence, with no speed score. */
+export const alphabetRace: GameDefinition = {
+  id: 'game.alphabet-race',
+  version: 1,
+  title: 'La course des lettres',
+  description: 'Conduis dans la bonne voie pour attraper les lettres dans l’ordre de l’alphabet.',
+  skills: ['fr.alphabet-order'],
+  subject: 'french',
+  responseType: 'word',
+  roundsPerSession: 3,
+  generate(skillId, difficulty, rng, seed) {
+    const { spec, expected } = buildAlphabetRaceRound(difficulty, rng);
+    return {
+      exerciseId: this.id,
+      exerciseVersion: this.version,
+      skillId,
+      subject: 'french',
+      difficulty,
+      responseType: 'word',
+      seed,
+      questionKey: `ar-${difficulty}-${spec.previousLetter}-${expected.sequence.join('')}`,
+      instruction: 'Conduis dans la voie de la lettre qui vient juste après.',
+      statement: `Après ${spec.previousLetter}, trouve la lettre suivante dans l’alphabet.`,
+      hint: 'Récite l’alphabet depuis la dernière lettre attrapée. La suivante est la bonne.',
+      answerFormat: 'une course de lettres',
+      readingHint: 'les voies et les lettres attrapées',
+      game: spec,
+      expected,
+      explanation: `Après ${spec.previousLetter}, on continue : ${expected.sequence.join(' → ')}.`,
+      commonErrors: [],
+      origin: 'Original — suite de l’alphabet pratiquée par choix de voie.',
+      retryMessage: 'La voiture peut repartir. Regarde la dernière lettre attrapée et cherche celle qui vient juste après.',
+    };
+  },
+};
+
+export const games: GameDefinition[] = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays, gardenPairs, alphabetRace, socialGame, ...workshopGames, ...languageGames, ...preschoolGames];
 
 export function getGame(id: string): GameDefinition {
   const g = games.find((x) => x.id === id);

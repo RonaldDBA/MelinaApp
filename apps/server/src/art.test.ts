@@ -19,11 +19,18 @@ async function makeApp(opts: { provider?: ImageProvider | null; apiKey?: string;
   const cfg = loadConfig({ dataDir: dir, apiKey: opts.apiKey ?? '', staticDir: null, port: 3001, imageProvider: '', packsDir: join(dir, 'packs') });
   ctx = { db: openDatabase(join(dir, 'melina.db')), cfg, now: () => clock, fetchImpl: opts.fetchImpl, imageProvider: opts.provider === null ? undefined : (opts.provider ?? mockProvider()) };
   bootstrap(ctx);
-  return buildApp(ctx);
+  const app = await buildApp(ctx);
+  const status = await app.inject({ method: 'GET', url: '/api/auth/status' });
+  const auth = status.json().setupRequired
+    ? await app.inject({ method: 'POST', url: '/api/auth/setup', headers: H, payload: { username: 'test-admin', password: 'test-admin-password-123', passwordConfirm: 'test-admin-password-123' } })
+    : await app.inject({ method: 'POST', url: '/api/auth/login', headers: H, payload: { username: 'test-admin', password: 'test-admin-password-123', role: 'admin' } });
+  if (auth.statusCode !== 200) throw new Error(`Test admin authentication failed: ${auth.statusCode}`);
+  Object.assign(H, { cookie: String(auth.headers['set-cookie']).split(';')[0] });
+  return app;
 }
 type App = Awaited<ReturnType<typeof makeApp>>;
 const post = (app: App, url: string, payload: unknown = {}) => app.inject({ method: 'POST', url, headers: H, payload: payload as object });
-const get = (app: App, url: string) => app.inject({ method: 'GET', url, headers: { host: H.host } });
+const get = (app: App, url: string) => app.inject({ method: 'GET', url, headers: H });
 const enable = (app: App) => app.inject({ method: 'PATCH', url: '/api/settings', headers: H, payload: { 'art.enabled': true, 'art.consent': true } });
 const studioSpec = async (app: App, id: string) => (await get(app, '/api/art/studio')).json().specs.find((s: { id: string }) => s.id === id);
 async function generate(app: App, id: string, n = 3) {
@@ -243,16 +250,16 @@ describe('art production line', () => {
     expect(served.rawPayload.equals(webm)).toBe(true);
     // range requests: the browser needs them to play and loop videos without downloading everything
     expect(served.headers['accept-ranges']).toBe('bytes');
-    const part = await app.inject({ method: 'GET', url: item.url, headers: { host: H.host, range: 'bytes=0-9' } });
+    const part = await app.inject({ method: 'GET', url: item.url, headers: { ...H, range: 'bytes=0-9' } });
     expect(part.statusCode).toBe(206);
     expect(part.headers['content-range']).toBe(`bytes 0-9/${webm.length}`);
     expect(part.rawPayload.equals(webm.subarray(0, 10))).toBe(true);
-    const tail = await app.inject({ method: 'GET', url: item.url, headers: { host: H.host, range: 'bytes=-5' } });
+    const tail = await app.inject({ method: 'GET', url: item.url, headers: { ...H, range: 'bytes=-5' } });
     expect(tail.statusCode).toBe(206);
     expect(tail.rawPayload.equals(webm.subarray(webm.length - 5))).toBe(true);
-    expect((await app.inject({ method: 'GET', url: item.url, headers: { host: H.host, range: `bytes=${webm.length}-` } })).statusCode).toBe(416);
+    expect((await app.inject({ method: 'GET', url: item.url, headers: { ...H, range: `bytes=${webm.length}-` } })).statusCode).toBe(416);
     // the pack preview in the studio also supports range requests
-    const prev = await app.inject({ method: 'GET', url: `/api/art/pack-files/${byPath['danse.mp4']?.id}/image`, headers: { host: H.host, range: 'bytes=4-11' } });
+    const prev = await app.inject({ method: 'GET', url: `/api/art/pack-files/${byPath['danse.mp4']?.id}/image`, headers: { ...H, range: 'bytes=4-11' } });
     expect(prev.statusCode).toBe(206);
     expect(prev.rawPayload.toString('latin1')).toBe('ftypisom');
   });

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { i18n, pickLine } from '@melina/shared';
 import { api, type Assignment, type Outcome } from '../api';
 import { Visual } from '../components/Visual';
-import { cheer, cheerAfter, sfx } from '../audio';
+import { speakBravo, sfx, stopSpeaking } from '../audio';
+import { currentPlayer } from '../player';
+import { celebratePlayerLevel } from '../components/PlayerLevelDance';
 import { hintDelayMs } from '../hints';
 import { conquestPhrase, milestonePhrase, successPhrase, almostPhrase } from '../praise';
 import { Confetti } from '../games/shell';
@@ -151,7 +153,7 @@ export function ExerciseCard({ assignment, onDone, onClose, onStopped }: { assig
  * the station of that sheet — never by itself on entering the garden. No «Bravo» here: nothing has been checked yet
  * (the praise comes with the result, after a parent confirms). `onMore` offers another challenge at a practice station.
  */
-export function WaitingCard({ assignment, onParents, onClose, illegibleNote, onMore }: { assignment: Assignment; onParents: () => void; onClose: () => void; illegibleNote?: boolean; onMore?: () => void }) {
+export function WaitingCard({ assignment, onParents, onClose, illegibleNote, onMore, canAccessParents = true }: { assignment: Assignment; onParents: () => void; onClose: () => void; illegibleNote?: boolean; onMore?: () => void; canAccessParents?: boolean }) {
   const inReview = assignment.status === 'in_review';
   return (
     <Modal label="Ta feuille attend un parent">
@@ -172,9 +174,9 @@ export function WaitingCard({ assignment, onParents, onClose, illegibleNote, onM
             🌱 Un autre défi
           </button>
         )}
-        <button className="btn primary" onClick={onParents}>
+        {canAccessParents && <button className="btn primary" onClick={onParents}>
           👨‍👩‍👧 {t.parentsArea}
-        </button>
+        </button>}
       </div>
     </Modal>
   );
@@ -208,12 +210,11 @@ export function FeedbackCard({
   useEffect(() => {
     if (!ok) return;
     const p = levelUp ? milestonePhrase() : conquered ? conquestPhrase(conquered.label) : successPhrase({ strategy: outcome.praise, afterError: outcome.help !== 'none', hard: false, streak: 0 }).spoken;
-    // milestone: full applause, then the sentence (as at the end of activities); simple correct answer: little bell and sentence
-    if (big) cheerAfter('celebrate', p);
-    else {
-      sfx.chime();
-      cheer(p, '');
-    }
+    if (levelUp !== null) celebratePlayerLevel(levelUp);
+    if (big) sfx.celebrate();
+    else sfx.chime();
+    speakBravo(currentPlayer()?.name.trim() ?? '', { answer: p, roundIndex: seed });
+    return () => stopSpeaking();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ok, big]);
   return (

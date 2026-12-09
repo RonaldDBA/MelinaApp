@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { openDatabase } from './db';
-import { bootstrap, learnerProfile, recoverFiles, type Ctx } from './service';
+import { bootstrap, listGames, learnerProfile, recoverFiles, type Ctx } from './service';
 import { almostTags, conqueredTags, initialState as initialStateFor } from '@melina/adaptive-engine';
-import { soundAlikes } from '@melina/curriculum';
+import { evaluate, games, soundAlikes } from '@melina/curriculum';
+import type { ExerciseInstance } from '@melina/shared';
 
 process.env.MELINA_SKIP_ENV_FILE = '1';
 const fixtures = join(__dirname, '../../../tests/fixtures');
@@ -22,7 +23,14 @@ async function makeApp(opts: { apiKey?: string; fetchImpl?: typeof fetch } = {})
   const db = openDatabase(join(dir, 'melina.db'));
   ctx = { db, cfg, now: () => clock, fetchImpl: opts.fetchImpl };
   bootstrap(ctx);
-  return buildApp(ctx);
+  const app = await buildApp(ctx);
+  const status = await app.inject({ method: 'GET', url: '/api/auth/status' });
+  const auth = status.json().setupRequired
+    ? await app.inject({ method: 'POST', url: '/api/auth/setup', headers: H, payload: { username: 'test-admin', password: 'test-admin-password-123', passwordConfirm: 'test-admin-password-123' } })
+    : await app.inject({ method: 'POST', url: '/api/auth/login', headers: H, payload: { username: 'test-admin', password: 'test-admin-password-123', role: 'admin' } });
+  if (auth.statusCode !== 200) throw new Error(`Test admin authentication failed: ${auth.statusCode}`);
+  Object.assign(H, { cookie: String(auth.headers['set-cookie']).split(';')[0] });
+  return app;
 }
 
 function multipart(file: Buffer, name = 'photo.jpg', mime = 'image/jpeg') {
@@ -47,11 +55,42 @@ async function startMissionAssignment(app: App, step = 0) {
   const a = await app.inject({ method: 'POST', url: '/api/assignments', headers: H, payload: { sessionId: s.id, missionStep: step } });
   return { session: s, assignment: a.json() };
 }
-function expectedOf(assignmentId: string) {
+function snapshotOf(assignmentId: string): ExerciseInstance {
   const row = ctx.db.prepare('SELECT snapshot_json FROM assignments WHERE id = ?').get(assignmentId) as { snapshot_json: string };
-  const ex = JSON.parse(row.snapshot_json);
-  const e = ex.expected;
+  return JSON.parse(row.snapshot_json);
+}
+
+function expectedOf(assignmentId: string) {
+  const e = snapshotOf(assignmentId).expected;
+  if (e.type === 'memory') return e.pairs.flat().join(',');
+  if (e.type === 'alphabet-race') return e.correctIds.map((waves: string[]) => waves[0]).join(',');
   return e.type === 'number' ? String(e.value) : e.type === 'sequence' ? e.values.join(', ') : e.type === 'word' ? e.value : e.display;
+}
+
+function wrongForAudit(exercise: ExerciseInstance): string {
+  const { expected, game } = exercise;
+  if (game?.game === 'memory' && expected.type === 'memory') {
+    const mismatch = `${expected.pairs[0]![0]},${expected.pairs[1]![0]}`;
+    return [...Array<string>(expected.maxMistakes + 1).fill(mismatch), ...expected.pairs.flat()].join(',');
+  }
+  if (game?.game === 'alphabet-race' && expected.type === 'alphabet-race') {
+    return game.targets[0]!.waves.map((wave, index) => wave.find(choice => choice.id !== expected.correctIds[0]![index])!.id).join(',');
+  }
+  if (game && 'options' in game) return game.options.find(choice => evaluate(exercise, choice).result === 'incorrect')!;
+  if (game?.game === 'commands' && expected.type === 'word') {
+    const tokens = expected.value.split(',');
+    tokens[0] = game.items.find(item => item !== tokens[0])!;
+    return tokens.join(',');
+  }
+  if (game?.game === 'hidden-words' && expected.type === 'word') {
+    const position = game.final.pattern.indexOf(null);
+    const letters = [...expected.value];
+    letters[position] = game.final.letters.find(letter => evaluate(exercise, letters.with(position, letter).join('')).result === 'incorrect')!;
+    return letters.join('');
+  }
+  if (expected.type === 'sequence') return expected.values.with(0, (expected.values[0]! + 1) % 10000).join(',');
+  if (expected.type === 'number') return String((expected.value + 1) % 10000);
+  throw new Error(`Missing failure case for ${exercise.exerciseId}`);
 }
 
 describe('local API security', () => {
@@ -60,7 +99,8 @@ describe('local API security', () => {
     expect((await app.inject({ method: 'POST', url: '/api/sessions', headers: { host: '127.0.0.1:3001' }, payload: {} })).statusCode).toBe(403);
     expect((await app.inject({ method: 'POST', url: '/api/sessions', headers: { ...H, origin: 'https://evil.example' }, payload: {} })).statusCode).toBe(403);
     expect((await app.inject({ method: 'GET', url: '/api/health', headers: { host: 'evil.example' } })).statusCode).toBe(421);
-    expect((await app.inject({ method: 'GET', url: '/api/health', headers: { host: '127.0.0.1:3001' } })).json().ok).toBe(true);
+    expect((await app.inject({ method: 'GET', url: '/api/health', headers: { host: '127.0.0.1:3001' } })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'GET', url: '/api/health', headers: H })).json().ok).toBe(true);
   });
 
   it('does not expose the expected answer before confirmation and does not serve the data folder', async () => {
@@ -440,9 +480,11 @@ describe('players: each one has their own history', () => {
     // a friend is created: invalid names and avatars are refused, the same name twice too
     expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: '', avatar: '🦊' } })).statusCode).toBe(400);
     expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Léo', avatar: '💣' } })).statusCode).toBe(400);
-    expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'melina', avatar: '🦊' } })).statusCode).toBe(409);
-    const friend = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Léo', avatar: '🦊' } })).json();
-    expect(friend).toMatchObject({ name: 'Léo', avatar: '🦊' });
+    expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'melina', avatar: '🦊', age: 8, ageConfirmed: true } })).statusCode).toBe(409);
+    expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Léo', avatar: '🦊', age: 8 } })).json().error.code).toBe('age-confirmation-required');
+    expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Léo', avatar: '🦊', age: 2, ageConfirmed: true } })).json().error.code).toBe('invalid-age');
+    const friend = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Léo', avatar: '🦊', age: 8, ageConfirmed: true } })).json();
+    expect(friend).toMatchObject({ name: 'Léo', avatar: '🦊', age: 8 });
     const F = { ...H, 'x-melina-profile': friend.id };
     // nothing inherited: no answers, level 1, no parents' choice, no consent
     const fp = (await app.inject({ method: 'GET', url: '/api/progress', headers: F })).json();
@@ -472,7 +514,7 @@ describe('players: each one has their own history', () => {
     // an unknown player is refused
     expect((await app.inject({ method: 'GET', url: '/api/games', headers: { ...H, 'x-melina-profile': 'p-nobody' } })).statusCode).toBe(400);
     // rename / change the animal
-    expect((await app.inject({ method: 'PATCH', url: `/api/profiles/${friend.id}`, headers: H, payload: { avatar: '🐼' } })).json().avatar).toBe('🐼');
+    expect((await app.inject({ method: 'PATCH', url: `/api/profiles/${friend.id}`, headers: H, payload: { avatar: '🐼' } })).json()).toMatchObject({ avatar: '🐼', age: 8 });
   });
 });
 
@@ -639,6 +681,84 @@ describe('on-screen mini-games', () => {
     expect(ctx.db.prepare("SELECT COUNT(*) n FROM attempts WHERE input_mode = 'screen'").get()).toEqual({ n: 1 });
   });
 
+  it('uses the profile school year for practice and only offers next-year challenges after mastery', async () => {
+    const app = await makeApp();
+    const profile = '/api/profiles/local-profile';
+    const skill = 'math.add-sub';
+    const changeGrade = (grade: number) => app.inject({ method: 'PATCH', url: profile, headers: H, payload: { grade } });
+    const frog = async (challenge = false) => (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.frog-jump', challenge } })).json();
+    const seedMastery = (level: number, estimate: number) => {
+      const state = { ...initialStateFor(skill), level, estimate };
+      ctx.db.prepare(`INSERT INTO mastery(profile_id,skill_id,state_json,updated_at) VALUES ('local-profile',?,?,?)
+        ON CONFLICT(profile_id,skill_id) DO UPDATE SET state_json=excluded.state_json`).run(skill, JSON.stringify(state), clock.toISOString());
+    };
+    expect((await changeGrade(7)).statusCode).toBe(400);
+    expect((await changeGrade(0)).json().grade).toBe(0);
+    expect((await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.frog-jump' } })).statusCode).toBe(409);
+    const games = (await app.inject({ method: 'GET', url: '/api/games', headers: H })).json();
+    expect(games.find((game: { id: string }) => game.id === 'game.garden-pairs').available).toBe(true);
+    expect((await changeGrade(2)).json().grade).toBe(2);
+
+    seedMastery(5, .6);
+    const inGrade = await frog(true);
+    expect(inGrade.exercise.difficulty).toBe(5);
+    await answer(app, inGrade.id, expectedOf(inGrade.id));
+    seedMastery(5, .95);
+    const nextGrade = await frog(true);
+    expect(nextGrade.exercise.difficulty).toBe(6);
+    expect(nextGrade.selectionReason).toContain('3e année');
+    await answer(app, nextGrade.id, expectedOf(nextGrade.id));
+    const oldAttempts = ctx.db.prepare('SELECT COUNT(*) AS n FROM attempts').get();
+    expect((await changeGrade(3)).json().grade).toBe(3);
+    expect(ctx.db.prepare('SELECT COUNT(*) AS n FROM attempts').get()).toEqual(oldAttempts);
+    expect((await app.inject({ method: 'GET', url: '/api/health', headers: H })).json().schoolGrade).toBe(3);
+  });
+
+  it('serves the second-year workshop in the catalogue, advances after independent answers and generates paper practice', async () => {
+    const app = await makeApp();
+    const gameId = 'game.math-workshop-clock';
+    const skillId = 'math.workshop-clock';
+    const grade = (value: number) => app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade: value } });
+    const play = () => app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId } });
+    await grade(1);
+    expect((await play()).statusCode).toBe(409);
+    await grade(2);
+    const catalogue = (await app.inject({ method: 'GET', url: '/api/games', headers: H })).json();
+    expect(catalogue.filter((game: { id: string; available: boolean }) => game.id.startsWith('game.math-workshop-') && game.available)).toHaveLength(18);
+    expect(catalogue.filter((game: { recommended?: boolean }) => game.recommended)).toHaveLength(1);
+    for (let count = 0; count < 3; count++) {
+      const round = (await play()).json();
+      expect(round.exercise).toMatchObject({ skillId, visual: { kind: 'math-clock' } });
+      expect(round.exercise).not.toHaveProperty('expected');
+      expect((await answer(app, round.id, expectedOf(round.id))).json().round.outcome).toMatchObject({ result: 'correct', help: 'none' });
+    }
+    expect((await play()).json().exercise.difficulty).toBeGreaterThan(1);
+    await app.inject({ method: 'PATCH', url: '/api/settings', headers: H, payload: { 'parent.nextChoice': { skillId, difficulty: 2 } } });
+    const session = (await app.inject({ method: 'POST', url: '/api/sessions', headers: H, payload: { mode: 'practice', subject: 'mathematics' } })).json();
+    const sheet = (await app.inject({ method: 'POST', url: '/api/assignments', headers: H, payload: { sessionId: session.id, subject: 'mathematics' } })).json();
+    expect(sheet.exercise).toMatchObject({ skillId, visual: { kind: 'math-clock' } });
+    expect(sheet.exercise).not.toHaveProperty('game');
+  });
+
+  it('shares second-year skill mastery between a core game and the math lab', async () => {
+    const app = await makeApp();
+    const skillId = 'math.workshop-patterns';
+    const core = 'game.number-train';
+    const lab = 'game.math-workshop-patterns';
+    const play = async (gameId: string) => (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId } })).json();
+    await app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade: 2 } });
+    for (const gameId of [core, lab, core]) {
+      await app.inject({ method: 'PATCH', url: '/api/settings', headers: H, payload: { 'parent.nextChoice': { skillId, difficulty: 1 } } });
+      const round = await play(gameId);
+      expect(round.exercise).toMatchObject({ skillId, game: { game: gameId === core ? 'number-train' : 'math-workshop' } });
+      expect((await play(gameId)).id).toBe(round.id);
+      expect((await answer(app, round.id, expectedOf(round.id))).json().round.outcome).toMatchObject({ result: 'correct', help: 'none' });
+    }
+    const attempts = ctx.db.prepare('SELECT exercise_id FROM attempts WHERE skill_id = ? ORDER BY rowid').all(skillId);
+    expect(attempts.map(row => row.exercise_id)).toEqual([core, lab, core]);
+    expect((await play(lab)).exercise.difficulty).toBeGreaterThan(1);
+  });
+
   it('progressive hints: a right answer after a mistake weighs less; three mistakes count as an incorrect answer', async () => {
     const app = await makeApp();
     const r1 = await start(app);
@@ -674,6 +794,29 @@ describe('on-screen mini-games', () => {
     expect((await app.inject({ method: 'GET', url: '/api/assignments/pending', headers: H })).json()).toHaveLength(0);
   });
 
+  it('keeps the earned practice level after earlier hints and resumes a game session with its rejected choices', async () => {
+    const app = await makeApp();
+    const open = async (gameId: string) => (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId } })).json();
+    for (let i = 0; i < 6; i++) {
+      const round = await start(app);
+      if (i < 3) await answer(app, round.id, String(Number(expectedOf(round.id)) + 100));
+      expect((await answer(app, round.id, expectedOf(round.id))).json().state).toBe('done');
+    }
+    const apples = await start(app);
+    expect(apples.exercise.difficulty).toBeGreaterThanOrEqual(2);
+
+    const frog = await open('game.frog-jump');
+    await answer(app, frog.id, expectedOf(frog.id));
+    const second = await open('game.frog-jump');
+    expect(second.sessionId).toBe(frog.sessionId);
+    expect(second.sessionProgress).toEqual({ completed: 1, independent: 1 });
+    const wrong = second.exercise.game.options.find((option: string) => option !== expectedOf(second.id));
+    expect((await answer(app, second.id, wrong)).json().state).toBe('retry');
+    expect(await open('game.frog-jump')).toMatchObject({
+      id: second.id, sessionId: frog.sessionId, sessionProgress: { completed: 1, independent: 1 }, wrongOptions: [wrong],
+    });
+  });
+
   it('the engine alternates the game\'s two skills and levels up with right answers', async () => {
     const app = await makeApp();
     const seen = new Set<string>();
@@ -684,7 +827,8 @@ describe('on-screen mini-games', () => {
       maxLevel = Math.max(maxLevel, r.exercise.difficulty);
       const g = r.exercise.game;
       expect(g.loose).toBeGreaterThanOrEqual(11);
-      expect(g.loose).toBeLessThanOrEqual(30);
+      if (r.exercise.difficulty <= 3 || g.question === 'crates') expect(g.loose).toBeLessThanOrEqual(30);
+      else expect(g.loose).toBeLessThanOrEqual(99 - 10 * g.packed);
       expect(g.packed * 10 + g.loose).toBeLessThan(100);
       await answer(app, r.id, expectedOf(r.id));
       clock = new Date(clock.getTime() + 2 * 86400_000);
@@ -1153,4 +1297,285 @@ describe('migration of an existing database (version 1 → 2)', () => {
     void file;
     await app2.close();
   });
+});
+
+it('carries apple-crate practice across skills, sessions and days for the same child', async () => {
+  const app = await makeApp();
+  const gameId = 'game.apple-crates';
+  const start = async () => (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId } })).json();
+  const seen = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    const round = await start();
+    seen.add(round.exercise.skillId);
+    const answer = await app.inject({ method: 'POST', url: `/api/game-rounds/${round.id}/answer`, headers: H, payload: { answer: expectedOf(round.id) } });
+    expect(answer.json().round.outcome.result).toBe('correct');
+  }
+  expect(seen.size).toBe(2);
+  clock = new Date(clock.getTime() + 86400000);
+  expect((await start()).exercise.difficulty).toBe(2);
+  expect(listGames({ ...ctx, profileId: 'another-child' }).find(g => g.id === gameId)?.level).toBe(1);
+});
+
+
+it.each(games.filter(game => game.id !== 'game.apple-crates'))(
+  '$id adjusts practice difficulty and confirms learning on a later day',
+  async game => {
+    const app = await makeApp();
+    if (game.id.startsWith('game.language-workshop-') || game.id.startsWith('game.preschool-') || game.subject === 'social-studies') {
+      const outsideYear = await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: game.id } });
+      expect(outsideYear.statusCode).toBe(409);
+      const grade = await app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade: game.id.startsWith('game.preschool-') ? 0 : 2 } });
+      expect(grade.statusCode).toBe(200);
+    }
+    const start = async () => {
+      const r = await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: game.id } });
+      expect(r.statusCode).toBe(200);
+      return r.json();
+    };
+    const solve = async (id: string) => {
+      const r = await app.inject({ method: 'POST', url: `/api/game-rounds/${id}/answer`, headers: H, payload: { answer: expectedOf(id) } });
+      expect(r.json().round.outcome).toMatchObject({ result: 'correct', help: 'none' });
+    };
+    for (let i = 0; i < 3; i++) {
+      const round = await start();
+      expect(round.exercise.difficulty).toBe(1);
+      await solve(round.id);
+    }
+    const status = () => listGames(ctx).find(g => g.id === game.id)!;
+    expect(status()).toMatchObject({ level: 2, officialLevel: 1 });
+    const harder = await start();
+    expect(harder.exercise.difficulty).toBeGreaterThanOrEqual(2);
+    await solve(harder.id);
+    clock = new Date(clock.getTime() + 86400000);
+    const review = await start();
+    await solve(review.id);
+    expect(status().officialLevel).toBeGreaterThanOrEqual(2);
+    await app.close();
+  },
+);
+
+it.each(games)('$id resumes after a restart, preserves a retry, and lowers practice after difficulty', async game => {
+  let app = await makeApp();
+  const preschool = game.id.startsWith('game.preschool-');
+  expect((await app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade: preschool ? 0 : 2 } })).statusCode).toBe(200);
+  const start = async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: game.id } });
+    expect(res.statusCode).toBe(200);
+    return res.json();
+  };
+  const answer = async (id: string, choice: string) => {
+    const res = await app.inject({ method: 'POST', url: `/api/game-rounds/${id}/answer`, headers: H, payload: { answer: choice } });
+    expect(res.statusCode).toBe(200);
+    return res.json();
+  };
+  for (let i = 0; i < 3; i++) {
+    const round = await start();
+    const result = (await answer(round.id, expectedOf(round.id))).round;
+    expect(result.outcome).toMatchObject({ result: 'correct', help: 'none' });
+    if (preschool) expect(result.practiceLevel).toBe(i === 2 ? 2 : 1);
+  }
+  const harder = await start();
+  expect(harder.exercise.difficulty).toBeGreaterThan(1);
+  const incorrect = wrongForAudit(snapshotOf(harder.id));
+  const wrong = await answer(harder.id, incorrect);
+
+  await app.close();
+  ctx.db.close();
+  ctx = { ...ctx, db: openDatabase(join(dir, 'melina.db')) };
+  app = await buildApp(ctx);
+  const resumed = await start();
+  if (wrong.state === 'retry') {
+    expect(resumed).toMatchObject({ id: harder.id, sessionId: harder.sessionId, tries: 1 });
+    expect(resumed.wrongOptions).toEqual(wrong.round.wrongOptions);
+    if (preschool) expect(await answer(resumed.id, incorrect)).toMatchObject({ state: 'retry', round: { tries: 1 } });
+    expect((await answer(resumed.id, expectedOf(resumed.id))).round.outcome.help).toBe('hint');
+  } else {
+    expect(wrong.round.outcome).toMatchObject({ result: 'correct', help: 'hint' });
+    expect(resumed.id).not.toBe(harder.id);
+  }
+  let easier = wrong.state === 'retry' ? await start() : resumed;
+  if (preschool) expect(easier.exercise.difficulty).toBe(harder.exercise.difficulty);
+  else expect(easier.exercise.difficulty).toBeLessThan(harder.exercise.difficulty);
+  for (let i = 0; i < 2; i++) {
+    expect((await start()).id).toBe(easier.id);
+    const miss = wrongForAudit(snapshotOf(easier.id));
+    const assisted = await answer(easier.id, miss);
+    const expected = expectedOf(easier.id);
+    const alternate = preschool && i === 0
+      ? easier.exercise.game.options.find((option: string) => option !== miss && option !== expected)
+      : undefined;
+    const outcome = assisted.state === 'retry' ? (await answer(easier.id, alternate ?? expected)).round.outcome : assisted.round.outcome;
+    expect(outcome.help).toBe('hint');
+    if (alternate) expect(outcome.result).toBe('incorrect');
+    easier = await start();
+    expect(easier.exercise.difficulty).toBe(1);
+  }
+  expect(listGames(ctx).find(entry => entry.id === game.id)).toMatchObject({ level: 1, officialLevel: 1 });
+  await app.close();
+});
+
+it.each(games.filter(game => game.id.startsWith('game.preschool-')))(
+  '$id reaches level three, stays capped and recovers one step at a time',
+  async game => {
+    const app = await makeApp();
+    const profile = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H,
+      payload: { name: 'Lou', age: 3, ageConfirmed: true } })).json();
+    const headers = { ...H, 'x-melina-profile': profile.id };
+    const start = async (difficulty: number) => {
+      const res = await app.inject({ method: 'POST', url: '/api/game-rounds', headers, payload: { gameId: game.id } });
+      expect(res.statusCode).toBe(200);
+      const round = res.json();
+      expect(round.exercise.difficulty).toBe(difficulty);
+      return round;
+    };
+    const submit = async (id: string, answer: string) => {
+      const response = await app.inject({ method: 'POST', url: `/api/game-rounds/${id}/answer`, headers, payload: { answer } });
+      expect(response.statusCode).toBe(200);
+      return response.json();
+    };
+    const independent = async (difficulty: number, next: number) => {
+      const round = await start(difficulty);
+      expect((await submit(round.id, expectedOf(round.id))).round).toMatchObject({
+        practiceLevel: next, outcome: { help: 'none', result: 'correct' },
+      });
+    };
+    const assisted = async (difficulty: number, next: number) => {
+      const round = await start(difficulty);
+      const wrong = wrongForAudit(snapshotOf(round.id));
+      expect(await submit(round.id, wrong)).toMatchObject({ state: 'retry' });
+      expect((await submit(round.id, expectedOf(round.id))).round).toMatchObject({
+        practiceLevel: next, outcome: { help: 'hint', result: 'correct' },
+      });
+    };
+    for (const difficulty of [1, 2, 3]) {
+      await independent(difficulty, difficulty);
+      await independent(difficulty, difficulty);
+      await independent(difficulty, Math.min(3, difficulty + 1));
+    }
+    await assisted(3, 3);
+    await independent(3, 3);
+    await assisted(3, 3);
+    await assisted(3, 2);
+    await assisted(2, 2);
+    await assisted(2, 1);
+    const catalog = (await app.inject({ method: 'GET', url: '/api/games', headers })).json();
+    expect(catalog.find((entry: { id: string }) => entry.id === game.id)).toMatchObject({ level: 1 });
+    await start(1);
+    await app.close();
+  },
+);
+
+it('offers the preschool collection to three-year-olds regardless of their optional school setting', async () => {
+  const app = await makeApp();
+  const profile = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H, payload: { name: 'Lou', age: 3, ageConfirmed: true } })).json();
+  const headers = { ...H, 'x-melina-profile': profile.id };
+  const catalog = async () => (await app.inject({ method: 'GET', url: '/api/games', headers })).json().filter((game: { available: boolean }) => game.available).map((game: { id: string }) => game.id);
+  const first = ['shapes', 'baskets', 'animals', 'count-flowers', 'match-butterflies', 'colors', 'hide', 'stories', 'feelings',
+    'sounds', 'dance', 'teamwork', 'market', 'sizes'].map(activity => `game.preschool-${activity}`);
+  expect(await catalog()).toEqual(first);
+  expect((await app.inject({ method: 'POST', url: '/api/game-rounds', headers, payload: { gameId: 'game.alphabet-race' } })).statusCode).toBe(409);
+  await app.inject({ method: 'PATCH', url: `/api/profiles/${profile.id}`, headers: H, payload: { grade: 2 } });
+  expect(await catalog()).toEqual(first);
+  expect((await app.inject({ method: 'GET', url: '/api/health', headers })).json().schoolGrade).toBe(0);
+  await app.close();
+});
+
+it('gives second-year plural rounds the selected week from the active profile', async () => {
+  const app = await makeApp();
+  expect((await app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade: 2 } })).statusCode).toBe(200);
+  const week = (value: string) => app.inject({ method: 'PATCH', url: '/api/settings', headers: H,
+    payload: { 'french.schoolWeek': value, 'parent.nextChoice': { skillId: 'fr.plural', difficulty: 1 } } });
+  const play = () => app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.word-fishing' } });
+  expect((await week('2.4')).statusCode).toBe(200);
+  const first = (await play()).json();
+  expect(['ans', 'campagnes', 'chambres', 'dimanches', 'fantômes', 'pandas']).toContain(expectedOf(first.id));
+  expect((await week('3.1')).statusCode).toBe(200);
+  expect((await play()).json().id).toBe(first.id);
+  const answer = await app.inject({ method: 'POST', url: `/api/game-rounds/${first.id}/answer`, headers: H, payload: { answer: expectedOf(first.id) } });
+  expect(answer.json().round.outcome.result).toBe('correct');
+  const next = (await play()).json();
+  expect(['bananes', 'cerises', 'lectures', 'natures', 'patates', 'salades', 'tomates']).toContain(expectedOf(next.id));
+  await app.close();
+});
+
+it('routes Univers social to all six primary years and keeps open rounds with their year', async () => {
+  const app = await makeApp();
+  const gameId = 'game.explore-quartier';
+  const setGrade = (grade: number) => app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade } });
+  const play = (sessionId?: string) => app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId, sessionId } });
+  await setGrade(0);
+  expect((await play()).statusCode).toBe(409);
+  let first: { id: string; sessionId: string } | undefined;
+  for (const grade of [1, 2, 3, 4, 5, 6]) {
+    expect((await setGrade(grade)).statusCode).toBe(200);
+    const opened = await play(first?.sessionId);
+    expect(opened.statusCode).toBe(200);
+    const round = opened.json();
+    expect(round.exercise).toMatchObject({ skillId: `social.grade-${grade}`, subject: 'social-studies', difficulty: 1, game: { grade } });
+    expect(Boolean(round.exercise.game.guidance)).toBe(grade % 2 === 1);
+    expect(round.exercise.game.schoolGrade).toBeUndefined();
+    expect(listGames(ctx).find(game => game.id === gameId)).toMatchObject({ available: true, level: 1, skills: [`social.grade-${grade}`] });
+    if (first) expect(round.sessionId).not.toBe(first.sessionId);
+    else first = round;
+  }
+  await setGrade(1);
+  expect((await play()).json().id).toBe(first?.id);
+  await app.close();
+});
+
+it('keeps the enrolled year, reviews one earlier grade at a time, and returns after independent successes', async () => {
+  const app = await makeApp();
+  const gameId = 'game.explore-quartier';
+  const setGrade = (grade: number) => app.inject({ method: 'PATCH', url: '/api/profiles/local-profile', headers: H, payload: { grade } });
+  const play = async (grade: number, sessionId?: string, challenge = false) => {
+    const res = await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId, sessionId, challenge } });
+    expect(res.statusCode).toBe(200);
+    const round = res.json();
+    expect(round.exercise).toMatchObject({ skillId: `social.grade-${grade}`, difficulty: 1, game: { grade } });
+    return round;
+  };
+  const solve = async (round: { id: string; exercise: { game: { options: string[] } } }, withHelp = false) => {
+    const submit = async (answer: string) => {
+      const res = await app.inject({ method: 'POST', url: `/api/game-rounds/${round.id}/answer`, headers: H, payload: { answer } });
+      expect(res.statusCode).toBe(200);
+      return res.json();
+    };
+    const right = expectedOf(round.id);
+    if (withHelp) {
+      const wrong = round.exercise.game.options.find(option => option !== right)!;
+      expect((await submit(wrong)).state).toBe('retry');
+    }
+    expect((await submit(right)).round.outcome).toMatchObject({ result: 'correct', help: withHelp ? 'hint' : 'none' });
+  };
+
+  await setGrade(4);
+  await solve(await play(4), true);
+  await solve(await play(4));
+  for (let i = 0; i < 3; i++) await solve(await play(4), true);
+
+  const review = await play(3);
+  expect(review.exercise.game.schoolGrade).toBe(4);
+  expect((await play(3)).id).toBe(review.id);
+  await setGrade(3);
+  const enrolled = await play(3, review.sessionId);
+  expect(enrolled.id).not.toBe(review.id);
+  expect(enrolled.sessionId).not.toBe(review.sessionId);
+  expect(enrolled.exercise.game.schoolGrade).toBeUndefined();
+  await setGrade(4);
+  expect((await play(3)).id).toBe(review.id);
+
+  await solve(review, true);
+  for (let i = 0; i < 2; i++) await solve(await play(3), true);
+  const earlier = await play(2, undefined, true);
+  expect(earlier.exercise.game.schoolGrade).toBe(4);
+  await solve(earlier);
+  await solve(await play(2, earlier.sessionId));
+  const backToThird = await play(3, earlier.sessionId);
+  expect(backToThird.sessionId).toBe(earlier.sessionId);
+  await solve(backToThird);
+  await solve(await play(3));
+  const game = listGames(ctx).find(entry => entry.id === gameId);
+  expect(game).toMatchObject({ skills: ['social.grade-4'], officialLevel: 1 });
+  expect((await play(4)).exercise.game.schoolGrade).toBeUndefined();
+  await app.close();
 });

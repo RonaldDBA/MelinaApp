@@ -2,12 +2,22 @@ import type { MissionDefinition, SkillDefinition, Subject } from '@melina/shared
 import mathSkills from '../../../content/mathematics/skills.json';
 import frenchSkills from '../../../content/french/skills.json';
 import englishSkills from '../../../content/english/skills.json';
+import cognitiveSkills from '../../../content/cognitive/skills.json';
 import gardenMission from '../../../content/missions/garden.json';
+import { workshopSkills } from './math-workshop';
+import { languageSkills } from './language-workshop';
+import { socialSkills } from './social-studies';
+import { preschoolSkills } from './preschool';
 
 export const skills: SkillDefinition[] = [
   ...(mathSkills.skills as SkillDefinition[]),
   ...(frenchSkills.skills as SkillDefinition[]),
   ...(englishSkills.skills as SkillDefinition[]),
+  ...(cognitiveSkills.skills as SkillDefinition[]),
+  ...workshopSkills,
+  ...languageSkills,
+  ...socialSkills,
+  ...preschoolSkills,
 ];
 
 export const missions: MissionDefinition[] = [gardenMission as MissionDefinition];

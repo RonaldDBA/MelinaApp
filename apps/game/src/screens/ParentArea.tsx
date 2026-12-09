@@ -613,15 +613,15 @@ function Dashboard() {
   );
 }
 
-/** Week of the school's «Les mots à savoir écrire» list: the Les mots cachés game uses the words up to it. */
+/** Week of the school's spelling list, shared by word search and plural practice. */
 function SchoolWords({ settings, reload }: { settings: Settings; reload: () => void }) {
   const current = settings['french.schoolWeek'];
   const week = settings.schoolWeeks.find((w) => w.key === current);
   return (
     <div className="pa-panel sun">
-      <h3 className="rp-h">🔍 Mots de l’école (Les mots cachés)</h3>
+      <h3 className="rp-h">🔍 Mots de l’école</h3>
       <p className="pa-note">
-        Choisissez la semaine où la classe est rendue. Le jeu prend les mots jusqu’à cette semaine et dicte surtout ceux de la semaine choisie.
+        Choisissez la semaine où la classe est rendue. Les mots cachés privilégient les mots de cette semaine. La pêche aux mots privilégie ses noms et reprend des mots déjà étudiés pour les autres règles du pluriel.
       </p>
       <div className="actions left">
         <select

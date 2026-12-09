@@ -1,0 +1,168 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { req, type GameInfo, type ManagedStudent } from '../api';
+import { icon } from '../stage/art';
+import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
+import { feedbackTitle, ParentFeedback } from './Feedback';
+
+type Child = {id:string; name:string; avatar:string; age:number|null; grade:number|null; photo:string|null};
+type Action = 'add' | 'edit' | 'report' | 'logout' | 'feedback';
+const avatars = ['🦔','🦊','🐼','🐸','🦁','🐰','🐢','🦄','🐧','🐙','🦋','🐝'];
+
+async function portrait(file: File) {
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8*1024*1024) throw Error('Choisis un fichier JPG, PNG ou WebP de moins de 8 Mo.');
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 200;
+    const side = Math.min(bitmap.width,bitmap.height);
+    canvas.getContext('2d')!.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,200,200);
+    return canvas.toDataURL('image/jpeg',.85);
+  } finally { bitmap.close(); }
+}
+
+export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLogout:()=>void}) {
+  const [kids,setKids]=useState<Child[]>([]);
+  const [ready,setReady]=useState(false);
+  const [action,setAction]=useState<Action|null>(null);
+  const [id,setId]=useState('');
+  const [name,setName]=useState('');
+  const [avatar,setAvatar]=useState('🦊');
+  const [age,setAge]=useState('');
+  const [grade,setGrade]=useState('');
+  const [confirmed,setConfirmed]=useState(false);
+  const [photo,setPhoto]=useState<string|null>(null);
+  const [pin,setPin]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [report,setReport]=useState<GameInfo[]|null>(null);
+  const load=async()=>{setKids(await req<Child[]>('GET','/api/family/children'));setReady(true);};
+  useEffect(()=>{void load().catch(e=>setError(e.message));},[]);
+  function open(next:Action|null, child?:Child) {
+    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));
+    setGrade(child ? String(child.grade ?? 'unspecified') : '');
+    setAvatar(child?.avatar??'🦊');setPhoto(child?.photo??null);setConfirmed(false);setPin('');setError('');setReport(null);
+  }
+  async function submit(e:FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);setError('');
+    try {
+      if (action==='logout') {await req('POST','/api/auth/logout',{pin});onLogout();return;}
+      if (action==='report') {setReport(await req<GameInfo[]>('POST','/api/family/children/'+id+'/progress',{pin}));setPin('');return;}
+      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
+      await load();open(null);
+    } catch(e){setError((e as Error).message);} finally{setBusy(false);}
+  }
+  const editing=action==='edit'||action==='add';
+  return <main className="garden-entry family-entry"><section className="family-panel" data-editing={!!action}>
+    <header className="family-heading">
+      <img src={icon('hedgehog')} alt="" />
+      <h1>{!action?'Qui joue aujourd’hui ?':action==='add'?'Ajouter un enfant':action==='edit'?'Modifier le profil':action==='report'?'Progrès de '+name:action==='feedback'?feedbackTitle:'Changer de compte'}</h1>
+    </header>
+    {error&&<p className="garden-error" role="alert">{error}</p>}
+    {!action&&<>
+      {!ready&&<button className="garden-button garden-button-outline" onClick={()=>void load().catch(e=>setError(e.message))}>Charger les profils</button>}
+      {ready&&!kids.length&&<p>Ajoute le premier enfant pour ouvrir son jardin.</p>}
+      <div className="family-cards">{kids.map(k=><article key={k.id}>
+        <button className="family-player" onClick={()=>onPlay(k)}>
+          {k.photo?<img src={k.photo} alt=""/>:<span className="family-avatar" aria-hidden="true">{k.avatar}</span>}
+          <strong>{k.name}</strong>
+          {k.grade != null && <span className="family-school-grade" aria-hidden="true">{schoolGradeLabel(k.grade)}</span>}
+          <span className="family-play-arrow" aria-hidden="true">→</span>
+        </button>
+        <div className="family-card-tools">
+          <button className="garden-button garden-button-quiet" onClick={()=>open('edit',k)}>Modifier</button>
+          <button className="garden-button garden-button-quiet" onClick={()=>open('report',k)}>Progrès</button>
+        </div>
+      </article>)}</div>
+      <footer className="family-actions">
+        {ready&&kids.length<3&&<button className="garden-button garden-button-primary" onClick={()=>open('add')}><span aria-hidden="true">+</span> Ajouter un enfant</button>}
+        <button className="garden-button garden-button-quiet" onClick={()=>open('feedback')}>{feedbackTitle}</button>
+        <button className="garden-button garden-button-outline" onClick={()=>open('logout')}>Changer de compte</button>
+      </footer>
+    </>}
+    {action==='feedback'&&<ParentFeedback onBack={()=>open(null)} />}
+    {action&&action!=='feedback'&&<form onSubmit={submit} className="family-form">
+      {editing&&<>
+        <label>Prénom <input required maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
+        <label>Âge <select aria-label="Âge" required value={age} onChange={e=>{setAge(e.target.value);setConfirmed(false);}}><option value="">Choisir</option>{Array.from({length:16},(_,i)=><option key={i} value={i+3}>{i===15?'18 ans ou plus':(i+3)+' ans'}</option>)}</select></label>
+        <SchoolGradeSelect value={grade} onChange={value => { setGrade(value); setConfirmed(false); }} />
+        <label className="family-consent"><input type="checkbox" required checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Je confirme cet âge et l’année scolaire en tant que parent ou tuteur.</label>
+        <div className="family-avatars">{avatars.map(a=><button type="button" key={a} aria-pressed={!photo&&avatar===a} onClick={()=>{setAvatar(a);setPhoto(null);}}>{a}</button>)}</div>
+        <label>Photo facultative <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];if(file){setBusy(true);try{setPhoto(await portrait(file));setError('');}catch(x){setError((x as Error).message);}finally{setBusy(false);}}}}/></label>
+        {photo&&<img className="family-thumb" src={photo} alt="Photo choisie"/>}
+      </>}
+      {report?<div>{report.length?report.map(g=><p key={g.id}>{g.title} · {g.roundsPlayed} {g.roundsPlayed === 1 ? 'manche' : 'manches'} · niveau de pratique {g.level}</p>):<p>Aucune manche terminée.</p>}</div>:<>
+        <label>NIP du parent <input type="password" autoComplete="off" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e=>setPin(e.target.value)}/></label>
+        <button className="garden-button garden-button-primary" disabled={busy}>{editing?'Enregistrer':action==='report'?'Afficher les progrès':'Déconnexion'}</button>
+      </>}
+      <button type="button" className="garden-button garden-button-outline" disabled={busy} onClick={()=>open(null)}>Retour aux profils</button>
+    </form>}
+  </section></main>;
+}
+
+export function FamilyLink({students,onLinked}:{students:ManagedStudent[];onLinked:()=>Promise<void>}) {
+  const [families,setFamilies]=useState<{id:string;username:string}[]>([]);
+  const [family,setFamily]=useState('');
+  const [child,setChild]=useState('');
+  const [message,setMessage]=useState('');
+  const [username, setUsername] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
+  const [profileId, setProfileId] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createMessage, setCreateMessage] = useState('');
+  const available = students.filter(student => !student.familyName);
+  const convertsLogin = available.some(student =>
+    student.profileId === profileId && student.username === username.trim().toLowerCase());
+  useEffect(()=>{req<typeof families>('GET','/api/admin/families').then(setFamilies).catch(e=>setMessage(e.message));},[]);
+  async function createAccess(event: FormEvent) {
+    event.preventDefault();
+    if (creating) return;
+    setCreating(true);
+    setCreateMessage('');
+    try {
+      const created = await req<(typeof families)[number]>('POST', '/api/admin/families', { username, pin, pinConfirm, profileId });
+      setFamilies(current => [...current.filter(item => item.id !== created.id), created]);
+      setCreateMessage(`Accès créé pour « ${created.username} ». La famille peut se connecter à l’accueil.`);
+      setUsername('');
+      setPin('');
+      setPinConfirm('');
+      setProfileId('');
+      await onLinked();
+    } catch (error) {
+      setCreateMessage((error as Error).message);
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return <>
+  <details>
+    <summary>Créer un accès familial</summary>
+    <form className="family-form" onSubmit={createAccess}>
+      <label>Profil existant (facultatif) <select value={profileId} onChange={event => {
+        const id = event.target.value;
+        setProfileId(id);
+        const selected = available.find(student => student.profileId === id);
+        if (selected?.enabled && selected.username) setUsername(selected.username);
+      }}>
+        <option value="">Commencer sans profil</option>
+        {available.map(student => <option key={student.profileId} value={student.profileId}>{student.name}{student.username ? ` · ${student.username}` : ''}</option>)}
+      </select></label>
+      <label>Nom d’utilisateur de la famille <input required minLength={3} maxLength={24} autoComplete="off" value={username} onChange={event => setUsername(event.target.value)}/></label>
+      <label>Nouveau NIP du parent <input required type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={event => setPin(event.target.value)}/></label>
+      <label>Confirmer le NIP du parent <input required type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{6}" maxLength={6} value={pinConfirm} onChange={event => setPinConfirm(event.target.value)}/></label>
+      {convertsLogin && <p>Ce nom d’utilisateur servira à la famille. Le nouveau NIP remplacera le NIP de l’élève et son historique sera conservé.</p>}
+      <button className="pill" disabled={creating}>{convertsLogin ? 'Convertir en accès familial' : 'Créer l’accès familial'}</button>
+      {createMessage && <p role="status">{createMessage}</p>}
+    </form>
+  </details>
+  <details><summary>Associer un profil existant à une famille</summary>
+    <label>Famille <select value={family} onChange={e=>setFamily(e.target.value)}><option value="">Choisir une famille</option>{families.map(f=><option key={f.id} value={f.id}>{f.username}</option>)}</select></label>
+    <label> Enfant <select value={child} onChange={e=>setChild(e.target.value)}><option value="">Choisir un profil</option>{students.filter(s=>!s.familyName).map(s=><option key={s.profileId} value={s.profileId}>{s.name} {s.username&&'· '+s.username}</option>)}</select></label>
+    <button className="pill" disabled={!family||!child} onClick={()=>req('POST','/api/admin/families/'+family+'/link',{profileId:child}).then(async()=>{setChild('');await onLinked();setMessage('Profil associé.');}).catch(e=>setMessage(e.message))}>Associer</button>
+    <p role="status">{message||(!families.length?'Crée d’abord un accès familial.':'')}</p>
+  </details>
+  </>;
+}

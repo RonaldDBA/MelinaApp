@@ -1,7 +1,7 @@
 # Next steps
 
 ## Mini-games and visuals
-- Done: fixed 1920×1080 stage with illustrated scenery; eight games (*Les caisses de pommes*, *Le train des nombres*, *Saute-grenouille*, *La pêche aux mots*, *L'histoire mystère*, *Le chemin des nombres*, *Les mots cachés*, *Les dominos des nombres*); art studio with parent approval; realistic-photography style guide; Lila's victory clip; OpenAI tested for real.
+- Done: fixed 1920×1080 stage with illustrated scenery; twelve games, including *Les paires du jardin* and *La course des lettres*; art studio with parent approval; realistic-photography style guide; Lila's victory clip; OpenAI tested for real.
 - Done (17/11/2026): the whole app in French; school word list in *Les mots cachés*, with the week chosen by the parents.
 - To do: approve the realistic photos in the studio (prompts in `docs/art-prompts.md`).
 - Topic-by-topic table in `docs/curriculum.md` («Alignment with the aide-mémoire»). First: align the plural with the school book, because level 3 asks for -al → -aux, which she has not seen yet. Then: a conjugation game for the 6 useful verbs; gender and number agreement in the noun group.

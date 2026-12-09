@@ -2,18 +2,20 @@
 
 ## What stays on the computer
 
-Everything stays inside `C:\MelinaApp\data\`: the local profile (only the first name "Melina" and the school year), the photos, the answers, the history, the skills, the handwriting samples and the settings.
+Everything stays inside `C:\MelinaApp\data\`: local profiles (first names and, for newly created profiles, a parent-confirmed age), the photos, the answers, the history, the skills, the handwriting samples and the settings.
 
-- There is no online account, telemetry, trackers, ads or CDN.
+- There is no online account, telemetry, trackers, ads or CDN. Administrator and student credentials exist only in this local database.
+- Passwords and six-digit student PINs are stored as salted scrypt hashes. Student sign-in is rate-limited after repeated failed attempts. Login sessions use random tokens; only their hashes are stored in the database and the browser cookie is HttpOnly.
 - The server only accepts connections from the computer itself.
 - **Local storage is not encrypted.** Anyone with access to the Windows account can read `data\`. Protect the account with a password.
-- The app does not ask for or keep the full name, school or date of birth.
+- The app does not ask for or keep the full name, school or date of birth. A new profile stores only the child's age (3–18); the age is not sent outside the computer and does not set the game level.
 
-## Players (since 18/11/2026)
+## Accounts and student profiles (since 18/11/2026)
 
-- «Qui joue?» comes before the home screen. Each player (up to 8) has their own history, levels, flowers, garden,
-  reports and model; a friend starts from zero and never sees or changes Melina's data.
-- A player is a first name and an animal (no photo, no age, no school). Creating one goes through the parents' gate.
+- The first launch creates one administrator account. The administrator manages student accounts, can reset a PIN, suspend access, and enter a student's garden. Each child signs in with their own username and PIN.
+- Each student login is tied to one profile. Histories, levels, flowers, garden, reports and learning model are kept per profile; the API takes the student's profile from the authenticated session rather than trusting a profile selected by the browser.
+- A profile is a first name and an animal (no photo or school). Creating a student access requires a parent or guardian to select and confirm the child's age (3–18; 18 means 18+). Existing profiles without an age can remain until an administrator links an account.
+- The administrator account is local to this installation. The server accepts requests only from loopback; this login system does not make the app ready for public web hosting.
 - The settings that belong to a child are per player: the parents' next choice, the school week and the **consent to
   read handwriting with the AI** (given for Melina only; another player starts without it).
 - The name is shown on screen only. It is never spoken by the voice and never sent outside the computer.

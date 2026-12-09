@@ -38,7 +38,12 @@ export function pluralDistractors(sing: string, plural: string, rule: string): s
       // adjective that already ends in s/x («gris», «joyeux»): confusion with the feminine plural
       ...(/[sxz]$/.test(sw[sw.length - 1] as string) ? [pw.map((w, i) => (i === pw.length - 1 ? `${sw[i]}es` : w)).join(' ')] : []),
     ];
-    return [...new Set(out)].filter((c) => c !== plural);
+    const options = [...new Set(out)].filter((c) => c !== plural);
+    if (options.length < 2) {
+      const unchanged = pw.findIndex((word, index) => word === sw[index]);
+      if (unchanged >= 0) options.push(pw.with(unchanged, `${pw[unchanged]}s`).join(' '));
+    }
+    return options;
   }
   const stem = sing.replace(/(s|x|z)$/, '');
   const aux = /(al|ail)$/.test(sing) ? [sing.replace(/(al|ail)$/, 'aux')] : []; // chevaux / travaux (and, the other way round, «baux»)

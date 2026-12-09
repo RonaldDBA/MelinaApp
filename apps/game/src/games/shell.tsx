@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { i18n, type Rect } from '@melina/shared';
 import { api, type GameRound } from '../api';
-import { cheer, cheerAfter, isMuted, setMuted, sfx, speak, stopSpeaking } from '../audio';
+import { cheerAfter, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
+import { currentPlayer } from '../player';
 import { conquestPhrase, endPhrase, milestonePhrase, successPhrase, wrongOpener, almostPhrase } from '../praise';
 import { approvedClip, art, icon } from '../stage/art';
 import { at } from '../stage/Stage';
+import { useRoundDraft } from './roundDraft';
+import { celebratePlayerLevel } from '../components/PlayerLevelDance';
 
 /** Parts shared by all the stage mini-games: rounds, bar, guide, keypad and panels. */
 
@@ -67,11 +70,14 @@ export const focusedControl = (e: KeyboardEvent) => {
   return reachedByKeyboard;
 };
 
-export function useRounds(gameId: string, total: number, intro: (r: GameRound) => string) {
+export function useRounds(gameId: string, total: number, intro: (r: GameRound) => string, {
+  onCorrect, speakIntro = true,
+}: { onCorrect?: (milestone: boolean, roundIndex: number) => void; speakIntro?: boolean } = {}) {
   const [status, setStatus] = useState<RoundStatus>('loading');
   const [round, setRound] = useState<GameRound | null>(null);
   const [roundIndex, setRoundIndex] = useState(0);
   const [message, setMessage] = useState('');
+  const [introText, setIntroText] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(false);
@@ -87,6 +93,7 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
   const introRef = useRef(intro);
   const inFlight = useRef(false); // an answer is on its way to the server
   const lastLevel = useRef<number | null>(null); // level of the previous round on this screen (also across «Encore»)
+  const promotedLevel = useRef<number | null>(null);
   introRef.current = intro;
   /** is the game still on screen? (a response arriving after leaving neither speaks nor plays sounds on the home screen) */
   const alive = useRef(true);
@@ -110,14 +117,24 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
       const r = await api.startRound(gameId, sessionId.current, challenge.current);
       if (!alive.current) return;
       if (r.sessionId) sessionId.current = r.sessionId;
+      if (r.sessionProgress) {
+        setRoundIndex(Math.min(total - 1, r.sessionProgress.completed));
+        setFirstTries(r.sessionProgress.independent);
+      }
       setRound(r);
       setStatus('playing');
       // the session climbs with her (staircase on the server): she hears that it is getting harder, so the challenge
       // is visible and means «you know more», not a punishment
       const level = r.exercise.difficulty ?? 1;
       const climbed = lastLevel.current !== null && level > lastLevel.current;
+      const eased = lastLevel.current !== null && level < lastLevel.current;
+      if (climbed && promotedLevel.current !== level) celebratePlayerLevel(level);
+      if (climbed || eased) promotedLevel.current = null;
       lastLevel.current = level;
-      say(`${climbed ? `${i18n.child.levelUp} ` : ''}${introRef.current(r)}`);
+      const text = `${climbed ? `${i18n.child.levelUp} ` : eased ? `On reprend au niveau ${level}. ` : ''}${introRef.current(r)}`;
+      setIntroText(text);
+      if (speakIntro) say(text);
+      else setMessage(text);
     } catch (e) {
       if (!alive.current) return;
       // the technical detail (from the server) stays in the console; the child sees French
@@ -125,7 +142,7 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
       setError((e as { code?: string }).code === 'offline' ? i18n.child.serverDown : i18n.child.gameLoadError);
       setStatus('error');
     }
-  }, [gameId, say]);
+  }, [gameId, say, speakIntro, total]);
 
   useEffect(() => {
     void load();
@@ -138,6 +155,7 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
       // `busy` comes from the last render: two very fast taps (same frame) would both see it false and send two answers.
       // The ref blocks a second answer while the first one is on its way.
       if (!round || busy || inFlight.current || status !== 'playing' || answer.length === 0) return null;
+      sfx.unlock();
       inFlight.current = true;
       setBusy(true);
       try {
@@ -157,17 +175,29 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
             // proportional celebration (research): correct = short bell + short varied sentence; new level = big celebration
             const mc = o.masteryChange;
             const up = mc && mc.levelAfter > mc.levelBefore ? mc.levelAfter : null;
-            setMilestone(up ?? (o.conquered ? -1 : null)); // -1 = weak spot overcome (also a big celebration)
-            if (o.conquered && !up) {
+            const practiceLevel = r.round.practiceLevel;
+            const raised = practiceLevel === undefined ? up
+              : practiceLevel > (r.round.exercise.difficulty ?? 1) ? practiceLevel : null;
+            setMilestone(raised ?? (o.conquered ? -1 : null)); // -1 = weak spot overcome (also a big celebration)
+            if (raised !== null) {
+              promotedLevel.current = raised;
+              celebratePlayerLevel(raised);
+            }
+            const praise = (answer: string) => speakBravo(currentPlayer()?.name.trim() ?? '', { answer, roundIndex });
+            if (onCorrect) {
+              onCorrect(Boolean(raised || o.conquered), roundIndex);
+            } else if (o.conquered && !up) {
               const p = conquestPhrase(o.conquered.label);
               setHeadline('🌟 Point fort gagné!');
               setMessage(p);
-              cheerAfter('celebrate', p); // full applause, then the sentence
+              sfx.celebrate();
+              praise(p);
             } else if (up) {
               const p = milestonePhrase();
               setHeadline(`🚀 Nouveau niveau ${up}!`);
               setMessage(p);
-              cheerAfter('celebrate', 'Nouveau niveau!', p);
+              sfx.celebrate();
+              praise(p);
             } else {
               const p = successPhrase({ strategy: o.praise, afterError: o.help !== 'none', hard: (r.round.exercise.difficulty ?? 1) >= 4 || challenge.current, streak: firstTries });
               // weak spot almost overcome: just one extra sentence; the big celebration waits for confirmation on another day
@@ -175,7 +205,7 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
               sfx.chime();
               setHeadline(p.headline);
               setMessage(spoken);
-              cheer(spoken, '');
+              praise(spoken);
             }
           } else {
             const p = wrongOpener();
@@ -195,14 +225,18 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
         setBusy(false);
       }
     },
-    [round, busy, status, say, firstTries, later],
+    [round, busy, status, say, firstTries, later, onCorrect, roundIndex],
   );
 
   const next = useCallback(
-    (endMessage: string) => {
+    (endMessage: string, { celebrate = true } = {}) => {
       if (roundIndex + 1 >= total) {
         setStatus('end');
         setMilestone(null); // the end confetti is the activity's, it does not inherit the size of the last round
+        if (!celebrate) {
+          say(endMessage);
+          return;
+        }
         // activity complete: bell and short applause (the big celebration is kept for milestones: new level, mission)
         const p = endPhrase();
         const text = `${p} ${endMessage.replace(/^Bravo!\s*/, '')}`.trim();
@@ -213,7 +247,7 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
         void load();
       }
     },
-    [roundIndex, total, load],
+    [roundIndex, total, load, say],
   );
 
   const replay = useCallback(
@@ -233,7 +267,7 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
     speak(spoken);
   }, []);
 
-  return { status, round, roundIndex, total, firstTries, message, error, busy, shake, milestone, headline, say, sayApart, load, submit, next, replay };
+  return { status, round, roundIndex, total, firstTries, message, introText, error, busy, shake, milestone, headline, say, sayApart, load, submit, next, replay };
 }
 
 export type Rounds = ReturnType<typeof useRounds>;
@@ -373,8 +407,8 @@ const WIDE_KEYS = ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', 'ok'
 
 /** Question panel with a number keypad. Also accepts the computer keyboard. */
 export function NumberQuestion({ rect, rounds, onRetry, maxLength = 4, wide = false }: { rect: Rect; rounds: Rounds; onRetry?: (r: AnswerResult) => void; maxLength?: number; wide?: boolean }) {
-  const [input, setInput] = useState('');
   const { round, busy, submit } = rounds;
+  const [input, setInput] = useRoundDraft(round, `number-${round?.tries ?? 0}`, '');
 
   const press = useCallback(
     (k: string) => {
@@ -393,7 +427,7 @@ export function NumberQuestion({ rect, rounds, onRetry, maxLength = 4, wide = fa
       if (k === 'del') setInput((v) => v.slice(0, -1));
       else setInput((v) => (v.length >= maxLength ? v : v + k));
     },
-    [busy, input, submit, onRetry, maxLength],
+    [busy, input, submit, onRetry, maxLength, setInput],
   );
 
   useEffect(() => {
@@ -425,26 +459,20 @@ export function NumberQuestion({ rect, rounds, onRetry, maxLength = 4, wide = fa
           </button>
         ))}
       </div>
-      <p className="tries">{round.triesLeft < 3 ? 'Prends ton temps et relis l’astuce de Lila.' : 'Tu peux aussi utiliser le clavier.'}</p>
+      <p className="tries" role="status">{round.triesLeft < 3 ? `Essaie encore. Il te reste ${round.triesLeft === 1 ? 'un essai' : 'deux essais'}.` : 'Tu peux aussi utiliser le clavier.'}</p>
     </div>
   );
 }
 
 /** Choice games: a wrong option stays marked and cannot be picked again in the same round. */
 export function useChoices(rounds: Rounds) {
-  // wrong options only apply to the round in which they were picked: they change together with the round id, in the same
-  // frame (before, an effect reset them AFTER the render and the new round appeared with options pressed in)
-  const id = rounds.round?.id;
-  const [marks, setMarks] = useState<{ id: string | undefined; list: string[] }>({ id: undefined, list: [] });
-  const wrong = useMemo(() => (marks.id === id ? marks.list : []), [marks, id]);
-  const setWrong = useCallback((f: (w: string[]) => string[]) => setMarks((m) => ({ id, list: f(m.id === id ? m.list : []) })), [id]);
+  const wrong = rounds.round?.wrongOptions ?? [];
   const { busy, status, submit } = rounds;
   const choose = useCallback(
     async (option: string) => {
       if (busy || status !== 'playing' || wrong.includes(option)) return;
       sfx.tap();
-      const r = await submit(option);
-      if (r?.state === 'retry') setWrong((w) => [...w, option]);
+      await submit(option);
     },
     [busy, status, submit, wrong],
   );

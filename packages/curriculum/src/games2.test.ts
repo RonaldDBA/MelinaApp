@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { ChoiceSpec, Difficulty, DominoSpec, FrogJumpSpec, HiddenWordsSpec, NumberPathSpec, NumberTrainSpec } from '@melina/shared';
-import { dominoFaceLabel, dominoFaceValue, evaluate, games, generateExercise, generateGameRound, gridForms, hasPaper, hiddenWordLevels, hiddenWordOccurrences, schoolPool, schoolWeeks, skills, toPublic, wordLevel } from './index';
+import { preschoolAnimalLevels, preschoolShapeLevels, type ChoiceSpec, type Difficulty, type DominoSpec, type FrogJumpSpec, type HiddenWordsSpec, type NumberPathSpec, type NumberTrainSpec } from '@melina/shared';
+import { dominoFaceLabel, dominoFaceValue, evaluate, games, generateExercise, generateGameRound, gridForms, hasPaper, hiddenWordLevels, hiddenWordOccurrences, schoolPool, schoolWeeks, skills, tagsOf, toPublic, wordLevel } from './index';
 
 const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 37);
 const each = (gameId: string, fn: (ex: ReturnType<typeof generateGameRound>, d: Difficulty) => void) => {
   const g = games.find((x) => x.id === gameId);
   if (!g) throw new Error(gameId);
-  for (const skill of g.skills) for (const d of [1, 2, 3] as Difficulty[]) for (const s of seeds) fn(generateGameRound(gameId, skill, d, s), d);
+  for (const skill of g.skills.filter(id => !id.startsWith('math.workshop-'))) {
+    for (const d of [1, 2, 3] as Difficulty[]) for (const s of seeds) fn(generateGameRound(gameId, skill, d, s), d);
+  }
 };
 
 /** Text of the right answer of any exercise (to check grading). */
@@ -15,12 +17,77 @@ const rightAnswer = (ex: ReturnType<typeof generateGameRound>): string => {
   if (e.type === 'number') return String(e.value);
   if (e.type === 'sequence') return e.values.join(',');
   if (e.type === 'word') return e.value;
+  if (e.type === 'memory') return e.pairs.map((pair) => pair.join(',')).join(',');
+  if (e.type === 'alphabet-race') return e.correctIds.map((ids) => ids[0]).join(',');
   return e.display;
 };
 
 describe('levels 4 and 5 (every skill goes up to 5)', () => {
-  it('every skill has 6 described levels (6 = «Défi»)', () => {
-    for (const s of skills) expect(Object.keys(s.levels).sort(), s.id).toEqual(['1', '2', '3', '4', '5', '6']);
+  it('describes all published levels, including the extension where available', () => {
+    for (const s of skills) expect(Object.keys(s.levels).sort(), s.id).toEqual(s.id.startsWith('cognitive.preschool-') ? ['1','2','3'] : s.id.includes('.workshop-') || s.subject === 'social-studies' ? ['1','2','3','4','5'] : ['1','2','3','4','5','6']);
+  });
+
+  it('offers only a few large visual choices and quantities of at most three in the first games', () => {
+    for (const game of games.filter(g => g.id.startsWith('game.preschool-'))) {
+      for (const difficulty of [1, 2, 3] as const) {
+        for (const seed of seeds.slice(0, 20)) {
+          const exercise = generateGameRound(game.id, game.skills[0]!, difficulty, seed);
+          const spec = exercise.game;
+          if (spec?.game !== 'preschool') throw new Error('Missing visual choices');
+          const optionsCount = spec.activity === 'market' ? difficulty + 1
+            : difficulty === 1 || (spec.activity === 'hide' && difficulty === 2) ? 2 : 3;
+          expect(new Set(spec.options).size).toBe(optionsCount);
+          if (spec.activity === 'market') expect(spec.options.every(order => new Set(order.split('+')).size === difficulty)).toBe(true);
+          expect(spec.options.filter(option => evaluate(exercise, option).result === 'correct')).toEqual([spec.sample]);
+          if (spec.activity === 'colors') {
+            const object = { flower: 'la fleur', kite: 'le cerf-volant', pinwheel: 'le moulin' }[spec.scene as 'flower' | 'kite' | 'pinwheel'];
+            const choice = spec.sample === 'orange' ? 'la couleur orange' : `le ${spec.sample}`;
+            const statement = `Choisis ${choice}. Touche ${object}.`;
+            const old = `Choisis le ${spec.sample}, puis peins.`;
+            expect(exercise.statement).toBe(statement);
+            expect(toPublic({ ...exercise, instruction: old, statement: old })).toMatchObject({ instruction: statement, statement });
+          }
+          if (spec.activity === 'baskets') {
+            expect(spec.options.every(option => Number(option) <= (difficulty === 1 ? 2 : 3))).toBe(true);
+            const quantity = { '1': 'une pomme', '2': 'deux pommes', '3': 'trois pommes' }[spec.sample];
+            const prompt = `Touche le panier avec ${quantity}.`;
+            expect(exercise.statement).toBe(prompt);
+            const publicExercise = toPublic({ ...exercise, hint: `Il y a ${quantity}.`, statement: 'Touche le panier qui a autant de pommes.' });
+            expect(publicExercise.statement).toBe(prompt);
+            expect(publicExercise.hint).toBe('Compte les pommes une à une.');
+          }
+        }
+      }
+    }
+  });
+
+  it('practises new preschool content within the first three rounds at each level', () => {
+    const focus = {
+      colors: { 2: ['vert', 'violet'], 3: ['orange'] },
+      hide: { 2: ['dans', 'devant'], 3: ['derrière'] },
+      stories: { 2: ['arroser', 'laver', 'sauter'], 3: ['pousser', 'manger', 'sécher'] },
+      feelings: { 2: ['surprise'], 3: ['colère'] },
+      sounds: { 2: ['papier', 'clés', 'pas'], 3: ['robinet', 'grenouille'] },
+      dance: { 2: ['lent'], 3: ['lent', 'vite'] },
+      teamwork: { 2: ['graine'], 3: ['pot', 'arrosoir'] },
+      sizes: { 2: ['grand', 'petit'], 3: ['moyen'] },
+    };
+    for (const [activity, levels] of Object.entries(focus)) {
+      const gameId = `game.preschool-${activity}`;
+      const skillId = `cognitive.preschool-${activity}`;
+      for (const seed of seeds.slice(0, 35)) {
+        const recentKeys: string[] = [];
+        for (const level of [1, 2, 3] as const) {
+          const seen: string[] = [];
+          for (let index = 0; index < 3; index++) {
+            const exercise = generateGameRound(gameId, skillId, level, seed + index, recentKeys, { recentKeys });
+            recentKeys.unshift(exercise.questionKey);
+            seen.push(rightAnswer(exercise));
+          }
+          if (level !== 1) expect(seen, `${activity} ${level}`).toEqual(expect.arrayContaining(levels[level]));
+        }
+      }
+    }
   });
 
   it('games at levels 4 and 5: varied, answerable rounds, right answer accepted and common errors rejected', () => {
@@ -37,12 +104,12 @@ describe('levels 4 and 5 (every skill goes up to 5)', () => {
             for (const e of ex.commonErrors) expect(evaluate(ex, e.match).result, `${g.id} n${d} error ${e.match}`).toBe('incorrect');
             const opts = (ex.game as { options?: string[] }).options;
             if (opts && g.id !== 'game.dominoes') {
-              expect(opts.length, `${g.id} n${d}: ${opts.join('|')}`).toBeGreaterThanOrEqual(3);
+              expect(opts.length, `${g.id} n${d}: ${opts.join('|')}`).toBeGreaterThanOrEqual(g.collection ? 2 : 3);
               expect(opts.filter((o) => evaluate(ex, o).result === 'correct'), `${g.id} n${d} ${opts.join('|')}`).toHaveLength(1);
             }
             // 2e année numbers: nothing above 999 and nothing negative
             for (const n of JSON.stringify(ex.game).match(/-?\d+/g) ?? []) {
-              if (g.subject === 'mathematics') expect(Number(n), `${g.id} n${d}`).toBeLessThanOrEqual(d >= 6 ? 9999 : 999);
+              if (g.subject === 'mathematics') expect(Number(n), `${g.id} n${d}`).toBeLessThanOrEqual(g.collection ? 1000 : d >= 6 ? 9999 : 999);
             }
             if (g.id === 'game.dominoes') {
               const dm = ex.game as DominoSpec;
@@ -56,7 +123,7 @@ describe('levels 4 and 5 (every skill goes up to 5)', () => {
               expect(Math.max(...vals)).toBeGreaterThanOrEqual(90); // 3-digit numbers (or nearly)
             }
           }
-          expect(keys.size, `${g.id} ${skill} n${d}: variety`).toBeGreaterThan(g.id === 'game.mystery-story' ? 5 : g.id === 'game.word-fishing' ? 5 : 25);
+          expect(keys.size, `${g.id} ${skill} n${d}: variety`).toBeGreaterThan(g.collection || g.id === 'game.alphabet-race' || g.id === 'game.mystery-story' || g.id === 'game.word-fishing' ? 5 : 25);
         }
       }
     }
@@ -78,8 +145,217 @@ describe('levels 4 and 5 (every skill goes up to 5)', () => {
 });
 
 describe('new mini-games: rounds always answerable and graded fairly', () => {
+  it('generates answerable plans and historical dossiers for every school year', () => {
+    for (const grade of [1, 2, 3, 4, 5, 6] as const) {
+      const forms = new Set<string>();
+      for (const level of [1, 2, 3, 4, 5] as const) for (const seed of seeds.slice(0, 40)) {
+        const exercise = generateGameRound('game.explore-quartier', `social.grade-${grade}`, level, seed);
+        const spec = exercise.game;
+        if (spec?.game !== 'social-studies') throw new Error('Expected a social studies game');
+        expect(spec.grade).toBe(grade);
+        expect(spec.options.filter(option => evaluate(exercise, option).result === 'correct')).toEqual([rightAnswer(exercise)]);
+        expect(toPublic(exercise)).not.toHaveProperty('expected');
+        forms.add(exercise.questionKey.split(':')[1]!);
+        if (spec.board?.kind === 'neighbourhood') {
+          const board = spec.board;
+          expect(grade).toBeLessThanOrEqual(2);
+          expect(new Set(board.places.map(place => place.cell)).size).toBe(8);
+          expect(board.places.every(place => place.cell >= 0 && place.cell < 9 && place.cell !== board.start)).toBe(true);
+          expect(new Set(board.places.map(place => place.name))).toEqual(new Set(spec.options));
+        }
+        if (spec.board?.kind === 'world-map') {
+          const markers = spec.board.markers;
+          expect(grade).toBeGreaterThanOrEqual(3);
+          expect(level).toBeGreaterThanOrEqual(2);
+          expect(new Set(markers.map(marker => marker.label))).toEqual(new Set(spec.options));
+          expect(markers.every(marker => Math.abs(marker.longitude) < 180 && Math.abs(marker.latitude) < 90)).toBe(true);
+          expect(new Set(markers.map(marker => `${marker.longitude},${marker.latitude}`)).size).toBe(spec.options.length);
+        }
+      }
+      expect(forms.has(grade === 1 ? 'local-map' : grade === 2 ? 'services' : 'historical-evidence')).toBe(true);
+      expect(forms.has(grade <= 2 ? 'cardinal-directions' : 'chronology')).toBe(true);
+      expect(forms.has('climate')).toBe(grade >= 2);
+      expect(forms.has('landforms')).toBe(grade >= 2);
+      expect(forms.has('countries')).toBe(grade >= 3);
+      expect(forms.has('oceans')).toBe(grade >= 3);
+      expect(forms.has('volcanoes')).toBe(grade >= 5);
+    }
+  });
+
+  it('distinguishes the exact spelling and punctuation of second-year French choices', () => {
+    let checked = 0;
+    for (const seed of seeds) {
+      const screen = generateGameRound('game.language-workshop-sentences', 'fr.workshop-sentences', 4, seed);
+      if (!screen.questionKey.startsWith('language:sentence-revision:') || screen.game?.game !== 'language-workshop') continue;
+      expect(screen.game.options).toHaveLength(4);
+      expect(screen.game.options.filter(option => evaluate(screen, option).result === 'correct')).toEqual([rightAnswer(screen)]);
+      expect(toPublic(screen)).not.toHaveProperty('questionKey');
+      expect(toPublic(screen).hint).toBeUndefined();
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('uses illustrated vocabulary for a configured school week in paper spelling', () => {
+    const week = schoolWeeks.find(({ key }) => {
+      const { pool, focus } = schoolPool(key);
+      return pool.some(entry => entry.emoji && focus.has(entry.word));
+    })!;
+    const ex = generateExercise('fr.spelling', 2, 13, [], undefined, { schoolWeek: week.key });
+    expect(ex.expected.type).toBe('word');
+    expect(schoolPool(week.key).focus.has(rightAnswer(ex))).toBe(true);
+    expect(ex.visual?.kind).toBe('emoji');
+  });
+
+  it('second-year games use the curriculum in the orchard, train and pond mechanics', () => {
+    const options = { schoolGrade: 2 };
+    const mechanics = new Set<string>();
+    for (const seed of seeds) {
+      const apples = generateGameRound('game.apple-crates', 'math.place-value', 5, seed, [], options);
+      const crates = apples.game;
+      if (crates?.game !== 'apple-crates') throw new Error('Expected crates');
+      if (crates.pallets) {
+        const total = crates.pallets * 100 + crates.packed * 10 + crates.loose;
+        expect(total).toBeLessThanOrEqual(1000);
+        expect(evaluate(apples, String(total)).result).toBe('correct');
+        if (total === 1000) mechanics.add('thousand');
+        if (crates.exchange) {
+          expect(crates.packed + Math.floor(crates.loose / 10)).toBe(10);
+          mechanics.add('exchange');
+        }
+      }
+      const share = generateGameRound('game.apple-crates', 'math.workshop-sharing', 3, seed, [], options);
+      if (share.game?.game !== 'apple-crates') throw new Error('Expected equal groups');
+      const count = share.game.packed * share.game.perCrate + share.game.loose;
+      const expected = share.game.question === 'total' ? count : share.game.question === 'crates' ? count / share.game.perCrate : share.game.perCrate;
+      expect(evaluate(share, String(expected)).result).toBe('correct');
+      mechanics.add(share.game.question);
+
+      const numbers = generateGameRound('game.number-train', 'math.sequences', 5, seed, [], options);
+      if (numbers.game?.game !== 'number-train' || !('terms' in numbers.game)) throw new Error('Expected numerical sequence');
+      const terms = numbers.game.terms.map(value => value ?? Number(rightAnswer(numbers)));
+      const step = terms[1]! - terms[0]!;
+      expect([2, 5, 10, 100]).toContain(Math.abs(step));
+      expect(terms.every((term, i) => term === terms[0]! + i * step && term >= 0 && term <= 1000)).toBe(true);
+
+      const pattern = generateGameRound('game.number-train', 'math.workshop-patterns', 3, seed, [], options);
+      const workshop = generateGameRound('game.math-workshop-patterns', 'math.workshop-patterns', 3, seed);
+      if (pattern.game?.game !== 'number-train' || !('pattern' in pattern.game)) throw new Error('Expected object sequence');
+      expect(pattern.game.pattern.filter(symbol => symbol === '?')).toHaveLength(1);
+      expect(pattern.questionKey).toBe(workshop.questionKey);
+      expect(pattern.game.options.filter(option => evaluate(pattern, option).result === 'correct')).toEqual([rightAnswer(workshop)]);
+
+      const frog = generateGameRound('game.frog-jump', 'math.workshop-mental', 3, seed, [], options);
+      if (frog.game?.game !== 'frog-jump') throw new Error('Expected a calculation on the pond');
+      const { jump, start, op, line, findJump } = frog.game;
+      expect(line).toBe(true);
+      expect(evaluate(frog, String(findJump ? jump - start : op === '+' ? start + jump : start - jump)).result).toBe('correct');
+      if (findJump) mechanics.add('missing-jump');
+    }
+    expect(mechanics).toEqual(new Set(['thousand', 'exchange', 'total', 'crates', 'per-crate', 'missing-jump']));
+  });
+
+  it('generated French and math text round-trips in UTF-8 and uses composed characters', () => {
+    const verify = (text: string) => {
+      expect(text).toBe(text.normalize('NFC'));
+      expect(new TextDecoder('utf-8', { fatal: true }).decode(new TextEncoder().encode(text))).toBe(text);
+      expect(text).not.toMatch(/[\u0080-\u009f\ufffd]|\u00c3[\u0080-\u00bf]|\u00c2[\u00b0\u00ab\u00bb]|\u00e2\u20ac|\w\(s\)/u);
+    };
+    for (const game of games) for (const skill of game.skills) for (const d of [1, 2, 3, 4, 5] as const) {
+      for (const seed of seeds.slice(0, 24)) {
+        const ex = generateGameRound(game.id, skill, d, seed, [], { schoolGrade: 2 });
+        for (const field of [ex.statement, ex.instruction, ex.hint, ex.explanation, ex.retryMessage, ...ex.commonErrors.map(error => error.message)]) {
+          if (field) verify(field);
+        }
+        if (ex.game && 'options' in ex.game) ex.game.options.forEach(verify);
+      }
+    }
+    for (const skill of skills.filter(({ id }) => hasPaper(id))) for (const seed of seeds.slice(0, 12)) {
+      const ex = generateExercise(skill.id, 2, seed);
+      for (const field of [ex.statement, ex.instruction, ex.hint, ex.explanation]) if (field) verify(field);
+    }
+  });
+
+  it('rotates animal names at each level and speaks the correct French article', () => {
+    const begin = (level: Difficulty, seed: number, avoid: string[] = []) =>
+      generateGameRound('game.preschool-animals', 'cognitive.preschool-animals', level, seed, avoid, { recentKeys: avoid });
+    for (const [index, size] of [12, 20, 28].entries()) {
+      const level = (index + 1) as Difficulty;
+      const available = preschoolAnimalLevels[index]!;
+      const recentKeys: string[] = [];
+      const targets = new Set<string>();
+      let recentOptions: string[][] = [];
+      for (let i = 0; i < size; i++) {
+        const round = begin(level, seeds[i]!, recentKeys);
+        const target = rightAnswer(round);
+        const animal = available.find(([name]) => name === target);
+        expect(animal).toBeDefined();
+        expect(round.statement).toBe(`Touche ${animal![1]}${target}.`);
+        if (round.game?.game !== 'preschool') throw new Error('Expected animal cards');
+        const { options } = round.game;
+        expect(new Set(options).size).toBe(level === 1 ? 2 : 3);
+        expect(options).toContain(target);
+        expect(options.every(name => available.some(([allowed]) => name === allowed))).toBe(true);
+        const shown = new Set(recentOptions.flat());
+        if (available.some(([name]) => !targets.has(name) && !shown.has(name))) expect(shown.has(target)).toBe(false);
+        expect(options.filter(name => name !== target && !shown.has(name))).toHaveLength(Math.min(
+          options.length - 1, available.filter(([name]) => name !== target && !shown.has(name)).length,
+        ));
+        recentOptions = [options, ...recentOptions].slice(0, 2);
+        targets.add(target);
+        recentKeys.unshift(round.questionKey);
+      }
+      expect(targets.size).toBe(size);
+      expect(rightAnswer(begin(level, 1009, recentKeys))).toBe(recentKeys.at(-1)!.split(':')[2]);
+    }
+  });
+
+  it('rotates every sound across replays, changes the cards and alternates recordings', () => {
+    for (const [index, size] of [4, 7, 9].entries()) {
+      const level = (index + 1) as Difficulty;
+      const history: string[] = [];
+      const targets: string[] = [];
+      const clips = new Map<string, number>();
+      let lastLineup = '';
+      for (let i = 0; i < size * 3; i++) {
+        const round = generateGameRound('game.preschool-sounds', 'cognitive.preschool-sounds', level, seeds[i]!, history, { recentKeys: history });
+        if (round.game?.game !== 'preschool') throw new Error('Expected sound cards');
+        const { options, sample, variation } = round.game;
+        expect(targets.slice(-size + 1)).not.toContain(sample);
+        expect(variation === 0 || variation === 1).toBe(true);
+        expect(variation).not.toBe(clips.get(sample));
+        clips.set(sample, variation!);
+        const lineup = [...options].sort().join('.');
+        expect(lineup).not.toBe(lastLineup);
+        lastLineup = lineup;
+        targets.push(sample);
+        history.unshift(round.questionKey);
+        if (history.length > 18) history.pop();
+      }
+      expect(clips.size).toBe(size);
+    }
+  });
+
+  it('covers every shape at its intended level before repeating the target', () => {
+    for (const [index, allowed] of preschoolShapeLevels.entries()) {
+      const level = (index + 1) as Difficulty;
+      const recentKeys: string[] = [];
+      const targets: string[] = [];
+      const available = new Set<string>(allowed);
+      for (const seed of seeds.slice(0, allowed.length)) {
+        const exercise = generateGameRound('game.preschool-shapes', 'cognitive.preschool-shapes', level, seed, recentKeys, { recentKeys });
+        if (exercise.game?.game !== 'preschool') throw new Error('Expected shape cards');
+        expect(exercise.game.options.every(option => available.has(option))).toBe(true);
+        expect(exercise.game.options.filter(option => evaluate(exercise, option).result === 'correct')).toEqual([exercise.game.sample]);
+        targets.push(exercise.game.sample);
+        recentKeys.unshift(exercise.questionKey);
+      }
+      expect(targets.sort()).toEqual([...allowed].sort());
+    }
+  });
+
   it('the catalog has the games, each one linked to existing skills', () => {
-    expect(games.map((g) => g.id)).toEqual(['game.apple-crates', 'game.number-train', 'game.frog-jump', 'game.word-fishing', 'game.mystery-story', 'game.number-path', 'game.hidden-words', 'game.dominoes', 'game.listen-garden', 'game.garden-says']);
+    expect(games.filter(game => !game.collection).map(g => g.id)).toEqual(['game.apple-crates', 'game.number-train', 'game.frog-jump', 'game.word-fishing', 'game.mystery-story', 'game.number-path', 'game.hidden-words', 'game.dominoes', 'game.listen-garden', 'game.garden-says', 'game.garden-pairs', 'game.alphabet-race']);
     for (const g of games) for (const s of g.skills) expect(skills.some((k) => k.id === s), `${g.id} → ${s}`).toBe(true);
   });
 
@@ -364,7 +640,9 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
 
   it('Le train des nombres: a single empty wagon, constant rule, right answer accepted', () => {
     each('game.number-train', (ex) => {
-      const terms = (ex.game as NumberTrainSpec).terms;
+      const train = ex.game as NumberTrainSpec;
+      if (!('terms' in train)) throw new Error('Expected a numeric train');
+      const terms = train.terms;
       expect(terms).toHaveLength(6);
       expect(terms.filter((t) => t === null)).toHaveLength(1);
       const hole = terms.indexOf(null);
@@ -400,6 +678,33 @@ describe('new mini-games: rounds always answerable and graded fairly', () => {
       expect(g.options.filter((o) => evaluate(ex, o).result === 'correct')).toHaveLength(1);
       expect(g.options.every((o) => /^[a-zàâçéèêëîïôûùüÿœ-]+$/.test(o))).toBe(true);
     });
+  });
+
+  it('prioritizes the school week for second-year plural practice and reviews earlier endings', () => {
+    const exercise = (level: Difficulty, seed: number, schoolWeek: string, recentKeys: string[] = []) =>
+      generateGameRound('game.word-fishing', 'fr.plural', level, seed, recentKeys, { schoolGrade: 2, schoolWeek, recentKeys });
+    const regular = new Set(['ans', 'campagnes', 'chambres', 'dimanches', 'fantômes', 'pandas']);
+    const basic = seeds.slice(0, 40).map(seed => exercise(1, seed, '2.4'));
+    expect(new Set(basic.map(rightAnswer))).toEqual(regular);
+    expect(basic.every(round => tagsOf(round).includes('pluriel-s'))).toBe(true);
+    expect(exercise(1, seeds[0]!, '2.4', [basic[0]!.questionKey]).questionKey).not.toBe(basic[0]!.questionKey);
+    expect(new Set(seeds.slice(0, 40).map(seed => rightAnswer(exercise(3, seed, '2.4'))))).toEqual(new Set([...regular, 'nez']));
+    expect(new Set(seeds.slice(0, 40).map(seed => rightAnswer(exercise(5, seed, '2.4'))))).toEqual(new Set(['chambres blanches', 'pandas blancs']));
+    expect(new Set(seeds.slice(0, 40).map(seed => rightAnswer(exercise(3, seed, '3.2'))))).toEqual(new Set(['chameaux', 'peaux', 'tableaux', 'traîneaux']));
+    expect(exercise(1, 1000, '1.1').origin).not.toContain('Vocabulaire');
+  });
+
+  it('generates three distinct spellings with one accepted answer across the school year', () => {
+    for (const { key: schoolWeek } of schoolWeeks) {
+      for (const level of [1, 2, 3, 4, 5, 6] as const) {
+        for (const seed of seeds.slice(0, 10)) {
+          const round = generateGameRound('game.word-fishing', 'fr.plural', level, seed, [], { schoolGrade: 2, schoolWeek });
+          const { options } = round.game as ChoiceSpec;
+          expect(new Set(options).size, `${schoolWeek} / ${level} / ${round.statement}`).toBe(3);
+          expect(options.filter(option => evaluate(round, option).result === 'correct')).toEqual([rightAnswer(round)]);
+        }
+      }
+    }
   });
 
   it('L’histoire mystère: original text, three answers, only one right', () => {

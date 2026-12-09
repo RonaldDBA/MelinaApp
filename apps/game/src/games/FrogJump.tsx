@@ -9,6 +9,31 @@ const END = 'Bravo! La grenouille a traversé tout l’étang!';
 const zones = scene.zones as Record<'pond' | 'startPad' | 'sign' | 'panel' | 'endPanel', Rect>;
 const pads = scene.pads as Rect[];
 
+function JumpLine({ spec, answer }: { spec: FrogJumpSpec; answer?: number }) {
+  const values = [spec.start, ...spec.options.map(option => spec.findJump ? spec.start + Number(option) : Number(option))];
+  const span = Math.max(...values) - Math.min(...values);
+  const unit = span <= 12 ? 1 : span <= 60 ? 5 : span <= 140 ? 10 : span <= 600 ? 50 : 100;
+  const min = Math.max(0, Math.floor((Math.min(...values) - unit) / unit) * unit);
+  const max = Math.ceil((Math.max(...values) + unit) / unit) * unit;
+  const numberOfTicks = Math.floor((max - min) / unit) + 1;
+  const every = Math.ceil(numberOfTicks / 9);
+  const position = (value: number) => `${((value - min) / (max - min)) * 100}%`;
+  const arrival = spec.findJump ? spec.jump : answer;
+  return <section className="frog-number-line" aria-label={`Droite numérique de ${min} à ${max}, graduée de ${unit} en ${unit}. Départ : ${spec.start}.`}>
+    <div className="frog-scale">
+      {Array.from({ length: numberOfTicks }, (_, index) => {
+        const value = min + index * unit;
+        return <i key={value} style={{ left: position(value) }} aria-hidden="true">{index % every === 0 ? <span>{value}</span> : null}</i>;
+      })}
+      {answer !== undefined && arrival !== undefined && arrival !== spec.start && <i className="frog-scale-trace" aria-hidden="true" style={{
+        left: position(Math.min(arrival, spec.start)), right: `calc(100% - ${position(Math.max(arrival, spec.start))})`,
+      }} />}
+      <b className="frog-scale-start" style={{ left: position(spec.start) }}>Départ · {spec.start}</b>
+      {arrival !== undefined && <b className="frog-scale-end" style={{ left: position(arrival) }}>Arrivée · {arrival}</b>}
+    </div>
+  </section>;
+}
+
 export function FrogJump({ onExit }: { onExit: () => void }) {
   useArtCatalog();
   const rounds = useRounds('game.frog-jump', 3, (r) => r.exercise.statement);
@@ -24,20 +49,21 @@ export function FrogJump({ onExit }: { onExit: () => void }) {
   const padStyle = (r: Rect) => (padArt ? { ...at(r), backgroundImage: `url("${padArt}")` } : at(r));
 
   return (
-    <Stage background={art(scene.background)} className="game frog-game" data-phase={status === 'playing' ? 'question' : status}>
+    <Stage background={art(scene.background)} className={`game frog-game${spec?.line ? ' frog-with-line' : ''}`} data-phase={status === 'playing' ? 'question' : status}>
       <GameHud title="Saute-grenouille" rounds={rounds} onExit={onExit} />
       {status === 'loading' && <p className="scene-note">…</p>}
       {status === 'error' && <ErrorPanel rect={zones.panel} rounds={rounds} />}
 
       {spec && (status === 'playing' || status === 'result') && (
         <>
+          {spec.line && <JumpLine spec={spec} answer={outcome ? Number(outcome.correctAnswerDisplay) : undefined} />}
           <div className={`pond ${pondArt ? 'with-art' : ''}`} style={pondArt ? { ...at(zones.pond), backgroundImage: `url("${pondArt}")` } : at(zones.pond)} />
           <div className={`pad start ${padArt ? 'with-art' : ''}`} style={padStyle(zones.startPad)}>
             <span>{spec.start}</span>
           </div>
           <div className={`jump-sign ${spec.op === '+' ? 'plus' : 'minus'}`} style={at(zones.sign)}>
             {spec.op === '+' ? '+' : '−'}
-            {spec.jump}
+            {spec.findJump ? '?' : spec.jump}
             <i>{spec.op === '+' ? '➜' : '⬅'}</i>
           </div>
           {spec.options.map((o, i) => (

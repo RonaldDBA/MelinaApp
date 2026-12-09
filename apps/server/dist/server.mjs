@@ -566,11 +566,11 @@ var require_time_tree = __commonJS({
        * @param {string} parent
        * @returns {TimeTreeNode}
        */
-      [kGetParent](parent) {
-        if (parent === null) {
+      [kGetParent](parent2) {
+        if (parent2 === null) {
           return null;
-        } else if (this.tableLabel.has(parent)) {
-          const parentNode = this.tableLabel.get(parent);
+        } else if (this.tableLabel.has(parent2)) {
+          const parentNode = this.tableLabel.get(parent2);
           return parentNode[parentNode.length - 1];
         } else {
           return null;
@@ -590,8 +590,8 @@ var require_time_tree = __commonJS({
        * @param {number} start
        * @returns {TimeTreeNode["id"]}
        */
-      [kAddNode](parent, label, start) {
-        const parentNode = this[kGetParent](parent);
+      [kAddNode](parent2, label, start) {
+        const parentNode = this[kGetParent](parent2);
         const isRoot = parentNode === null;
         if (isRoot) {
           this.root = {
@@ -608,7 +608,7 @@ var require_time_tree = __commonJS({
         }
         const nodeId = `${label}-${Math.random()}`;
         const childNode = {
-          parent,
+          parent: parent2,
           id: nodeId,
           label,
           nodes: [],
@@ -626,8 +626,8 @@ var require_time_tree = __commonJS({
        * @param {number|undefined} start
        * @returns {TimeTreeNode["id"]}
        */
-      start(parent, label, start = Date.now()) {
-        return this[kAddNode](parent, label, start);
+      start(parent2, label, start = Date.now()) {
+        return this[kAddNode](parent2, label, start);
       }
       /**
        * @param {string} nodeId
@@ -1307,10 +1307,10 @@ var require_avvio = __commonJS({
     };
     Boot.prototype._trackPluginLoading = function(plugin) {
       const parentName = this._current[0]?.name || null;
-      plugin.once("start", (serverName, funcName, time) => {
-        const nodeId = this.pluginTree.start(parentName || null, funcName, time);
-        plugin.once("loaded", (serverName2, funcName2, time2) => {
-          this.pluginTree.stop(nodeId, time2);
+      plugin.once("start", (serverName, funcName, time2) => {
+        const nodeId = this.pluginTree.start(parentName || null, funcName, time2);
+        plugin.once("loaded", (serverName2, funcName2, time3) => {
+          this.pluginTree.stop(nodeId, time3);
         });
       });
     };
@@ -2425,8 +2425,8 @@ var require_hooks = __commonJS({
           return;
         }
         if (i === hooks.length && c < server[kChildren].length) {
-          const child = server[kChildren][c++];
-          hookRunnerApplication(hookName, boot, child, next);
+          const child2 = server[kChildren][c++];
+          hookRunnerApplication(hookName, boot, child2, next);
           return;
         }
         boot(wrap(hooks[i++], server));
@@ -2469,8 +2469,8 @@ var require_hooks = __commonJS({
         err && server.log.error(err);
         if (i === hooksLen) {
           while (c < server[kChildren].length) {
-            const child = server[kChildren][c++];
-            onListenHookRunner(child);
+            const child2 = server[kChildren][c++];
+            onListenHookRunner(child2);
           }
           return;
         }
@@ -2498,18 +2498,18 @@ var require_hooks = __commonJS({
       }
     }
     function hookRunnerGenerator(iterator) {
-      return function hookRunner(functions, request, reply, cb) {
+      return function hookRunner(functions, request, reply2, cb) {
         let i = 0;
         function next(err) {
           if (err || i === functions.length) {
-            cb(err, request, reply);
+            cb(err, request, reply2);
             return;
           }
           let result;
           try {
-            result = iterator(functions[i++], request, reply, next);
+            result = iterator(functions[i++], request, reply2, next);
           } catch (error) {
-            cb(error, request, reply);
+            cb(error, request, reply2);
             return;
           }
           if (result && typeof result.then === "function") {
@@ -2523,38 +2523,38 @@ var require_hooks = __commonJS({
           if (!err) {
             err = new FST_ERR_SEND_UNDEFINED_ERR();
           }
-          cb(err, request, reply);
+          cb(err, request, reply2);
         }
         next();
       };
     }
-    function onResponseHookIterator(fn, request, reply, next) {
-      return fn(request, reply, next);
+    function onResponseHookIterator(fn, request, reply2, next) {
+      return fn(request, reply2, next);
     }
     var onResponseHookRunner = hookRunnerGenerator(onResponseHookIterator);
     var preValidationHookRunner = hookRunnerGenerator(hookIterator);
     var preHandlerHookRunner = hookRunnerGenerator(hookIterator);
     var onTimeoutHookRunner = hookRunnerGenerator(hookIterator);
     var onRequestHookRunner = hookRunnerGenerator(hookIterator);
-    function onSendHookRunner(functions, request, reply, payload, cb) {
+    function onSendHookRunner(functions, request, reply2, payload, cb) {
       let i = 0;
       function next(err, newPayload) {
         if (err) {
-          cb(err, request, reply, payload);
+          cb(err, request, reply2, payload);
           return;
         }
         if (newPayload !== void 0) {
           payload = newPayload;
         }
         if (i === functions.length) {
-          cb(null, request, reply, payload);
+          cb(null, request, reply2, payload);
           return;
         }
         let result;
         try {
-          result = functions[i++](request, reply, payload, next);
+          result = functions[i++](request, reply2, payload, next);
         } catch (error) {
-          cb(error, request, reply);
+          cb(error, request, reply2);
           return;
         }
         if (result && typeof result.then === "function") {
@@ -2565,36 +2565,36 @@ var require_hooks = __commonJS({
         try {
           next(null, newPayload);
         } catch (err) {
-          cb(err, request, reply, payload);
+          cb(err, request, reply2, payload);
         }
       }
       function handleReject(err) {
         if (!err) {
           err = new FST_ERR_SEND_UNDEFINED_ERR();
         }
-        cb(err, request, reply, payload);
+        cb(err, request, reply2, payload);
       }
       next();
     }
     var preSerializationHookRunner = onSendHookRunner;
-    function preParsingHookRunner(functions, request, reply, cb) {
+    function preParsingHookRunner(functions, request, reply2, cb) {
       let i = 0;
       function next(err, newPayload) {
-        if (reply.sent) {
+        if (reply2.sent) {
           return;
         }
         if (newPayload !== void 0) {
           request[kRequestPayloadStream] = newPayload;
         }
         if (err || i === functions.length) {
-          cb(err, request, reply);
+          cb(err, request, reply2);
           return;
         }
         let result;
         try {
-          result = functions[i++](request, reply, request[kRequestPayloadStream], next);
+          result = functions[i++](request, reply2, request[kRequestPayloadStream], next);
         } catch (error) {
-          cb(error, request, reply);
+          cb(error, request, reply2);
           return;
         }
         if (result && typeof result.then === "function") {
@@ -2608,7 +2608,7 @@ var require_hooks = __commonJS({
         if (!err) {
           err = new FST_ERR_SEND_UNDEFINED_ERR();
         }
-        cb(err, request, reply);
+        cb(err, request, reply2);
       }
       next();
     }
@@ -2641,9 +2641,9 @@ var require_hooks = __commonJS({
       }
       next();
     }
-    function hookIterator(fn, request, reply, next) {
-      if (reply.sent === true) return void 0;
-      return fn(request, reply, next);
+    function hookIterator(fn, request, reply2, next) {
+      if (reply2.sent === true) return void 0;
+      return fn(request, reply2, next);
     }
     module.exports = {
       Hooks,
@@ -3046,12 +3046,12 @@ var require_error_status = __commonJS({
     var {
       kReplyHasStatusCode
     } = require_symbols2();
-    function setErrorStatusCode(reply, err) {
-      if (!reply[kReplyHasStatusCode] || reply.statusCode === 200) {
+    function setErrorStatusCode(reply2, err) {
+      if (!reply2[kReplyHasStatusCode] || reply2.statusCode === 200) {
         let statusCode = 500;
         if (err?.statusCode >= 400 && err.statusCode <= 599) statusCode = err.statusCode;
         else if (err?.status >= 400 && err.status <= 599) statusCode = err.status;
-        reply.code(statusCode);
+        reply2.code(statusCode);
       }
     }
     module.exports = { setErrorStatusCode };
@@ -3069,10 +3069,10 @@ var require_wrap_thenable = __commonJS({
     var { setErrorStatusCode } = require_error_status();
     var diagnostics = __require("node:diagnostics_channel");
     var channels = diagnostics.tracingChannel("fastify.request.handler");
-    function wrapThenable(thenable, reply, store) {
+    function wrapThenable(thenable, reply2, store) {
       if (store) store.async = true;
       thenable.then(function(payload) {
-        if (reply[kReplyHijacked] === true) {
+        if (reply2[kReplyHijacked] === true) {
           return;
         }
         if (store) {
@@ -3080,13 +3080,13 @@ var require_wrap_thenable = __commonJS({
         }
         try {
           if (payload !== void 0 || //
-          reply.sent === false && //
-          reply.raw.headersSent === false && reply.request.raw.aborted === false && reply.request.socket && !reply.request.socket.destroyed) {
+          reply2.sent === false && //
+          reply2.raw.headersSent === false && reply2.request.raw.aborted === false && reply2.request.socket && !reply2.request.socket.destroyed) {
             try {
-              reply.send(payload);
+              reply2.send(payload);
             } catch (err) {
-              reply[kReplyIsError] = true;
-              reply.send(err);
+              reply2[kReplyIsError] = true;
+              reply2.send(err);
             }
           }
         } finally {
@@ -3097,19 +3097,19 @@ var require_wrap_thenable = __commonJS({
       }, function(err) {
         if (store) {
           store.error = err;
-          setErrorStatusCode(reply, err);
+          setErrorStatusCode(reply2, err);
           channels.error.publish(store);
           channels.asyncStart.publish(store);
         }
         try {
-          if (reply.sent === true) {
-            reply.log.error({ err }, "Promise errored, but reply.sent = true was set");
+          if (reply2.sent === true) {
+            reply2.log.error({ err }, "Promise errored, but reply.sent = true was set");
             return;
           }
-          reply[kReplyIsError] = true;
-          reply.send(err);
+          reply2[kReplyIsError] = true;
+          reply2.send(err);
         } catch (err2) {
-          reply.send(err2);
+          reply2.send(err2);
         } finally {
           if (store) {
             channels.asyncEnd.publish(store);
@@ -3174,7 +3174,7 @@ var require_validation = __commonJS({
     }
     function lowerCaseHeadersSchema(schema, insidePropertyNames = false) {
       if (Array.isArray(schema)) {
-        return schema.map((item) => lowerCaseHeadersSchema(item, insidePropertyNames));
+        return schema.map((item2) => lowerCaseHeadersSchema(item2, insidePropertyNames));
       }
       if (schema === null || typeof schema !== "object") {
         return schema;
@@ -3286,7 +3286,7 @@ var require_validation = __commonJS({
           }
           default:
             if (insidePropertyNames && key === "enum" && Array.isArray(value)) {
-              result[key] = value.map((item) => typeof item === "string" ? item.toLowerCase() : item);
+              result[key] = value.map((item2) => typeof item2 === "string" ? item2.toLowerCase() : item2);
             } else if (insidePropertyNames && key === "const" && typeof value === "string") {
               result[key] = value.toLowerCase();
             } else {
@@ -3298,8 +3298,8 @@ var require_validation = __commonJS({
     }
     function findExternalHeaderRef(schema) {
       if (Array.isArray(schema)) {
-        for (const item of schema) {
-          const ref = findExternalHeaderRef(item);
+        for (const item2 of schema) {
+          const ref = findExternalHeaderRef(item2);
           if (ref !== void 0) return ref;
         }
         return void 0;
@@ -3318,8 +3318,8 @@ var require_validation = __commonJS({
     }
     function findPropertyNamesRef(schema, insidePropertyNames = false) {
       if (Array.isArray(schema)) {
-        for (const item of schema) {
-          const ref = findPropertyNamesRef(item, insidePropertyNames);
+        for (const item2 of schema) {
+          const ref = findPropertyNamesRef(item2, insidePropertyNames);
           if (ref !== void 0) return ref;
         }
         return void 0;
@@ -3392,14 +3392,14 @@ var require_validation = __commonJS({
       const value = request[paramName];
       let ret;
       try {
-        const data = value === void 0 ? null : value;
+        const data2 = value === void 0 ? null : value;
         if (validatorFunction.schemaEnv) {
-          ret = validatorFunction(data, {
+          ret = validatorFunction(data2, {
             parentData: request,
             parentDataProperty: paramName
           });
         } else {
-          ret = validatorFunction(data);
+          ret = validatorFunction(data2);
         }
       } catch (err) {
         err.statusCode = 500;
@@ -3583,31 +3583,31 @@ var require_toad_cache = __commonJS({
       }
       evict() {
         if (this.size > 0) {
-          const item = this.first;
-          this.items.delete(item.key);
+          const item2 = this.first;
+          this.items.delete(item2.key);
           if (this.size === 0) {
             this.first = null;
             this.last = null;
           } else {
-            this.first = item.next;
+            this.first = item2.next;
             this.first.prev = null;
           }
         }
       }
       expiresAt(key) {
-        const item = this.items.get(key);
-        if (item !== void 0) {
-          return item.expiry;
+        const item2 = this.items.get(key);
+        if (item2 !== void 0) {
+          return item2.expiry;
         }
       }
       get(key) {
-        const item = this.items.get(key);
-        if (item !== void 0) {
-          if (this.ttl > 0 && item.expiry <= Date.now()) {
+        const item2 = this.items.get(key);
+        if (item2 !== void 0) {
+          if (this.ttl > 0 && item2.expiry <= Date.now()) {
             this.delete(key);
             return;
           }
-          return item.value;
+          return item2.value;
         }
       }
       getMany(keys) {
@@ -3630,20 +3630,20 @@ var require_toad_cache = __commonJS({
         if (this.max > 0 && this.size >= this.max) {
           this.evict();
         }
-        const item = {
+        const item2 = {
           expiry: this.ttl > 0 ? Date.now() + this.ttl : this.ttl,
           key,
           prev: this.last,
           next: null,
           value
         };
-        this.items.set(key, item);
+        this.items.set(key, item2);
         if (this.size === 1) {
-          this.first = item;
+          this.first = item2;
         } else {
-          this.last.next = item;
+          this.last.next = item2;
         }
-        this.last = item;
+        this.last = item2;
       }
     };
     var FifoObject = class {
@@ -3688,31 +3688,31 @@ var require_toad_cache = __commonJS({
       }
       evict() {
         if (this.size > 0) {
-          const item = this.first;
-          delete this.items[item.key];
+          const item2 = this.first;
+          delete this.items[item2.key];
           if (--this.size === 0) {
             this.first = null;
             this.last = null;
           } else {
-            this.first = item.next;
+            this.first = item2.next;
             this.first.prev = null;
           }
         }
       }
       expiresAt(key) {
-        const item = this.items[key];
-        if (item !== void 0) {
-          return item.expiry;
+        const item2 = this.items[key];
+        if (item2 !== void 0) {
+          return item2.expiry;
         }
       }
       get(key) {
-        const item = this.items[key];
-        if (item !== void 0) {
-          if (this.ttl > 0 && item.expiry <= Date.now()) {
+        const item2 = this.items[key];
+        if (item2 !== void 0) {
+          if (this.ttl > 0 && item2.expiry <= Date.now()) {
             this.delete(key);
             return;
           }
-          return item.value;
+          return item2.value;
         }
       }
       getMany(keys) {
@@ -3735,20 +3735,20 @@ var require_toad_cache = __commonJS({
         if (this.max > 0 && this.size >= this.max) {
           this.evict();
         }
-        const item = {
+        const item2 = {
           expiry: this.ttl > 0 ? Date.now() + this.ttl : this.ttl,
           key,
           prev: this.last,
           next: null,
           value
         };
-        this.items[key] = item;
+        this.items[key] = item2;
         if (++this.size === 1) {
-          this.first = item;
+          this.first = item2;
         } else {
-          this.last.next = item;
+          this.last.next = item2;
         }
-        this.last = item;
+        this.last = item2;
       }
     };
     function createEmptyStatisticsRecord() {
@@ -3798,26 +3798,26 @@ var require_toad_cache = __commonJS({
       get size() {
         return this.items.size;
       }
-      bumpLru(item) {
-        if (this.last === item) {
+      bumpLru(item2) {
+        if (this.last === item2) {
           return;
         }
         const last = this.last;
-        const next = item.next;
-        const prev = item.prev;
-        if (this.first === item) {
+        const next = item2.next;
+        const prev = item2.prev;
+        if (this.first === item2) {
           this.first = next;
         }
-        item.next = null;
-        item.prev = last;
-        last.next = item;
+        item2.next = null;
+        item2.prev = last;
+        last.next = item2;
         if (prev !== null) {
           prev.next = next;
         }
         if (next !== null) {
           next.prev = prev;
         }
-        this.last = item;
+        this.last = item2;
       }
       clear() {
         this.items.clear();
@@ -3825,20 +3825,20 @@ var require_toad_cache = __commonJS({
         this.last = null;
       }
       delete(key) {
-        const item = this.items.get(key);
-        if (item !== void 0) {
+        const item2 = this.items.get(key);
+        if (item2 !== void 0) {
           this.items.delete(key);
-          if (item.prev !== null) {
-            item.prev.next = item.next;
+          if (item2.prev !== null) {
+            item2.prev.next = item2.next;
           }
-          if (item.next !== null) {
-            item.next.prev = item.prev;
+          if (item2.next !== null) {
+            item2.next.prev = item2.prev;
           }
-          if (this.first === item) {
-            this.first = item.next;
+          if (this.first === item2) {
+            this.first = item2.next;
           }
-          if (this.last === item) {
-            this.last = item.prev;
+          if (this.last === item2) {
+            this.last = item2.prev;
           }
         }
       }
@@ -3849,32 +3849,32 @@ var require_toad_cache = __commonJS({
       }
       evict() {
         if (this.size > 0) {
-          const item = this.first;
-          this.items.delete(item.key);
+          const item2 = this.first;
+          this.items.delete(item2.key);
           if (this.size === 0) {
             this.first = null;
             this.last = null;
           } else {
-            this.first = item.next;
+            this.first = item2.next;
             this.first.prev = null;
           }
         }
       }
       expiresAt(key) {
-        const item = this.items.get(key);
-        if (item !== void 0) {
-          return item.expiry;
+        const item2 = this.items.get(key);
+        if (item2 !== void 0) {
+          return item2.expiry;
         }
       }
       get(key) {
-        const item = this.items.get(key);
-        if (item !== void 0) {
-          if (this.ttl > 0 && item.expiry <= Date.now()) {
+        const item2 = this.items.get(key);
+        if (item2 !== void 0) {
+          if (this.ttl > 0 && item2.expiry <= Date.now()) {
             this.delete(key);
             return;
           }
-          this.bumpLru(item);
-          return item.value;
+          this.bumpLru(item2);
+          return item2.value;
         }
       }
       getMany(keys) {
@@ -3898,20 +3898,20 @@ var require_toad_cache = __commonJS({
         if (this.max > 0 && this.size >= this.max) {
           this.evict();
         }
-        const item = {
+        const item2 = {
           expiry: this.ttl > 0 ? Date.now() + this.ttl : this.ttl,
           key,
           prev: this.last,
           next: null,
           value
         };
-        this.items.set(key, item);
+        this.items.set(key, item2);
         if (this.size === 1) {
-          this.first = item;
+          this.first = item2;
         } else {
-          this.last.next = item;
+          this.last.next = item2;
         }
-        this.last = item;
+        this.last = item2;
       }
     };
     var LruObject = class {
@@ -3924,26 +3924,26 @@ var require_toad_cache = __commonJS({
         this.max = max;
         this.ttl = ttlInMsecs;
       }
-      bumpLru(item) {
-        if (this.last === item) {
+      bumpLru(item2) {
+        if (this.last === item2) {
           return;
         }
         const last = this.last;
-        const next = item.next;
-        const prev = item.prev;
-        if (this.first === item) {
+        const next = item2.next;
+        const prev = item2.prev;
+        if (this.first === item2) {
           this.first = next;
         }
-        item.next = null;
-        item.prev = last;
-        last.next = item;
+        item2.next = null;
+        item2.prev = last;
+        last.next = item2;
         if (prev !== null) {
           prev.next = next;
         }
         if (next !== null) {
           next.prev = prev;
         }
-        this.last = item;
+        this.last = item2;
       }
       clear() {
         this.items = /* @__PURE__ */ Object.create(null);
@@ -3952,21 +3952,21 @@ var require_toad_cache = __commonJS({
         this.size = 0;
       }
       delete(key) {
-        const item = this.items[key];
-        if (item !== void 0) {
+        const item2 = this.items[key];
+        if (item2 !== void 0) {
           delete this.items[key];
           this.size--;
-          if (item.prev !== null) {
-            item.prev.next = item.next;
+          if (item2.prev !== null) {
+            item2.prev.next = item2.next;
           }
-          if (item.next !== null) {
-            item.next.prev = item.prev;
+          if (item2.next !== null) {
+            item2.next.prev = item2.prev;
           }
-          if (this.first === item) {
-            this.first = item.next;
+          if (this.first === item2) {
+            this.first = item2.next;
           }
-          if (this.last === item) {
-            this.last = item.prev;
+          if (this.last === item2) {
+            this.last = item2.prev;
           }
         }
       }
@@ -3977,32 +3977,32 @@ var require_toad_cache = __commonJS({
       }
       evict() {
         if (this.size > 0) {
-          const item = this.first;
-          delete this.items[item.key];
+          const item2 = this.first;
+          delete this.items[item2.key];
           if (--this.size === 0) {
             this.first = null;
             this.last = null;
           } else {
-            this.first = item.next;
+            this.first = item2.next;
             this.first.prev = null;
           }
         }
       }
       expiresAt(key) {
-        const item = this.items[key];
-        if (item !== void 0) {
-          return item.expiry;
+        const item2 = this.items[key];
+        if (item2 !== void 0) {
+          return item2.expiry;
         }
       }
       get(key) {
-        const item = this.items[key];
-        if (item !== void 0) {
-          if (this.ttl > 0 && item.expiry <= Date.now()) {
+        const item2 = this.items[key];
+        if (item2 !== void 0) {
+          if (this.ttl > 0 && item2.expiry <= Date.now()) {
             this.delete(key);
             return;
           }
-          this.bumpLru(item);
-          return item.value;
+          this.bumpLru(item2);
+          return item2.value;
         }
       }
       getMany(keys) {
@@ -4026,20 +4026,20 @@ var require_toad_cache = __commonJS({
         if (this.max > 0 && this.size >= this.max) {
           this.evict();
         }
-        const item = {
+        const item2 = {
           expiry: this.ttl > 0 ? Date.now() + this.ttl : this.ttl,
           key,
           prev: this.last,
           next: null,
           value
         };
-        this.items[key] = item;
+        this.items[key] = item2;
         if (++this.size === 1) {
-          this.first = item;
+          this.first = item2;
         } else {
-          this.last.next = item;
+          this.last.next = item2;
         }
-        this.last = item;
+        this.last = item2;
       }
     };
     function getTimestamp(date) {
@@ -4160,22 +4160,22 @@ var require_toad_cache = __commonJS({
         this.hitStatistics.setCacheSize(this.size);
       }
       get(key) {
-        const item = this.items[key];
-        if (item !== void 0) {
-          if (this.ttl > 0 && item.expiry <= Date.now()) {
+        const item2 = this.items[key];
+        if (item2 !== void 0) {
+          if (this.ttl > 0 && item2.expiry <= Date.now()) {
             this.delete(key, true);
             this.hitStatistics.addExpiration();
             return;
           }
-          this.bumpLru(item);
-          if (!item.value) {
+          this.bumpLru(item2);
+          if (!item2.value) {
             this.hitStatistics.addFalsyHit();
-            if (item.value === void 0 || item.value === null || item.value === "") {
+            if (item2.value === void 0 || item2.value === null || item2.value === "") {
               this.hitStatistics.addEmptyHit();
             }
           }
           this.hitStatistics.addHit();
-          return item.value;
+          return item2.value;
         }
         this.hitStatistics.addMiss();
       }
@@ -4343,16 +4343,16 @@ var require_handle_request = __commonJS({
     } = require_symbols2();
     var ContentType = require_content_type();
     var channels = diagnostics.tracingChannel("fastify.request.handler");
-    function handleRequest(err, request, reply) {
-      if (reply.sent === true) return;
+    function handleRequest(err, request, reply2) {
+      if (reply2.sent === true) return;
       if (err != null) {
-        reply[kReplyIsError] = true;
-        reply.send(err);
+        reply2[kReplyIsError] = true;
+        reply2.send(err);
         return;
       }
       const method = request.method;
       if (this[kSupportedHTTPMethods].bodyless.has(method)) {
-        handler(request, reply);
+        handler(request, reply2);
         return;
       }
       if (this[kSupportedHTTPMethods].bodywith.has(method)) {
@@ -4360,8 +4360,8 @@ var require_handle_request = __commonJS({
         const ctHeader = headers["content-type"];
         if (method === "QUERY") {
           if (ctHeader === void 0) {
-            reply[kReplyIsError] = true;
-            reply.status(400).send(new FST_ERR_ROUTE_MISSING_CONTENT_TYPE(method));
+            reply2[kReplyIsError] = true;
+            reply2.status(400).send(new FST_ERR_ROUTE_MISSING_CONTENT_TYPE(method));
             return;
           }
         }
@@ -4370,126 +4370,126 @@ var require_handle_request = __commonJS({
           const transferEncoding = headers["transfer-encoding"];
           const isEmptyBody = transferEncoding === void 0 && (contentLength === void 0 || contentLength === "0");
           if (isEmptyBody) {
-            handler(request, reply);
+            handler(request, reply2);
             return;
           }
-          request[kRouteContext].contentTypeParser.run("", handler, request, reply);
+          request[kRouteContext].contentTypeParser.run("", handler, request, reply2);
           return;
         }
         if (!request[kRequestContentType]) {
           request[kRequestContentType] = ContentType.from(ctHeader);
         }
         if (request[kRequestContentType].isValid === false) {
-          reply[kReplyIsError] = true;
-          reply.status(415).send(new FST_ERR_CTP_INVALID_MEDIA_TYPE());
+          reply2[kReplyIsError] = true;
+          reply2.status(415).send(new FST_ERR_CTP_INVALID_MEDIA_TYPE());
           return;
         }
-        request[kRouteContext].contentTypeParser.run(request[kRequestContentType].toString(), handler, request, reply);
+        request[kRouteContext].contentTypeParser.run(request[kRequestContentType].toString(), handler, request, reply2);
         return;
       }
-      handler(request, reply);
+      handler(request, reply2);
     }
-    function handler(request, reply) {
+    function handler(request, reply2) {
       try {
         if (request[kRouteContext].preValidation !== null) {
           preValidationHookRunner(
             request[kRouteContext].preValidation,
             request,
-            reply,
+            reply2,
             preValidationCallback
           );
         } else {
-          preValidationCallback(null, request, reply);
+          preValidationCallback(null, request, reply2);
         }
       } catch (err) {
-        preValidationCallback(err, request, reply);
+        preValidationCallback(err, request, reply2);
       }
     }
-    function preValidationCallback(err, request, reply) {
-      if (reply.sent === true) return;
+    function preValidationCallback(err, request, reply2) {
+      if (reply2.sent === true) return;
       if (err != null) {
-        reply[kReplyIsError] = true;
-        reply.send(err);
+        reply2[kReplyIsError] = true;
+        reply2.send(err);
         return;
       }
-      const validationErr = validateSchema(reply[kRouteContext], request);
+      const validationErr = validateSchema(reply2[kRouteContext], request);
       const isAsync = validationErr && typeof validationErr.then === "function" || false;
       if (isAsync) {
-        const cb = validationCompleted.bind(null, request, reply);
+        const cb = validationCompleted.bind(null, request, reply2);
         validationErr.then(cb, cb);
       } else {
-        validationCompleted(request, reply, validationErr);
+        validationCompleted(request, reply2, validationErr);
       }
     }
-    function validationCompleted(request, reply, validationErr) {
+    function validationCompleted(request, reply2, validationErr) {
       if (validationErr) {
-        if (reply[kRouteContext].attachValidation === false) {
-          reply.send(validationErr);
+        if (reply2[kRouteContext].attachValidation === false) {
+          reply2.send(validationErr);
           return;
         }
-        reply.request.validationError = validationErr;
+        reply2.request.validationError = validationErr;
       }
       if (request[kRouteContext].preHandler !== null) {
         preHandlerHookRunner(
           request[kRouteContext].preHandler,
           request,
-          reply,
+          reply2,
           preHandlerCallback
         );
       } else {
-        preHandlerCallback(null, request, reply);
+        preHandlerCallback(null, request, reply2);
       }
     }
-    function preHandlerCallback(err, request, reply) {
-      if (reply.sent) return;
+    function preHandlerCallback(err, request, reply2) {
+      if (reply2.sent) return;
       const context = request[kRouteContext];
       if (!channels.hasSubscribers || context[kFourOhFourContext] === null) {
-        preHandlerCallbackInner(err, request, reply);
+        preHandlerCallbackInner(err, request, reply2);
       } else {
         const store = {
           request,
-          reply,
+          reply: reply2,
           async: false,
           route: {
             url: context.config.url,
             method: context.config.method
           }
         };
-        reply[kDiagnosticsStore] = store;
-        channels.start.runStores(store, preHandlerCallbackInner, void 0, err, request, reply, store);
+        reply2[kDiagnosticsStore] = store;
+        channels.start.runStores(store, preHandlerCallbackInner, void 0, err, request, reply2, store);
       }
     }
-    function preHandlerCallbackInner(err, request, reply, store) {
+    function preHandlerCallbackInner(err, request, reply2, store) {
       const context = request[kRouteContext];
       try {
         if (err != null) {
-          reply[kReplyIsError] = true;
+          reply2[kReplyIsError] = true;
           if (store) {
             store.error = err;
-            setErrorStatusCode(reply, err);
+            setErrorStatusCode(reply2, err);
             channels.error.publish(store);
           }
-          reply.send(err);
+          reply2.send(err);
           return;
         }
         let result;
         try {
-          result = context.handler(request, reply);
+          result = context.handler(request, reply2);
         } catch (err2) {
           if (store) {
             store.error = err2;
-            setErrorStatusCode(reply, err2);
+            setErrorStatusCode(reply2, err2);
             channels.error.publish(store);
           }
-          reply[kReplyIsError] = true;
-          reply.send(err2);
+          reply2[kReplyIsError] = true;
+          reply2.send(err2);
           return;
         }
         if (result !== void 0) {
           if (result !== null && typeof result.then === "function") {
-            wrapThenable(result, reply, store);
+            wrapThenable(result, reply2, store);
           } else {
-            reply.send(result);
+            reply2.send(result);
           }
         }
       } finally {
@@ -4510,79 +4510,79 @@ var require_config_validator = __commonJS({
     var schema11 = { "type": "object", "additionalProperties": false, "properties": { "connectionTimeout": { "type": "integer", "default": 0 }, "keepAliveTimeout": { "type": "integer", "default": 72e3 }, "forceCloseConnections": { "oneOf": [{ "type": "string", "pattern": "idle" }, { "type": "boolean" }] }, "maxRequestsPerSocket": { "type": "integer", "default": 0, "nullable": true }, "requestTimeout": { "type": "integer", "default": 0 }, "handlerTimeout": { "type": "integer", "default": 0 }, "bodyLimit": { "type": "integer", "default": 1048576 }, "caseSensitive": { "type": "boolean", "default": true }, "allowUnsafeRegex": { "type": "boolean", "default": false }, "http2": { "type": "boolean" }, "https": { "if": { "not": { "oneOf": [{ "type": "boolean" }, { "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["allowHTTP1"], "properties": { "allowHTTP1": { "type": "boolean" } } }] } }, "then": { "setDefaultValue": true } }, "ignoreTrailingSlash": { "type": "boolean", "default": false }, "ignoreDuplicateSlashes": { "type": "boolean", "default": false }, "disableRequestLogging": { "default": false }, "maxParamLength": { "type": "integer", "default": 100 }, "onProtoPoisoning": { "type": "string", "default": "error" }, "onConstructorPoisoning": { "type": "string", "default": "error" }, "pluginTimeout": { "type": "integer", "default": 1e4 }, "requestIdHeader": { "anyOf": [{ "type": "boolean" }, { "type": "string" }], "default": false }, "requestIdLogLabel": { "type": "string", "default": "reqId" }, "http2SessionTimeout": { "type": "integer", "default": 72e3 }, "exposeHeadRoutes": { "type": "boolean", "default": true }, "useSemicolonDelimiter": { "type": "boolean", "default": false }, "routerOptions": { "type": "object", "additionalProperties": true, "properties": { "compile": { "type": "boolean", "default": false }, "ignoreTrailingSlash": { "type": "boolean", "default": false }, "ignoreDuplicateSlashes": { "type": "boolean", "default": false }, "maxParamLength": { "type": "integer", "default": 100 }, "allowUnsafeRegex": { "type": "boolean", "default": false }, "useSemicolonDelimiter": { "type": "boolean", "default": false } } }, "constraints": { "type": "object", "additionalProperties": { "type": "object", "required": ["name", "storage", "validate", "deriveConstraint"], "additionalProperties": true, "properties": { "name": { "type": "string" }, "storage": {}, "validate": {}, "deriveConstraint": {} } } } } };
     var func2 = Object.prototype.hasOwnProperty;
     var pattern0 = new RegExp("idle", "u");
-    function validate10(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+    function validate10(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2 } = {}) {
       let vErrors = null;
       let errors = 0;
       if (errors === 0) {
-        if (data && typeof data == "object" && !Array.isArray(data)) {
-          if (data.connectionTimeout === void 0) {
-            data.connectionTimeout = 0;
+        if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
+          if (data2.connectionTimeout === void 0) {
+            data2.connectionTimeout = 0;
           }
-          if (data.keepAliveTimeout === void 0) {
-            data.keepAliveTimeout = 72e3;
+          if (data2.keepAliveTimeout === void 0) {
+            data2.keepAliveTimeout = 72e3;
           }
-          if (data.maxRequestsPerSocket === void 0) {
-            data.maxRequestsPerSocket = 0;
+          if (data2.maxRequestsPerSocket === void 0) {
+            data2.maxRequestsPerSocket = 0;
           }
-          if (data.requestTimeout === void 0) {
-            data.requestTimeout = 0;
+          if (data2.requestTimeout === void 0) {
+            data2.requestTimeout = 0;
           }
-          if (data.handlerTimeout === void 0) {
-            data.handlerTimeout = 0;
+          if (data2.handlerTimeout === void 0) {
+            data2.handlerTimeout = 0;
           }
-          if (data.bodyLimit === void 0) {
-            data.bodyLimit = 1048576;
+          if (data2.bodyLimit === void 0) {
+            data2.bodyLimit = 1048576;
           }
-          if (data.caseSensitive === void 0) {
-            data.caseSensitive = true;
+          if (data2.caseSensitive === void 0) {
+            data2.caseSensitive = true;
           }
-          if (data.allowUnsafeRegex === void 0) {
-            data.allowUnsafeRegex = false;
+          if (data2.allowUnsafeRegex === void 0) {
+            data2.allowUnsafeRegex = false;
           }
-          if (data.ignoreTrailingSlash === void 0) {
-            data.ignoreTrailingSlash = false;
+          if (data2.ignoreTrailingSlash === void 0) {
+            data2.ignoreTrailingSlash = false;
           }
-          if (data.ignoreDuplicateSlashes === void 0) {
-            data.ignoreDuplicateSlashes = false;
+          if (data2.ignoreDuplicateSlashes === void 0) {
+            data2.ignoreDuplicateSlashes = false;
           }
-          if (data.disableRequestLogging === void 0) {
-            data.disableRequestLogging = false;
+          if (data2.disableRequestLogging === void 0) {
+            data2.disableRequestLogging = false;
           }
-          if (data.maxParamLength === void 0) {
-            data.maxParamLength = 100;
+          if (data2.maxParamLength === void 0) {
+            data2.maxParamLength = 100;
           }
-          if (data.onProtoPoisoning === void 0) {
-            data.onProtoPoisoning = "error";
+          if (data2.onProtoPoisoning === void 0) {
+            data2.onProtoPoisoning = "error";
           }
-          if (data.onConstructorPoisoning === void 0) {
-            data.onConstructorPoisoning = "error";
+          if (data2.onConstructorPoisoning === void 0) {
+            data2.onConstructorPoisoning = "error";
           }
-          if (data.pluginTimeout === void 0) {
-            data.pluginTimeout = 1e4;
+          if (data2.pluginTimeout === void 0) {
+            data2.pluginTimeout = 1e4;
           }
-          if (data.requestIdHeader === void 0) {
-            data.requestIdHeader = false;
+          if (data2.requestIdHeader === void 0) {
+            data2.requestIdHeader = false;
           }
-          if (data.requestIdLogLabel === void 0) {
-            data.requestIdLogLabel = "reqId";
+          if (data2.requestIdLogLabel === void 0) {
+            data2.requestIdLogLabel = "reqId";
           }
-          if (data.http2SessionTimeout === void 0) {
-            data.http2SessionTimeout = 72e3;
+          if (data2.http2SessionTimeout === void 0) {
+            data2.http2SessionTimeout = 72e3;
           }
-          if (data.exposeHeadRoutes === void 0) {
-            data.exposeHeadRoutes = true;
+          if (data2.exposeHeadRoutes === void 0) {
+            data2.exposeHeadRoutes = true;
           }
-          if (data.useSemicolonDelimiter === void 0) {
-            data.useSemicolonDelimiter = false;
+          if (data2.useSemicolonDelimiter === void 0) {
+            data2.useSemicolonDelimiter = false;
           }
           const _errs1 = errors;
-          for (const key0 in data) {
+          for (const key0 in data2) {
             if (!func2.call(schema11.properties, key0)) {
-              delete data[key0];
+              delete data2[key0];
             }
           }
           if (_errs1 === errors) {
-            let data0 = data.connectionTimeout;
+            let data0 = data2.connectionTimeout;
             const _errs2 = errors;
             if (!(typeof data0 == "number" && (!(data0 % 1) && !isNaN(data0)) && isFinite(data0))) {
               let dataType0 = typeof data0;
@@ -4597,14 +4597,14 @@ var require_config_validator = __commonJS({
               }
               if (coerced0 !== void 0) {
                 data0 = coerced0;
-                if (data !== void 0) {
-                  data["connectionTimeout"] = coerced0;
+                if (data2 !== void 0) {
+                  data2["connectionTimeout"] = coerced0;
                 }
               }
             }
             var valid0 = _errs2 === errors;
             if (valid0) {
-              let data1 = data.keepAliveTimeout;
+              let data1 = data2.keepAliveTimeout;
               const _errs4 = errors;
               if (!(typeof data1 == "number" && (!(data1 % 1) && !isNaN(data1)) && isFinite(data1))) {
                 let dataType1 = typeof data1;
@@ -4619,27 +4619,27 @@ var require_config_validator = __commonJS({
                 }
                 if (coerced1 !== void 0) {
                   data1 = coerced1;
-                  if (data !== void 0) {
-                    data["keepAliveTimeout"] = coerced1;
+                  if (data2 !== void 0) {
+                    data2["keepAliveTimeout"] = coerced1;
                   }
                 }
               }
               var valid0 = _errs4 === errors;
               if (valid0) {
-                if (data.forceCloseConnections !== void 0) {
-                  let data2 = data.forceCloseConnections;
+                if (data2.forceCloseConnections !== void 0) {
+                  let data22 = data2.forceCloseConnections;
                   const _errs6 = errors;
                   const _errs7 = errors;
                   let valid1 = false;
                   let passing0 = null;
                   const _errs8 = errors;
-                  if (typeof data2 !== "string") {
-                    let dataType2 = typeof data2;
+                  if (typeof data22 !== "string") {
+                    let dataType2 = typeof data22;
                     let coerced2 = void 0;
                     if (!(coerced2 !== void 0)) {
                       if (dataType2 == "number" || dataType2 == "boolean") {
-                        coerced2 = "" + data2;
-                      } else if (data2 === null) {
+                        coerced2 = "" + data22;
+                      } else if (data22 === null) {
                         coerced2 = "";
                       } else {
                         const err0 = { instancePath: instancePath + "/forceCloseConnections", schemaPath: "#/properties/forceCloseConnections/oneOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
@@ -4652,15 +4652,15 @@ var require_config_validator = __commonJS({
                       }
                     }
                     if (coerced2 !== void 0) {
-                      data2 = coerced2;
-                      if (data !== void 0) {
-                        data["forceCloseConnections"] = coerced2;
+                      data22 = coerced2;
+                      if (data2 !== void 0) {
+                        data2["forceCloseConnections"] = coerced2;
                       }
                     }
                   }
                   if (errors === _errs8) {
-                    if (typeof data2 === "string") {
-                      if (!pattern0.test(data2)) {
+                    if (typeof data22 === "string") {
+                      if (!pattern0.test(data22)) {
                         const err1 = { instancePath: instancePath + "/forceCloseConnections", schemaPath: "#/properties/forceCloseConnections/oneOf/0/pattern", keyword: "pattern", params: { pattern: "idle" }, message: 'must match pattern "idle"' };
                         if (vErrors === null) {
                           vErrors = [err1];
@@ -4677,12 +4677,12 @@ var require_config_validator = __commonJS({
                     passing0 = 0;
                   }
                   const _errs10 = errors;
-                  if (typeof data2 !== "boolean") {
+                  if (typeof data22 !== "boolean") {
                     let coerced3 = void 0;
                     if (!(coerced3 !== void 0)) {
-                      if (data2 === "false" || data2 === 0 || data2 === null) {
+                      if (data22 === "false" || data22 === 0 || data22 === null) {
                         coerced3 = false;
-                      } else if (data2 === "true" || data2 === 1) {
+                      } else if (data22 === "true" || data22 === 1) {
                         coerced3 = true;
                       } else {
                         const err2 = { instancePath: instancePath + "/forceCloseConnections", schemaPath: "#/properties/forceCloseConnections/oneOf/1/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
@@ -4695,9 +4695,9 @@ var require_config_validator = __commonJS({
                       }
                     }
                     if (coerced3 !== void 0) {
-                      data2 = coerced3;
-                      if (data !== void 0) {
-                        data["forceCloseConnections"] = coerced3;
+                      data22 = coerced3;
+                      if (data2 !== void 0) {
+                        data2["forceCloseConnections"] = coerced3;
                       }
                     }
                   }
@@ -4736,7 +4736,7 @@ var require_config_validator = __commonJS({
                   var valid0 = true;
                 }
                 if (valid0) {
-                  let data3 = data.maxRequestsPerSocket;
+                  let data3 = data2.maxRequestsPerSocket;
                   const _errs12 = errors;
                   if (!(typeof data3 == "number" && (!(data3 % 1) && !isNaN(data3)) && isFinite(data3)) && data3 !== null) {
                     let dataType4 = typeof data3;
@@ -4753,14 +4753,14 @@ var require_config_validator = __commonJS({
                     }
                     if (coerced4 !== void 0) {
                       data3 = coerced4;
-                      if (data !== void 0) {
-                        data["maxRequestsPerSocket"] = coerced4;
+                      if (data2 !== void 0) {
+                        data2["maxRequestsPerSocket"] = coerced4;
                       }
                     }
                   }
                   var valid0 = _errs12 === errors;
                   if (valid0) {
-                    let data4 = data.requestTimeout;
+                    let data4 = data2.requestTimeout;
                     const _errs15 = errors;
                     if (!(typeof data4 == "number" && (!(data4 % 1) && !isNaN(data4)) && isFinite(data4))) {
                       let dataType5 = typeof data4;
@@ -4775,14 +4775,14 @@ var require_config_validator = __commonJS({
                       }
                       if (coerced5 !== void 0) {
                         data4 = coerced5;
-                        if (data !== void 0) {
-                          data["requestTimeout"] = coerced5;
+                        if (data2 !== void 0) {
+                          data2["requestTimeout"] = coerced5;
                         }
                       }
                     }
                     var valid0 = _errs15 === errors;
                     if (valid0) {
-                      let data5 = data.handlerTimeout;
+                      let data5 = data2.handlerTimeout;
                       const _errs17 = errors;
                       if (!(typeof data5 == "number" && (!(data5 % 1) && !isNaN(data5)) && isFinite(data5))) {
                         let dataType6 = typeof data5;
@@ -4797,14 +4797,14 @@ var require_config_validator = __commonJS({
                         }
                         if (coerced6 !== void 0) {
                           data5 = coerced6;
-                          if (data !== void 0) {
-                            data["handlerTimeout"] = coerced6;
+                          if (data2 !== void 0) {
+                            data2["handlerTimeout"] = coerced6;
                           }
                         }
                       }
                       var valid0 = _errs17 === errors;
                       if (valid0) {
-                        let data6 = data.bodyLimit;
+                        let data6 = data2.bodyLimit;
                         const _errs19 = errors;
                         if (!(typeof data6 == "number" && (!(data6 % 1) && !isNaN(data6)) && isFinite(data6))) {
                           let dataType7 = typeof data6;
@@ -4819,14 +4819,14 @@ var require_config_validator = __commonJS({
                           }
                           if (coerced7 !== void 0) {
                             data6 = coerced7;
-                            if (data !== void 0) {
-                              data["bodyLimit"] = coerced7;
+                            if (data2 !== void 0) {
+                              data2["bodyLimit"] = coerced7;
                             }
                           }
                         }
                         var valid0 = _errs19 === errors;
                         if (valid0) {
-                          let data7 = data.caseSensitive;
+                          let data7 = data2.caseSensitive;
                           const _errs21 = errors;
                           if (typeof data7 !== "boolean") {
                             let coerced8 = void 0;
@@ -4842,14 +4842,14 @@ var require_config_validator = __commonJS({
                             }
                             if (coerced8 !== void 0) {
                               data7 = coerced8;
-                              if (data !== void 0) {
-                                data["caseSensitive"] = coerced8;
+                              if (data2 !== void 0) {
+                                data2["caseSensitive"] = coerced8;
                               }
                             }
                           }
                           var valid0 = _errs21 === errors;
                           if (valid0) {
-                            let data8 = data.allowUnsafeRegex;
+                            let data8 = data2.allowUnsafeRegex;
                             const _errs23 = errors;
                             if (typeof data8 !== "boolean") {
                               let coerced9 = void 0;
@@ -4865,15 +4865,15 @@ var require_config_validator = __commonJS({
                               }
                               if (coerced9 !== void 0) {
                                 data8 = coerced9;
-                                if (data !== void 0) {
-                                  data["allowUnsafeRegex"] = coerced9;
+                                if (data2 !== void 0) {
+                                  data2["allowUnsafeRegex"] = coerced9;
                                 }
                               }
                             }
                             var valid0 = _errs23 === errors;
                             if (valid0) {
-                              if (data.http2 !== void 0) {
-                                let data9 = data.http2;
+                              if (data2.http2 !== void 0) {
+                                let data9 = data2.http2;
                                 const _errs25 = errors;
                                 if (typeof data9 !== "boolean") {
                                   let coerced10 = void 0;
@@ -4889,8 +4889,8 @@ var require_config_validator = __commonJS({
                                   }
                                   if (coerced10 !== void 0) {
                                     data9 = coerced10;
-                                    if (data !== void 0) {
-                                      data["http2"] = coerced10;
+                                    if (data2 !== void 0) {
+                                      data2["http2"] = coerced10;
                                     }
                                   }
                                 }
@@ -4899,8 +4899,8 @@ var require_config_validator = __commonJS({
                                 var valid0 = true;
                               }
                               if (valid0) {
-                                if (data.https !== void 0) {
-                                  let data10 = data.https;
+                                if (data2.https !== void 0) {
+                                  let data10 = data2.https;
                                   const _errs27 = errors;
                                   const _errs28 = errors;
                                   let valid2 = true;
@@ -4930,8 +4930,8 @@ var require_config_validator = __commonJS({
                                     }
                                     if (coerced11 !== void 0) {
                                       data10 = coerced11;
-                                      if (data !== void 0) {
-                                        data["https"] = coerced11;
+                                      if (data2 !== void 0) {
+                                        data2["https"] = coerced11;
                                       }
                                     }
                                   }
@@ -4958,8 +4958,8 @@ var require_config_validator = __commonJS({
                                     }
                                     if (coerced12 !== void 0) {
                                       data10 = coerced12;
-                                      if (data !== void 0) {
-                                        data["https"] = coerced12;
+                                      if (data2 !== void 0) {
+                                        data2["https"] = coerced12;
                                       }
                                     }
                                   }
@@ -5090,7 +5090,7 @@ var require_config_validator = __commonJS({
                                   }
                                   if (_valid1) {
                                     const _errs42 = errors;
-                                    data["https"] = true;
+                                    data2["https"] = true;
                                     var _valid1 = _errs42 === errors;
                                     valid2 = _valid1;
                                   }
@@ -5110,7 +5110,7 @@ var require_config_validator = __commonJS({
                                   var valid0 = true;
                                 }
                                 if (valid0) {
-                                  let data12 = data.ignoreTrailingSlash;
+                                  let data12 = data2.ignoreTrailingSlash;
                                   const _errs43 = errors;
                                   if (typeof data12 !== "boolean") {
                                     let coerced14 = void 0;
@@ -5126,14 +5126,14 @@ var require_config_validator = __commonJS({
                                     }
                                     if (coerced14 !== void 0) {
                                       data12 = coerced14;
-                                      if (data !== void 0) {
-                                        data["ignoreTrailingSlash"] = coerced14;
+                                      if (data2 !== void 0) {
+                                        data2["ignoreTrailingSlash"] = coerced14;
                                       }
                                     }
                                   }
                                   var valid0 = _errs43 === errors;
                                   if (valid0) {
-                                    let data13 = data.ignoreDuplicateSlashes;
+                                    let data13 = data2.ignoreDuplicateSlashes;
                                     const _errs45 = errors;
                                     if (typeof data13 !== "boolean") {
                                       let coerced15 = void 0;
@@ -5149,14 +5149,14 @@ var require_config_validator = __commonJS({
                                       }
                                       if (coerced15 !== void 0) {
                                         data13 = coerced15;
-                                        if (data !== void 0) {
-                                          data["ignoreDuplicateSlashes"] = coerced15;
+                                        if (data2 !== void 0) {
+                                          data2["ignoreDuplicateSlashes"] = coerced15;
                                         }
                                       }
                                     }
                                     var valid0 = _errs45 === errors;
                                     if (valid0) {
-                                      let data14 = data.maxParamLength;
+                                      let data14 = data2.maxParamLength;
                                       const _errs47 = errors;
                                       if (!(typeof data14 == "number" && (!(data14 % 1) && !isNaN(data14)) && isFinite(data14))) {
                                         let dataType16 = typeof data14;
@@ -5171,14 +5171,14 @@ var require_config_validator = __commonJS({
                                         }
                                         if (coerced16 !== void 0) {
                                           data14 = coerced16;
-                                          if (data !== void 0) {
-                                            data["maxParamLength"] = coerced16;
+                                          if (data2 !== void 0) {
+                                            data2["maxParamLength"] = coerced16;
                                           }
                                         }
                                       }
                                       var valid0 = _errs47 === errors;
                                       if (valid0) {
-                                        let data15 = data.onProtoPoisoning;
+                                        let data15 = data2.onProtoPoisoning;
                                         const _errs49 = errors;
                                         if (typeof data15 !== "string") {
                                           let dataType17 = typeof data15;
@@ -5195,14 +5195,14 @@ var require_config_validator = __commonJS({
                                           }
                                           if (coerced17 !== void 0) {
                                             data15 = coerced17;
-                                            if (data !== void 0) {
-                                              data["onProtoPoisoning"] = coerced17;
+                                            if (data2 !== void 0) {
+                                              data2["onProtoPoisoning"] = coerced17;
                                             }
                                           }
                                         }
                                         var valid0 = _errs49 === errors;
                                         if (valid0) {
-                                          let data16 = data.onConstructorPoisoning;
+                                          let data16 = data2.onConstructorPoisoning;
                                           const _errs51 = errors;
                                           if (typeof data16 !== "string") {
                                             let dataType18 = typeof data16;
@@ -5219,14 +5219,14 @@ var require_config_validator = __commonJS({
                                             }
                                             if (coerced18 !== void 0) {
                                               data16 = coerced18;
-                                              if (data !== void 0) {
-                                                data["onConstructorPoisoning"] = coerced18;
+                                              if (data2 !== void 0) {
+                                                data2["onConstructorPoisoning"] = coerced18;
                                               }
                                             }
                                           }
                                           var valid0 = _errs51 === errors;
                                           if (valid0) {
-                                            let data17 = data.pluginTimeout;
+                                            let data17 = data2.pluginTimeout;
                                             const _errs53 = errors;
                                             if (!(typeof data17 == "number" && (!(data17 % 1) && !isNaN(data17)) && isFinite(data17))) {
                                               let dataType19 = typeof data17;
@@ -5241,14 +5241,14 @@ var require_config_validator = __commonJS({
                                               }
                                               if (coerced19 !== void 0) {
                                                 data17 = coerced19;
-                                                if (data !== void 0) {
-                                                  data["pluginTimeout"] = coerced19;
+                                                if (data2 !== void 0) {
+                                                  data2["pluginTimeout"] = coerced19;
                                                 }
                                               }
                                             }
                                             var valid0 = _errs53 === errors;
                                             if (valid0) {
-                                              let data18 = data.requestIdHeader;
+                                              let data18 = data2.requestIdHeader;
                                               const _errs55 = errors;
                                               const _errs56 = errors;
                                               let valid6 = false;
@@ -5272,8 +5272,8 @@ var require_config_validator = __commonJS({
                                                 }
                                                 if (coerced20 !== void 0) {
                                                   data18 = coerced20;
-                                                  if (data !== void 0) {
-                                                    data["requestIdHeader"] = coerced20;
+                                                  if (data2 !== void 0) {
+                                                    data2["requestIdHeader"] = coerced20;
                                                   }
                                                 }
                                               }
@@ -5301,8 +5301,8 @@ var require_config_validator = __commonJS({
                                                   }
                                                   if (coerced21 !== void 0) {
                                                     data18 = coerced21;
-                                                    if (data !== void 0) {
-                                                      data["requestIdHeader"] = coerced21;
+                                                    if (data2 !== void 0) {
+                                                      data2["requestIdHeader"] = coerced21;
                                                     }
                                                   }
                                                 }
@@ -5331,7 +5331,7 @@ var require_config_validator = __commonJS({
                                               }
                                               var valid0 = _errs55 === errors;
                                               if (valid0) {
-                                                let data19 = data.requestIdLogLabel;
+                                                let data19 = data2.requestIdLogLabel;
                                                 const _errs61 = errors;
                                                 if (typeof data19 !== "string") {
                                                   let dataType22 = typeof data19;
@@ -5348,14 +5348,14 @@ var require_config_validator = __commonJS({
                                                   }
                                                   if (coerced22 !== void 0) {
                                                     data19 = coerced22;
-                                                    if (data !== void 0) {
-                                                      data["requestIdLogLabel"] = coerced22;
+                                                    if (data2 !== void 0) {
+                                                      data2["requestIdLogLabel"] = coerced22;
                                                     }
                                                   }
                                                 }
                                                 var valid0 = _errs61 === errors;
                                                 if (valid0) {
-                                                  let data20 = data.http2SessionTimeout;
+                                                  let data20 = data2.http2SessionTimeout;
                                                   const _errs63 = errors;
                                                   if (!(typeof data20 == "number" && (!(data20 % 1) && !isNaN(data20)) && isFinite(data20))) {
                                                     let dataType23 = typeof data20;
@@ -5370,14 +5370,14 @@ var require_config_validator = __commonJS({
                                                     }
                                                     if (coerced23 !== void 0) {
                                                       data20 = coerced23;
-                                                      if (data !== void 0) {
-                                                        data["http2SessionTimeout"] = coerced23;
+                                                      if (data2 !== void 0) {
+                                                        data2["http2SessionTimeout"] = coerced23;
                                                       }
                                                     }
                                                   }
                                                   var valid0 = _errs63 === errors;
                                                   if (valid0) {
-                                                    let data21 = data.exposeHeadRoutes;
+                                                    let data21 = data2.exposeHeadRoutes;
                                                     const _errs65 = errors;
                                                     if (typeof data21 !== "boolean") {
                                                       let coerced24 = void 0;
@@ -5393,14 +5393,14 @@ var require_config_validator = __commonJS({
                                                       }
                                                       if (coerced24 !== void 0) {
                                                         data21 = coerced24;
-                                                        if (data !== void 0) {
-                                                          data["exposeHeadRoutes"] = coerced24;
+                                                        if (data2 !== void 0) {
+                                                          data2["exposeHeadRoutes"] = coerced24;
                                                         }
                                                       }
                                                     }
                                                     var valid0 = _errs65 === errors;
                                                     if (valid0) {
-                                                      let data22 = data.useSemicolonDelimiter;
+                                                      let data22 = data2.useSemicolonDelimiter;
                                                       const _errs67 = errors;
                                                       if (typeof data22 !== "boolean") {
                                                         let coerced25 = void 0;
@@ -5416,15 +5416,15 @@ var require_config_validator = __commonJS({
                                                         }
                                                         if (coerced25 !== void 0) {
                                                           data22 = coerced25;
-                                                          if (data !== void 0) {
-                                                            data["useSemicolonDelimiter"] = coerced25;
+                                                          if (data2 !== void 0) {
+                                                            data2["useSemicolonDelimiter"] = coerced25;
                                                           }
                                                         }
                                                       }
                                                       var valid0 = _errs67 === errors;
                                                       if (valid0) {
-                                                        if (data.routerOptions !== void 0) {
-                                                          let data23 = data.routerOptions;
+                                                        if (data2.routerOptions !== void 0) {
+                                                          let data23 = data2.routerOptions;
                                                           const _errs69 = errors;
                                                           if (errors === _errs69) {
                                                             if (data23 && typeof data23 == "object" && !Array.isArray(data23)) {
@@ -5597,8 +5597,8 @@ var require_config_validator = __commonJS({
                                                           var valid0 = true;
                                                         }
                                                         if (valid0) {
-                                                          if (data.constraints !== void 0) {
-                                                            let data30 = data.constraints;
+                                                          if (data2.constraints !== void 0) {
+                                                            let data30 = data2.constraints;
                                                             const _errs84 = errors;
                                                             if (errors === _errs84) {
                                                               if (data30 && typeof data30 == "object" && !Array.isArray(data30)) {
@@ -5949,7 +5949,7 @@ var require_log_controller = __commonJS({
        * @param {object} reply        Fastify reply object.
        * @param {object} [metadata]   Extra contextual data (unused).
        */
-      incomingRequest(request, reply, metadata) {
+      incomingRequest(request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
@@ -5964,14 +5964,14 @@ var require_log_controller = __commonJS({
        * @param {object} reply        Fastify reply object.
        * @param {object} [metadata]   Extra contextual data (unused).
        */
-      requestCompleted(error, request, reply, metadata) {
+      requestCompleted(error, request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
         if (error) {
-          reply.log.error({ res: reply, err: error, responseTime: reply.elapsedTime }, "request errored");
+          reply2.log.error({ res: reply2, err: error, responseTime: reply2.elapsedTime }, "request errored");
         } else {
-          reply.log.info({ res: reply, responseTime: reply.elapsedTime }, "request completed");
+          reply2.log.info({ res: reply2, responseTime: reply2.elapsedTime }, "request completed");
         }
       }
       /**
@@ -5983,14 +5983,14 @@ var require_log_controller = __commonJS({
        * @param {object} reply        Fastify reply object (must have `statusCode`).
        * @param {object} [metadata]   Extra contextual data (unused).
        */
-      defaultErrorLog(error, request, reply, metadata) {
+      defaultErrorLog(error, request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
-        if (reply.statusCode >= 500) {
-          reply.log.error({ req: request, res: reply, err: error }, error?.message);
+        if (reply2.statusCode >= 500) {
+          reply2.log.error({ req: request, res: reply2, err: error }, error?.message);
         } else {
-          reply.log.info({ res: reply, err: error }, error?.message);
+          reply2.log.info({ res: reply2, err: error }, error?.message);
         }
       }
       /**
@@ -6002,14 +6002,14 @@ var require_log_controller = __commonJS({
        * @param {object} reply        Fastify reply object.
        * @param {object} [metadata]   Extra contextual data (unused).
        */
-      streamError(error, request, reply, metadata) {
+      streamError(error, request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
         if (error.code === "ERR_STREAM_PREMATURE_CLOSE") {
-          reply.log.info({ res: reply }, "stream closed prematurely");
+          reply2.log.info({ res: reply2 }, "stream closed prematurely");
         } else {
-          reply.log.warn({ err: error }, "response terminated with an error with headers already sent");
+          reply2.log.warn({ err: error }, "response terminated with an error with headers already sent");
         }
       }
       /**
@@ -6020,7 +6020,7 @@ var require_log_controller = __commonJS({
        * @param {object} reply        Fastify reply object.
        * @param {object} [metadata]   Extra contextual data (unused).
        */
-      routeNotFound(request, reply, metadata) {
+      routeNotFound(request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
@@ -6035,12 +6035,12 @@ var require_log_controller = __commonJS({
        * @param {object} reply        Fastify reply object.
        * @param {object} [metadata]   Extra contextual data (unused).
        */
-      writeHeadError(error, request, reply, metadata) {
+      writeHeadError(error, request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
-        reply.log.warn(
-          { req: request, res: reply, err: error },
+        reply2.log.warn(
+          { req: request, res: reply2, err: error },
           error?.message
         );
       }
@@ -6053,11 +6053,11 @@ var require_log_controller = __commonJS({
        * @param {object} metadata     Extra contextual data.
        * @param {number} metadata.statusCode The status code that triggered the serializer.
        */
-      serializerError(error, request, reply, metadata) {
+      serializerError(error, request, reply2, metadata) {
         if (this.isLogDisabled(request)) {
           return;
         }
-        reply.log.error({ err: error, statusCode: metadata.statusCode }, "The serializer for the given status code failed");
+        reply2.log.error({ err: error, statusCode: metadata.statusCode }, "The serializer for the given status code failed");
       }
       /**
        * Logs a 503 Service Unavailable when the server is closing.
@@ -6488,9 +6488,9 @@ var require_caller = __commonJS({
       if (!Array.isArray(stack)) {
         return void 0;
       }
-      const entries = stack.slice(2);
+      const entries2 = stack.slice(2);
       const fileNames = [];
-      for (const entry of entries) {
+      for (const entry of entries2) {
         if (!entry) {
           continue;
         }
@@ -7526,22 +7526,22 @@ var require_sonic_boom = __commonJS({
       }
       return Buffer.concat(bufs, len);
     }
-    function write(data) {
+    function write(data2) {
       if (this.destroyed) {
         throw new Error("SonicBoom destroyed");
       }
-      data = "" + data;
-      const dataLen = Buffer.byteLength(data);
+      data2 = "" + data2;
+      const dataLen = Buffer.byteLength(data2);
       const len = this._len + dataLen;
       const bufs = this._bufs;
       if (this.maxLength && len > this.maxLength) {
-        this.emit("drop", data);
+        this.emit("drop", data2);
         return this._len < this._hwm;
       }
       if (bufs.length === 0 || Buffer.byteLength(bufs[bufs.length - 1]) + dataLen > this.maxWrite) {
-        bufs.push(data);
+        bufs.push(data2);
       } else {
-        bufs[bufs.length - 1] += data;
+        bufs[bufs.length - 1] += data2;
       }
       this._len = len;
       if (!this._writing && this._len >= this.minLength) {
@@ -7549,23 +7549,23 @@ var require_sonic_boom = __commonJS({
       }
       return this._len < this._hwm;
     }
-    function writeBuffer(data) {
+    function writeBuffer(data2) {
       if (this.destroyed) {
         throw new Error("SonicBoom destroyed");
       }
-      const len = this._len + data.length;
+      const len = this._len + data2.length;
       const bufs = this._bufs;
       const lens = this._lens;
       if (this.maxLength && len > this.maxLength) {
-        this.emit("drop", data);
+        this.emit("drop", data2);
         return this._len < this._hwm;
       }
-      if (bufs.length === 0 || lens[lens.length - 1] + data.length > this.maxWrite) {
-        bufs.push([data]);
-        lens.push(data.length);
+      if (bufs.length === 0 || lens[lens.length - 1] + data2.length > this.maxWrite) {
+        bufs.push([data2]);
+        lens.push(data2.length);
       } else {
-        bufs[bufs.length - 1].push(data);
-        lens[lens.length - 1] += data.length;
+        bufs[bufs.length - 1].push(data2);
+        lens[lens.length - 1] += data2.length;
       }
       this._len = len;
       if (!this._writing && this._len >= this.minLength) {
@@ -8108,7 +8108,7 @@ var require_thread_stream = __commonJS({
     var { version } = require_package();
     var { EventEmitter } = __require("events");
     var { Worker } = __require("worker_threads");
-    var { join: join5 } = __require("path");
+    var { join: join6 } = __require("path");
     var { pathToFileURL } = __require("url");
     var { wait } = require_wait();
     var {
@@ -8160,7 +8160,7 @@ var require_thread_stream = __commonJS({
     function createWorker(stream, opts) {
       const { filename, workerData } = opts;
       const bundlerOverrides = "__bundlerPathsOverrides" in globalThis ? globalThis.__bundlerPathsOverrides : {};
-      const toExecute = bundlerOverrides["thread-stream-worker"] || join5(__dirname, "lib", "worker.js");
+      const toExecute = bundlerOverrides["thread-stream-worker"] || join6(__dirname, "lib", "worker.js");
       const worker = new Worker(toExecute, {
         ...opts.workerOpts,
         name: opts.workerOpts?.name || "thread-stream",
@@ -8319,8 +8319,8 @@ var require_thread_stream = __commonJS({
           this.worker.postMessage(message, transferList);
         });
       }
-      write(data) {
-        const dataBuf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+      write(data2) {
+        const dataBuf = Buffer.isBuffer(data2) ? data2 : Buffer.from(data2);
         if (this[kImpl].destroyed) {
           error(this, new Error("the worker has exited"));
           return false;
@@ -8673,7 +8673,7 @@ var require_transport = __commonJS({
     var { createRequire } = __require("module");
     var { existsSync: existsSync6 } = __require("node:fs");
     var getCallers = require_caller();
-    var { join: join5, isAbsolute: isAbsolute2, sep: sep2 } = __require("node:path");
+    var { join: join6, isAbsolute: isAbsolute2, sep: sep2 } = __require("node:path");
     var { fileURLToPath: fileURLToPath2 } = __require("node:url");
     var sleep2 = require_atomic_sleep();
     var onExit = require_on_exit_leak_free();
@@ -8828,7 +8828,7 @@ var require_transport = __commonJS({
         throw new Error("only one of target or targets can be specified");
       }
       if (targets) {
-        target = bundlerOverrides["pino-worker"] || join5(__dirname, "worker.js");
+        target = bundlerOverrides["pino-worker"] || join6(__dirname, "worker.js");
         options.targets = targets.filter((dest) => dest.target).map((dest) => {
           return {
             ...dest,
@@ -8849,7 +8849,7 @@ var require_transport = __commonJS({
         const pipelinesHaveLevel = options.pipelines.some((p) => p.some((t) => t.level != null));
         usesMultistream = options.targets.length + options.pipelines.length > 1 || targetsHaveLevel || pipelinesHaveLevel;
       } else if (pipeline) {
-        target = bundlerOverrides["pino-worker"] || join5(__dirname, "worker.js");
+        target = bundlerOverrides["pino-worker"] || join6(__dirname, "worker.js");
         options.pipelines = [pipeline.map((dest) => {
           return {
             ...dest,
@@ -8876,7 +8876,7 @@ var require_transport = __commonJS({
           return origin;
         }
         if (origin === "pino/file") {
-          return join5(__dirname, "..", "file.js");
+          return join6(__dirname, "..", "file.js");
         }
         let fixTarget2;
         for (const filePath of callers) {
@@ -8991,14 +8991,14 @@ var require_tools = __commonJS({
       }
       return point < 32 ? JSON.stringify(str) : '"' + result + '"';
     }
-    function asJson(obj, msg, num, time) {
+    function asJson(obj, msg, num, time2) {
       if (asJsonChan.hasSubscribers === false) {
-        return _asJson.call(this, obj, msg, num, time);
+        return _asJson.call(this, obj, msg, num, time2);
       }
       const store = { instance: this, arguments };
-      return asJsonChan.traceSync(_asJson, store, this, obj, msg, num, time);
+      return asJsonChan.traceSync(_asJson, store, this, obj, msg, num, time2);
     }
-    function _asJson(obj, msg, num, time) {
+    function _asJson(obj, msg, num, time2) {
       const stringify2 = this[stringifySym];
       const stringifySafe = this[stringifySafeSym];
       const stringifiers = this[stringifiersSym];
@@ -9008,8 +9008,8 @@ var require_tools = __commonJS({
       const formatters = this[formattersSym];
       const messageKey = this[messageKeySym];
       const errorKey = this[errorKeySym];
-      let data = this[lsCacheSym][num] + time;
-      data = data + chindings;
+      let data2 = this[lsCacheSym][num] + time2;
+      data2 = data2 + chindings;
       let value;
       if (formatters.log) {
         obj = formatters.log(obj);
@@ -9074,14 +9074,14 @@ var require_tools = __commonJS({
         }
       }
       if (this[nestedKeySym] && propStr) {
-        return data + this[nestedKeyStrSym] + propStr.slice(1) + "}" + msgStr + end;
+        return data2 + this[nestedKeyStrSym] + propStr.slice(1) + "}" + msgStr + end;
       } else {
-        return data + propStr + msgStr + end;
+        return data2 + propStr + msgStr + end;
       }
     }
     function asChindings(instance, bindings) {
       let value;
-      let data = instance[chindingsSym];
+      let data2 = instance[chindingsSym];
       const stringify2 = instance[stringifySym];
       const stringifySafe = instance[stringifySafeSym];
       const stringifiers = instance[stringifiersSym];
@@ -9096,10 +9096,10 @@ var require_tools = __commonJS({
           value = serializers[key] ? serializers[key](value) : value;
           value = (stringifiers[key] || wildcardStringifier || stringify2)(value, stringifySafe);
           if (value === void 0) continue;
-          data += "," + asString(key) + ":" + value;
+          data2 += "," + asString(key) + ":" + value;
         }
       }
-      return data;
+      return data2;
     }
     function hasBeenTampered(stream) {
       return stream.write !== stream.constructor.prototype.write;
@@ -9505,7 +9505,7 @@ var require_proto = __commonJS({
     };
     var prototype = {
       constructor,
-      child,
+      child: child2,
       bindings,
       setBindings,
       flush,
@@ -9540,7 +9540,7 @@ var require_proto = __commonJS({
       return Object.create(prototype);
     };
     var resetChildingsFormatter = (bindings2) => bindings2;
-    function child(bindings2, options) {
+    function child2(bindings2, options) {
       if (!bindings2) {
         throw Error("missing bindings for child Pino");
       }
@@ -9824,8 +9824,8 @@ var require_safe_stable_stringify = __commonJS({
     }
     function configure(options) {
       options = { ...options };
-      const fail = getStrictOption(options);
-      if (fail) {
+      const fail2 = getStrictOption(options);
+      if (fail2) {
         if (options.bigint === void 0) {
           options.bigint = false;
         }
@@ -9839,12 +9839,12 @@ var require_safe_stable_stringify = __commonJS({
       const comparator = typeof deterministic === "function" ? deterministic : void 0;
       const maximumDepth = getPositiveIntegerOption(options, "maximumDepth");
       const maximumBreadth = getPositiveIntegerOption(options, "maximumBreadth");
-      function stringifyFnReplacer(key, parent, stack, replacer, spacer, indentation) {
-        let value = parent[key];
+      function stringifyFnReplacer(key, parent2, stack, replacer, spacer, indentation) {
+        let value = parent2[key];
         if (typeof value === "object" && value !== null && typeof value.toJSON === "function") {
           value = value.toJSON(key);
         }
-        value = replacer.call(parent, key, value);
+        value = replacer.call(parent2, key, value);
         switch (typeof value) {
           case "string":
             return strEscape(value);
@@ -9856,7 +9856,7 @@ var require_safe_stable_stringify = __commonJS({
               return circularValue;
             }
             let res = "";
-            let join5 = ",";
+            let join6 = ",";
             const originalIndentation = indentation;
             if (Array.isArray(value)) {
               if (value.length === 0) {
@@ -9870,7 +9870,7 @@ var require_safe_stable_stringify = __commonJS({
                 indentation += spacer;
                 res += `
 ${indentation}`;
-                join5 = `,
+                join6 = `,
 ${indentation}`;
               }
               const maximumValuesToStringify = Math.min(value.length, maximumBreadth);
@@ -9878,13 +9878,13 @@ ${indentation}`;
               for (; i < maximumValuesToStringify - 1; i++) {
                 const tmp2 = stringifyFnReplacer(String(i), value, stack, replacer, spacer, indentation);
                 res += tmp2 !== void 0 ? tmp2 : "null";
-                res += join5;
+                res += join6;
               }
               const tmp = stringifyFnReplacer(String(i), value, stack, replacer, spacer, indentation);
               res += tmp !== void 0 ? tmp : "null";
               if (value.length - 1 > maximumBreadth) {
                 const removedKeys = value.length - maximumBreadth - 1;
-                res += `${join5}"... ${getItemCount(removedKeys)} not stringified"`;
+                res += `${join6}"... ${getItemCount(removedKeys)} not stringified"`;
               }
               if (spacer !== "") {
                 res += `
@@ -9905,7 +9905,7 @@ ${originalIndentation}`;
             let separator = "";
             if (spacer !== "") {
               indentation += spacer;
-              join5 = `,
+              join6 = `,
 ${indentation}`;
               whitespace = " ";
             }
@@ -9919,13 +9919,13 @@ ${indentation}`;
               const tmp = stringifyFnReplacer(key2, value, stack, replacer, spacer, indentation);
               if (tmp !== void 0) {
                 res += `${separator}${strEscape(key2)}:${whitespace}${tmp}`;
-                separator = join5;
+                separator = join6;
               }
             }
             if (keyLength > maximumBreadth) {
               const removedKeys = keyLength - maximumBreadth;
               res += `${separator}"...":${whitespace}"${getItemCount(removedKeys)} not stringified"`;
-              separator = join5;
+              separator = join6;
             }
             if (spacer !== "" && separator.length > 1) {
               res = `
@@ -9936,7 +9936,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail ? fail(value) : "null";
+            return isFinite(value) ? String(value) : fail2 ? fail2(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -9947,7 +9947,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail ? fail(value) : void 0;
+            return fail2 ? fail2(value) : void 0;
         }
       }
       function stringifyArrayReplacer(key, value, stack, replacer, spacer, indentation) {
@@ -9966,7 +9966,7 @@ ${originalIndentation}`;
             }
             const originalIndentation = indentation;
             let res = "";
-            let join5 = ",";
+            let join6 = ",";
             if (Array.isArray(value)) {
               if (value.length === 0) {
                 return "[]";
@@ -9979,7 +9979,7 @@ ${originalIndentation}`;
                 indentation += spacer;
                 res += `
 ${indentation}`;
-                join5 = `,
+                join6 = `,
 ${indentation}`;
               }
               const maximumValuesToStringify = Math.min(value.length, maximumBreadth);
@@ -9987,13 +9987,13 @@ ${indentation}`;
               for (; i < maximumValuesToStringify - 1; i++) {
                 const tmp2 = stringifyArrayReplacer(String(i), value[i], stack, replacer, spacer, indentation);
                 res += tmp2 !== void 0 ? tmp2 : "null";
-                res += join5;
+                res += join6;
               }
               const tmp = stringifyArrayReplacer(String(i), value[i], stack, replacer, spacer, indentation);
               res += tmp !== void 0 ? tmp : "null";
               if (value.length - 1 > maximumBreadth) {
                 const removedKeys = value.length - maximumBreadth - 1;
-                res += `${join5}"... ${getItemCount(removedKeys)} not stringified"`;
+                res += `${join6}"... ${getItemCount(removedKeys)} not stringified"`;
               }
               if (spacer !== "") {
                 res += `
@@ -10006,7 +10006,7 @@ ${originalIndentation}`;
             let whitespace = "";
             if (spacer !== "") {
               indentation += spacer;
-              join5 = `,
+              join6 = `,
 ${indentation}`;
               whitespace = " ";
             }
@@ -10015,7 +10015,7 @@ ${indentation}`;
               const tmp = stringifyArrayReplacer(key2, value[key2], stack, replacer, spacer, indentation);
               if (tmp !== void 0) {
                 res += `${separator}${strEscape(key2)}:${whitespace}${tmp}`;
-                separator = join5;
+                separator = join6;
               }
             }
             if (spacer !== "" && separator.length > 1) {
@@ -10027,7 +10027,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail ? fail(value) : "null";
+            return isFinite(value) ? String(value) : fail2 ? fail2(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -10038,7 +10038,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail ? fail(value) : void 0;
+            return fail2 ? fail2(value) : void 0;
         }
       }
       function stringifyIndent(key, value, stack, spacer, indentation) {
@@ -10073,20 +10073,20 @@ ${originalIndentation}`;
               indentation += spacer;
               let res2 = `
 ${indentation}`;
-              const join6 = `,
+              const join7 = `,
 ${indentation}`;
               const maximumValuesToStringify = Math.min(value.length, maximumBreadth);
               let i = 0;
               for (; i < maximumValuesToStringify - 1; i++) {
                 const tmp2 = stringifyIndent(String(i), value[i], stack, spacer, indentation);
                 res2 += tmp2 !== void 0 ? tmp2 : "null";
-                res2 += join6;
+                res2 += join7;
               }
               const tmp = stringifyIndent(String(i), value[i], stack, spacer, indentation);
               res2 += tmp !== void 0 ? tmp : "null";
               if (value.length - 1 > maximumBreadth) {
                 const removedKeys = value.length - maximumBreadth - 1;
-                res2 += `${join6}"... ${getItemCount(removedKeys)} not stringified"`;
+                res2 += `${join7}"... ${getItemCount(removedKeys)} not stringified"`;
               }
               res2 += `
 ${originalIndentation}`;
@@ -10102,16 +10102,16 @@ ${originalIndentation}`;
               return '"[Object]"';
             }
             indentation += spacer;
-            const join5 = `,
+            const join6 = `,
 ${indentation}`;
             let res = "";
             let separator = "";
             let maximumPropertiesToStringify = Math.min(keyLength, maximumBreadth);
             if (isTypedArrayWithEntries(value)) {
-              res += stringifyTypedArray(value, join5, maximumBreadth);
+              res += stringifyTypedArray(value, join6, maximumBreadth);
               keys = keys.slice(value.length);
               maximumPropertiesToStringify -= value.length;
-              separator = join5;
+              separator = join6;
             }
             if (deterministic) {
               keys = sort(keys, comparator);
@@ -10122,13 +10122,13 @@ ${indentation}`;
               const tmp = stringifyIndent(key2, value[key2], stack, spacer, indentation);
               if (tmp !== void 0) {
                 res += `${separator}${strEscape(key2)}: ${tmp}`;
-                separator = join5;
+                separator = join6;
               }
             }
             if (keyLength > maximumBreadth) {
               const removedKeys = keyLength - maximumBreadth;
               res += `${separator}"...": "${getItemCount(removedKeys)} not stringified"`;
-              separator = join5;
+              separator = join6;
             }
             if (separator !== "") {
               res = `
@@ -10139,7 +10139,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail ? fail(value) : "null";
+            return isFinite(value) ? String(value) : fail2 ? fail2(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -10150,7 +10150,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail ? fail(value) : void 0;
+            return fail2 ? fail2(value) : void 0;
         }
       }
       function stringifySimple(key, value, stack) {
@@ -10235,7 +10235,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail ? fail(value) : "null";
+            return isFinite(value) ? String(value) : fail2 ? fail2(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -10246,7 +10246,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail ? fail(value) : void 0;
+            return fail2 ? fail2(value) : void 0;
         }
       }
       function stringify2(value, replacer, space) {
@@ -10314,7 +10314,7 @@ var require_multistream = __commonJS({
       }
       streamsArray = null;
       return res;
-      function write(data) {
+      function write(data2) {
         let dest;
         const level = typeof this.lastLevel === "string" ? (this.streamLevels || streamLevels)[this.lastLevel] : this.lastLevel;
         const { streams } = this;
@@ -10335,7 +10335,7 @@ var require_multistream = __commonJS({
               stream.lastObj = lastObj;
               stream.lastLogger = lastLogger;
             }
-            stream.write(data);
+            stream.write(data2);
             if (opts.dedupe) {
               recordedLevel = dest.level;
             }
@@ -10454,7 +10454,7 @@ var require_pino = __commonJS({
     var stdSerializers = require_pino_std_serializers();
     var caller = require_caller();
     var redaction = require_redaction();
-    var time = require_time();
+    var time2 = require_time();
     var proto = require_proto();
     var symbols = require_symbols3();
     var { configure } = require_safe_stable_stringify();
@@ -10496,7 +10496,7 @@ var require_pino = __commonJS({
       msgPrefixSym,
       transportUsesMultistreamSym
     } = symbols;
-    var { epochTime, nullTime } = time;
+    var { epochTime, nullTime } = time2;
     var { pid: pid2 } = process;
     var hostname = os.hostname();
     var defaultErrorSerializer = stdSerializers.err;
@@ -10592,8 +10592,8 @@ var require_pino = __commonJS({
           chindings = coreChindings(Object.assign({}, base2, { name }));
         }
       }
-      const time2 = timestamp instanceof Function ? timestamp : timestamp ? epochTime : nullTime;
-      const timeSliceIndex = time2().indexOf(":") + 1;
+      const time3 = timestamp instanceof Function ? timestamp : timestamp ? epochTime : nullTime;
+      const timeSliceIndex = time3().indexOf(":") + 1;
       if (useOnlyCustomLevels && !customLevels) throw Error("customLevels is required if useOnlyCustomLevels is set true");
       if (mixin && typeof mixin !== "function") throw Error(`Unknown mixin type "${typeof mixin}" - expected "function"`);
       if (msgPrefix && typeof msgPrefix !== "string") throw Error(`Unknown msgPrefix type "${typeof msgPrefix}" - expected "string"`);
@@ -10629,7 +10629,7 @@ var require_pino = __commonJS({
         [levelCompSym]: levelCompFunc,
         [useOnlyCustomLevelsSym]: useOnlyCustomLevels,
         [streamSym]: stream,
-        [timeSym]: time2,
+        [timeSym]: time3,
         [timeSliceIndexSym]: timeSliceIndex,
         [stringifySym]: stringify,
         [stringifySafeSym]: stringifySafe,
@@ -10669,7 +10669,7 @@ var require_pino = __commonJS({
     module.exports.multistream = require_multistream();
     module.exports.levels = mappings();
     module.exports.stdSerializers = serializers;
-    module.exports.stdTimeFunctions = Object.assign({}, time);
+    module.exports.stdTimeFunctions = Object.assign({}, time2);
     module.exports.symbols = symbols;
     module.exports.version = version;
     module.exports.default = pino;
@@ -10722,9 +10722,9 @@ var require_logger_pino = __commonJS({
         };
       },
       err: pino.stdSerializers.err,
-      res: function asResValue(reply) {
+      res: function asResValue(reply2) {
         return {
-          statusCode: reply.statusCode
+          statusCode: reply2.statusCode
         };
       }
     };
@@ -10755,11 +10755,11 @@ var require_logger_factory = __commonJS({
       const loggerBindings = {
         [context.server[kLogController].requestIdLogLabel]: reqId
       };
-      const child = context.childLoggerFactory.call(context.server, logger, loggerBindings, loggerOpts || {}, req);
+      const child2 = context.childLoggerFactory.call(context.server, logger, loggerBindings, loggerOpts || {}, req);
       if (context.childLoggerFactory !== defaultChildLoggerFactory) {
-        validateLogger(child, true);
+        validateLogger(child2, true);
       }
-      return child;
+      return child2;
     }
     function defaultChildLoggerFactory(logger, bindings, opts) {
       return logger.child(bindings, opts);
@@ -11172,18 +11172,18 @@ var require_serializer = __commonJS({
             copy.length = i;
             let json2 = JSON.stringify(copy).slice(0, -1);
             for (let j = i; j < len; j++) {
-              const item = j === i ? value : arr[j];
+              const item2 = j === i ? value : arr[j];
               if (j > 0) json2 += ",";
-              if (typeof item === "string") {
-                json2 += asString(item);
-              } else if (item === null) {
+              if (typeof item2 === "string") {
+                json2 += asString(item2);
+              } else if (item2 === null) {
                 json2 += '""';
-              } else if (item instanceof Date) {
-                json2 += '"' + item.toISOString() + '"';
-              } else if (item instanceof RegExp) {
-                json2 += asString(item.source);
+              } else if (item2 instanceof Date) {
+                json2 += '"' + item2.toISOString() + '"';
+              } else if (item2 instanceof RegExp) {
+                json2 += asString(item2.source);
               } else {
-                json2 += asString(item.toString());
+                json2 += asString(item2.toString());
               }
             }
             return json2 + "]";
@@ -11334,66 +11334,66 @@ var require_error_handler = __commonJS({
         return this.func.name.toString() + "()";
       }
     };
-    function handleError(reply, error, cb) {
-      reply[kReplyIsRunningOnErrorHook] = false;
-      const context = reply[kRouteContext];
-      if (reply[kReplyNextErrorHandler] === false) {
-        fallbackErrorHandler(error, reply, function(reply2, payload) {
-          if (reply2.raw.headersSent === true || reply2.raw.destroyed === true) {
-            reply2.raw.destroy(error);
+    function handleError(reply2, error, cb) {
+      reply2[kReplyIsRunningOnErrorHook] = false;
+      const context = reply2[kRouteContext];
+      if (reply2[kReplyNextErrorHandler] === false) {
+        fallbackErrorHandler(error, reply2, function(reply3, payload) {
+          if (reply3.raw.headersSent === true || reply3.raw.destroyed === true) {
+            reply3.raw.destroy(error);
             return;
           }
           try {
-            reply2.raw.writeHead(reply2.raw.statusCode, reply2[kReplyHeaders]);
+            reply3.raw.writeHead(reply3.raw.statusCode, reply3[kReplyHeaders]);
           } catch (error2) {
-            reply2.server[kLogController].writeHeadError(error2, reply2.request, reply2);
-            if (error2.code === "ERR_HTTP_HEADERS_SENT" || reply2.raw.headersSent === true || reply2.raw.destroyed === true) {
-              reply2.raw.destroy(error2);
+            reply3.server[kLogController].writeHeadError(error2, reply3.request, reply3);
+            if (error2.code === "ERR_HTTP_HEADERS_SENT" || reply3.raw.headersSent === true || reply3.raw.destroyed === true) {
+              reply3.raw.destroy(error2);
               return;
             }
-            reply2.raw.writeHead(reply2.raw.statusCode);
+            reply3.raw.writeHead(reply3.raw.statusCode);
           }
-          reply2.raw.end(payload);
+          reply3.raw.end(payload);
         });
         return;
       }
-      const errorHandler = reply[kReplyNextErrorHandler] || context.errorHandler;
-      reply[kReplyNextErrorHandler] = Object.getPrototypeOf(errorHandler);
-      delete reply[kReplyHeaders]["content-type"];
-      delete reply[kReplyHeaders]["content-length"];
+      const errorHandler = reply2[kReplyNextErrorHandler] || context.errorHandler;
+      reply2[kReplyNextErrorHandler] = Object.getPrototypeOf(errorHandler);
+      delete reply2[kReplyHeaders]["content-type"];
+      delete reply2[kReplyHeaders]["content-length"];
       const func = errorHandler.func;
       if (!func) {
-        reply[kReplyNextErrorHandler] = false;
-        fallbackErrorHandler(error, reply, cb);
+        reply2[kReplyNextErrorHandler] = false;
+        fallbackErrorHandler(error, reply2, cb);
         return;
       }
       try {
-        const result = func(error, reply.request, reply);
+        const result = func(error, reply2.request, reply2);
         if (result !== void 0) {
           if (result !== null && typeof result.then === "function") {
-            const store = reply[kDiagnosticsStore] || null;
-            wrapThenable(result, reply, store);
+            const store = reply2[kDiagnosticsStore] || null;
+            wrapThenable(result, reply2, store);
           } else {
-            reply.send(result);
+            reply2.send(result);
           }
         }
       } catch (err) {
-        reply.send(err);
+        reply2.send(err);
       }
     }
-    function defaultErrorHandler(error, request, reply) {
-      setErrorHeaders(error, reply);
-      setErrorStatusCode(reply, error);
-      request.server[kLogController].defaultErrorLog(error, request, reply);
-      reply.send(error);
+    function defaultErrorHandler(error, request, reply2) {
+      setErrorHeaders(error, reply2);
+      setErrorStatusCode(reply2, error);
+      request.server[kLogController].defaultErrorLog(error, request, reply2);
+      reply2.send(error);
     }
-    function fallbackErrorHandler(error, reply, cb) {
-      const res = reply.raw;
-      const statusCode = reply.statusCode;
-      reply[kReplyHeaders]["content-type"] = reply[kReplyHeaders]["content-type"] ?? "application/json; charset=utf-8";
+    function fallbackErrorHandler(error, reply2, cb) {
+      const res = reply2.raw;
+      const statusCode = reply2.statusCode;
+      reply2[kReplyHeaders]["content-type"] = reply2[kReplyHeaders]["content-type"] ?? "application/json; charset=utf-8";
       let payload;
       try {
-        const serializerFn = getSchemaSerializer(reply[kRouteContext], statusCode, reply[kReplyHeaders]["content-type"]);
+        const serializerFn = getSchemaSerializer(reply2[kRouteContext], statusCode, reply2[kReplyHeaders]["content-type"]);
         if (serializerFn === false) {
           payload = serializeError({
             error: statusCodes[statusCode + ""],
@@ -11409,31 +11409,31 @@ var require_error_handler = __commonJS({
           }));
         }
       } catch (err) {
-        reply.server[kLogController].serializerError(err, reply.request, reply, { statusCode: res.statusCode });
-        reply.code(500);
+        reply2.server[kLogController].serializerError(err, reply2.request, reply2, { statusCode: res.statusCode });
+        reply2.code(500);
         payload = serializeError(new FST_ERR_FAILED_ERROR_SERIALIZATION(err.message, error.message));
       }
       if (typeof payload !== "string" && !Buffer.isBuffer(payload)) {
         payload = serializeError(new FST_ERR_REP_INVALID_PAYLOAD_TYPE(typeof payload));
       }
-      reply[kReplyHeaders]["content-length"] = "" + Buffer.byteLength(payload);
-      cb(reply, payload);
+      reply2[kReplyHeaders]["content-length"] = "" + Buffer.byteLength(payload);
+      cb(reply2, payload);
     }
-    function buildErrorHandler(parent = rootErrorHandler, func) {
+    function buildErrorHandler(parent2 = rootErrorHandler, func) {
       if (!func) {
-        return parent;
+        return parent2;
       }
-      const errorHandler = Object.create(parent);
+      const errorHandler = Object.create(parent2);
       errorHandler.func = func;
       return errorHandler;
     }
-    function setErrorHeaders(error, reply) {
-      const res = reply.raw;
+    function setErrorHeaders(error, reply2) {
+      const res = reply2.raw;
       let statusCode = res.statusCode;
       statusCode = statusCode >= 400 && statusCode <= 599 ? statusCode : 500;
       if (error != null) {
         if (error.headers !== void 0) {
-          reply.headers(error.headers);
+          reply2.headers(error.headers);
         }
         if (error.statusCode >= 400 && error.statusCode <= 599) {
           statusCode = error.statusCode;
@@ -12006,100 +12006,100 @@ var require_reply = __commonJS({
       }
       return decorator;
     };
-    function preSerializationHook(reply, payload) {
-      if (reply[kRouteContext].preSerialization !== null) {
+    function preSerializationHook(reply2, payload) {
+      if (reply2[kRouteContext].preSerialization !== null) {
         preSerializationHookRunner(
-          reply[kRouteContext].preSerialization,
-          reply.request,
-          reply,
+          reply2[kRouteContext].preSerialization,
+          reply2.request,
+          reply2,
           payload,
           preSerializationHookEnd
         );
       } else {
-        preSerializationHookEnd(null, void 0, reply, payload);
+        preSerializationHookEnd(null, void 0, reply2, payload);
       }
     }
-    function preSerializationHookEnd(err, _request, reply, payload) {
+    function preSerializationHookEnd(err, _request, reply2, payload) {
       if (err != null) {
-        onErrorHook(reply, err);
+        onErrorHook(reply2, err);
         return;
       }
       try {
-        if (reply[kReplySerializer] !== null) {
-          payload = reply[kReplySerializer](payload);
-        } else if (reply[kRouteContext] && reply[kRouteContext][kReplySerializerDefault]) {
-          payload = reply[kRouteContext][kReplySerializerDefault](payload, reply.raw.statusCode);
+        if (reply2[kReplySerializer] !== null) {
+          payload = reply2[kReplySerializer](payload);
+        } else if (reply2[kRouteContext] && reply2[kRouteContext][kReplySerializerDefault]) {
+          payload = reply2[kRouteContext][kReplySerializerDefault](payload, reply2.raw.statusCode);
         } else {
-          payload = serialize(reply[kRouteContext], payload, reply.raw.statusCode, reply[kReplyHeaders]["content-type"]);
+          payload = serialize(reply2[kRouteContext], payload, reply2.raw.statusCode, reply2[kReplyHeaders]["content-type"]);
         }
       } catch (e) {
-        wrapSerializationError(e, reply);
-        onErrorHook(reply, e);
+        wrapSerializationError(e, reply2);
+        onErrorHook(reply2, e);
         return;
       }
-      onSendHook(reply, payload);
+      onSendHook(reply2, payload);
     }
-    function wrapSerializationError(error, reply) {
-      error.serialization = reply[kRouteContext].config;
+    function wrapSerializationError(error, reply2) {
+      error.serialization = reply2[kRouteContext].config;
     }
-    function onSendHook(reply, payload) {
-      if (reply[kRouteContext].onSend !== null) {
+    function onSendHook(reply2, payload) {
+      if (reply2[kRouteContext].onSend !== null) {
         onSendHookRunner(
-          reply[kRouteContext].onSend,
-          reply.request,
-          reply,
+          reply2[kRouteContext].onSend,
+          reply2.request,
+          reply2,
           payload,
           wrapOnSendEnd
         );
       } else {
-        onSendEnd(reply, payload);
+        onSendEnd(reply2, payload);
       }
     }
-    function wrapOnSendEnd(err, request, reply, payload) {
+    function wrapOnSendEnd(err, request, reply2, payload) {
       if (err != null) {
-        onErrorHook(reply, err);
+        onErrorHook(reply2, err);
       } else {
-        onSendEnd(reply, payload);
+        onSendEnd(reply2, payload);
       }
     }
-    function safeWriteHead(reply, statusCode) {
-      const res = reply.raw;
+    function safeWriteHead(reply2, statusCode) {
+      const res = reply2.raw;
       try {
-        res.writeHead(statusCode, reply[kReplyHeaders]);
+        res.writeHead(statusCode, reply2[kReplyHeaders]);
       } catch (err) {
         if (err.code === "ERR_HTTP_HEADERS_SENT") {
-          reply.log.warn(`Reply was already sent, did you forget to "return reply" in the "${reply.request.raw.url}" (${reply.request.raw.method}) route?`);
+          reply2.log.warn(`Reply was already sent, did you forget to "return reply" in the "${reply2.request.raw.url}" (${reply2.request.raw.method}) route?`);
         }
         throw err;
       }
     }
-    function onSendEnd(reply, payload) {
-      const res = reply.raw;
-      const req = reply.request;
-      if (reply[kReplyTrailers] !== null) {
-        const trailerHeaders = Object.keys(reply[kReplyTrailers]);
+    function onSendEnd(reply2, payload) {
+      const res = reply2.raw;
+      const req = reply2.request;
+      if (reply2[kReplyTrailers] !== null) {
+        const trailerHeaders = Object.keys(reply2[kReplyTrailers]);
         let header = "";
         for (const trailerName of trailerHeaders) {
-          if (typeof reply[kReplyTrailers][trailerName] !== "function") continue;
+          if (typeof reply2[kReplyTrailers][trailerName] !== "function") continue;
           header += " ";
           header += trailerName;
         }
         if (header !== "") {
-          if (!isHttp2Reply(reply)) {
-            reply.header("Transfer-Encoding", "chunked");
+          if (!isHttp2Reply(reply2)) {
+            reply2.header("Transfer-Encoding", "chunked");
           }
-          reply.header("Trailer", header.trim());
+          reply2.header("Trailer", header.trim());
         } else {
-          reply[kReplyTrailers] = null;
+          reply2[kReplyTrailers] = null;
         }
       }
       if (payload != null && typeof payload === "object" && toString.call(payload) === "[object Response]") {
         if (typeof payload.status === "number") {
-          reply.code(payload.status);
+          reply2.code(payload.status);
         }
         if (typeof payload.headers === "object" && typeof payload.headers.forEach === "function") {
           for (const [headerName, headerValue] of payload.headers) {
-            reply.header(headerName, headerValue);
+            reply2.header(headerName, headerValue);
           }
         }
         if (payload.body !== null) {
@@ -12111,18 +12111,18 @@ var require_reply = __commonJS({
       }
       const statusCode = res.statusCode;
       if (payload === void 0 || payload === null) {
-        if (statusCode >= 200 && statusCode !== 204 && statusCode !== 304 && req.method !== "HEAD" && reply[kReplyTrailers] === null) {
-          reply[kReplyHeaders]["content-length"] = "0";
+        if (statusCode >= 200 && statusCode !== 204 && statusCode !== 304 && req.method !== "HEAD" && reply2[kReplyTrailers] === null) {
+          reply2[kReplyHeaders]["content-length"] = "0";
         }
-        safeWriteHead(reply, statusCode);
-        sendTrailer(payload, res, reply);
+        safeWriteHead(reply2, statusCode);
+        sendTrailer(payload, res, reply2);
         return;
       }
       if (statusCode >= 100 && statusCode < 200 || statusCode === 204) {
-        reply.removeHeader("content-type");
-        reply.removeHeader("content-length");
-        safeWriteHead(reply, statusCode);
-        sendTrailer(void 0, res, reply);
+        reply2.removeHeader("content-type");
+        reply2.removeHeader("content-length");
+        safeWriteHead(reply2, statusCode);
+        sendTrailer(void 0, res, reply2);
         if (typeof payload.resume === "function") {
           payload.on("error", noop);
           payload.resume();
@@ -12130,40 +12130,40 @@ var require_reply = __commonJS({
         return;
       }
       if (typeof payload.pipe === "function") {
-        sendStream(payload, res, reply);
+        sendStream(payload, res, reply2);
         return;
       }
       if (typeof payload.getReader === "function") {
-        sendWebStream(payload, res, reply);
+        sendWebStream(payload, res, reply2);
         return;
       }
       if (typeof payload !== "string" && !Buffer.isBuffer(payload)) {
         throw new FST_ERR_REP_INVALID_PAYLOAD_TYPE(typeof payload);
       }
-      if (reply[kReplyTrailers] === null) {
-        const contentLength = reply[kReplyHeaders]["content-length"];
+      if (reply2[kReplyTrailers] === null) {
+        const contentLength = reply2[kReplyHeaders]["content-length"];
         if (!contentLength || req.raw.method !== "HEAD" && Number(contentLength) !== Buffer.byteLength(payload)) {
-          reply[kReplyHeaders]["content-length"] = "" + Buffer.byteLength(payload);
+          reply2[kReplyHeaders]["content-length"] = "" + Buffer.byteLength(payload);
         }
       }
-      safeWriteHead(reply, statusCode);
-      writePayload(payload, res, reply);
+      safeWriteHead(reply2, statusCode);
+      writePayload(payload, res, reply2);
     }
-    function isHttp2Reply(reply) {
-      return reply.request.raw?.httpVersionMajor === 2;
+    function isHttp2Reply(reply2) {
+      return reply2.request.raw?.httpVersionMajor === 2;
     }
-    function writePayload(payload, res, reply) {
-      if (!isHttp2Reply(reply) || Buffer.byteLength(payload) <= HTTP2_WRITE_CHUNK_SIZE) {
-        if (reply[kReplyTrailers] === null) {
+    function writePayload(payload, res, reply2) {
+      if (!isHttp2Reply(reply2) || Buffer.byteLength(payload) <= HTTP2_WRITE_CHUNK_SIZE) {
+        if (reply2[kReplyTrailers] === null) {
           res.end(payload, null, null);
           return;
         }
         res.write(payload);
-        sendTrailer(payload, res, reply);
+        sendTrailer(payload, res, reply2);
         return;
       }
       writeHttp2Payload(payload, res, () => {
-        sendTrailer(payload, res, reply);
+        sendTrailer(payload, res, reply2);
       });
     }
     function writeHttp2Payload(payload, res, done) {
@@ -12186,10 +12186,10 @@ var require_reply = __commonJS({
       }
       writeChunk();
     }
-    function logStreamError(err, reply, res) {
-      reply.server[kLogController].streamError(err, reply.request, reply);
+    function logStreamError(err, reply2, res) {
+      reply2.server[kLogController].streamError(err, reply2.request, reply2);
     }
-    function sendWebStream(payload, res, reply) {
+    function sendWebStream(payload, res, reply2) {
       if (payload.locked) {
         throw new FST_ERR_REP_READABLE_STREAM_LOCKED();
       }
@@ -12201,22 +12201,22 @@ var require_reply = __commonJS({
         if (sourceOpen) {
           if (err != null && res.headersSent && !errorLogged) {
             errorLogged = true;
-            logStreamError(err, reply, res);
+            logStreamError(err, reply2, res);
           }
           reader.cancel().catch(noop);
         }
       });
       if (!res.headersSent) {
-        for (const key in reply[kReplyHeaders]) {
-          res.setHeader(key, reply[kReplyHeaders][key]);
+        for (const key in reply2[kReplyHeaders]) {
+          res.setHeader(key, reply2[kReplyHeaders][key]);
         }
       } else {
-        reply.log.warn("response will send, but you shouldn't use res.writeHead in stream mode");
+        reply2.log.warn("response will send, but you shouldn't use res.writeHead in stream mode");
       }
       function onRead(result) {
         if (result.done) {
           sourceOpen = false;
-          sendTrailer(null, res, reply);
+          sendTrailer(null, res, reply2);
           return;
         }
         if (res.destroyed) {
@@ -12241,44 +12241,44 @@ var require_reply = __commonJS({
       }
       function onReadError(err) {
         sourceOpen = false;
-        if (res.headersSent || reply.request.raw.aborted === true) {
+        if (res.headersSent || reply2.request.raw.aborted === true) {
           if (!errorLogged) {
             errorLogged = true;
-            logStreamError(err, reply, reply);
+            logStreamError(err, reply2, reply2);
           }
           res.destroy();
         } else {
-          onErrorHook(reply, err);
+          onErrorHook(reply2, err);
         }
       }
       reader.read().then(onRead, onReadError);
     }
-    function sendStream(payload, res, reply) {
+    function sendStream(payload, res, reply2) {
       let sourceOpen = true;
       let errorLogged = false;
       eos(payload, { readable: true, writable: false }, function(err) {
         sourceOpen = false;
         if (err != null) {
-          if (res.headersSent || reply.request.raw.aborted === true) {
+          if (res.headersSent || reply2.request.raw.aborted === true) {
             if (!errorLogged) {
               errorLogged = true;
-              logStreamError(err, reply, reply);
+              logStreamError(err, reply2, reply2);
             }
             res.destroy();
           } else {
-            onErrorHook(reply, err);
+            onErrorHook(reply2, err);
           }
           return;
         }
-        if (reply[kReplyTrailers] !== null) {
-          sendTrailer(null, res, reply);
+        if (reply2[kReplyTrailers] !== null) {
+          sendTrailer(null, res, reply2);
         }
       });
       eos(res, function(err) {
         if (sourceOpen) {
           if (err != null && res.headersSent && !errorLogged) {
             errorLogged = true;
-            logStreamError(err, reply, res);
+            logStreamError(err, reply2, res);
           }
           if (typeof payload.destroy === "function") {
             payload.destroy();
@@ -12287,29 +12287,29 @@ var require_reply = __commonJS({
           } else if (typeof payload.abort === "function") {
             payload.abort();
           } else {
-            reply.log.warn("stream payload does not end properly");
+            reply2.log.warn("stream payload does not end properly");
           }
         }
       });
       if (!res.headersSent) {
-        for (const key in reply[kReplyHeaders]) {
-          res.setHeader(key, reply[kReplyHeaders][key]);
+        for (const key in reply2[kReplyHeaders]) {
+          res.setHeader(key, reply2[kReplyHeaders][key]);
         }
       } else {
-        reply.log.warn("response will send, but you shouldn't use res.writeHead in stream mode");
+        reply2.log.warn("response will send, but you shouldn't use res.writeHead in stream mode");
       }
-      if (reply[kReplyTrailers] !== null) {
+      if (reply2[kReplyTrailers] !== null) {
         payload.pipe(res, { end: false });
       } else {
         payload.pipe(res);
       }
     }
-    function sendTrailer(payload, res, reply) {
-      if (reply[kReplyTrailers] === null) {
+    function sendTrailer(payload, res, reply2) {
+      if (reply2[kReplyTrailers] === null) {
         res.end(null, null, null);
         return;
       }
-      const trailerHeaders = Object.keys(reply[kReplyTrailers]);
+      const trailerHeaders = Object.keys(reply2[kReplyTrailers]);
       const trailers = {};
       let handled = 0;
       let skipped = true;
@@ -12326,71 +12326,71 @@ var require_reply = __commonJS({
           if (cbAlreadyCalled) return;
           cbAlreadyCalled = true;
           handled++;
-          if (err) reply.log.debug(err);
+          if (err) reply2.log.debug(err);
           else trailers[trailerName] = value;
           process.nextTick(send);
         };
-        if (typeof reply[kReplyTrailers][trailerName] !== "function") continue;
+        if (typeof reply2[kReplyTrailers][trailerName] !== "function") continue;
         skipped = false;
         handled--;
         let cbAlreadyCalled = false;
-        const result = reply[kReplyTrailers][trailerName](reply, payload, cb);
+        const result = reply2[kReplyTrailers][trailerName](reply2, payload, cb);
         if (typeof result === "object" && typeof result.then === "function") {
           result.then((v) => cb(null, v), cb);
         }
       }
       if (skipped) res.end(null, null, null);
     }
-    function onErrorHook(reply, error, cb) {
-      if (reply[kRouteContext].onError !== null && !reply[kReplyNextErrorHandler]) {
-        reply[kReplyIsRunningOnErrorHook] = true;
+    function onErrorHook(reply2, error, cb) {
+      if (reply2[kRouteContext].onError !== null && !reply2[kReplyNextErrorHandler]) {
+        reply2[kReplyIsRunningOnErrorHook] = true;
         onSendHookRunner(
-          reply[kRouteContext].onError,
-          reply.request,
-          reply,
+          reply2[kRouteContext].onError,
+          reply2.request,
+          reply2,
           error,
-          () => handleError(reply, error, cb)
+          () => handleError(reply2, error, cb)
         );
       } else {
-        handleError(reply, error, cb);
+        handleError(reply2, error, cb);
       }
     }
-    function setupResponseListeners(reply) {
-      reply[kReplyStartTime] = now();
+    function setupResponseListeners(reply2) {
+      reply2[kReplyStartTime] = now();
       const onResFinished = (err) => {
-        reply[kReplyEndTime] = now();
-        reply.raw.removeListener("finish", onResFinished);
-        reply.raw.removeListener("error", onResFinished);
-        const ctx = reply[kRouteContext];
-        if (reply.request[kRequestSignal]) {
-          clearTimeout(reply.request[kTimeoutTimer]);
-          reply.request[kTimeoutTimer] = null;
-          if (reply.request[kOnAbort]) {
-            reply.request.raw.removeListener("close", reply.request[kOnAbort]);
-            reply.request[kOnAbort] = null;
+        reply2[kReplyEndTime] = now();
+        reply2.raw.removeListener("finish", onResFinished);
+        reply2.raw.removeListener("error", onResFinished);
+        const ctx = reply2[kRouteContext];
+        if (reply2.request[kRequestSignal]) {
+          clearTimeout(reply2.request[kTimeoutTimer]);
+          reply2.request[kTimeoutTimer] = null;
+          if (reply2.request[kOnAbort]) {
+            reply2.request.raw.removeListener("close", reply2.request[kOnAbort]);
+            reply2.request[kOnAbort] = null;
           }
         }
-        const socket = reply.request.raw.socket;
-        if (socket && socket._meta && socket._meta.request === reply.request) {
+        const socket = reply2.request.raw.socket;
+        if (socket && socket._meta && socket._meta.request === reply2.request) {
           socket.removeListener("timeout", socket._meta.onTimeout);
           socket._meta = null;
         }
         if (ctx && ctx.onResponse !== null) {
           onResponseHookRunner(
             ctx.onResponse,
-            reply.request,
-            reply,
+            reply2.request,
+            reply2,
             onResponseCallback
           );
         } else {
-          onResponseCallback(err, reply.request, reply);
+          onResponseCallback(err, reply2.request, reply2);
         }
       };
-      reply.raw.on("finish", onResFinished);
-      reply.raw.on("error", onResFinished);
+      reply2.raw.on("finish", onResFinished);
+      reply2.raw.on("error", onResFinished);
     }
-    function onResponseCallback(err, request, reply) {
-      reply.server[kLogController].requestCompleted(err, request, reply);
+    function onResponseCallback(err, request, reply2) {
+      reply2.server[kLogController].requestCompleted(err, request, reply2);
     }
     function buildReply(R) {
       const props = R.props.slice();
@@ -12418,30 +12418,30 @@ var require_reply = __commonJS({
       _Reply.props = props;
       return _Reply;
     }
-    function notFound(reply) {
-      if (reply[kRouteContext][kFourOhFourContext] === null) {
-        reply.log.warn("Trying to send a NotFound error inside a 404 handler. Sending basic 404 response.");
-        reply.code(404).send("404 Not Found");
+    function notFound(reply2) {
+      if (reply2[kRouteContext][kFourOhFourContext] === null) {
+        reply2.log.warn("Trying to send a NotFound error inside a 404 handler. Sending basic 404 response.");
+        reply2.code(404).send("404 Not Found");
         return;
       }
-      reply.request[kRouteContext] = reply[kRouteContext][kFourOhFourContext];
-      if (reply[kRouteContext].preHandler !== null) {
+      reply2.request[kRouteContext] = reply2[kRouteContext][kFourOhFourContext];
+      if (reply2[kRouteContext].preHandler !== null) {
         preHandlerHookRunner(
-          reply[kRouteContext].preHandler,
-          reply.request,
-          reply,
+          reply2[kRouteContext].preHandler,
+          reply2.request,
+          reply2,
           internals.preHandlerCallback
         );
       } else {
-        internals.preHandlerCallback(null, reply.request, reply);
+        internals.preHandlerCallback(null, reply2.request, reply2);
       }
     }
-    function serialize(context, data, statusCode, contentType) {
+    function serialize(context, data2, statusCode, contentType) {
       const fnSerialize = getSchemaSerializer(context, statusCode, contentType);
       if (fnSerialize) {
-        return fnSerialize(data);
+        return fnSerialize(data2);
       }
-      return JSON.stringify(data);
+      return JSON.stringify(data2);
     }
     function noop() {
     }
@@ -14182,15 +14182,15 @@ var require_content_type_parser = __commonJS({
       }
       return removed || idx > -1;
     };
-    ContentTypeParser.prototype.run = function(contentType, handler, request, reply) {
+    ContentTypeParser.prototype.run = function(contentType, handler, request, reply2) {
       const parser = this.getParser(contentType);
       if (parser === void 0) {
         if (request.is404 === true) {
-          handler(request, reply);
+          handler(request, reply2);
           return;
         }
-        reply[kReplyIsError] = true;
-        reply.send(new FST_ERR_CTP_INVALID_MEDIA_TYPE());
+        reply2[kReplyIsError] = true;
+        reply2.send(new FST_ERR_CTP_INVALID_MEDIA_TYPE());
         return;
       }
       const resource = new AsyncResource("content-type-parser:run", request);
@@ -14200,8 +14200,8 @@ var require_content_type_parser = __commonJS({
       if (parser.asString === true || parser.asBuffer === true) {
         rawBody(
           request,
-          reply,
-          reply[kRouteContext]._parserOptions,
+          reply2,
+          reply2[kRouteContext]._parserOptions,
           parser,
           done
         );
@@ -14222,16 +14222,16 @@ var require_content_type_parser = __commonJS({
       function onDone(error, body) {
         resource.emitDestroy();
         if (error != null) {
-          reply.header("connection", "close");
-          reply[kReplyIsError] = true;
-          reply.send(error);
+          reply2.header("connection", "close");
+          reply2[kReplyIsError] = true;
+          reply2.send(error);
           return;
         }
         request.body = body;
-        handler(request, reply);
+        handler(request, reply2);
       }
     };
-    function rawBody(request, reply, options, parser, done) {
+    function rawBody(request, reply2, options, parser, done) {
       const asString = parser.asString === true;
       const limit = options.limit === null ? parser.bodyLimit : options.limit;
       const contentLength = Number(request.headers["content-length"]);
@@ -14426,8 +14426,8 @@ var require_code = __commonJS({
       emptyStr() {
         if (this._items.length > 1)
           return false;
-        const item = this._items[0];
-        return item === "" || item === '""';
+        const item2 = this._items[0];
+        return item2 === "" || item2 === '""';
       }
       get str() {
         var _a;
@@ -14435,10 +14435,10 @@ var require_code = __commonJS({
       }
       get names() {
         var _a;
-        return (_a = this._names) !== null && _a !== void 0 ? _a : this._names = this._items.reduce((names, c) => {
+        return (_a = this._names) !== null && _a !== void 0 ? _a : this._names = this._items.reduce((names2, c) => {
           if (c instanceof Name)
-            names[c.str] = (names[c.str] || 0) + 1;
-          return names;
+            names2[c.str] = (names2[c.str] || 0) + 1;
+          return names2;
         }, {});
       }
     };
@@ -14565,10 +14565,10 @@ var require_scope = __commonJS({
       var: new code_1.Name("var")
     };
     var Scope = class {
-      constructor({ prefixes, parent } = {}) {
+      constructor({ prefixes, parent: parent2 } = {}) {
         this._names = {};
         this._prefixes = prefixes;
-        this._parent = parent;
+        this._parent = parent2;
       }
       toName(nameOrPrefix) {
         return nameOrPrefix instanceof code_1.Name ? nameOrPrefix : this.name(nameOrPrefix);
@@ -14764,11 +14764,11 @@ var require_codegen = __commonJS({
         const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
         return `${varKind} ${this.name}${rhs};` + _n;
       }
-      optimizeNames(names, constants) {
-        if (!names[this.name.str])
+      optimizeNames(names2, constants) {
+        if (!names2[this.name.str])
           return;
         if (this.rhs)
-          this.rhs = optimizeExpr(this.rhs, names, constants);
+          this.rhs = optimizeExpr(this.rhs, names2, constants);
         return this;
       }
       get names() {
@@ -14785,15 +14785,15 @@ var require_codegen = __commonJS({
       render({ _n }) {
         return `${this.lhs} = ${this.rhs};` + _n;
       }
-      optimizeNames(names, constants) {
-        if (this.lhs instanceof code_1.Name && !names[this.lhs.str] && !this.sideEffects)
+      optimizeNames(names2, constants) {
+        if (this.lhs instanceof code_1.Name && !names2[this.lhs.str] && !this.sideEffects)
           return;
-        this.rhs = optimizeExpr(this.rhs, names, constants);
+        this.rhs = optimizeExpr(this.rhs, names2, constants);
         return this;
       }
       get names() {
-        const names = this.lhs instanceof code_1.Name ? {} : { ...this.lhs.names };
-        return addExprNames(names, this.rhs);
+        const names2 = this.lhs instanceof code_1.Name ? {} : { ...this.lhs.names };
+        return addExprNames(names2, this.rhs);
       }
     };
     var AssignOp = class extends Assign {
@@ -14849,8 +14849,8 @@ var require_codegen = __commonJS({
       optimizeNodes() {
         return `${this.code}` ? this : void 0;
       }
-      optimizeNames(names, constants) {
-        this.code = optimizeExpr(this.code, names, constants);
+      optimizeNames(names2, constants) {
+        this.code = optimizeExpr(this.code, names2, constants);
         return this;
       }
       get names() {
@@ -14879,20 +14879,20 @@ var require_codegen = __commonJS({
         }
         return nodes.length > 0 ? this : void 0;
       }
-      optimizeNames(names, constants) {
+      optimizeNames(names2, constants) {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
           const n = nodes[i];
-          if (n.optimizeNames(names, constants))
+          if (n.optimizeNames(names2, constants))
             continue;
-          subtractNames(names, n.names);
+          subtractNames(names2, n.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names, n) => addNames(names, n.names), {});
+        return this.nodes.reduce((names2, n) => addNames(names2, n.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -14937,20 +14937,20 @@ var require_codegen = __commonJS({
           return void 0;
         return this;
       }
-      optimizeNames(names, constants) {
+      optimizeNames(names2, constants) {
         var _a;
-        this.else = (_a = this.else) === null || _a === void 0 ? void 0 : _a.optimizeNames(names, constants);
-        if (!(super.optimizeNames(names, constants) || this.else))
+        this.else = (_a = this.else) === null || _a === void 0 ? void 0 : _a.optimizeNames(names2, constants);
+        if (!(super.optimizeNames(names2, constants) || this.else))
           return;
-        this.condition = optimizeExpr(this.condition, names, constants);
+        this.condition = optimizeExpr(this.condition, names2, constants);
         return this;
       }
       get names() {
-        const names = super.names;
-        addExprNames(names, this.condition);
+        const names2 = super.names;
+        addExprNames(names2, this.condition);
         if (this.else)
-          addNames(names, this.else.names);
-        return names;
+          addNames(names2, this.else.names);
+        return names2;
       }
     };
     If.kind = "if";
@@ -14965,10 +14965,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.iteration})` + super.render(opts);
       }
-      optimizeNames(names, constants) {
-        if (!super.optimizeNames(names, constants))
+      optimizeNames(names2, constants) {
+        if (!super.optimizeNames(names2, constants))
           return;
-        this.iteration = optimizeExpr(this.iteration, names, constants);
+        this.iteration = optimizeExpr(this.iteration, names2, constants);
         return this;
       }
       get names() {
@@ -14989,8 +14989,8 @@ var require_codegen = __commonJS({
         return `for(${varKind} ${name}=${from}; ${name}<${to}; ${name}++)` + super.render(opts);
       }
       get names() {
-        const names = addExprNames(super.names, this.from);
-        return addExprNames(names, this.to);
+        const names2 = addExprNames(super.names, this.from);
+        return addExprNames(names2, this.to);
       }
     };
     var ForIter = class extends For {
@@ -15004,10 +15004,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
       }
-      optimizeNames(names, constants) {
-        if (!super.optimizeNames(names, constants))
+      optimizeNames(names2, constants) {
+        if (!super.optimizeNames(names2, constants))
           return;
-        this.iterable = optimizeExpr(this.iterable, names, constants);
+        this.iterable = optimizeExpr(this.iterable, names2, constants);
         return this;
       }
       get names() {
@@ -15049,20 +15049,20 @@ var require_codegen = __commonJS({
         (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNodes();
         return this;
       }
-      optimizeNames(names, constants) {
+      optimizeNames(names2, constants) {
         var _a, _b;
-        super.optimizeNames(names, constants);
-        (_a = this.catch) === null || _a === void 0 ? void 0 : _a.optimizeNames(names, constants);
-        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names, constants);
+        super.optimizeNames(names2, constants);
+        (_a = this.catch) === null || _a === void 0 ? void 0 : _a.optimizeNames(names2, constants);
+        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names2, constants);
         return this;
       }
       get names() {
-        const names = super.names;
+        const names2 = super.names;
         if (this.catch)
-          addNames(names, this.catch.names);
+          addNames(names2, this.catch.names);
         if (this.finally)
-          addNames(names, this.finally.names);
-        return names;
+          addNames(names2, this.finally.names);
+        return names2;
       }
     };
     var Catch = class extends BlockNode {
@@ -15346,15 +15346,15 @@ var require_codegen = __commonJS({
       }
     };
     exports.CodeGen = CodeGen;
-    function addNames(names, from) {
+    function addNames(names2, from) {
       for (const n in from)
-        names[n] = (names[n] || 0) + (from[n] || 0);
-      return names;
+        names2[n] = (names2[n] || 0) + (from[n] || 0);
+      return names2;
     }
-    function addExprNames(names, from) {
-      return from instanceof code_1._CodeOrName ? addNames(names, from.names) : names;
+    function addExprNames(names2, from) {
+      return from instanceof code_1._CodeOrName ? addNames(names2, from.names) : names2;
     }
-    function optimizeExpr(expr, names, constants) {
+    function optimizeExpr(expr, names2, constants) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
       if (!canOptimize(expr))
@@ -15370,18 +15370,18 @@ var require_codegen = __commonJS({
       }, []));
       function replaceName(n) {
         const c = constants[n.str];
-        if (c === void 0 || names[n.str] !== 1)
+        if (c === void 0 || names2[n.str] !== 1)
           return n;
-        delete names[n.str];
+        delete names2[n.str];
         return c;
       }
       function canOptimize(e) {
-        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants[c.str] !== void 0);
+        return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names2[c.str] === 1 && constants[c.str] !== void 0);
       }
     }
-    function subtractNames(names, from) {
+    function subtractNames(names2, from) {
       for (const n in from)
-        names[n] = (names[n] || 0) - (from[n] || 0);
+        names2[n] = (names2[n] || 0) - (from[n] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -15416,8 +15416,8 @@ var require_util = __commonJS({
     var code_1 = require_code();
     function toHash(arr) {
       const hash = {};
-      for (const item of arr)
-        hash[item] = true;
+      for (const item2 of arr)
+        hash[item2] = true;
       return hash;
     }
     exports.toHash = toHash;
@@ -15579,7 +15579,7 @@ var require_names = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
-    var names = {
+    var names2 = {
       // validation function arguments
       data: new codegen_1.Name("data"),
       // data passed to validation function
@@ -15608,7 +15608,7 @@ var require_names = __commonJS({
       jsonLen: new codegen_1.Name("jsonLen"),
       jsonPart: new codegen_1.Name("jsonPart")
     };
-    exports.default = names;
+    exports.default = names2;
   }
 });
 
@@ -15653,7 +15653,7 @@ var require_errors3 = __commonJS({
       gen.if((0, codegen_1._)`${names_1.default.vErrors} !== null`, () => gen.if(errsCount, () => gen.assign((0, codegen_1._)`${names_1.default.vErrors}.length`, errsCount), () => gen.assign(names_1.default.vErrors, null)));
     }
     exports.resetErrorsCount = resetErrorsCount;
-    function extendErrors({ gen, keyword, schemaValue, data, errsCount, it }) {
+    function extendErrors({ gen, keyword, schemaValue, data: data2, errsCount, it }) {
       if (errsCount === void 0)
         throw new Error("ajv implementation error");
       const err = gen.name("err");
@@ -15663,7 +15663,7 @@ var require_errors3 = __commonJS({
         gen.assign((0, codegen_1._)`${err}.schemaPath`, (0, codegen_1.str)`${it.errSchemaPath}/${keyword}`);
         if (it.opts.verbose) {
           gen.assign((0, codegen_1._)`${err}.schema`, schemaValue);
-          gen.assign((0, codegen_1._)`${err}.data`, data);
+          gen.assign((0, codegen_1._)`${err}.data`, data2);
         }
       });
     }
@@ -15719,14 +15719,14 @@ var require_errors3 = __commonJS({
       return [E.schemaPath, schPath];
     }
     function extraErrorProps(cxt, { params, message }, keyValues) {
-      const { keyword, data, schemaValue, it } = cxt;
+      const { keyword, data: data2, schemaValue, it } = cxt;
       const { opts, propertyName, topSchemaRef, schemaPath } = it;
       keyValues.push([E.keyword, keyword], [E.params, typeof params == "function" ? params(cxt) : params || (0, codegen_1._)`{}`]);
       if (opts.messages) {
         keyValues.push([E.message, typeof message == "function" ? message(cxt) : message]);
       }
       if (opts.verbose) {
-        keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data]);
+        keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data2]);
       }
       if (propertyName)
         keyValues.push([E.propertyName, propertyName]);
@@ -15769,11 +15769,11 @@ var require_boolSchema = __commonJS({
     }
     exports.boolOrEmptySchema = boolOrEmptySchema;
     function falseSchemaError(it, overrideAllErrors) {
-      const { gen, data } = it;
+      const { gen, data: data2 } = it;
       const cxt = {
         gen,
         keyword: "false schema",
-        data,
+        data: data2,
         schema: false,
         schemaCode: false,
         schemaValue: false,
@@ -15823,12 +15823,12 @@ var require_applicability = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
     function schemaHasRulesForType({ schema, self }, type) {
-      const group = self.RULES.types[type];
-      return group && group !== true && shouldUseGroup(schema, group);
+      const group2 = self.RULES.types[type];
+      return group2 && group2 !== true && shouldUseGroup(schema, group2);
     }
     exports.schemaHasRulesForType = schemaHasRulesForType;
-    function shouldUseGroup(schema, group) {
-      return group.rules.some((rule) => shouldUseRule(schema, rule));
+    function shouldUseGroup(schema, group2) {
+      return group2.rules.some((rule) => shouldUseRule(schema, rule));
     }
     exports.shouldUseGroup = shouldUseGroup;
     function shouldUseRule(schema, rule) {
@@ -15879,11 +15879,11 @@ var require_dataType = __commonJS({
     }
     exports.getJSONTypes = getJSONTypes;
     function coerceAndCheckDataType(it, types) {
-      const { gen, data, opts } = it;
+      const { gen, data: data2, opts } = it;
       const coerceTo = coerceToTypes(types, opts.coerceTypes);
       const checkTypes = types.length > 0 && !(coerceTo.length === 0 && types.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types[0]));
       if (checkTypes) {
-        const wrongType = checkDataTypes(types, data, opts.strictNumbers, DataType.Wrong);
+        const wrongType = checkDataTypes(types, data2, opts.strictNumbers, DataType.Wrong);
         gen.if(wrongType, () => {
           if (coerceTo.length)
             coerceData(it, types, coerceTo);
@@ -15899,11 +15899,11 @@ var require_dataType = __commonJS({
       return coerceTypes ? types.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
     }
     function coerceData(it, types, coerceTo) {
-      const { gen, data, opts } = it;
-      const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
+      const { gen, data: data2, opts } = it;
+      const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data2}`);
       const coerced = gen.let("coerced", (0, codegen_1._)`undefined`);
       if (opts.coerceTypes === "array") {
-        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types, data, opts.strictNumbers), () => gen.assign(coerced, data)));
+        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data2}) && ${data2}.length == 1`, () => gen.assign(data2, (0, codegen_1._)`${data2}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data2}`).if(checkDataTypes(types, data2, opts.strictNumbers), () => gen.assign(coerced, data2)));
       }
       gen.if((0, codegen_1._)`${coerced} !== undefined`);
       for (const t of coerceTo) {
@@ -15915,74 +15915,74 @@ var require_dataType = __commonJS({
       reportTypeError(it);
       gen.endIf();
       gen.if((0, codegen_1._)`${coerced} !== undefined`, () => {
-        gen.assign(data, coerced);
+        gen.assign(data2, coerced);
         assignParentData(it, coerced);
       });
       function coerceSpecificType(t) {
         switch (t) {
           case "string":
-            gen.elseIf((0, codegen_1._)`${dataType} == "number" || ${dataType} == "boolean"`).assign(coerced, (0, codegen_1._)`"" + ${data}`).elseIf((0, codegen_1._)`${data} === null`).assign(coerced, (0, codegen_1._)`""`);
+            gen.elseIf((0, codegen_1._)`${dataType} == "number" || ${dataType} == "boolean"`).assign(coerced, (0, codegen_1._)`"" + ${data2}`).elseIf((0, codegen_1._)`${data2} === null`).assign(coerced, (0, codegen_1._)`""`);
             return;
           case "number":
-            gen.elseIf((0, codegen_1._)`${dataType} == "boolean" || ${data} === null
-              || (${dataType} == "string" && ${data} && ${data} == +${data})`).assign(coerced, (0, codegen_1._)`+${data}`);
+            gen.elseIf((0, codegen_1._)`${dataType} == "boolean" || ${data2} === null
+              || (${dataType} == "string" && ${data2} && ${data2} == +${data2})`).assign(coerced, (0, codegen_1._)`+${data2}`);
             return;
           case "integer":
-            gen.elseIf((0, codegen_1._)`${dataType} === "boolean" || ${data} === null
-              || (${dataType} === "string" && ${data} && ${data} == +${data} && !(${data} % 1))`).assign(coerced, (0, codegen_1._)`+${data}`);
+            gen.elseIf((0, codegen_1._)`${dataType} === "boolean" || ${data2} === null
+              || (${dataType} === "string" && ${data2} && ${data2} == +${data2} && !(${data2} % 1))`).assign(coerced, (0, codegen_1._)`+${data2}`);
             return;
           case "boolean":
-            gen.elseIf((0, codegen_1._)`${data} === "false" || ${data} === 0 || ${data} === null`).assign(coerced, false).elseIf((0, codegen_1._)`${data} === "true" || ${data} === 1`).assign(coerced, true);
+            gen.elseIf((0, codegen_1._)`${data2} === "false" || ${data2} === 0 || ${data2} === null`).assign(coerced, false).elseIf((0, codegen_1._)`${data2} === "true" || ${data2} === 1`).assign(coerced, true);
             return;
           case "null":
-            gen.elseIf((0, codegen_1._)`${data} === "" || ${data} === 0 || ${data} === false`);
+            gen.elseIf((0, codegen_1._)`${data2} === "" || ${data2} === 0 || ${data2} === false`);
             gen.assign(coerced, null);
             return;
           case "array":
             gen.elseIf((0, codegen_1._)`${dataType} === "string" || ${dataType} === "number"
-              || ${dataType} === "boolean" || ${data} === null`).assign(coerced, (0, codegen_1._)`[${data}]`);
+              || ${dataType} === "boolean" || ${data2} === null`).assign(coerced, (0, codegen_1._)`[${data2}]`);
         }
       }
     }
     function assignParentData({ gen, parentData, parentDataProperty }, expr) {
       gen.if((0, codegen_1._)`${parentData} !== undefined`, () => gen.assign((0, codegen_1._)`${parentData}[${parentDataProperty}]`, expr));
     }
-    function checkDataType(dataType, data, strictNums, correct = DataType.Correct) {
+    function checkDataType(dataType, data2, strictNums, correct = DataType.Correct) {
       const EQ2 = correct === DataType.Correct ? codegen_1.operators.EQ : codegen_1.operators.NEQ;
       let cond;
       switch (dataType) {
         case "null":
-          return (0, codegen_1._)`${data} ${EQ2} null`;
+          return (0, codegen_1._)`${data2} ${EQ2} null`;
         case "array":
-          cond = (0, codegen_1._)`Array.isArray(${data})`;
+          cond = (0, codegen_1._)`Array.isArray(${data2})`;
           break;
         case "object":
-          cond = (0, codegen_1._)`${data} && typeof ${data} == "object" && !Array.isArray(${data})`;
+          cond = (0, codegen_1._)`${data2} && typeof ${data2} == "object" && !Array.isArray(${data2})`;
           break;
         case "integer":
-          cond = numCond((0, codegen_1._)`!(${data} % 1) && !isNaN(${data})`);
+          cond = numCond((0, codegen_1._)`!(${data2} % 1) && !isNaN(${data2})`);
           break;
         case "number":
           cond = numCond();
           break;
         default:
-          return (0, codegen_1._)`typeof ${data} ${EQ2} ${dataType}`;
+          return (0, codegen_1._)`typeof ${data2} ${EQ2} ${dataType}`;
       }
       return correct === DataType.Correct ? cond : (0, codegen_1.not)(cond);
       function numCond(_cond = codegen_1.nil) {
-        return (0, codegen_1.and)((0, codegen_1._)`typeof ${data} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data})` : codegen_1.nil);
+        return (0, codegen_1.and)((0, codegen_1._)`typeof ${data2} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data2})` : codegen_1.nil);
       }
     }
     exports.checkDataType = checkDataType;
-    function checkDataTypes(dataTypes, data, strictNums, correct) {
+    function checkDataTypes(dataTypes, data2, strictNums, correct) {
       if (dataTypes.length === 1) {
-        return checkDataType(dataTypes[0], data, strictNums, correct);
+        return checkDataType(dataTypes[0], data2, strictNums, correct);
       }
       let cond;
       const types = (0, util_1.toHash)(dataTypes);
       if (types.array && types.object) {
-        const notObj = (0, codegen_1._)`typeof ${data} != "object"`;
-        cond = types.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
+        const notObj = (0, codegen_1._)`typeof ${data2} != "object"`;
+        cond = types.null ? notObj : (0, codegen_1._)`!${data2} || ${notObj}`;
         delete types.null;
         delete types.array;
         delete types.object;
@@ -15992,7 +15992,7 @@ var require_dataType = __commonJS({
       if (types.number)
         delete types.integer;
       for (const t in types)
-        cond = (0, codegen_1.and)(cond, checkDataType(t, data, strictNums, correct));
+        cond = (0, codegen_1.and)(cond, checkDataType(t, data2, strictNums, correct));
       return cond;
     }
     exports.checkDataTypes = checkDataTypes;
@@ -16006,12 +16006,12 @@ var require_dataType = __commonJS({
     }
     exports.reportTypeError = reportTypeError;
     function getTypeErrorContext(it) {
-      const { gen, data, schema } = it;
+      const { gen, data: data2, schema } = it;
       const schemaCode = (0, util_1.schemaRefOrVal)(it, schema, "type");
       return {
         gen,
         keyword: "type",
-        data,
+        data: data2,
         schema: schema.type,
         schemaCode,
         schemaValue: schemaCode,
@@ -16043,10 +16043,10 @@ var require_defaults = __commonJS({
     }
     exports.assignDefaults = assignDefaults;
     function assignDefault(it, prop, defaultValue) {
-      const { gen, compositeRule, data, opts } = it;
+      const { gen, compositeRule, data: data2, opts } = it;
       if (defaultValue === void 0)
         return;
-      const childData = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(prop)}`;
+      const childData = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(prop)}`;
       if (compositeRule) {
         (0, util_1.checkStrictMode)(it, `default is ignored for: ${childData}`);
         return;
@@ -16071,15 +16071,15 @@ var require_code2 = __commonJS({
     var names_1 = require_names();
     var util_2 = require_util();
     function checkReportMissingProp(cxt, prop) {
-      const { gen, data, it } = cxt;
-      gen.if(noPropertyInData(gen, data, prop, it.opts.ownProperties), () => {
+      const { gen, data: data2, it } = cxt;
+      gen.if(noPropertyInData(gen, data2, prop, it.opts.ownProperties), () => {
         cxt.setParams({ missingProperty: (0, codegen_1._)`${prop}` }, true);
         cxt.error();
       });
     }
     exports.checkReportMissingProp = checkReportMissingProp;
-    function checkMissingProp({ gen, data, it: { opts } }, properties, missing) {
-      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
+    function checkMissingProp({ gen, data: data2, it: { opts } }, properties, missing) {
+      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data2, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
     }
     exports.checkMissingProp = checkMissingProp;
     function reportMissingProp(cxt, missing) {
@@ -16095,18 +16095,18 @@ var require_code2 = __commonJS({
       });
     }
     exports.hasPropFunc = hasPropFunc;
-    function isOwnProperty(gen, data, property) {
-      return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data}, ${property})`;
+    function isOwnProperty(gen, data2, property) {
+      return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data2}, ${property})`;
     }
     exports.isOwnProperty = isOwnProperty;
-    function propertyInData(gen, data, property, ownProperties) {
-      const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} !== undefined`;
-      return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data, property)}` : cond;
+    function propertyInData(gen, data2, property, ownProperties) {
+      const cond = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(property)} !== undefined`;
+      return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data2, property)}` : cond;
     }
     exports.propertyInData = propertyInData;
-    function noPropertyInData(gen, data, property, ownProperties) {
-      const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} === undefined`;
-      return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data, property))) : cond;
+    function noPropertyInData(gen, data2, property, ownProperties) {
+      const cond = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(property)} === undefined`;
+      return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data2, property))) : cond;
     }
     exports.noPropertyInData = noPropertyInData;
     function allSchemaProperties(schemaMap) {
@@ -16117,8 +16117,8 @@ var require_code2 = __commonJS({
       return allSchemaProperties(schemaMap).filter((p) => !(0, util_1.alwaysValidSchema)(it, schemaMap[p]));
     }
     exports.schemaProperties = schemaProperties;
-    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
-      const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
+    function callValidateCode({ schemaCode, data: data2, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
+      const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data2}, ${topSchemaRef}${schemaPath}` : data2;
       const valCxt = [
         [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, errorPath)],
         [names_1.default.parentData, it.parentData],
@@ -16144,7 +16144,7 @@ var require_code2 = __commonJS({
     }
     exports.usePattern = usePattern;
     function validateArray(cxt) {
-      const { gen, data, keyword, it } = cxt;
+      const { gen, data: data2, keyword, it } = cxt;
       const valid = gen.name("valid");
       if (it.allErrors) {
         const validArr = gen.let("valid", true);
@@ -16155,7 +16155,7 @@ var require_code2 = __commonJS({
       validateItems(() => gen.break());
       return valid;
       function validateItems(notValid) {
-        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+        const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
         gen.forRange("i", 0, len, (i) => {
           cxt.subschema({
             keyword,
@@ -16265,8 +16265,8 @@ var require_keyword = __commonJS({
     }
     exports.funcKeywordCode = funcKeywordCode;
     function modifyData(cxt) {
-      const { gen, data, it } = cxt;
-      gen.if(it.parentData, () => gen.assign(data, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
+      const { gen, data: data2, it } = cxt;
+      gen.if(it.parentData, () => gen.assign(data2, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
     }
     function addErrs(cxt, errs) {
       const { gen } = cxt;
@@ -16349,8 +16349,8 @@ var require_subschema = __commonJS({
       throw new Error('either "keyword" or "schema" must be passed');
     }
     exports.getSubschema = getSubschema;
-    function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data, dataTypes, propertyName }) {
-      if (data !== void 0 && dataProp !== void 0) {
+    function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data: data2, dataTypes, propertyName }) {
+      if (data2 !== void 0 && dataProp !== void 0) {
         throw new Error('both "data" and "dataProp" passed, only one allowed');
       }
       const { gen } = it;
@@ -16362,8 +16362,8 @@ var require_subschema = __commonJS({
         subschema.parentDataProperty = (0, codegen_1._)`${dataProp}`;
         subschema.dataPathArr = [...dataPathArr, subschema.parentDataProperty];
       }
-      if (data !== void 0) {
-        const nextData = data instanceof codegen_1.Name ? data : gen.let("data", data, true);
+      if (data2 !== void 0) {
+        const nextData = data2 instanceof codegen_1.Name ? data2 : gen.let("data", data2, true);
         dataContextProps(nextData);
         if (propertyName !== void 0)
           subschema.propertyName = propertyName;
@@ -16849,7 +16849,7 @@ var require_validate = __commonJS({
         gen.assign((0, codegen_1._)`${evaluated}.items`, items);
     }
     function schemaKeywords(it, types, typeErrors, errsCount) {
-      const { gen, schema, data, allErrors, opts, self } = it;
+      const { gen, schema, data: data2, allErrors, opts, self } = it;
       const { RULES } = self;
       if (schema.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema, RULES))) {
         gen.block(() => keywordCode(it, "$ref", RULES.all.$ref.definition));
@@ -16858,36 +16858,36 @@ var require_validate = __commonJS({
       if (!opts.jtd)
         checkStrictTypes(it, types);
       gen.block(() => {
-        for (const group of RULES.rules)
-          groupKeywords(group);
+        for (const group2 of RULES.rules)
+          groupKeywords(group2);
         groupKeywords(RULES.post);
       });
-      function groupKeywords(group) {
-        if (!(0, applicability_1.shouldUseGroup)(schema, group))
+      function groupKeywords(group2) {
+        if (!(0, applicability_1.shouldUseGroup)(schema, group2))
           return;
-        if (group.type) {
-          gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
-          iterateKeywords(it, group);
-          if (types.length === 1 && types[0] === group.type && typeErrors) {
+        if (group2.type) {
+          gen.if((0, dataType_2.checkDataType)(group2.type, data2, opts.strictNumbers));
+          iterateKeywords(it, group2);
+          if (types.length === 1 && types[0] === group2.type && typeErrors) {
             gen.else();
             (0, dataType_2.reportTypeError)(it);
           }
           gen.endIf();
         } else {
-          iterateKeywords(it, group);
+          iterateKeywords(it, group2);
         }
         if (!allErrors)
           gen.if((0, codegen_1._)`${names_1.default.errors} === ${errsCount || 0}`);
       }
     }
-    function iterateKeywords(it, group) {
+    function iterateKeywords(it, group2) {
       const { gen, schema, opts: { useDefaults } } = it;
       if (useDefaults)
-        (0, defaults_1.assignDefaults)(it, group.type);
+        (0, defaults_1.assignDefaults)(it, group2.type);
       gen.block(() => {
-        for (const rule of group.rules) {
+        for (const rule of group2.rules) {
           if ((0, applicability_1.shouldUseRule)(schema, rule)) {
-            keywordCode(it, rule.keyword, rule.definition, group.type);
+            keywordCode(it, rule.keyword, rule.definition, group2.type);
           }
         }
       });
@@ -17139,14 +17139,14 @@ var require_validate = __commonJS({
     var RELATIVE_JSON_POINTER = /^([0-9]+)(#|\/(?:[^~]|~0|~1)*)?$/;
     function getData($data, { dataLevel, dataNames, dataPathArr }) {
       let jsonPointer;
-      let data;
+      let data2;
       if ($data === "")
         return names_1.default.rootData;
       if ($data[0] === "/") {
         if (!JSON_POINTER.test($data))
           throw new Error(`Invalid JSON-pointer: ${$data}`);
         jsonPointer = $data;
-        data = names_1.default.rootData;
+        data2 = names_1.default.rootData;
       } else {
         const matches = RELATIVE_JSON_POINTER.exec($data);
         if (!matches)
@@ -17160,16 +17160,16 @@ var require_validate = __commonJS({
         }
         if (up > dataLevel)
           throw new Error(errorMsg("data", up));
-        data = dataNames[dataLevel - up];
+        data2 = dataNames[dataLevel - up];
         if (!jsonPointer)
-          return data;
+          return data2;
       }
-      let expr = data;
+      let expr = data2;
       const segments = jsonPointer.split("/");
       for (const segment of segments) {
         if (segment) {
-          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
-          expr = (0, codegen_1._)`${expr} && ${data}`;
+          data2 = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
+          expr = (0, codegen_1._)`${expr} && ${data2}`;
         }
       }
       return expr;
@@ -17251,9 +17251,9 @@ var require_compile = __commonJS({
       if (_sch)
         return _sch;
       const rootId = (0, resolve_1.getFullPath)(this.opts.uriResolver, sch.root.baseId);
-      const { es5, lines } = this.opts.code;
+      const { es5, lines: lines2 } = this.opts.code;
       const { ownProperties } = this.opts;
-      const gen = new codegen_1.CodeGen(this.scope, { es5, lines, ownProperties });
+      const gen = new codegen_1.CodeGen(this.scope, { es5, lines: lines2, ownProperties });
       let _ValidationError;
       if (sch.$async) {
         _ValidationError = gen.scopeValue("Error", {
@@ -18760,8 +18760,8 @@ var require_core = __commonJS({
         this._loading = {};
         this._cache = /* @__PURE__ */ new Map();
         opts = this.opts = { ...opts, ...requiredOptions(opts) };
-        const { es5, lines } = this.opts.code;
-        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines });
+        const { es5, lines: lines2 } = this.opts.code;
+        this.scope = new codegen_2.ValueScope({ scope: {}, prefixes: EXT_SCOPE_NAMES, es5, lines: lines2 });
         this.logger = getLogger(opts.logger);
         const formatOpt = opts.validateFormats;
         opts.validateFormats = false;
@@ -18798,7 +18798,7 @@ var require_core = __commonJS({
         const { meta, schemaId } = this.opts;
         return this.opts.defaultMeta = typeof meta == "object" ? meta[schemaId] || meta : void 0;
       }
-      validate(schemaKeyRef, data) {
+      validate(schemaKeyRef, data2) {
         let v;
         if (typeof schemaKeyRef == "string") {
           v = this.getSchema(schemaKeyRef);
@@ -18807,7 +18807,7 @@ var require_core = __commonJS({
         } else {
           v = this.compile(schemaKeyRef);
         }
-        const valid = v(data);
+        const valid = v(data2);
         if (!("$async" in v))
           this.errors = v.errors;
         return valid;
@@ -19018,10 +19018,10 @@ var require_core = __commonJS({
         const { RULES } = this;
         delete RULES.keywords[keyword];
         delete RULES.all[keyword];
-        for (const group of RULES.rules) {
-          const i = group.rules.findIndex((rule) => rule.keyword === keyword);
+        for (const group2 of RULES.rules) {
+          const i = group2.rules.findIndex((rule) => rule.keyword === keyword);
           if (i >= 0)
-            group.rules.splice(i, 1);
+            group2.rules.splice(i, 1);
         }
         return this;
       }
@@ -19436,8 +19436,8 @@ var require_limitNumber = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data, schemaCode } = cxt;
-        cxt.fail$data((0, codegen_1._)`${data} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data})`);
+        const { keyword, data: data2, schemaCode } = cxt;
+        cxt.fail$data((0, codegen_1._)`${data2} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data2})`);
       }
     };
     exports.default = def;
@@ -19461,11 +19461,11 @@ var require_multipleOf = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data, schemaCode, it } = cxt;
+        const { gen, data: data2, schemaCode, it } = cxt;
         const prec = it.opts.multipleOfPrecision;
         const res = gen.let("res");
         const invalid = prec ? (0, codegen_1._)`Math.abs(Math.round(${res}) - ${res}) > 1e-${prec}` : (0, codegen_1._)`${res} !== parseInt(${res})`;
-        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data}/${schemaCode}, ${invalid}))`);
+        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data2}/${schemaCode}, ${invalid}))`);
       }
     };
     exports.default = def;
@@ -19520,9 +19520,9 @@ var require_limitLength = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data, schemaCode, it } = cxt;
+        const { keyword, data: data2, schemaCode, it } = cxt;
         const op = keyword === "maxLength" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        const len = it.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
+        const len = it.opts.unicode === false ? (0, codegen_1._)`${data2}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data2})`;
         cxt.fail$data((0, codegen_1._)`${len} ${op} ${schemaCode}`);
       }
     };
@@ -19549,17 +19549,17 @@ var require_pattern = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data, $data, schema, schemaCode, it } = cxt;
+        const { gen, data: data2, $data, schema, schemaCode, it } = cxt;
         const u = it.opts.unicodeRegExp ? "u" : "";
         if ($data) {
           const { regExp } = it.opts.code;
           const regExpCode = regExp.code === "new RegExp" ? (0, codegen_1._)`new RegExp` : (0, util_1.useFunc)(gen, regExp);
           const valid = gen.let("valid");
-          gen.try(() => gen.assign(valid, (0, codegen_1._)`${regExpCode}(${schemaCode}, ${u}).test(${data})`), () => gen.assign(valid, false));
+          gen.try(() => gen.assign(valid, (0, codegen_1._)`${regExpCode}(${schemaCode}, ${u}).test(${data2})`), () => gen.assign(valid, false));
           cxt.fail$data((0, codegen_1._)`!${valid}`);
         } else {
           const regExp = (0, code_1.usePattern)(cxt, schema);
-          cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data})`);
+          cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data2})`);
         }
       }
     };
@@ -19587,9 +19587,9 @@ var require_limitProperties = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data, schemaCode } = cxt;
+        const { keyword, data: data2, schemaCode } = cxt;
         const op = keyword === "maxProperties" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        cxt.fail$data((0, codegen_1._)`Object.keys(${data}).length ${op} ${schemaCode}`);
+        cxt.fail$data((0, codegen_1._)`Object.keys(${data2}).length ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -19615,7 +19615,7 @@ var require_required = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, schema, schemaCode, data, $data, it } = cxt;
+        const { gen, schema, schemaCode, data: data2, $data, it } = cxt;
         const { opts } = it;
         if (!$data && schema.length === 0)
           return;
@@ -19659,13 +19659,13 @@ var require_required = __commonJS({
         function loopAllRequired() {
           gen.forOf("prop", schemaCode, (prop) => {
             cxt.setParams({ missingProperty: prop });
-            gen.if((0, code_1.noPropertyInData)(gen, data, prop, opts.ownProperties), () => cxt.error());
+            gen.if((0, code_1.noPropertyInData)(gen, data2, prop, opts.ownProperties), () => cxt.error());
           });
         }
         function loopUntilMissing(missing, valid) {
           cxt.setParams({ missingProperty: missing });
           gen.forOf(missing, schemaCode, () => {
-            gen.assign(valid, (0, code_1.propertyInData)(gen, data, missing, opts.ownProperties));
+            gen.assign(valid, (0, code_1.propertyInData)(gen, data2, missing, opts.ownProperties));
             gen.if((0, codegen_1.not)(valid), () => {
               cxt.error();
               gen.break();
@@ -19698,9 +19698,9 @@ var require_limitItems = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data, schemaCode } = cxt;
+        const { keyword, data: data2, schemaCode } = cxt;
         const op = keyword === "maxItems" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        cxt.fail$data((0, codegen_1._)`${data}.length ${op} ${schemaCode}`);
+        cxt.fail$data((0, codegen_1._)`${data2}.length ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -19738,7 +19738,7 @@ var require_uniqueItems = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data, $data, schema, parentSchema, schemaCode, it } = cxt;
+        const { gen, data: data2, $data, schema, parentSchema, schemaCode, it } = cxt;
         if (!$data && !schema)
           return;
         const valid = gen.let("valid");
@@ -19746,7 +19746,7 @@ var require_uniqueItems = __commonJS({
         cxt.block$data(valid, validateUniqueItems, (0, codegen_1._)`${schemaCode} === false`);
         cxt.ok(valid);
         function validateUniqueItems() {
-          const i = gen.let("i", (0, codegen_1._)`${data}.length`);
+          const i = gen.let("i", (0, codegen_1._)`${data2}.length`);
           const j = gen.let("j");
           cxt.setParams({ i, j });
           gen.assign(valid, true);
@@ -19756,25 +19756,25 @@ var require_uniqueItems = __commonJS({
           return itemTypes.length > 0 && !itemTypes.some((t) => t === "object" || t === "array");
         }
         function loopN(i, j) {
-          const item = gen.name("item");
-          const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it.opts.strictNumbers, dataType_1.DataType.Wrong);
+          const item2 = gen.name("item");
+          const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item2, it.opts.strictNumbers, dataType_1.DataType.Wrong);
           const indices = gen.const("indices", (0, codegen_1._)`{}`);
           gen.for((0, codegen_1._)`;${i}--;`, () => {
-            gen.let(item, (0, codegen_1._)`${data}[${i}]`);
+            gen.let(item2, (0, codegen_1._)`${data2}[${i}]`);
             gen.if(wrongType, (0, codegen_1._)`continue`);
             if (itemTypes.length > 1)
-              gen.if((0, codegen_1._)`typeof ${item} == "string"`, (0, codegen_1._)`${item} += "_"`);
-            gen.if((0, codegen_1._)`typeof ${indices}[${item}] == "number"`, () => {
-              gen.assign(j, (0, codegen_1._)`${indices}[${item}]`);
+              gen.if((0, codegen_1._)`typeof ${item2} == "string"`, (0, codegen_1._)`${item2} += "_"`);
+            gen.if((0, codegen_1._)`typeof ${indices}[${item2}] == "number"`, () => {
+              gen.assign(j, (0, codegen_1._)`${indices}[${item2}]`);
               cxt.error();
               gen.assign(valid, false).break();
-            }).code((0, codegen_1._)`${indices}[${item}] = ${i}`);
+            }).code((0, codegen_1._)`${indices}[${item2}] = ${i}`);
           });
         }
         function loopN2(i, j) {
           const eql = (0, util_1.useFunc)(gen, equal_1.default);
           const outer = gen.name("outer");
-          gen.label(outer).for((0, codegen_1._)`;${i}--;`, () => gen.for((0, codegen_1._)`${j} = ${i}; ${j}--;`, () => gen.if((0, codegen_1._)`${eql}(${data}[${i}], ${data}[${j}])`, () => {
+          gen.label(outer).for((0, codegen_1._)`;${i}--;`, () => gen.for((0, codegen_1._)`${j} = ${i}; ${j}--;`, () => gen.if((0, codegen_1._)`${eql}(${data2}[${i}], ${data2}[${j}])`, () => {
             cxt.error();
             gen.assign(valid, false).break(outer);
           })));
@@ -19802,11 +19802,11 @@ var require_const = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data, $data, schemaCode, schema } = cxt;
+        const { gen, data: data2, $data, schemaCode, schema } = cxt;
         if ($data || schema && typeof schema == "object") {
-          cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data}, ${schemaCode})`);
+          cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data2}, ${schemaCode})`);
         } else {
-          cxt.fail((0, codegen_1._)`${schema} !== ${data}`);
+          cxt.fail((0, codegen_1._)`${schema} !== ${data2}`);
         }
       }
     };
@@ -19832,7 +19832,7 @@ var require_enum = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data, $data, schema, schemaCode, it } = cxt;
+        const { gen, data: data2, $data, schema, schemaCode, it } = cxt;
         if (!$data && schema.length === 0)
           throw new Error("enum must have non-empty array");
         const useLoop = schema.length >= it.opts.loopEnum;
@@ -19851,11 +19851,11 @@ var require_enum = __commonJS({
         cxt.pass(valid);
         function loopEnum() {
           gen.assign(valid, false);
-          gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data}, ${v})`, () => gen.assign(valid, true).break()));
+          gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data2}, ${v})`, () => gen.assign(valid, true).break()));
         }
         function equalCode(vSchema, i) {
           const sch = schema[i];
-          return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data}, ${vSchema}[${i}])` : (0, codegen_1._)`${data} === ${sch}`;
+          return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data2}, ${vSchema}[${i}])` : (0, codegen_1._)`${data2} === ${sch}`;
         }
       }
     };
@@ -19930,9 +19930,9 @@ var require_additionalItems = __commonJS({
       }
     };
     function validateAdditionalItems(cxt, items) {
-      const { gen, schema, data, keyword, it } = cxt;
+      const { gen, schema, data: data2, keyword, it } = cxt;
       it.items = true;
-      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+      const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
       if (schema === false) {
         cxt.setParams({ len: items.length });
         cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
@@ -19979,13 +19979,13 @@ var require_items = __commonJS({
       }
     };
     function validateTuple(cxt, extraItems, schArr = cxt.schema) {
-      const { gen, parentSchema, data, keyword, it } = cxt;
+      const { gen, parentSchema, data: data2, keyword, it } = cxt;
       checkStrictTuple(parentSchema);
       if (it.opts.unevaluated && schArr.length && it.items !== true) {
         it.items = util_1.mergeEvaluated.items(gen, schArr.length, it.items);
       }
       const valid = gen.name("valid");
-      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+      const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
       schArr.forEach((sch, i) => {
         if ((0, util_1.alwaysValidSchema)(it, sch))
           return;
@@ -20082,7 +20082,7 @@ var require_contains = __commonJS({
       trackErrors: true,
       error,
       code(cxt) {
-        const { gen, schema, parentSchema, data, it } = cxt;
+        const { gen, schema, parentSchema, data: data2, it } = cxt;
         let min;
         let max;
         const { minContains, maxContains } = parentSchema;
@@ -20092,7 +20092,7 @@ var require_contains = __commonJS({
         } else {
           min = 1;
         }
-        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
+        const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
         cxt.setParams({ min, max });
         if (max === void 0 && min === 0) {
           (0, util_1.checkStrictMode)(it, `"minContains" == 0 without "maxContains": "contains" keyword ignored`);
@@ -20117,7 +20117,7 @@ var require_contains = __commonJS({
         } else if (min === 0) {
           gen.let(valid, true);
           if (max !== void 0)
-            gen.if((0, codegen_1._)`${data}.length > 0`, validateItemsWithCount);
+            gen.if((0, codegen_1._)`${data2}.length > 0`, validateItemsWithCount);
         } else {
           gen.let(valid, false);
           validateItemsWithCount();
@@ -20200,7 +20200,7 @@ var require_dependencies = __commonJS({
       return [propertyDeps, schemaDeps];
     }
     function validatePropertyDeps(cxt, propertyDeps = cxt.schema) {
-      const { gen, data, it } = cxt;
+      const { gen, data: data2, it } = cxt;
       if (Object.keys(propertyDeps).length === 0)
         return;
       const missing = gen.let("missing");
@@ -20208,7 +20208,7 @@ var require_dependencies = __commonJS({
         const deps = propertyDeps[prop];
         if (deps.length === 0)
           continue;
-        const hasProperty = (0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties);
+        const hasProperty = (0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties);
         cxt.setParams({
           property: prop,
           depsCount: deps.length,
@@ -20229,13 +20229,13 @@ var require_dependencies = __commonJS({
     }
     exports.validatePropertyDeps = validatePropertyDeps;
     function validateSchemaDeps(cxt, schemaDeps = cxt.schema) {
-      const { gen, data, keyword, it } = cxt;
+      const { gen, data: data2, keyword, it } = cxt;
       const valid = gen.name("valid");
       for (const prop in schemaDeps) {
         if ((0, util_1.alwaysValidSchema)(it, schemaDeps[prop]))
           continue;
         gen.if(
-          (0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties),
+          (0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties),
           () => {
             const schCxt = cxt.subschema({ keyword, schemaProp: prop }, valid);
             cxt.mergeValidEvaluated(schCxt, valid);
@@ -20268,11 +20268,11 @@ var require_propertyNames = __commonJS({
       schemaType: ["object", "boolean"],
       error,
       code(cxt) {
-        const { gen, schema, data, it } = cxt;
+        const { gen, schema, data: data2, it } = cxt;
         if ((0, util_1.alwaysValidSchema)(it, schema))
           return;
         const valid = gen.name("valid");
-        gen.forIn("key", data, (key) => {
+        gen.forIn("key", data2, (key) => {
           cxt.setParams({ propertyName: key });
           cxt.subschema({
             keyword: "propertyNames",
@@ -20315,7 +20315,7 @@ var require_additionalProperties = __commonJS({
       trackErrors: true,
       error,
       code(cxt) {
-        const { gen, schema, parentSchema, data, errsCount, it } = cxt;
+        const { gen, schema, parentSchema, data: data2, errsCount, it } = cxt;
         if (!errsCount)
           throw new Error("ajv implementation error");
         const { allErrors, opts } = it;
@@ -20327,7 +20327,7 @@ var require_additionalProperties = __commonJS({
         checkAdditionalProperties();
         cxt.ok((0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
         function checkAdditionalProperties() {
-          gen.forIn("key", data, (key) => {
+          gen.forIn("key", data2, (key) => {
             if (!props.length && !patProps.length)
               additionalPropertyCode(key);
             else
@@ -20350,7 +20350,7 @@ var require_additionalProperties = __commonJS({
           return (0, codegen_1.not)(definedProp);
         }
         function deleteAdditional(key) {
-          gen.code((0, codegen_1._)`delete ${data}[${key}]`);
+          gen.code((0, codegen_1._)`delete ${data2}[${key}]`);
         }
         function additionalPropertyCode(key) {
           if (opts.removeAdditional === "all" || opts.removeAdditional && schema === false) {
@@ -20414,7 +20414,7 @@ var require_properties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema, parentSchema, data, it } = cxt;
+        const { gen, schema, parentSchema, data: data2, it } = cxt;
         if (it.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) {
           additionalProperties_1.default.code(new validate_1.KeywordCxt(it, additionalProperties_1.default, "additionalProperties"));
         }
@@ -20433,7 +20433,7 @@ var require_properties = __commonJS({
           if (hasDefault(prop)) {
             applyPropertySchema(prop);
           } else {
-            gen.if((0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties));
+            gen.if((0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties));
             applyPropertySchema(prop);
             if (!it.allErrors)
               gen.else().var(valid, true);
@@ -20472,7 +20472,7 @@ var require_patternProperties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema, data, parentSchema, it } = cxt;
+        const { gen, schema, data: data2, parentSchema, it } = cxt;
         const { opts } = it;
         const patterns = (0, code_1.allSchemaProperties)(schema);
         const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema[p]));
@@ -20507,7 +20507,7 @@ var require_patternProperties = __commonJS({
           }
         }
         function validateProperties(pat) {
-          gen.forIn("key", data, (key) => {
+          gen.forIn("key", data2, (key) => {
             gen.if((0, codegen_1._)`${(0, code_1.usePattern)(cxt, pat)}.test(${key})`, () => {
               const alwaysValid = alwaysValidPatterns.includes(pat);
               if (!alwaysValid) {
@@ -20817,7 +20817,7 @@ var require_format = __commonJS({
       $data: true,
       error,
       code(cxt, ruleType) {
-        const { gen, data, $data, schema, schemaCode, it } = cxt;
+        const { gen, data: data2, $data, schema, schemaCode, it } = cxt;
         const { opts, errSchemaPath, schemaEnv, self } = it;
         if (!opts.validateFormats)
           return;
@@ -20841,8 +20841,8 @@ var require_format = __commonJS({
             return (0, codegen_1._)`${schemaCode} && !${format2}`;
           }
           function invalidFmt() {
-            const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format2}(${data}) : ${format2}(${data}))` : (0, codegen_1._)`${format2}(${data})`;
-            const validData = (0, codegen_1._)`(typeof ${format2} == "function" ? ${callFormat} : ${format2}.test(${data}))`;
+            const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format2}(${data2}) : ${format2}(${data2}))` : (0, codegen_1._)`${format2}(${data2})`;
+            const validData = (0, codegen_1._)`(typeof ${format2} == "function" ? ${callFormat} : ${format2}.test(${data2}))`;
             return (0, codegen_1._)`${format2} && ${format2} !== true && ${fType} === ${ruleType} && !${validData}`;
           }
         }
@@ -20879,9 +20879,9 @@ var require_format = __commonJS({
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
               if (!schemaEnv.$async)
                 throw new Error("async format in sync schema");
-              return (0, codegen_1._)`await ${fmtRef}(${data})`;
+              return (0, codegen_1._)`await ${fmtRef}(${data2})`;
             }
-            return typeof format2 == "function" ? (0, codegen_1._)`${fmtRef}(${data})` : (0, codegen_1._)`${fmtRef}.test(${data})`;
+            return typeof format2 == "function" ? (0, codegen_1._)`${fmtRef}(${data2})` : (0, codegen_1._)`${fmtRef}.test(${data2})`;
           }
         }
       }
@@ -20980,7 +20980,7 @@ var require_discriminator = __commonJS({
       schemaType: "object",
       error,
       code(cxt) {
-        const { gen, data, schema, parentSchema, it } = cxt;
+        const { gen, data: data2, schema, parentSchema, it } = cxt;
         const { oneOf } = parentSchema;
         if (!it.opts.discriminator) {
           throw new Error("discriminator: requires discriminator option");
@@ -20993,7 +20993,7 @@ var require_discriminator = __commonJS({
         if (!oneOf)
           throw new Error("discriminator: requires oneOf keyword");
         const valid = gen.let("valid", false);
-        const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(tagName)}`);
+        const tag = gen.const("tag", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(tagName)}`);
         gen.if((0, codegen_1._)`typeof ${tag} == "string"`, () => validateMapping(), () => cxt.error(false, { discrError: types_1.DiscrError.Tag, tag, tagName }));
         cxt.ok(valid);
         function validateMapping() {
@@ -21339,11 +21339,11 @@ var require_ref2 = __commonJS({
       schemaType: "string",
       code(cxt) {
         (0, metadata_1.checkMetadata)(cxt);
-        const { gen, data, schema: ref, parentSchema, it } = cxt;
+        const { gen, data: data2, schema: ref, parentSchema, it } = cxt;
         const { schemaEnv: { root } } = it;
         const valid = gen.name("valid");
         if (parentSchema.nullable) {
-          gen.var(valid, (0, codegen_1._)`${data} === null`);
+          gen.var(valid, (0, codegen_1._)`${data2} === null`);
           gen.if((0, codegen_1.not)(valid), validateJtdRef);
         } else {
           gen.var(valid, false);
@@ -21482,14 +21482,14 @@ var require_type = __commonJS({
       params: (cxt) => (0, error_1.typeErrorParams)(cxt, cxt.schema)
     };
     function timestampCode(cxt) {
-      const { gen, data, it } = cxt;
+      const { gen, data: data2, it } = cxt;
       const { timestamp, allowDate } = it.opts;
       if (timestamp === "date")
-        return (0, codegen_1._)`${data} instanceof Date `;
+        return (0, codegen_1._)`${data2} instanceof Date `;
       const vts = (0, util_1.useFunc)(gen, timestamp_1.default);
       const allowDateArg = allowDate ? (0, codegen_1._)`, true` : codegen_1.nil;
-      const validString = (0, codegen_1._)`typeof ${data} == "string" && ${vts}(${data}${allowDateArg})`;
-      return timestamp === "string" ? validString : (0, codegen_1.or)((0, codegen_1._)`${data} instanceof Date`, validString);
+      const validString = (0, codegen_1._)`typeof ${data2} == "string" && ${vts}(${data2}${allowDateArg})`;
+      return timestamp === "string" ? validString : (0, codegen_1.or)((0, codegen_1._)`${data2} instanceof Date`, validString);
     }
     var def = {
       keyword: "type",
@@ -21497,12 +21497,12 @@ var require_type = __commonJS({
       error,
       code(cxt) {
         (0, metadata_1.checkMetadata)(cxt);
-        const { data, schema, parentSchema, it } = cxt;
+        const { data: data2, schema, parentSchema, it } = cxt;
         let cond;
         switch (schema) {
           case "boolean":
           case "string":
-            cond = (0, codegen_1._)`typeof ${data} == ${schema}`;
+            cond = (0, codegen_1._)`typeof ${data2} == ${schema}`;
             break;
           case "timestamp": {
             cond = timestampCode(cxt);
@@ -21510,21 +21510,21 @@ var require_type = __commonJS({
           }
           case "float32":
           case "float64":
-            cond = (0, codegen_1._)`typeof ${data} == "number"`;
+            cond = (0, codegen_1._)`typeof ${data2} == "number"`;
             break;
           default: {
             const sch = schema;
-            cond = (0, codegen_1._)`typeof ${data} == "number" && isFinite(${data}) && !(${data} % 1)`;
+            cond = (0, codegen_1._)`typeof ${data2} == "number" && isFinite(${data2}) && !(${data2} % 1)`;
             if (!it.opts.int32range && (sch === "int32" || sch === "uint32")) {
               if (sch === "uint32")
-                cond = (0, codegen_1._)`${cond} && ${data} >= 0`;
+                cond = (0, codegen_1._)`${cond} && ${data2} >= 0`;
             } else {
               const [min, max] = exports.intRange[sch];
-              cond = (0, codegen_1._)`${cond} && ${data} >= ${min} && ${data} <= ${max}`;
+              cond = (0, codegen_1._)`${cond} && ${data2} >= ${min} && ${data2} <= ${max}`;
             }
           }
         }
-        cxt.pass(parentSchema.nullable ? (0, codegen_1.or)((0, codegen_1._)`${data} === null`, cond) : cond);
+        cxt.pass(parentSchema.nullable ? (0, codegen_1.or)((0, codegen_1._)`${data2} === null`, cond) : cond);
       }
     };
     exports.default = def;
@@ -21538,10 +21538,10 @@ var require_nullable = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkNullableObject = exports.checkNullable = void 0;
     var codegen_1 = require_codegen();
-    function checkNullable({ gen, data, parentSchema }, cond = codegen_1.nil) {
+    function checkNullable({ gen, data: data2, parentSchema }, cond = codegen_1.nil) {
       const valid = gen.name("valid");
       if (parentSchema.nullable) {
-        gen.let(valid, (0, codegen_1._)`${data} === null`);
+        gen.let(valid, (0, codegen_1._)`${data2} === null`);
         cond = (0, codegen_1.not)(valid);
       } else {
         gen.let(valid, false);
@@ -21575,13 +21575,13 @@ var require_enum2 = __commonJS({
       error,
       code(cxt) {
         (0, metadata_1.checkMetadata)(cxt);
-        const { gen, data, schema, schemaValue, parentSchema, it } = cxt;
+        const { gen, data: data2, schema, schemaValue, parentSchema, it } = cxt;
         if (schema.length === 0)
           throw new Error("enum must have non-empty array");
         if (schema.length !== new Set(schema).size)
           throw new Error("enum items must be unique");
         let valid;
-        const isString = (0, codegen_1._)`typeof ${data} == "string"`;
+        const isString = (0, codegen_1._)`typeof ${data2} == "string"`;
         if (schema.length >= it.opts.loopEnum) {
           let cond;
           [valid, cond] = (0, nullable_1.checkNullable)(cxt, isString);
@@ -21589,13 +21589,13 @@ var require_enum2 = __commonJS({
         } else {
           if (!Array.isArray(schema))
             throw new Error("ajv implementation error");
-          valid = (0, codegen_1.and)(isString, (0, codegen_1.or)(...schema.map((value) => (0, codegen_1._)`${data} === ${value}`)));
+          valid = (0, codegen_1.and)(isString, (0, codegen_1.or)(...schema.map((value) => (0, codegen_1._)`${data2} === ${value}`)));
           if (parentSchema.nullable)
-            valid = (0, codegen_1.or)((0, codegen_1._)`${data} === null`, valid);
+            valid = (0, codegen_1.or)((0, codegen_1._)`${data2} === null`, valid);
         }
         cxt.pass(valid);
         function loopEnum() {
-          gen.forOf("v", schemaValue, (v) => gen.if((0, codegen_1._)`${valid} = ${data} === ${v}`, () => gen.break()));
+          gen.forOf("v", schemaValue, (v) => gen.if((0, codegen_1._)`${valid} = ${data2} === ${v}`, () => gen.break()));
         }
       }
     };
@@ -21620,11 +21620,11 @@ var require_elements = __commonJS({
       error: (0, error_1.typeError)("array"),
       code(cxt) {
         (0, metadata_1.checkMetadata)(cxt);
-        const { gen, data, schema, it } = cxt;
+        const { gen, data: data2, schema, it } = cxt;
         if ((0, util_1.alwaysValidSchema)(it, schema))
           return;
         const [valid] = (0, nullable_1.checkNullable)(cxt);
-        gen.if((0, codegen_1.not)(valid), () => gen.if((0, codegen_1._)`Array.isArray(${data})`, () => gen.assign(valid, (0, code_1.validateArray)(cxt)), () => cxt.error()));
+        gen.if((0, codegen_1.not)(valid), () => gen.if((0, codegen_1._)`Array.isArray(${data2})`, () => gen.assign(valid, (0, code_1.validateArray)(cxt)), () => cxt.error()));
         cxt.ok(valid);
       }
     };
@@ -21667,7 +21667,7 @@ var require_properties2 = __commonJS({
     };
     function validateProperties(cxt) {
       (0, metadata_1.checkMetadata)(cxt);
-      const { gen, data, parentSchema, it } = cxt;
+      const { gen, data: data2, parentSchema, it } = cxt;
       const { additionalProperties, nullable } = parentSchema;
       if (it.jtdDiscriminator && nullable)
         throw new Error("JTD: nullable inside discriminator mapping");
@@ -21679,7 +21679,7 @@ var require_properties2 = __commonJS({
       if (properties.length === 0 && optProperties.length === 0 && additionalProperties) {
         return;
       }
-      const [valid, cond] = it.jtdDiscriminator === void 0 ? (0, nullable_1.checkNullableObject)(cxt, data) : [gen.let("valid", false), true];
+      const [valid, cond] = it.jtdDiscriminator === void 0 ? (0, nullable_1.checkNullableObject)(cxt, data2) : [gen.let("valid", false), true];
       gen.if(cond, () => gen.assign(valid, true).block(() => {
         validateProps(properties, "properties", true);
         validateProps(optProperties, "optionalProperties");
@@ -21710,7 +21710,7 @@ var require_properties2 = __commonJS({
       function validateProps(props, keyword, required) {
         const _valid = gen.var("valid");
         for (const prop of props) {
-          gen.if((0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties), () => applyPropertySchema(prop, keyword, _valid), () => missingProperty(prop));
+          gen.if((0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties), () => applyPropertySchema(prop, keyword, _valid), () => missingProperty(prop));
           cxt.ok(_valid);
         }
         function missingProperty(prop) {
@@ -21730,13 +21730,13 @@ var require_properties2 = __commonJS({
         }, _valid);
       }
       function validateAdditional() {
-        gen.forIn("key", data, (key) => {
+        gen.forIn("key", data2, (key) => {
           const addProp = isAdditional(key, allProps, "properties", it.jtdDiscriminator);
           const addOptProp = isAdditional(key, allOptProps, "optionalProperties");
           const extra = addProp === true ? addOptProp : addOptProp === true ? addProp : (0, codegen_1.and)(addProp, addOptProp);
           gen.if(extra, () => {
             if (it.opts.removeAdditional) {
-              gen.code((0, codegen_1._)`delete ${data}[${key}]`);
+              gen.code((0, codegen_1._)`delete ${data2}[${key}]`);
             } else {
               cxt.error(false, { propError: PropError.Additional, additionalProperty: key }, { instancePath: key, parentSchema: true });
               if (!it.opts.allErrors)
@@ -21814,8 +21814,8 @@ var require_discriminator2 = __commonJS({
       error,
       code(cxt) {
         (0, metadata_1.checkMetadata)(cxt);
-        const { gen, data, schema, parentSchema } = cxt;
-        const [valid, cond] = (0, nullable_1.checkNullableObject)(cxt, data);
+        const { gen, data: data2, schema, parentSchema } = cxt;
+        const [valid, cond] = (0, nullable_1.checkNullableObject)(cxt, data2);
         gen.if(cond);
         validateDiscriminator();
         gen.elseIf((0, codegen_1.not)(valid));
@@ -21823,7 +21823,7 @@ var require_discriminator2 = __commonJS({
         gen.endIf();
         cxt.ok(valid);
         function validateDiscriminator() {
-          const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(schema)}`);
+          const tag = gen.const("tag", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(schema)}`);
           gen.if((0, codegen_1._)`${tag} === undefined`);
           cxt.error(false, { discrError: types_1.DiscrError.Tag, tag });
           gen.elseIf((0, codegen_1._)`typeof ${tag} == "string"`);
@@ -21873,8 +21873,8 @@ var require_values = __commonJS({
       error: (0, error_1.typeError)("object"),
       code(cxt) {
         (0, metadata_1.checkMetadata)(cxt);
-        const { gen, data, schema, it } = cxt;
-        const [valid, cond] = (0, nullable_1.checkNullableObject)(cxt, data);
+        const { gen, data: data2, schema, it } = cxt;
+        const [valid, cond] = (0, nullable_1.checkNullableObject)(cxt, data2);
         if ((0, util_1.alwaysValidSchema)(it, schema)) {
           gen.if((0, codegen_1.not)((0, codegen_1.or)(cond, valid)), () => cxt.error());
         } else {
@@ -21896,7 +21896,7 @@ var require_values = __commonJS({
           validateValues(() => gen.break());
           return _valid;
           function validateValues(notValid) {
-            gen.forIn("key", data, (key) => {
+            gen.forIn("key", data2, (key) => {
               cxt.subschema({
                 keyword: "values",
                 dataProp: key,
@@ -22163,9 +22163,9 @@ var require_serialize = __commonJS({
       const _sch = __1.getCompilingSchema.call(this, sch);
       if (_sch)
         return _sch;
-      const { es5, lines } = this.opts.code;
+      const { es5, lines: lines2 } = this.opts.code;
       const { ownProperties } = this.opts;
-      const gen = new codegen_1.CodeGen(this.scope, { es5, lines, ownProperties });
+      const gen = new codegen_1.CodeGen(this.scope, { es5, lines: lines2, ownProperties });
       const serializeName = gen.scopeName("serialize");
       const cxt = {
         self: this,
@@ -22214,41 +22214,41 @@ var require_serialize = __commonJS({
       serializeNullable(cxt, form ? genSerialize[form] : serializeEmpty);
     }
     function serializeNullable(cxt, serializeForm) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       if (!schema.nullable)
         return serializeForm(cxt);
-      gen.if((0, codegen_1._)`${data} === undefined || ${data} === null`, () => gen.add(names_1.default.json, (0, codegen_1._)`"null"`), () => serializeForm(cxt));
+      gen.if((0, codegen_1._)`${data2} === undefined || ${data2} === null`, () => gen.add(names_1.default.json, (0, codegen_1._)`"null"`), () => serializeForm(cxt));
     }
     function serializeElements(cxt) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       gen.add(names_1.default.json, (0, codegen_1.str)`[`);
       const first = gen.let("first", true);
-      gen.forOf("el", data, (el) => {
+      gen.forOf("el", data2, (el) => {
         addComma(cxt, first);
         serializeCode({ ...cxt, schema: schema.elements, data: el });
       });
       gen.add(names_1.default.json, (0, codegen_1.str)`]`);
     }
     function serializeValues(cxt) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       gen.add(names_1.default.json, (0, codegen_1.str)`{`);
       const first = gen.let("first", true);
-      gen.forIn("key", data, (key) => serializeKeyValue(cxt, key, schema.values, first));
+      gen.forIn("key", data2, (key) => serializeKeyValue(cxt, key, schema.values, first));
       gen.add(names_1.default.json, (0, codegen_1.str)`}`);
     }
     function serializeKeyValue(cxt, key, schema, first) {
-      const { gen, data } = cxt;
+      const { gen, data: data2 } = cxt;
       addComma(cxt, first);
       serializeString({ ...cxt, data: key });
       gen.add(names_1.default.json, (0, codegen_1.str)`:`);
-      const value = gen.const("value", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(key)}`);
+      const value = gen.const("value", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(key)}`);
       serializeCode({ ...cxt, schema, data: value });
     }
     function serializeDiscriminator(cxt) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       const { discriminator } = schema;
       gen.add(names_1.default.json, (0, codegen_1.str)`{${JSON.stringify(discriminator)}:`);
-      const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(discriminator)}`);
+      const tag = gen.const("tag", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(discriminator)}`);
       serializeString({ ...cxt, data: tag });
       gen.if(false);
       for (const tagValue in schema.mapping) {
@@ -22266,7 +22266,7 @@ var require_serialize = __commonJS({
       gen.add(names_1.default.json, (0, codegen_1.str)`}`);
     }
     function serializeSchemaProperties(cxt, discriminator) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       const { properties, optionalProperties } = schema;
       const props = keys(properties);
       const optProps = keys(optionalProperties);
@@ -22284,13 +22284,13 @@ var require_serialize = __commonJS({
         firstProp = gen.let("first", true);
       for (const key of optProps) {
         const value = keyValue(key);
-        gen.if((0, codegen_1.and)((0, codegen_1._)`${value} !== undefined`, (0, code_1.isOwnProperty)(gen, data, key)), () => {
+        gen.if((0, codegen_1.and)((0, codegen_1._)`${value} !== undefined`, (0, code_1.isOwnProperty)(gen, data2, key)), () => {
           addComma(cxt, firstProp);
           serializeProperty(key, optionalProperties[key], value);
         });
       }
       if (schema.additionalProperties) {
-        gen.forIn("key", data, (key) => gen.if(isAdditional(key, allProps), () => serializeKeyValue(cxt, key, {}, firstProp)));
+        gen.forIn("key", data2, (key) => gen.if(isAdditional(key, allProps), () => serializeKeyValue(cxt, key, {}, firstProp)));
       }
       function keys(ps) {
         return ps ? Object.keys(ps) : [];
@@ -22304,7 +22304,7 @@ var require_serialize = __commonJS({
         return ps;
       }
       function keyValue(key) {
-        return gen.const("value", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(key)}`);
+        return gen.const("value", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(key)}`);
       }
       function serializeProperty(key, propSchema, value) {
         gen.add(names_1.default.json, (0, codegen_1.str)`${JSON.stringify(key)}:`);
@@ -22315,34 +22315,34 @@ var require_serialize = __commonJS({
       }
     }
     function serializeType(cxt) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       switch (schema.type) {
         case "boolean":
-          gen.add(names_1.default.json, (0, codegen_1._)`${data} ? "true" : "false"`);
+          gen.add(names_1.default.json, (0, codegen_1._)`${data2} ? "true" : "false"`);
           break;
         case "string":
           serializeString(cxt);
           break;
         case "timestamp":
-          gen.if((0, codegen_1._)`${data} instanceof Date`, () => gen.add(names_1.default.json, (0, codegen_1._)`'"' + ${data}.toISOString() + '"'`), () => serializeString(cxt));
+          gen.if((0, codegen_1._)`${data2} instanceof Date`, () => gen.add(names_1.default.json, (0, codegen_1._)`'"' + ${data2}.toISOString() + '"'`), () => serializeString(cxt));
           break;
         default:
           serializeNumber(cxt);
       }
     }
-    function serializeString({ gen, data }) {
-      gen.add(names_1.default.json, (0, codegen_1._)`${(0, util_1.useFunc)(gen, quote_1.default)}(${data})`);
+    function serializeString({ gen, data: data2 }) {
+      gen.add(names_1.default.json, (0, codegen_1._)`${(0, util_1.useFunc)(gen, quote_1.default)}(${data2})`);
     }
-    function serializeNumber({ gen, data, self }) {
-      const condition = (0, codegen_1._)`${data} === Infinity || ${data} === -Infinity || ${data} !== ${data}`;
+    function serializeNumber({ gen, data: data2, self }) {
+      const condition = (0, codegen_1._)`${data2} === Infinity || ${data2} === -Infinity || ${data2} !== ${data2}`;
       if (self.opts.specialNumbers === void 0 || self.opts.specialNumbers === "fast") {
-        gen.add(names_1.default.json, (0, codegen_1._)`"" + ${data}`);
+        gen.add(names_1.default.json, (0, codegen_1._)`"" + ${data2}`);
       } else {
-        gen.if(condition, () => gen.add(names_1.default.json, (0, codegen_1._)`null`), () => gen.add(names_1.default.json, (0, codegen_1._)`"" + ${data}`));
+        gen.if(condition, () => gen.add(names_1.default.json, (0, codegen_1._)`null`), () => gen.add(names_1.default.json, (0, codegen_1._)`"" + ${data2}`));
       }
     }
     function serializeRef(cxt) {
-      const { gen, self, data, definitions, schema, schemaEnv } = cxt;
+      const { gen, self, data: data2, definitions, schema, schemaEnv } = cxt;
       const { ref } = schema;
       const refSchema = definitions[ref];
       if (!refSchema)
@@ -22351,13 +22351,13 @@ var require_serialize = __commonJS({
         return serializeCode({ ...cxt, schema: refSchema });
       const { root } = schemaEnv;
       const sch = compileSerializer.call(self, new __1.SchemaEnv({ schema: refSchema, root }), definitions);
-      gen.add(names_1.default.json, (0, codegen_1._)`${getSerialize(gen, sch)}(${data})`);
+      gen.add(names_1.default.json, (0, codegen_1._)`${getSerialize(gen, sch)}(${data2})`);
     }
     function getSerialize(gen, sch) {
       return sch.serialize ? gen.scopeValue("serialize", { ref: sch.serialize }) : (0, codegen_1._)`${gen.scopeValue("wrapper", { ref: sch })}.serialize`;
     }
-    function serializeEmpty({ gen, data }) {
-      gen.add(names_1.default.json, (0, codegen_1._)`JSON.stringify(${data})`);
+    function serializeEmpty({ gen, data: data2 }) {
+      gen.add(names_1.default.json, (0, codegen_1._)`JSON.stringify(${data2})`);
     }
     function addComma({ gen }, first) {
       if (first) {
@@ -22576,9 +22576,9 @@ var require_parse = __commonJS({
       const _sch = __1.getCompilingSchema.call(this, sch);
       if (_sch)
         return _sch;
-      const { es5, lines } = this.opts.code;
+      const { es5, lines: lines2 } = this.opts.code;
       const { ownProperties } = this.opts;
-      const gen = new codegen_1.CodeGen(this.scope, { es5, lines, ownProperties });
+      const gen = new codegen_1.CodeGen(this.scope, { es5, lines: lines2, ownProperties });
       const parseName = gen.scopeName("parse");
       const cxt = {
         self: this,
@@ -22649,26 +22649,26 @@ var require_parse = __commonJS({
     }
     var parseBoolean = parseBooleanToken(true, parseBooleanToken(false, jsonSyntaxError));
     function parseNullable(cxt, parseForm) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       if (!schema.nullable)
         return parseForm(cxt);
-      tryParseToken(cxt, "null", parseForm, () => gen.assign(data, null));
+      tryParseToken(cxt, "null", parseForm, () => gen.assign(data2, null));
     }
     function parseElements(cxt) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       parseToken2(cxt, "[");
       const ix = gen.let("i", 0);
-      gen.assign(data, (0, codegen_1._)`[]`);
+      gen.assign(data2, (0, codegen_1._)`[]`);
       parseItems(cxt, "]", () => {
         const el = gen.let("el");
         parseCode({ ...cxt, schema: schema.elements, data: el });
-        gen.assign((0, codegen_1._)`${data}[${ix}++]`, el);
+        gen.assign((0, codegen_1._)`${data2}[${ix}++]`, el);
       });
     }
     function parseValues(cxt) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       parseToken2(cxt, "{");
-      gen.assign(data, (0, codegen_1._)`{}`);
+      gen.assign(data2, (0, codegen_1._)`{}`);
       parseItems(cxt, "}", () => parseKeyValue(cxt, schema.values));
     }
     function parseItems(cxt, endToken, block) {
@@ -22694,10 +22694,10 @@ var require_parse = __commonJS({
       parsePropertyValue(cxt, key, schema);
     }
     function parseDiscriminator(cxt) {
-      const { gen, data, schema } = cxt;
+      const { gen, data: data2, schema } = cxt;
       const { discriminator, mapping } = schema;
       parseToken2(cxt, "{");
-      gen.assign(data, (0, codegen_1._)`{}`);
+      gen.assign(data2, (0, codegen_1._)`{}`);
       const startPos = gen.const("pos", names_1.default.jsonPos);
       const value = gen.let("value");
       const tag = gen.let("tag");
@@ -22709,7 +22709,7 @@ var require_parse = __commonJS({
           (0, codegen_1._)`${key} === ${discriminator}`,
           () => {
             parseString({ ...cxt, data: tag });
-            gen.assign((0, codegen_1._)`${data}[${key}]`, tag);
+            gen.assign((0, codegen_1._)`${data2}[${key}]`, tag);
             gen.break();
           },
           () => parseEmpty({ ...cxt, data: value })
@@ -22728,13 +22728,13 @@ var require_parse = __commonJS({
       gen.endIf();
     }
     function parseProperties(cxt) {
-      const { gen, data } = cxt;
+      const { gen, data: data2 } = cxt;
       parseToken2(cxt, "{");
-      gen.assign(data, (0, codegen_1._)`{}`);
+      gen.assign(data2, (0, codegen_1._)`{}`);
       parseSchemaProperties(cxt);
     }
     function parseSchemaProperties(cxt, discriminator) {
-      const { gen, schema, data } = cxt;
+      const { gen, schema, data: data2 } = cxt;
       const { properties, optionalProperties, additionalProperties } = schema;
       parseItems(cxt, "}", () => {
         const key = gen.let("key");
@@ -22750,7 +22750,7 @@ var require_parse = __commonJS({
         }
         gen.else();
         if (additionalProperties) {
-          parseEmpty({ ...cxt, data: (0, codegen_1._)`${data}[${key}]` });
+          parseEmpty({ ...cxt, data: (0, codegen_1._)`${data2}[${key}]` });
         } else {
           parsingError(cxt, (0, codegen_1.str)`property ${key} not allowed`);
         }
@@ -22758,7 +22758,7 @@ var require_parse = __commonJS({
       });
       if (properties) {
         const hasProp = (0, code_1.hasPropFunc)(gen);
-        const allProps = (0, codegen_1.and)(...Object.keys(properties).map((p) => (0, codegen_1._)`${hasProp}.call(${data}, ${p})`));
+        const allProps = (0, codegen_1.and)(...Object.keys(properties).map((p) => (0, codegen_1._)`${hasProp}.call(${data2}, ${p})`));
         gen.if((0, codegen_1.not)(allProps), () => parsingError(cxt, (0, codegen_1.str)`missing required properties`));
       }
     }
@@ -22773,7 +22773,7 @@ var require_parse = __commonJS({
       parseCode({ ...cxt, schema, data: (0, codegen_1._)`${cxt.data}[${key}]` });
     }
     function parseType(cxt) {
-      const { gen, schema, data, self } = cxt;
+      const { gen, schema, data: data2, self } = cxt;
       switch (schema.type) {
         case "boolean":
           parseBoolean(cxt);
@@ -22785,9 +22785,9 @@ var require_parse = __commonJS({
           parseString(cxt);
           const vts = (0, util_1.useFunc)(gen, timestamp_1.default);
           const { allowDate, parseDate } = self.opts;
-          const notValid = allowDate ? (0, codegen_1._)`!${vts}(${data}, true)` : (0, codegen_1._)`!${vts}(${data})`;
-          const fail = parseDate ? (0, codegen_1.or)(notValid, (0, codegen_1._)`(${data} = new Date(${data}), false)`, (0, codegen_1._)`isNaN(${data}.valueOf())`) : notValid;
-          gen.if(fail, () => parsingError(cxt, (0, codegen_1.str)`invalid timestamp`));
+          const notValid = allowDate ? (0, codegen_1._)`!${vts}(${data2}, true)` : (0, codegen_1._)`!${vts}(${data2})`;
+          const fail2 = parseDate ? (0, codegen_1.or)(notValid, (0, codegen_1._)`(${data2} = new Date(${data2}), false)`, (0, codegen_1._)`isNaN(${data2}.valueOf())`) : notValid;
+          gen.if(fail2, () => parsingError(cxt, (0, codegen_1.str)`invalid timestamp`));
           break;
         }
         case "float32":
@@ -22799,12 +22799,12 @@ var require_parse = __commonJS({
           if (!self.opts.int32range && (t === "int32" || t === "uint32")) {
             parseNumber(cxt, 16);
             if (t === "uint32") {
-              gen.if((0, codegen_1._)`${data} < 0`, () => parsingError(cxt, (0, codegen_1.str)`integer out of range`));
+              gen.if((0, codegen_1._)`${data2} < 0`, () => parsingError(cxt, (0, codegen_1.str)`integer out of range`));
             }
           } else {
             const [min, max, maxDigits] = type_1.intRange[t];
             parseNumber(cxt, maxDigits);
-            gen.if((0, codegen_1._)`${data} < ${min} || ${data} > ${max}`, () => parsingError(cxt, (0, codegen_1.str)`integer out of range`));
+            gen.if((0, codegen_1._)`${data2} < ${min} || ${data2} > ${max}`, () => parsingError(cxt, (0, codegen_1.str)`integer out of range`));
           }
         }
       }
@@ -22814,14 +22814,14 @@ var require_parse = __commonJS({
       parseWith(cxt, parseJson_1.parseJsonString);
     }
     function parseEnum(cxt) {
-      const { gen, data, schema } = cxt;
+      const { gen, data: data2, schema } = cxt;
       const enumSch = schema.enum;
       parseToken2(cxt, '"');
       gen.if(false);
       for (const value of enumSch) {
         const valueStr = JSON.stringify(value).slice(1);
         gen.elseIf((0, codegen_1._)`${jsonSlice(valueStr.length)} === ${valueStr}`);
-        gen.assign(data, (0, codegen_1.str)`${value}`);
+        gen.assign(data2, (0, codegen_1.str)`${value}`);
         gen.add(names_1.default.jsonPos, valueStr.length);
       }
       gen.else();
@@ -22833,10 +22833,10 @@ var require_parse = __commonJS({
       skipWhitespace(cxt);
       gen.if((0, codegen_1._)`"-0123456789".indexOf(${jsonSlice(1)}) < 0`, () => jsonSyntaxError(cxt), () => parseWith(cxt, parseJson_1.parseJsonNumber, maxDigits));
     }
-    function parseBooleanToken(bool, fail) {
+    function parseBooleanToken(bool, fail2) {
       return (cxt) => {
-        const { gen, data } = cxt;
-        tryParseToken(cxt, `${bool}`, () => fail(cxt), () => gen.assign(data, bool));
+        const { gen, data: data2 } = cxt;
+        tryParseToken(cxt, `${bool}`, () => fail2(cxt), () => gen.assign(data2, bool));
       };
     }
     function parseRef(cxt) {
@@ -22861,22 +22861,22 @@ var require_parse = __commonJS({
       partialParse(cxt, (0, util_1.useFunc)(cxt.gen, parseFunc), args);
     }
     function partialParse(cxt, parseFunc, args) {
-      const { gen, data } = cxt;
-      gen.assign(data, (0, codegen_1._)`${parseFunc}(${names_1.default.json}, ${names_1.default.jsonPos}${args ? (0, codegen_1._)`, ${args}` : codegen_1.nil})`);
+      const { gen, data: data2 } = cxt;
+      gen.assign(data2, (0, codegen_1._)`${parseFunc}(${names_1.default.json}, ${names_1.default.jsonPos}${args ? (0, codegen_1._)`, ${args}` : codegen_1.nil})`);
       gen.assign(names_1.default.jsonPos, (0, codegen_1._)`${parseFunc}.position`);
-      gen.if((0, codegen_1._)`${data} === undefined`, () => parsingError(cxt, (0, codegen_1._)`${parseFunc}.message`));
+      gen.if((0, codegen_1._)`${data2} === undefined`, () => parsingError(cxt, (0, codegen_1._)`${parseFunc}.message`));
     }
     function parseToken2(cxt, tok) {
       tryParseToken(cxt, tok, jsonSyntaxError);
     }
-    function tryParseToken(cxt, tok, fail, success) {
+    function tryParseToken(cxt, tok, fail2, success) {
       const { gen } = cxt;
       const n = tok.length;
       skipWhitespace(cxt);
       gen.if((0, codegen_1._)`${jsonSlice(n)} === ${tok}`, () => {
         gen.add(names_1.default.jsonPos, n);
         success === null || success === void 0 ? void 0 : success(cxt);
-      }, () => fail(cxt));
+      }, () => fail2(cxt));
     }
     function skipWhitespace({ gen, char: c }) {
       gen.code((0, codegen_1._)`while((${c}=${names_1.default.json}[${names_1.default.jsonPos}],${c}===" "||${c}==="\\n"||${c}==="\\r"||${c}==="\\t"))${names_1.default.jsonPos}++;`);
@@ -23921,9 +23921,9 @@ var require_schemes2 = __commonJS({
           to[i] = decodeHex(rawAddr);
           continue;
         }
-        const local = decodeHex(rawAddr.slice(0, atIdx));
+        const local2 = decodeHex(rawAddr.slice(0, atIdx));
         const domain = mailtoNormalizeDomain(decodeHex(rawAddr.slice(atIdx + 1)), options, mailtoComponent);
-        to[i] = local + "@" + domain;
+        to[i] = local2 + "@" + domain;
       }
       if (to.length) mailtoComponent.to = to;
       return mailtoComponent;
@@ -23959,10 +23959,10 @@ var require_schemes2 = __commonJS({
           const atIdx = addr.lastIndexOf("@");
           const rawLocal = atIdx >= 0 ? addr.slice(0, atIdx) : addr;
           const rawDomain = atIdx >= 0 ? addr.slice(atIdx + 1) : "";
-          const local = encodeWithAllow(rawLocal, LOCAL_PART);
+          const local2 = encodeWithAllow(rawLocal, LOCAL_PART);
           const decodedDomain = decodeHex(rawDomain);
           const normalizedDomain = mailtoNormalizeDomain(decodedDomain, options);
-          to[i] = local + "@" + mailtoEncodeDomain(normalizedDomain, options);
+          to[i] = local2 + "@" + mailtoEncodeDomain(normalizedDomain, options);
         }
         mailtoComponent.path = to.join(",");
         options.skipEscape = true;
@@ -24611,7 +24611,7 @@ var require_formats = __commonJS({
     }
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
-      return function time(str) {
+      return function time2(str) {
         const matches = TIME.exec(str);
         if (!matches)
           return false;
@@ -24657,10 +24657,10 @@ var require_formats = __commonJS({
     }
     var DATE_TIME_SEPARATOR = /t|\s/i;
     function getDateTime(strictTimeZone) {
-      const time = getTime(strictTimeZone);
+      const time2 = getTime(strictTimeZone);
       return function date_time(str) {
         const dateTime = str.split(DATE_TIME_SEPARATOR);
-        return dateTime.length === 2 && date(dateTime[0]) && time(dateTime[1]);
+        return dateTime.length === 2 && date(dateTime[0]) && time2(dateTime[1]);
       };
     }
     function compareDateTime(dt1, dt2) {
@@ -24743,7 +24743,7 @@ var require_limit = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data, schemaCode, keyword, it } = cxt;
+        const { gen, data: data2, schemaCode, keyword, it } = cxt;
         const { opts, self } = it;
         if (!opts.validateFormats)
           return;
@@ -24776,7 +24776,7 @@ var require_limit = __commonJS({
           cxt.fail$data(compareCode(fmt2));
         }
         function compareCode(fmt2) {
-          return (0, codegen_1._)`${fmt2}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+          return (0, codegen_1._)`${fmt2}.compare(${data2}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -24980,8 +24980,8 @@ var require_standalone = __commonJS({
         }
         function setUsedState(name, state) {
           const { prefix } = name;
-          const names = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          names.set(name, state);
+          const names2 = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
+          names2.set(name, state);
         }
       }
     }
@@ -25383,9 +25383,9 @@ var require_json_schema_ref_resolver = __commonJS({
         anchors[anchor] = schema;
       }
     };
-    function getDataByJSONPointer(data, jsonPointer) {
+    function getDataByJSONPointer(data2, jsonPointer) {
       const parts = jsonPointer.split("/");
-      let current = data;
+      let current = data2;
       for (const part of parts) {
         if (part === "" || part === "#") continue;
         if (typeof current !== "object" || current === null) {
@@ -25900,8 +25900,8 @@ var require_validator = __commonJS({
           type: "object",
           errors: false,
           code(context) {
-            const { data } = context;
-            context.fail(_`!${data} || typeof ${data}.toJSON !== "function"`);
+            const { data: data2 } = context;
+            context.fail(_`!${data2} || typeof ${data2}.toJSON !== "function"`);
           }
         });
         this._ajvSchemas = {};
@@ -25934,8 +25934,8 @@ var require_validator = __commonJS({
           this.ajv.getSchema(schemaRef);
         }
       }
-      validate(schemaRef, data) {
-        return this.ajv.validate(schemaRef, data);
+      validate(schemaRef, data2) {
+        return this.ajv.validate(schemaRef, data2);
       }
       // The function that validates against `schemaRef`. The generated code keeps
       // it, so that the schema is looked up (and compiled) once per serializer
@@ -26305,17 +26305,17 @@ var require_schema_validator = __commonJS({
     var formats0 = /^(?:[a-z][a-z0-9+\-.]*:)?(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'"()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'"()*+,;=:@]|%[0-9a-f]{2})*)*)?(?:\?(?:[a-z0-9\-._~!$&'"()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'"()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
     var formats2 = require_formats().fullFormats.uri;
     var formats6 = require_formats().fullFormats.regex;
-    function validate11(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+    function validate11(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2 } = {}) {
       let vErrors = null;
       let errors = 0;
       const _errs1 = errors;
-      if (!(typeof data == "number" && (!(data % 1) && !isNaN(data)) && isFinite(data))) {
+      if (!(typeof data2 == "number" && (!(data2 % 1) && !isNaN(data2)) && isFinite(data2))) {
         validate11.errors = [{ instancePath, schemaPath: "#/definitions/nonNegativeInteger/type", keyword: "type", params: { type: "integer" }, message: "must be integer" }];
         return false;
       }
       if (errors === _errs1) {
-        if (typeof data == "number" && isFinite(data)) {
-          if (data < 0 || isNaN(data)) {
+        if (typeof data2 == "number" && isFinite(data2)) {
+          if (data2 < 0 || isNaN(data2)) {
             validate11.errors = [{ instancePath, schemaPath: "#/definitions/nonNegativeInteger/minimum", keyword: "minimum", params: { comparison: ">=", limit: 0 }, message: "must be >= 0" }];
             return false;
           }
@@ -26325,20 +26325,20 @@ var require_schema_validator = __commonJS({
       return errors === 0;
     }
     var root1 = { validate: validate10 };
-    function validate13(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+    function validate13(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2 } = {}) {
       let vErrors = null;
       let errors = 0;
       if (errors === 0) {
-        if (Array.isArray(data)) {
-          if (data.length < 1) {
+        if (Array.isArray(data2)) {
+          if (data2.length < 1) {
             validate13.errors = [{ instancePath, schemaPath: "#/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }];
             return false;
           } else {
             var valid0 = true;
-            const len0 = data.length;
+            const len0 = data2.length;
             for (let i0 = 0; i0 < len0; i0++) {
               const _errs1 = errors;
-              if (!root1.validate(data[i0], { instancePath: instancePath + "/" + i0, parentData: data, parentDataProperty: i0, rootData })) {
+              if (!root1.validate(data2[i0], { instancePath: instancePath + "/" + i0, parentData: data2, parentDataProperty: i0, rootData })) {
                 vErrors = vErrors === null ? root1.validate.errors : vErrors.concat(root1.validate.errors);
                 errors = vErrors.length;
               }
@@ -26357,18 +26357,18 @@ var require_schema_validator = __commonJS({
       return errors === 0;
     }
     var func0 = require_equal().default;
-    function validate10(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+    function validate10(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2 } = {}) {
       ;
       let vErrors = null;
       let errors = 0;
-      if (!(data && typeof data == "object" && !Array.isArray(data)) && typeof data !== "boolean") {
+      if (!(data2 && typeof data2 == "object" && !Array.isArray(data2)) && typeof data2 !== "boolean") {
         validate10.errors = [{ instancePath, schemaPath: "#/type", keyword: "type", params: { type: schema11.type }, message: "must be object,boolean" }];
         return false;
       }
       if (errors === 0) {
-        if (data && typeof data == "object" && !Array.isArray(data)) {
-          if (data.$id !== void 0) {
-            let data0 = data.$id;
+        if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
+          if (data2.$id !== void 0) {
+            let data0 = data2.$id;
             const _errs1 = errors;
             if (errors === _errs1) {
               if (errors === _errs1) {
@@ -26388,8 +26388,8 @@ var require_schema_validator = __commonJS({
             var valid0 = true;
           }
           if (valid0) {
-            if (data.$schema !== void 0) {
-              let data1 = data.$schema;
+            if (data2.$schema !== void 0) {
+              let data1 = data2.$schema;
               const _errs3 = errors;
               if (errors === _errs3) {
                 if (errors === _errs3) {
@@ -26409,13 +26409,13 @@ var require_schema_validator = __commonJS({
               var valid0 = true;
             }
             if (valid0) {
-              if (data.$ref !== void 0) {
-                let data2 = data.$ref;
+              if (data2.$ref !== void 0) {
+                let data22 = data2.$ref;
                 const _errs5 = errors;
                 if (errors === _errs5) {
                   if (errors === _errs5) {
-                    if (typeof data2 === "string") {
-                      if (!formats0.test(data2)) {
+                    if (typeof data22 === "string") {
+                      if (!formats0.test(data22)) {
                         validate10.errors = [{ instancePath: instancePath + "/$ref", schemaPath: "#/properties/%24ref/format", keyword: "format", params: { format: "uri-reference" }, message: 'must match format "uri-reference"' }];
                         return false;
                       }
@@ -26430,9 +26430,9 @@ var require_schema_validator = __commonJS({
                 var valid0 = true;
               }
               if (valid0) {
-                if (data.$comment !== void 0) {
+                if (data2.$comment !== void 0) {
                   const _errs7 = errors;
-                  if (typeof data.$comment !== "string") {
+                  if (typeof data2.$comment !== "string") {
                     validate10.errors = [{ instancePath: instancePath + "/$comment", schemaPath: "#/properties/%24comment/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                     return false;
                   }
@@ -26441,9 +26441,9 @@ var require_schema_validator = __commonJS({
                   var valid0 = true;
                 }
                 if (valid0) {
-                  if (data.title !== void 0) {
+                  if (data2.title !== void 0) {
                     const _errs9 = errors;
-                    if (typeof data.title !== "string") {
+                    if (typeof data2.title !== "string") {
                       validate10.errors = [{ instancePath: instancePath + "/title", schemaPath: "#/properties/title/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                       return false;
                     }
@@ -26452,9 +26452,9 @@ var require_schema_validator = __commonJS({
                     var valid0 = true;
                   }
                   if (valid0) {
-                    if (data.description !== void 0) {
+                    if (data2.description !== void 0) {
                       const _errs11 = errors;
-                      if (typeof data.description !== "string") {
+                      if (typeof data2.description !== "string") {
                         validate10.errors = [{ instancePath: instancePath + "/description", schemaPath: "#/properties/description/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                         return false;
                       }
@@ -26463,9 +26463,9 @@ var require_schema_validator = __commonJS({
                       var valid0 = true;
                     }
                     if (valid0) {
-                      if (data.readOnly !== void 0) {
+                      if (data2.readOnly !== void 0) {
                         const _errs13 = errors;
-                        if (typeof data.readOnly !== "boolean") {
+                        if (typeof data2.readOnly !== "boolean") {
                           validate10.errors = [{ instancePath: instancePath + "/readOnly", schemaPath: "#/properties/readOnly/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }];
                           return false;
                         }
@@ -26474,10 +26474,10 @@ var require_schema_validator = __commonJS({
                         var valid0 = true;
                       }
                       if (valid0) {
-                        if (data.examples !== void 0) {
+                        if (data2.examples !== void 0) {
                           const _errs15 = errors;
                           if (errors === _errs15) {
-                            if (!Array.isArray(data.examples)) {
+                            if (!Array.isArray(data2.examples)) {
                               validate10.errors = [{ instancePath: instancePath + "/examples", schemaPath: "#/properties/examples/type", keyword: "type", params: { type: "array" }, message: "must be array" }];
                               return false;
                             }
@@ -26487,8 +26487,8 @@ var require_schema_validator = __commonJS({
                           var valid0 = true;
                         }
                         if (valid0) {
-                          if (data.multipleOf !== void 0) {
-                            let data8 = data.multipleOf;
+                          if (data2.multipleOf !== void 0) {
+                            let data8 = data2.multipleOf;
                             const _errs17 = errors;
                             if (errors === _errs17) {
                               if (typeof data8 == "number" && isFinite(data8)) {
@@ -26506,8 +26506,8 @@ var require_schema_validator = __commonJS({
                             var valid0 = true;
                           }
                           if (valid0) {
-                            if (data.maximum !== void 0) {
-                              let data9 = data.maximum;
+                            if (data2.maximum !== void 0) {
+                              let data9 = data2.maximum;
                               const _errs19 = errors;
                               if (!(typeof data9 == "number" && isFinite(data9))) {
                                 validate10.errors = [{ instancePath: instancePath + "/maximum", schemaPath: "#/properties/maximum/type", keyword: "type", params: { type: "number" }, message: "must be number" }];
@@ -26518,8 +26518,8 @@ var require_schema_validator = __commonJS({
                               var valid0 = true;
                             }
                             if (valid0) {
-                              if (data.exclusiveMaximum !== void 0) {
-                                let data10 = data.exclusiveMaximum;
+                              if (data2.exclusiveMaximum !== void 0) {
+                                let data10 = data2.exclusiveMaximum;
                                 const _errs21 = errors;
                                 if (!(typeof data10 == "number" && isFinite(data10))) {
                                   validate10.errors = [{ instancePath: instancePath + "/exclusiveMaximum", schemaPath: "#/properties/exclusiveMaximum/type", keyword: "type", params: { type: "number" }, message: "must be number" }];
@@ -26530,8 +26530,8 @@ var require_schema_validator = __commonJS({
                                 var valid0 = true;
                               }
                               if (valid0) {
-                                if (data.minimum !== void 0) {
-                                  let data11 = data.minimum;
+                                if (data2.minimum !== void 0) {
+                                  let data11 = data2.minimum;
                                   const _errs23 = errors;
                                   if (!(typeof data11 == "number" && isFinite(data11))) {
                                     validate10.errors = [{ instancePath: instancePath + "/minimum", schemaPath: "#/properties/minimum/type", keyword: "type", params: { type: "number" }, message: "must be number" }];
@@ -26542,8 +26542,8 @@ var require_schema_validator = __commonJS({
                                   var valid0 = true;
                                 }
                                 if (valid0) {
-                                  if (data.exclusiveMinimum !== void 0) {
-                                    let data12 = data.exclusiveMinimum;
+                                  if (data2.exclusiveMinimum !== void 0) {
+                                    let data12 = data2.exclusiveMinimum;
                                     const _errs25 = errors;
                                     if (!(typeof data12 == "number" && isFinite(data12))) {
                                       validate10.errors = [{ instancePath: instancePath + "/exclusiveMinimum", schemaPath: "#/properties/exclusiveMinimum/type", keyword: "type", params: { type: "number" }, message: "must be number" }];
@@ -26554,8 +26554,8 @@ var require_schema_validator = __commonJS({
                                     var valid0 = true;
                                   }
                                   if (valid0) {
-                                    if (data.maxLength !== void 0) {
-                                      let data13 = data.maxLength;
+                                    if (data2.maxLength !== void 0) {
+                                      let data13 = data2.maxLength;
                                       const _errs27 = errors;
                                       const _errs28 = errors;
                                       if (!(typeof data13 == "number" && (!(data13 % 1) && !isNaN(data13)) && isFinite(data13))) {
@@ -26575,9 +26575,9 @@ var require_schema_validator = __commonJS({
                                       var valid0 = true;
                                     }
                                     if (valid0) {
-                                      if (data.minLength !== void 0) {
+                                      if (data2.minLength !== void 0) {
                                         const _errs30 = errors;
-                                        if (!validate11(data.minLength, { instancePath: instancePath + "/minLength", parentData: data, parentDataProperty: "minLength", rootData })) {
+                                        if (!validate11(data2.minLength, { instancePath: instancePath + "/minLength", parentData: data2, parentDataProperty: "minLength", rootData })) {
                                           vErrors = vErrors === null ? validate11.errors : vErrors.concat(validate11.errors);
                                           errors = vErrors.length;
                                         }
@@ -26586,8 +26586,8 @@ var require_schema_validator = __commonJS({
                                         var valid0 = true;
                                       }
                                       if (valid0) {
-                                        if (data.pattern !== void 0) {
-                                          let data15 = data.pattern;
+                                        if (data2.pattern !== void 0) {
+                                          let data15 = data2.pattern;
                                           const _errs31 = errors;
                                           if (errors === _errs31) {
                                             if (errors === _errs31) {
@@ -26607,9 +26607,9 @@ var require_schema_validator = __commonJS({
                                           var valid0 = true;
                                         }
                                         if (valid0) {
-                                          if (data.additionalItems !== void 0) {
+                                          if (data2.additionalItems !== void 0) {
                                             const _errs33 = errors;
-                                            if (!validate10(data.additionalItems, { instancePath: instancePath + "/additionalItems", parentData: data, parentDataProperty: "additionalItems", rootData })) {
+                                            if (!validate10(data2.additionalItems, { instancePath: instancePath + "/additionalItems", parentData: data2, parentDataProperty: "additionalItems", rootData })) {
                                               vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                               errors = vErrors.length;
                                             }
@@ -26618,13 +26618,13 @@ var require_schema_validator = __commonJS({
                                             var valid0 = true;
                                           }
                                           if (valid0) {
-                                            if (data.items !== void 0) {
-                                              let data17 = data.items;
+                                            if (data2.items !== void 0) {
+                                              let data17 = data2.items;
                                               const _errs34 = errors;
                                               const _errs35 = errors;
                                               let valid2 = false;
                                               const _errs36 = errors;
-                                              if (!validate10(data17, { instancePath: instancePath + "/items", parentData: data, parentDataProperty: "items", rootData })) {
+                                              if (!validate10(data17, { instancePath: instancePath + "/items", parentData: data2, parentDataProperty: "items", rootData })) {
                                                 vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                 errors = vErrors.length;
                                               }
@@ -26632,7 +26632,7 @@ var require_schema_validator = __commonJS({
                                               valid2 = valid2 || _valid0;
                                               if (!valid2) {
                                                 const _errs37 = errors;
-                                                if (!validate13(data17, { instancePath: instancePath + "/items", parentData: data, parentDataProperty: "items", rootData })) {
+                                                if (!validate13(data17, { instancePath: instancePath + "/items", parentData: data2, parentDataProperty: "items", rootData })) {
                                                   vErrors = vErrors === null ? validate13.errors : vErrors.concat(validate13.errors);
                                                   errors = vErrors.length;
                                                 }
@@ -26664,8 +26664,8 @@ var require_schema_validator = __commonJS({
                                               var valid0 = true;
                                             }
                                             if (valid0) {
-                                              if (data.maxItems !== void 0) {
-                                                let data18 = data.maxItems;
+                                              if (data2.maxItems !== void 0) {
+                                                let data18 = data2.maxItems;
                                                 const _errs38 = errors;
                                                 const _errs39 = errors;
                                                 if (!(typeof data18 == "number" && (!(data18 % 1) && !isNaN(data18)) && isFinite(data18))) {
@@ -26685,9 +26685,9 @@ var require_schema_validator = __commonJS({
                                                 var valid0 = true;
                                               }
                                               if (valid0) {
-                                                if (data.minItems !== void 0) {
+                                                if (data2.minItems !== void 0) {
                                                   const _errs41 = errors;
-                                                  if (!validate11(data.minItems, { instancePath: instancePath + "/minItems", parentData: data, parentDataProperty: "minItems", rootData })) {
+                                                  if (!validate11(data2.minItems, { instancePath: instancePath + "/minItems", parentData: data2, parentDataProperty: "minItems", rootData })) {
                                                     vErrors = vErrors === null ? validate11.errors : vErrors.concat(validate11.errors);
                                                     errors = vErrors.length;
                                                   }
@@ -26696,9 +26696,9 @@ var require_schema_validator = __commonJS({
                                                   var valid0 = true;
                                                 }
                                                 if (valid0) {
-                                                  if (data.uniqueItems !== void 0) {
+                                                  if (data2.uniqueItems !== void 0) {
                                                     const _errs42 = errors;
-                                                    if (typeof data.uniqueItems !== "boolean") {
+                                                    if (typeof data2.uniqueItems !== "boolean") {
                                                       validate10.errors = [{ instancePath: instancePath + "/uniqueItems", schemaPath: "#/properties/uniqueItems/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }];
                                                       return false;
                                                     }
@@ -26707,9 +26707,9 @@ var require_schema_validator = __commonJS({
                                                     var valid0 = true;
                                                   }
                                                   if (valid0) {
-                                                    if (data.contains !== void 0) {
+                                                    if (data2.contains !== void 0) {
                                                       const _errs44 = errors;
-                                                      if (!validate10(data.contains, { instancePath: instancePath + "/contains", parentData: data, parentDataProperty: "contains", rootData })) {
+                                                      if (!validate10(data2.contains, { instancePath: instancePath + "/contains", parentData: data2, parentDataProperty: "contains", rootData })) {
                                                         vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                         errors = vErrors.length;
                                                       }
@@ -26718,8 +26718,8 @@ var require_schema_validator = __commonJS({
                                                       var valid0 = true;
                                                     }
                                                     if (valid0) {
-                                                      if (data.maxProperties !== void 0) {
-                                                        let data22 = data.maxProperties;
+                                                      if (data2.maxProperties !== void 0) {
+                                                        let data22 = data2.maxProperties;
                                                         const _errs45 = errors;
                                                         const _errs46 = errors;
                                                         if (!(typeof data22 == "number" && (!(data22 % 1) && !isNaN(data22)) && isFinite(data22))) {
@@ -26739,9 +26739,9 @@ var require_schema_validator = __commonJS({
                                                         var valid0 = true;
                                                       }
                                                       if (valid0) {
-                                                        if (data.minProperties !== void 0) {
+                                                        if (data2.minProperties !== void 0) {
                                                           const _errs48 = errors;
-                                                          if (!validate11(data.minProperties, { instancePath: instancePath + "/minProperties", parentData: data, parentDataProperty: "minProperties", rootData })) {
+                                                          if (!validate11(data2.minProperties, { instancePath: instancePath + "/minProperties", parentData: data2, parentDataProperty: "minProperties", rootData })) {
                                                             vErrors = vErrors === null ? validate11.errors : vErrors.concat(validate11.errors);
                                                             errors = vErrors.length;
                                                           }
@@ -26750,8 +26750,8 @@ var require_schema_validator = __commonJS({
                                                           var valid0 = true;
                                                         }
                                                         if (valid0) {
-                                                          if (data.required !== void 0) {
-                                                            let data24 = data.required;
+                                                          if (data2.required !== void 0) {
+                                                            let data24 = data2.required;
                                                             const _errs49 = errors;
                                                             const _errs50 = errors;
                                                             if (errors === _errs50) {
@@ -26799,9 +26799,9 @@ var require_schema_validator = __commonJS({
                                                             var valid0 = true;
                                                           }
                                                           if (valid0) {
-                                                            if (data.additionalProperties !== void 0) {
+                                                            if (data2.additionalProperties !== void 0) {
                                                               const _errs54 = errors;
-                                                              if (!validate10(data.additionalProperties, { instancePath: instancePath + "/additionalProperties", parentData: data, parentDataProperty: "additionalProperties", rootData })) {
+                                                              if (!validate10(data2.additionalProperties, { instancePath: instancePath + "/additionalProperties", parentData: data2, parentDataProperty: "additionalProperties", rootData })) {
                                                                 vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                                 errors = vErrors.length;
                                                               }
@@ -26810,8 +26810,8 @@ var require_schema_validator = __commonJS({
                                                               var valid0 = true;
                                                             }
                                                             if (valid0) {
-                                                              if (data.definitions !== void 0) {
-                                                                let data27 = data.definitions;
+                                                              if (data2.definitions !== void 0) {
+                                                                let data27 = data2.definitions;
                                                                 const _errs55 = errors;
                                                                 if (errors === _errs55) {
                                                                   if (data27 && typeof data27 == "object" && !Array.isArray(data27)) {
@@ -26836,8 +26836,8 @@ var require_schema_validator = __commonJS({
                                                                 var valid0 = true;
                                                               }
                                                               if (valid0) {
-                                                                if (data.properties !== void 0) {
-                                                                  let data29 = data.properties;
+                                                                if (data2.properties !== void 0) {
+                                                                  let data29 = data2.properties;
                                                                   const _errs59 = errors;
                                                                   if (errors === _errs59) {
                                                                     if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
@@ -26862,8 +26862,8 @@ var require_schema_validator = __commonJS({
                                                                   var valid0 = true;
                                                                 }
                                                                 if (valid0) {
-                                                                  if (data.patternProperties !== void 0) {
-                                                                    let data31 = data.patternProperties;
+                                                                  if (data2.patternProperties !== void 0) {
+                                                                    let data31 = data2.patternProperties;
                                                                     const _errs63 = errors;
                                                                     if (errors === _errs63) {
                                                                       if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
@@ -26919,8 +26919,8 @@ var require_schema_validator = __commonJS({
                                                                     var valid0 = true;
                                                                   }
                                                                   if (valid0) {
-                                                                    if (data.dependencies !== void 0) {
-                                                                      let data33 = data.dependencies;
+                                                                    if (data2.dependencies !== void 0) {
+                                                                      let data33 = data2.dependencies;
                                                                       const _errs68 = errors;
                                                                       if (errors === _errs68) {
                                                                         if (data33 && typeof data33 == "object" && !Array.isArray(data33)) {
@@ -27032,9 +27032,9 @@ var require_schema_validator = __commonJS({
                                                                       var valid0 = true;
                                                                     }
                                                                     if (valid0) {
-                                                                      if (data.propertyNames !== void 0) {
+                                                                      if (data2.propertyNames !== void 0) {
                                                                         const _errs79 = errors;
-                                                                        if (!validate10(data.propertyNames, { instancePath: instancePath + "/propertyNames", parentData: data, parentDataProperty: "propertyNames", rootData })) {
+                                                                        if (!validate10(data2.propertyNames, { instancePath: instancePath + "/propertyNames", parentData: data2, parentDataProperty: "propertyNames", rootData })) {
                                                                           vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                                           errors = vErrors.length;
                                                                         }
@@ -27043,8 +27043,8 @@ var require_schema_validator = __commonJS({
                                                                         var valid0 = true;
                                                                       }
                                                                       if (valid0) {
-                                                                        if (data.enum !== void 0) {
-                                                                          let data37 = data.enum;
+                                                                        if (data2.enum !== void 0) {
+                                                                          let data37 = data2.enum;
                                                                           const _errs80 = errors;
                                                                           if (errors === _errs80) {
                                                                             if (Array.isArray(data37)) {
@@ -27077,8 +27077,8 @@ var require_schema_validator = __commonJS({
                                                                           var valid0 = true;
                                                                         }
                                                                         if (valid0) {
-                                                                          if (data.type !== void 0) {
-                                                                            let data38 = data.type;
+                                                                          if (data2.type !== void 0) {
+                                                                            let data38 = data2.type;
                                                                             const _errs82 = errors;
                                                                             const _errs83 = errors;
                                                                             let valid18 = false;
@@ -27186,9 +27186,9 @@ var require_schema_validator = __commonJS({
                                                                             var valid0 = true;
                                                                           }
                                                                           if (valid0) {
-                                                                            if (data.format !== void 0) {
+                                                                            if (data2.format !== void 0) {
                                                                               const _errs90 = errors;
-                                                                              if (typeof data.format !== "string") {
+                                                                              if (typeof data2.format !== "string") {
                                                                                 validate10.errors = [{ instancePath: instancePath + "/format", schemaPath: "#/properties/format/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                                                                                 return false;
                                                                               }
@@ -27197,9 +27197,9 @@ var require_schema_validator = __commonJS({
                                                                               var valid0 = true;
                                                                             }
                                                                             if (valid0) {
-                                                                              if (data.contentMediaType !== void 0) {
+                                                                              if (data2.contentMediaType !== void 0) {
                                                                                 const _errs92 = errors;
-                                                                                if (typeof data.contentMediaType !== "string") {
+                                                                                if (typeof data2.contentMediaType !== "string") {
                                                                                   validate10.errors = [{ instancePath: instancePath + "/contentMediaType", schemaPath: "#/properties/contentMediaType/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                                                                                   return false;
                                                                                 }
@@ -27208,9 +27208,9 @@ var require_schema_validator = __commonJS({
                                                                                 var valid0 = true;
                                                                               }
                                                                               if (valid0) {
-                                                                                if (data.contentEncoding !== void 0) {
+                                                                                if (data2.contentEncoding !== void 0) {
                                                                                   const _errs94 = errors;
-                                                                                  if (typeof data.contentEncoding !== "string") {
+                                                                                  if (typeof data2.contentEncoding !== "string") {
                                                                                     validate10.errors = [{ instancePath: instancePath + "/contentEncoding", schemaPath: "#/properties/contentEncoding/type", keyword: "type", params: { type: "string" }, message: "must be string" }];
                                                                                     return false;
                                                                                   }
@@ -27219,9 +27219,9 @@ var require_schema_validator = __commonJS({
                                                                                   var valid0 = true;
                                                                                 }
                                                                                 if (valid0) {
-                                                                                  if (data.if !== void 0) {
+                                                                                  if (data2.if !== void 0) {
                                                                                     const _errs96 = errors;
-                                                                                    if (!validate10(data.if, { instancePath: instancePath + "/if", parentData: data, parentDataProperty: "if", rootData })) {
+                                                                                    if (!validate10(data2.if, { instancePath: instancePath + "/if", parentData: data2, parentDataProperty: "if", rootData })) {
                                                                                       vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                                                       errors = vErrors.length;
                                                                                     }
@@ -27230,9 +27230,9 @@ var require_schema_validator = __commonJS({
                                                                                     var valid0 = true;
                                                                                   }
                                                                                   if (valid0) {
-                                                                                    if (data.then !== void 0) {
+                                                                                    if (data2.then !== void 0) {
                                                                                       const _errs97 = errors;
-                                                                                      if (!validate10(data.then, { instancePath: instancePath + "/then", parentData: data, parentDataProperty: "then", rootData })) {
+                                                                                      if (!validate10(data2.then, { instancePath: instancePath + "/then", parentData: data2, parentDataProperty: "then", rootData })) {
                                                                                         vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                                                         errors = vErrors.length;
                                                                                       }
@@ -27241,9 +27241,9 @@ var require_schema_validator = __commonJS({
                                                                                       var valid0 = true;
                                                                                     }
                                                                                     if (valid0) {
-                                                                                      if (data.else !== void 0) {
+                                                                                      if (data2.else !== void 0) {
                                                                                         const _errs98 = errors;
-                                                                                        if (!validate10(data.else, { instancePath: instancePath + "/else", parentData: data, parentDataProperty: "else", rootData })) {
+                                                                                        if (!validate10(data2.else, { instancePath: instancePath + "/else", parentData: data2, parentDataProperty: "else", rootData })) {
                                                                                           vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                                                           errors = vErrors.length;
                                                                                         }
@@ -27252,9 +27252,9 @@ var require_schema_validator = __commonJS({
                                                                                         var valid0 = true;
                                                                                       }
                                                                                       if (valid0) {
-                                                                                        if (data.allOf !== void 0) {
+                                                                                        if (data2.allOf !== void 0) {
                                                                                           const _errs99 = errors;
-                                                                                          if (!validate13(data.allOf, { instancePath: instancePath + "/allOf", parentData: data, parentDataProperty: "allOf", rootData })) {
+                                                                                          if (!validate13(data2.allOf, { instancePath: instancePath + "/allOf", parentData: data2, parentDataProperty: "allOf", rootData })) {
                                                                                             vErrors = vErrors === null ? validate13.errors : vErrors.concat(validate13.errors);
                                                                                             errors = vErrors.length;
                                                                                           }
@@ -27263,9 +27263,9 @@ var require_schema_validator = __commonJS({
                                                                                           var valid0 = true;
                                                                                         }
                                                                                         if (valid0) {
-                                                                                          if (data.anyOf !== void 0) {
+                                                                                          if (data2.anyOf !== void 0) {
                                                                                             const _errs100 = errors;
-                                                                                            if (!validate13(data.anyOf, { instancePath: instancePath + "/anyOf", parentData: data, parentDataProperty: "anyOf", rootData })) {
+                                                                                            if (!validate13(data2.anyOf, { instancePath: instancePath + "/anyOf", parentData: data2, parentDataProperty: "anyOf", rootData })) {
                                                                                               vErrors = vErrors === null ? validate13.errors : vErrors.concat(validate13.errors);
                                                                                               errors = vErrors.length;
                                                                                             }
@@ -27274,9 +27274,9 @@ var require_schema_validator = __commonJS({
                                                                                             var valid0 = true;
                                                                                           }
                                                                                           if (valid0) {
-                                                                                            if (data.oneOf !== void 0) {
+                                                                                            if (data2.oneOf !== void 0) {
                                                                                               const _errs101 = errors;
-                                                                                              if (!validate13(data.oneOf, { instancePath: instancePath + "/oneOf", parentData: data, parentDataProperty: "oneOf", rootData })) {
+                                                                                              if (!validate13(data2.oneOf, { instancePath: instancePath + "/oneOf", parentData: data2, parentDataProperty: "oneOf", rootData })) {
                                                                                                 vErrors = vErrors === null ? validate13.errors : vErrors.concat(validate13.errors);
                                                                                                 errors = vErrors.length;
                                                                                               }
@@ -27285,9 +27285,9 @@ var require_schema_validator = __commonJS({
                                                                                               var valid0 = true;
                                                                                             }
                                                                                             if (valid0) {
-                                                                                              if (data.not !== void 0) {
+                                                                                              if (data2.not !== void 0) {
                                                                                                 const _errs102 = errors;
-                                                                                                if (!validate10(data.not, { instancePath: instancePath + "/not", parentData: data, parentDataProperty: "not", rootData })) {
+                                                                                                if (!validate10(data2.not, { instancePath: instancePath + "/not", parentData: data2, parentDataProperty: "not", rootData })) {
                                                                                                   vErrors = vErrors === null ? validate10.errors : vErrors.concat(validate10.errors);
                                                                                                   errors = vErrors.length;
                                                                                                 }
@@ -27526,12 +27526,12 @@ const asInteger = serializer.asInteger.bind(serializer)
         path.add(value);
         stack.push({ value, depth: entry.depth, exit: true });
         for (const key in value) {
-          const child = value[key];
-          if (key === "$ref" && typeof child === "string") {
+          const child2 = value[key];
+          if (key === "$ref" && typeof child2 === "string") {
             hasRef = true;
           }
-          if (typeof child === "object" && child !== null) {
-            stack.push({ value: child, depth: entry.depth + 1, exit: false });
+          if (typeof child2 === "object" && child2 !== null) {
+            stack.push({ value: child2, depth: entry.depth + 1, exit: false });
           }
         }
       }
@@ -27729,7 +27729,7 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return schemaRef;
     }
-    function build(schema, options) {
+    function build2(schema, options) {
       options = options || {};
       const maxDepth = getMaxDepth(options);
       let hasRef = assertObjectDepth(schema, maxDepth);
@@ -28319,18 +28319,18 @@ ${contextFunctionCode}`,
   `;
         if (Array.isArray(itemsSchema)) {
           for (let i = 0, itemsSchemaLength = itemsSchema.length; i < itemsSchemaLength; i++) {
-            let item = itemsSchema[i];
+            let item2 = itemsSchema[i];
             let itemLocation = itemsLocation.getPropertyLocation(i);
             if (itemLocation.schema.$ref) {
               itemLocation = resolveRef(context, itemLocation);
-              item = itemLocation.schema;
+              item2 = itemLocation.schema;
             }
             const value = `value_${i}`;
             functionCode += `const ${value} = obj[${i}]`;
             const tmpRes = buildValue(context, itemLocation, value);
             functionCode += `
         if (${i} < arrayLength) {
-          if (${buildTupleItemCondition(item, value)}) {
+          if (${buildTupleItemCondition(item2, value)}) {
             if (${i}) {
               json += JSON_STR_COMMA
             }
@@ -28407,18 +28407,18 @@ ${contextFunctionCode}`,
         inlinedCode += `let addComma_${localUid} = false
 `;
         for (let i = 0, itemsSchemaLength = itemsSchema.length; i < itemsSchemaLength; i++) {
-          let item = itemsSchema[i];
+          let item2 = itemsSchema[i];
           let itemLocation = itemsLocation.getPropertyLocation(i);
           if (itemLocation.schema.$ref) {
             itemLocation = resolveRef(context, itemLocation);
-            item = itemLocation.schema;
+            item2 = itemLocation.schema;
           }
           const value = `value_${i}_${context.uid++}`;
           inlinedCode += `const ${value} = ${objVar}[${i}]`;
           const tmpRes = buildValue(context, itemLocation, value);
           inlinedCode += `
         if (${i} < arrayLength_${objVar}) {
-          if (${buildTupleItemCondition(item, value)}) {
+          if (${buildTupleItemCondition(item2, value)}) {
             !addComma_${localUid} && (addComma_${localUid} = true) || (json += JSON_STR_COMMA)
             ${tmpRes}
           } else {
@@ -28499,9 +28499,9 @@ ${contextFunctionCode}`,
       }
       return condition;
     }
-    function buildTupleItemCondition(item, accessor) {
-      const condition = buildArrayTypeCondition(item.type, accessor);
-      return item.nullable === true ? `${accessor} === null || ${condition}` : condition;
+    function buildTupleItemCondition(item2, accessor) {
+      const condition = buildArrayTypeCondition(item2.type, accessor);
+      return item2.nullable === true ? `${accessor} === null || ${condition}` : condition;
     }
     function generateFuncName(context) {
       return "anonymous" + context.functionsCounter++;
@@ -28929,9 +28929,9 @@ ${contextFunctionCode}`,
       }
       return code;
     }
-    module.exports = build;
-    module.exports.default = build;
-    module.exports.build = build;
+    module.exports = build2;
+    module.exports.default = build2;
+    module.exports.build = build2;
     module.exports.validLargeArrayMechanisms = validLargeArrayMechanisms;
     module.exports.restore = function({ code, validator, serializer }) {
       return Function.apply(null, ["validator", "serializer", code]).apply(null, [validator, serializer]);
@@ -29033,17 +29033,17 @@ var require_schema_controller = __commonJS({
       return new SchemaController(void 0, option);
     }
     var SchemaController = class {
-      constructor(parent, options) {
-        this.opts = options || parent?.opts;
+      constructor(parent2, options) {
+        this.opts = options || parent2?.opts;
         this.addedSchemas = false;
         this.compilersFactory = this.opts.compilersFactory;
-        if (parent) {
-          this.schemaBucket = this.opts.bucket(parent.getSchemas());
-          this.validatorCompiler = parent.getValidatorCompiler();
-          this.serializerCompiler = parent.getSerializerCompiler();
-          this.isCustomValidatorCompiler = parent.isCustomValidatorCompiler;
-          this.isCustomSerializerCompiler = parent.isCustomSerializerCompiler;
-          this.parent = parent;
+        if (parent2) {
+          this.schemaBucket = this.opts.bucket(parent2.getSchemas());
+          this.validatorCompiler = parent2.getValidatorCompiler();
+          this.serializerCompiler = parent2.getSerializerCompiler();
+          this.isCustomValidatorCompiler = parent2.isCustomValidatorCompiler;
+          this.isCustomSerializerCompiler = parent2.isCustomSerializerCompiler;
+          this.parent = parent2;
         } else {
           this.schemaBucket = this.opts.bucket();
           this.isCustomValidatorCompiler = this.opts.isCustomValidatorCompiler || false;
@@ -29987,8 +29987,8 @@ var require_coerce = __commonJS({
       const minor = match[3] || "0";
       const patch = match[4] || "0";
       const prerelease = options.includePrerelease && match[5] ? `-${match[5]}` : "";
-      const build = options.includePrerelease && match[6] ? `+${match[6]}` : "";
-      return parse4(`${major}.${minor}.${patch}${prerelease}${build}`, options);
+      const build2 = options.includePrerelease && match[6] ? `+${match[6]}` : "";
+      return parse4(`${major}.${minor}.${patch}${prerelease}${build2}`, options);
     };
     module.exports = coerce;
   }
@@ -32656,7 +32656,7 @@ var require_tokenizer = __commonJS({
             break;
           // Push group onto stack.
           case "(": {
-            let group = {
+            let group2 = {
               type: types_1.types.GROUP,
               stack: [],
               remember: true
@@ -32665,11 +32665,11 @@ var require_tokenizer = __commonJS({
               c = str[i + 1];
               i += 2;
               if (c === "=") {
-                group.followedBy = true;
-                group.remember = false;
+                group2.followedBy = true;
+                group2.remember = false;
               } else if (c === "!") {
-                group.notFollowedBy = true;
-                group.remember = false;
+                group2.notFollowedBy = true;
+                group2.remember = false;
               } else if (c === "<") {
                 let name = "";
                 if (captureGroupFirstChar.test(str[i])) {
@@ -32685,20 +32685,20 @@ var require_tokenizer = __commonJS({
                 if (str[i] !== ">") {
                   throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Unclosed capture group name, expected '>', found '${str[i]}' at column ${i + 1}`);
                 }
-                group.name = name;
+                group2.name = name;
                 i++;
               } else if (c === ":") {
-                group.remember = false;
+                group2.remember = false;
               } else {
                 throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Invalid group, character '${c}' after '?' at column ${i - 1}`);
               }
             } else {
               groupCount += 1;
             }
-            last.push(group);
+            last.push(group2);
             groupStack.push(lastGroup);
-            lastGroup = group;
-            last = group.stack;
+            lastGroup = group2;
+            last = group2.stack;
             break;
           }
           // Pop group out of stack.
@@ -33302,14 +33302,14 @@ ${prefix}`);
         prefix = "";
       }
       if (node.staticChildrenNodes) {
-        for (const child of node.staticChildrenNodes) {
-          buildObjectTree(child, tree, prefix + child.prefix, options);
+        for (const child2 of node.staticChildrenNodes) {
+          buildObjectTree(child2, tree, prefix + child2.prefix, options);
         }
       }
       if (node.parametricChildren) {
-        for (const child of Object.values(node.parametricChildren)) {
-          const childPrefix = Array.from(child.nodePaths).join("|");
-          buildObjectTree(child, tree, prefix + childPrefix, options);
+        for (const child2 of Object.values(node.parametricChildren)) {
+          const childPrefix = Array.from(child2.nodePaths).join("|");
+          buildObjectTree(child2, tree, prefix + childPrefix, options);
         }
       }
       if (node.wildcardChild) {
@@ -33446,19 +33446,19 @@ var require_handler_storage = __commonJS({
           this.constrainedHandlerStores[constraint] = store;
           this._buildConstraintStore(store, constraint);
         }
-        const lines = ["'use strict'"];
-        lines.push(`
+        const lines2 = ["'use strict'"];
+        lines2.push(`
     let candidates = ${(1 << this.handlers.length) - 1}
     let mask, matches, value
     `);
         for (const constraint of this.constraints) {
-          lines.push(`
+          lines2.push(`
       mask = ${this._constrainedIndexBitmask(constraint)}
       value = derivedConstraints.${constraint}
       `);
           const strategy = constrainer.strategies[constraint];
           const matchMask = strategy.mustMatchWhenDerived ? "matches" : "(matches | mask)";
-          lines.push(`
+          lines2.push(`
       if (value === undefined) {
         candidates &= mask
       } else {
@@ -33472,11 +33472,11 @@ var require_handler_storage = __commonJS({
           if (!Object.hasOwn(constrainer.strategies, constraint)) continue;
           const strategy = constrainer.strategies[constraint];
           if (strategy.mustMatchWhenDerived && !this.constraints.includes(constraint)) {
-            lines.push(`if (derivedConstraints.${constraint} !== undefined) return null`);
+            lines2.push(`if (derivedConstraints.${constraint} !== undefined) return null`);
           }
         }
-        lines.push("return this.handlers[31 - Math.clz32(candidates)]");
-        this._getHandlerMatchingConstraints = new Function("derivedConstraints", lines.join("\n"));
+        lines2.push("return this.handlers[31 - Math.clz32(candidates)]");
+        this._getHandlerMatchingConstraints = new Function("derivedConstraints", lines2.join("\n"));
       }
     };
     module.exports = HandlerStorage;
@@ -33506,13 +33506,13 @@ var require_node = __commonJS({
           return path.indexOf(prefix, i) === i;
         };
       }
-      const lines = [];
+      const lines2 = [];
       for (let i = 1; i < prefix.length; i++) {
         const charCode = prefix.charCodeAt(i);
-        lines.push(`path.charCodeAt(i + ${i}) === ${charCode}`);
+        lines2.push(`path.charCodeAt(i + ${i}) === ${charCode}`);
       }
       return new Function("path", "i", `'use strict'
-return ${lines.join(" && ")}`);
+return ${lines2.join(" && ")}`);
     }
     var Node = class {
       constructor(kind, prefix, regex, staticSuffix, nodePath) {
@@ -33600,8 +33600,8 @@ return ${lines.join(" && ")}`);
       }
       getParametricChild(regex) {
         const regexpSource = regex && regex.source;
-        const parametricChild = this.parametricChildren.find((child) => {
-          const childRegexSource = child.regex && child.regex.source;
+        const parametricChild = this.parametricChildren.find((child2) => {
+          const childRegexSource = child2.regex && child2.regex.source;
           return childRegexSource === regexpSource;
         });
         if (parametricChild) {
@@ -33990,7 +33990,7 @@ var require_compiler = __commonJS({
       scanFunction(name, stops, knowsLength) {
         const checks = stops.concat(37).map((code) => `c === ${code}`).join(" || ");
         const charClass = stops.concat(37).map((code) => "\\x" + code.toString(16).padStart(2, "0")).join("");
-        const lines = [
+        const lines2 = [
           // A global regex with lastIndex finds the first stop char in one
           // native call, without allocating a match result.
           `const ${name}Regex = /[${charClass}]/g`,
@@ -34003,24 +34003,24 @@ var require_compiler = __commonJS({
           `function ${name} (path, i, len) {`
         ];
         if (knowsLength) {
-          lines.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name}Long(path, i, len)`);
-          lines.push("  for (; i < len; i++) {");
+          lines2.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name}Long(path, i, len)`);
+          lines2.push("  for (; i < len; i++) {");
         } else {
-          lines.push(`  const limit = len - i > ${SCAN_LOOP_MAX_LENGTH} ? i + ${SCAN_LOOP_MAX_LENGTH} : len`);
-          lines.push("  for (; i < limit; i++) {");
+          lines2.push(`  const limit = len - i > ${SCAN_LOOP_MAX_LENGTH} ? i + ${SCAN_LOOP_MAX_LENGTH} : len`);
+          lines2.push("  for (; i < limit; i++) {");
         }
-        lines.push(
+        lines2.push(
           "    const c = path.charCodeAt(i)",
           `    if (${checks}) return c === 37 ? -1 : i`,
           "  }"
         );
         if (knowsLength) {
-          lines.push("  return len");
+          lines2.push("  return len");
         } else {
-          lines.push(`  return i === len ? len : ${name}Long(path, i, len)`);
+          lines2.push(`  return i === len ? len : ${name}Long(path, i, len)`);
         }
-        lines.push("}");
-        return lines.join("\n");
+        lines2.push("}");
+        return lines2.join("\n");
       }
       // Position of `offset` chars past `base`, where base is null for the
       // constant position after the root (no parameter consumed yet) or the
@@ -34151,8 +34151,8 @@ var require_compiler = __commonJS({
       }
       // Condition matching a static child's prefix at the given position. The
       // first char can be skipped when a surrounding switch already checked it.
-      prefixCondition(child, base2, offset, skipFirstChar) {
-        const prefix = child.prefix;
+      prefixCondition(child2, base2, offset, skipFirstChar) {
+        const prefix = child2.prefix;
         if (prefix.length >= LONG_PREFIX_MIN_LENGTH) {
           const pos = this.position(base2, offset);
           return `path.indexOf(${JSON.stringify(prefix)}, ${pos}) === ${pos}`;
@@ -34164,18 +34164,18 @@ var require_compiler = __commonJS({
         return checks.length === 0 ? null : checks.join(" && ");
       }
       emitStaticChildren(node, base2, offset, paramsCount, staticPath) {
-        const children = node.staticChildrenNodes;
-        if (children.length === 0) return;
-        if (children.length === 1) {
-          this.emitStaticChild(children[0], base2, offset, paramsCount, staticPath, false);
+        const children2 = node.staticChildrenNodes;
+        if (children2.length === 0) return;
+        if (children2.length === 1) {
+          this.emitStaticChild(children2[0], base2, offset, paramsCount, staticPath, false);
           return;
         }
         this.emit(`switch (path.charCodeAt(${this.position(base2, offset)})) {`);
         this.indent++;
-        for (let i = 0; i < children.length; i++) {
+        for (let i = 0; i < children2.length; i++) {
           this.emit(`case ${node.staticChildrenCharCodes[i]}: {`);
           this.indent++;
-          this.emitStaticChild(children[i], base2, offset, paramsCount, staticPath, true);
+          this.emitStaticChild(children2[i], base2, offset, paramsCount, staticPath, true);
           this.emit("break");
           this.indent--;
           this.emit("}");
@@ -34183,17 +34183,17 @@ var require_compiler = __commonJS({
         this.indent--;
         this.emit("}");
       }
-      emitStaticChild(child, base2, offset, paramsCount, staticPath, skipFirstChar) {
-        const childStaticPath = staticPath === null ? null : staticPath + child.prefix;
-        const condition = this.prefixCondition(child, base2, offset, skipFirstChar);
-        const end = offset + child.prefix.length;
-        const isWholePathLeaf = this.raw && childStaticPath !== null && child.isLeafNode && child.staticChildrenNodes.length === 0 && child.parametricChildren.length === 0 && child.wildcardChild === null;
+      emitStaticChild(child2, base2, offset, paramsCount, staticPath, skipFirstChar) {
+        const childStaticPath = staticPath === null ? null : staticPath + child2.prefix;
+        const condition = this.prefixCondition(child2, base2, offset, skipFirstChar);
+        const end = offset + child2.prefix.length;
+        const isWholePathLeaf = this.raw && childStaticPath !== null && child2.isLeafNode && child2.staticChildrenNodes.length === 0 && child2.parametricChildren.length === 0 && child2.wildcardChild === null;
         if (isWholePathLeaf) {
           const pos = this.position(base2, end);
           const suffix = condition === null ? this.endCondition(pos) : `${condition} && (${this.endCondition(pos)})`;
           this.emit(`if (path === ${JSON.stringify(childStaticPath)} || (${suffix})) {`);
           this.indent++;
-          this.emitLeaf(child, paramsCount, pos);
+          this.emitLeaf(child2, paramsCount, pos);
           this.indent--;
           this.emit("}");
           return;
@@ -34202,15 +34202,15 @@ var require_compiler = __commonJS({
           this.emit(`if (${condition}) {`);
           this.indent++;
         }
-        this.emitSubtree(child, base2, end, paramsCount, childStaticPath);
+        this.emitSubtree(child2, base2, end, paramsCount, childStaticPath);
         if (condition !== null) {
           this.indent--;
           this.emit("}");
         }
       }
       emitParametricChildren(node, base2, offset, paramsCount) {
-        const children = node.parametricChildren;
-        if (children.length === 0) return;
+        const children2 = node.parametricChildren;
+        if (children2.length === 0) return;
         const pos = this.position(base2, offset);
         const id = this.uid++;
         const end = `e${id}`;
@@ -34225,14 +34225,14 @@ var require_compiler = __commonJS({
           this.emit(`let ${value} = originPath.slice(${pos}, ${end})`);
           this.emit(`if (shouldDecodeParam) ${value} = decodeParam(${value})`);
         }
-        for (const child of children) {
-          if (child.isRegex) {
-            this.emitRegexChild(child, end, value, paramsCount);
+        for (const child2 of children2) {
+          if (child2.isRegex) {
+            this.emitRegexChild(child2, end, value, paramsCount);
           } else {
             this.emit(`if (${value}.length <= ${this.routerConst}.maxParamLength) {`);
             this.indent++;
             this.emit(`p${paramsCount} = ${value}`);
-            this.emitSubtree(child, end, 0, paramsCount + 1, null);
+            this.emitSubtree(child2, end, 0, paramsCount + 1, null);
             this.indent--;
             if (this.tracksMaxParamLength) {
               this.emit("} else {");
@@ -34242,11 +34242,11 @@ var require_compiler = __commonJS({
           }
         }
       }
-      emitRegexChild(child, end, value, paramsCount) {
-        const regexConst = this.addConst(child.regex, "regex");
-        const groupCount = countCaptureGroups(child.regex);
+      emitRegexChild(child2, end, value, paramsCount) {
+        const regexConst = this.addConst(child2.regex, "regex");
+        const groupCount = countCaptureGroups(child2.regex);
         const match = `m${this.uid++}`;
-        const maxLength = `${child.regexParamCount} * ${this.routerConst}.maxParamLength + ${child.regexStaticLength}`;
+        const maxLength = `${child2.regexParamCount} * ${this.routerConst}.maxParamLength + ${child2.regexStaticLength}`;
         this.emit(`if (${value}.length > ${maxLength}) {`);
         if (this.tracksMaxParamLength) {
           this.emit("  maxParamLengthExceeded = true");
@@ -34258,11 +34258,11 @@ var require_compiler = __commonJS({
         this.indent++;
         const groups = [];
         for (let i = 1; i <= groupCount; i++) {
-          const group = `${match}g${i}`;
-          groups.push(group);
-          this.emit(`const ${group} = ${match}[${i}] ?? ''`);
+          const group2 = `${match}g${i}`;
+          groups.push(group2);
+          this.emit(`const ${group2} = ${match}[${i}] ?? ''`);
         }
-        const tooLong = groups.map((group) => `${group}.length > ${this.routerConst}.maxParamLength`).join(" || ");
+        const tooLong = groups.map((group2) => `${group2}.length > ${this.routerConst}.maxParamLength`).join(" || ");
         if (groups.length > 0) {
           this.emit(`if (${tooLong}) {`);
           if (this.tracksMaxParamLength) {
@@ -34274,7 +34274,7 @@ var require_compiler = __commonJS({
         for (let i = 0; i < groups.length; i++) {
           this.emit(`p${paramsCount + i} = ${groups[i]}`);
         }
-        this.emitSubtree(child, end, 0, paramsCount + groups.length, null);
+        this.emitSubtree(child2, end, 0, paramsCount + groups.length, null);
         if (groups.length > 0) {
           this.indent--;
           this.emit("}");
@@ -34285,8 +34285,8 @@ var require_compiler = __commonJS({
         this.emit("}");
       }
       emitWildcardChild(node, base2, offset, paramsCount) {
-        const child = node.wildcardChild;
-        if (child === null) return;
+        const child2 = node.wildcardChild;
+        if (child2 === null) return;
         const pos = this.position(base2, offset);
         const id = this.uid++;
         const value = `w${id}`;
@@ -34298,12 +34298,12 @@ var require_compiler = __commonJS({
           this.emit(`if (${end} === -1) ${this.retry()}`);
           this.emit(`const ${value} = path.slice(${pos}, ${end})`);
           this.emit(`p${paramsCount} = ${value}`);
-          this.emitNodeBody(child, end, 0, paramsCount + 1, null);
+          this.emitNodeBody(child2, end, 0, paramsCount + 1, null);
         } else {
           this.emit(`let ${value} = originPath.slice(${pos})`);
           this.emit(`if (shouldDecodeParam) ${value} = decodeParam(${value})`);
           this.emit(`p${paramsCount} = ${value}`);
-          this.emitNodeBody(child, "pathLen", 0, paramsCount + 1, null);
+          this.emitNodeBody(child2, "pathLen", 0, paramsCount + 1, null);
         }
         this.indent--;
         this.emit("}");
@@ -34592,21 +34592,21 @@ var require_constrainer = __commonJS({
       // This allows us to not allocate an object to hold constraint values if no constraints are defined.
       _buildDeriveConstraints() {
         if (this.strategiesInUse.size === 0) return;
-        const lines = ["'use strict'", "return {"];
+        const lines2 = ["'use strict'", "return {"];
         for (const key of this.strategiesInUse) {
           const strategy = this.strategies[key];
           if (!strategy.isCustom) {
             if (key === "version") {
-              lines.push("   version: req.headers['accept-version'],");
+              lines2.push("   version: req.headers['accept-version'],");
             } else {
-              lines.push("   host: req.headers.host || req.headers[':authority'],");
+              lines2.push("   host: req.headers.host || req.headers[':authority'],");
             }
           } else {
-            lines.push(`  ${strategy.name}: this.strategies.${key}.deriveConstraint(req, ctx),`);
+            lines2.push(`  ${strategy.name}: this.strategies.${key}.deriveConstraint(req, ctx),`);
           }
         }
-        lines.push("}");
-        this.deriveSyncConstraints = new Function("req", "ctx", lines.join("\n")).bind(this);
+        lines2.push("}");
+        this.deriveSyncConstraints = new Function("req", "ctx", lines2.join("\n")).bind(this);
       }
     };
     module.exports = Constrainer;
@@ -35501,15 +35501,15 @@ var require_find_my_way = __commonJS({
 var require_head_route = __commonJS({
   "node_modules/.pnpm/fastify@5.12.8/node_modules/fastify/lib/head-route.js"(exports, module) {
     "use strict";
-    function headRouteOnSendHandler(req, reply, payload, done) {
+    function headRouteOnSendHandler(req, reply2, payload, done) {
       if (payload === void 0) {
-        reply.header("content-length", "0");
+        reply2.header("content-length", "0");
         done(null, null);
         return;
       }
       if (typeof payload.resume === "function") {
         payload.on("error", (err) => {
-          reply.log.error({ err }, "Error on Stream found for HEAD route");
+          reply2.log.error({ err }, "Error on Stream found for HEAD route");
         });
         payload.resume();
         done(null, null);
@@ -35517,13 +35517,13 @@ var require_head_route = __commonJS({
       }
       if (typeof payload.getReader === "function") {
         payload.cancel("Stream cancelled by HEAD route").catch((err) => {
-          reply.log.error({ err }, "Error on Stream found for HEAD route");
+          reply2.log.error({ err }, "Error on Stream found for HEAD route");
         });
         done(null, null);
         return;
       }
       const size = "" + Buffer.byteLength(payload);
-      reply.header("content-length", size);
+      reply2.header("content-length", size);
       done(null, null);
     }
     function parseHeadOnSendHandlers(onSendHandlers) {
@@ -35954,28 +35954,28 @@ var require_route = __commonJS({
           req.headers[kRequestAcceptVersion] = void 0;
         }
         const request = new context.Request(id, params, req, query, childLogger, context);
-        const reply = new context.Reply(res, request, childLogger);
-        context.server[kLogController].incomingRequest(request, reply);
+        const reply2 = new context.Reply(res, request, childLogger);
+        context.server[kLogController].incomingRequest(request, reply2);
         const handlerTimeout = context.handlerTimeout;
         if (handlerTimeout > 0) {
           const ac = new AbortController();
           request[kRequestSignal] = ac;
           request[kTimeoutTimer] = setTimeout(() => {
-            if (reply.sent === true) {
+            if (reply2.sent === true) {
               return;
             }
             const err = new FST_ERR_HANDLER_TIMEOUT(handlerTimeout, context.config?.url);
             ac.abort(err);
-            if (reply.sent === true) {
+            if (reply2.sent === true) {
               return;
             }
-            if (reply.raw.headersSent === true) {
-              reply[kReplyIsError] = true;
-              reply.raw.destroy(err);
+            if (reply2.raw.headersSent === true) {
+              reply2[kReplyIsError] = true;
+              reply2.raw.destroy(err);
               return;
             }
-            reply[kReplyIsError] = true;
-            reply.send(err);
+            reply2[kReplyIsError] = true;
+            reply2.send(err);
           }, handlerTimeout);
           const onAbort = () => {
             if (!ac.signal.aborted) {
@@ -35987,23 +35987,23 @@ var require_route = __commonJS({
           request[kOnAbort] = onAbort;
         }
         if (hasLogger === true || context.onResponse !== null || handlerTimeout > 0) {
-          setupResponseListeners(reply);
+          setupResponseListeners(reply2);
         }
         if (context.onTimeout !== null) {
           if (!request.raw.socket._meta) {
             request.raw.socket.on("timeout", handleTimeout);
           }
-          request.raw.socket._meta = { context, request, reply, onTimeout: handleTimeout };
+          request.raw.socket._meta = { context, request, reply: reply2, onTimeout: handleTimeout };
         }
         if (context.onRequest !== null) {
           onRequestHookRunner(
             context.onRequest,
             request,
-            reply,
+            reply2,
             runPreParsing
           );
         } else {
-          runPreParsing(null, request, reply);
+          runPreParsing(null, request, reply2);
         }
         if (context.onRequestAbort !== null) {
           req.on("close", () => {
@@ -36011,24 +36011,24 @@ var require_route = __commonJS({
               onRequestAbortHookRunner(
                 context.onRequestAbort,
                 request,
-                handleOnRequestAbortHooksErrors.bind(null, reply)
+                handleOnRequestAbortHooksErrors.bind(null, reply2)
               );
             }
           });
         }
       }
     }
-    function handleOnRequestAbortHooksErrors(reply, err) {
+    function handleOnRequestAbortHooksErrors(reply2, err) {
       if (err) {
-        reply.log.error({ err }, "onRequestAborted hook failed");
+        reply2.log.error({ err }, "onRequestAborted hook failed");
       }
     }
     function handleTimeout() {
-      const { context, request, reply } = this._meta;
+      const { context, request, reply: reply2 } = this._meta;
       onTimeoutHookRunner(
         context.onTimeout,
         request,
-        reply,
+        reply2,
         noop
       );
     }
@@ -36066,18 +36066,18 @@ var require_route = __commonJS({
         throw new FST_ERR_ROUTE_LOG_LEVEL_INVALID(method, path, logLevel);
       }
     }
-    function runPreParsing(err, request, reply) {
-      if (reply.sent === true) return;
+    function runPreParsing(err, request, reply2) {
+      if (reply2.sent === true) return;
       if (err != null) {
-        reply[kReplyIsError] = true;
-        reply.send(err);
+        reply2[kReplyIsError] = true;
+        reply2.send(err);
         return;
       }
       request[kRequestPayloadStream] = request.raw;
       if (request[kRouteContext].preParsing !== null) {
-        preParsingHookRunner(request[kRouteContext].preParsing, request, reply, handleRequest.bind(request.server));
+        preParsingHookRunner(request[kRouteContext].preParsing, request, reply2, handleRequest.bind(request.server));
       } else {
-        handleRequest.call(request.server, null, request, reply);
+        handleRequest.call(request.server, null, request, reply2);
       }
     }
     function buildRouterOptions(options, defaultOptions) {
@@ -36140,10 +36140,10 @@ var require_four_oh_four = __commonJS({
         instance[kCanSetNotFoundHandler] = true;
         router.defaultRoute = router.defaultRoute.bind(instance);
       }
-      function basic404(request, reply) {
-        request.server[kLogController].routeNotFound(request, reply);
+      function basic404(request, reply2) {
+        request.server[kLogController].routeNotFound(request, reply2);
         const { url, method } = request.raw;
-        reply.code(404).send({
+        reply2.code(404).send({
           message: `Route ${method}:${url} not found`,
           error: "Not Found",
           statusCode: 404
@@ -36226,11 +36226,11 @@ var require_four_oh_four = __commonJS({
         const id = getGenReqId(fourOhFourContext.server, req);
         const childLogger = createChildLogger(fourOhFourContext, logger, req, id);
         const request = new Request(id, null, req, null, childLogger, fourOhFourContext);
-        const reply = new Reply(res, request, childLogger);
-        fourOhFourContext.server[kLogController].incomingRequest(request, reply);
+        const reply2 = new Reply(res, request, childLogger);
+        fourOhFourContext.server[kLogController].incomingRequest(request, reply2);
         request.log.warn("the default handler for 404 did not catch this, this is likely a fastify bug, please report it");
         request.log.warn(router.prettyPrint());
-        reply.code(404).send(new FST_ERR_NOT_FOUND());
+        reply2.code(404).send(new FST_ERR_NOT_FOUND());
       }
     }
     module.exports = fourOhFour;
@@ -36722,19 +36722,19 @@ var require_cookies = __commonJS({
         return cookies;
       }
       return Object.keys(cookies).map((name) => {
-        const item = cookies[name];
-        if (item !== null && typeof item === "object") {
+        const item2 = cookies[name];
+        if (item2 !== null && typeof item2 === "object") {
           return {
-            name: item.name || name,
-            value: item.value,
-            path: item.path
+            name: item2.name || name,
+            value: item2.value,
+            path: item2.path
           };
         }
-        return { name, value: item };
+        return { name, value: item2 };
       });
     }
     function encodeCookies(cookies, requestPath) {
-      return listCookies(cookies).filter((item) => cookiePathMatches(item.path, requestPath)).map((item) => stringifySetCookie2({ name: item.name, value: item.value }));
+      return listCookies(cookies).filter((item2) => cookiePathMatches(item2.path, requestPath)).map((item2) => stringifySetCookie2({ name: item2.name, value: item2.value }));
     }
     module.exports = {
       cookiePathMatches,
@@ -36786,7 +36786,7 @@ var require_parse_url = __commonJS({
 var require_form_data = __commonJS({
   "node_modules/.pnpm/light-my-request@6.8.1/node_modules/light-my-request/lib/form-data.js"(exports, module) {
     "use strict";
-    var { randomUUID: randomUUID3 } = __require("node:crypto");
+    var { randomUUID: randomUUID5 } = __require("node:crypto");
     var { Readable } = __require("node:stream");
     var textEncoder;
     function isFormDataLike(payload) {
@@ -36794,7 +36794,7 @@ var require_form_data = __commonJS({
     }
     function formDataToStream(formdata) {
       textEncoder = textEncoder ?? new TextEncoder();
-      const boundary = `----formdata-${randomUUID3()}`;
+      const boundary = `----formdata-${randomUUID5()}`;
       const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
       const escape2 = (str) => str.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
@@ -36932,12 +36932,12 @@ var require_request2 = __commonJS({
         }
         if (Array.isArray(value)) {
           const rawValues = [];
-          for (const item of value) {
+          for (const item2 of value) {
             assert(
-              item !== void 0,
+              item2 !== void 0,
               'invalid value "undefined" for header ' + field
             );
-            rawValues.push("" + item);
+            rawValues.push("" + item2);
           }
           multiValueHeaders.set(fieldLowerCase, rawValues);
           this.headers[fieldLowerCase] = joinHeaderValues(fieldLowerCase, rawValues);
@@ -37408,31 +37408,31 @@ var require_response = __commonJS({
       }
       return result;
     };
-    Response.prototype.write = function(data, encoding, callback) {
+    Response.prototype.write = function(data2, encoding, callback) {
       if (this.timeoutHandle) {
         clearTimeout(this.timeoutHandle);
       }
-      http.ServerResponse.prototype.write.call(this, data, encoding, callback);
+      http.ServerResponse.prototype.write.call(this, data2, encoding, callback);
       if (!this._hasBody) {
         return true;
       }
       if (this._lightMyRequest.stream) {
-        return this._lightMyRequest.stream.push(Buffer.from(data, encoding));
+        return this._lightMyRequest.stream.push(Buffer.from(data2, encoding));
       } else {
-        this._lightMyRequest.payloadChunks.push(Buffer.from(data, encoding));
+        this._lightMyRequest.payloadChunks.push(Buffer.from(data2, encoding));
         return true;
       }
     };
-    Response.prototype.end = function(data, encoding, callback) {
-      if (typeof data === "function") {
-        callback = data;
-        data = null;
+    Response.prototype.end = function(data2, encoding, callback) {
+      if (typeof data2 === "function") {
+        callback = data2;
+        data2 = null;
       } else if (typeof encoding === "function") {
         callback = encoding;
         encoding = null;
       }
-      if (data) {
-        this.write(data, encoding);
+      if (data2) {
+        this.write(data2, encoding);
       }
       http.ServerResponse.prototype.end.call(this, callback);
       this.emit("finish");
@@ -37529,16 +37529,16 @@ var require_config_validator2 = __commonJS({
     module.exports = validate10;
     module.exports.default = validate10;
     var schema11 = { "type": "object", "properties": { "url": { "oneOf": [{ "type": "string" }, { "type": "object", "properties": { "protocol": { "type": "string" }, "hostname": { "type": "string" }, "pathname": { "type": "string" } }, "additionalProperties": true, "required": ["pathname"] }] }, "path": { "oneOf": [{ "type": "string" }, { "type": "object", "properties": { "protocol": { "type": "string" }, "hostname": { "type": "string" }, "pathname": { "type": "string" } }, "additionalProperties": true, "required": ["pathname"] }] }, "cookies": { "anyOf": [{ "type": "object", "additionalProperties": true }, { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "value": { "type": "string" } }, "required": ["name", "value"], "additionalProperties": true } }] }, "headers": { "type": "object", "additionalProperties": true }, "query": { "anyOf": [{ "type": "object", "additionalProperties": true }, { "type": "string" }] }, "simulate": { "type": "object", "properties": { "end": { "type": "boolean" }, "split": { "type": "boolean" }, "error": { "type": "boolean" }, "close": { "type": "boolean" } } }, "authority": { "type": "string" }, "remoteAddress": { "type": "string" }, "method": { "type": "string", "enum": ["ACL", "BIND", "CHECKOUT", "CONNECT", "COPY", "DELETE", "GET", "HEAD", "LINK", "LOCK", "M-SEARCH", "MERGE", "MKACTIVITY", "MKCALENDAR", "MKCOL", "MOVE", "NOTIFY", "OPTIONS", "PATCH", "POST", "PROPFIND", "PROPPATCH", "PURGE", "PUT", "QUERY", "REBIND", "REPORT", "SEARCH", "SOURCE", "SUBSCRIBE", "TRACE", "UNBIND", "UNLINK", "UNLOCK", "UNSUBSCRIBE", "acl", "bind", "checkout", "connect", "copy", "delete", "get", "head", "link", "lock", "m-search", "merge", "mkactivity", "mkcalendar", "mkcol", "move", "notify", "options", "patch", "post", "propfind", "proppatch", "purge", "put", "query", "rebind", "report", "search", "source", "subscribe", "trace", "unbind", "unlink", "unlock", "unsubscribe"] }, "validate": { "type": "boolean" } }, "additionalProperties": true, "oneOf": [{ "required": ["url"] }, { "required": ["path"] }] };
-    function validate10(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+    function validate10(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2 } = {}) {
       let vErrors = null;
       let errors = 0;
       const _errs1 = errors;
       let valid0 = false;
       let passing0 = null;
       const _errs2 = errors;
-      if (data && typeof data == "object" && !Array.isArray(data)) {
+      if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
         let missing0;
-        if (data.url === void 0 && (missing0 = "url")) {
+        if (data2.url === void 0 && (missing0 = "url")) {
           const err0 = { instancePath, schemaPath: "#/oneOf/0/required", keyword: "required", params: { missingProperty: missing0 }, message: "must have required property '" + missing0 + "'" };
           if (vErrors === null) {
             vErrors = [err0];
@@ -37554,9 +37554,9 @@ var require_config_validator2 = __commonJS({
         passing0 = 0;
       }
       const _errs3 = errors;
-      if (data && typeof data == "object" && !Array.isArray(data)) {
+      if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
         let missing1;
-        if (data.path === void 0 && (missing1 = "path")) {
+        if (data2.path === void 0 && (missing1 = "path")) {
           const err1 = { instancePath, schemaPath: "#/oneOf/1/required", keyword: "required", params: { missingProperty: missing1 }, message: "must have required property '" + missing1 + "'" };
           if (vErrors === null) {
             vErrors = [err1];
@@ -37597,9 +37597,9 @@ var require_config_validator2 = __commonJS({
         }
       }
       if (errors === 0) {
-        if (data && typeof data == "object" && !Array.isArray(data)) {
-          if (data.url !== void 0) {
-            let data0 = data.url;
+        if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
+          if (data2.url !== void 0) {
+            let data0 = data2.url;
             const _errs5 = errors;
             const _errs6 = errors;
             let valid2 = false;
@@ -37625,8 +37625,8 @@ var require_config_validator2 = __commonJS({
               }
               if (coerced0 !== void 0) {
                 data0 = coerced0;
-                if (data !== void 0) {
-                  data["url"] = coerced0;
+                if (data2 !== void 0) {
+                  data2["url"] = coerced0;
                 }
               }
             }
@@ -37682,15 +37682,15 @@ var require_config_validator2 = __commonJS({
                   }
                   if (valid3) {
                     if (data0.hostname !== void 0) {
-                      let data2 = data0.hostname;
+                      let data22 = data0.hostname;
                       const _errs14 = errors;
-                      if (typeof data2 !== "string") {
-                        let dataType2 = typeof data2;
+                      if (typeof data22 !== "string") {
+                        let dataType2 = typeof data22;
                         let coerced2 = void 0;
                         if (!(coerced2 !== void 0)) {
                           if (dataType2 == "number" || dataType2 == "boolean") {
-                            coerced2 = "" + data2;
-                          } else if (data2 === null) {
+                            coerced2 = "" + data22;
+                          } else if (data22 === null) {
                             coerced2 = "";
                           } else {
                             const err6 = { instancePath: instancePath + "/url/hostname", schemaPath: "#/properties/url/oneOf/1/properties/hostname/type", keyword: "type", params: { type: "string" }, message: "must be string" };
@@ -37703,7 +37703,7 @@ var require_config_validator2 = __commonJS({
                           }
                         }
                         if (coerced2 !== void 0) {
-                          data2 = coerced2;
+                          data22 = coerced2;
                           if (data0 !== void 0) {
                             data0["hostname"] = coerced2;
                           }
@@ -37794,8 +37794,8 @@ var require_config_validator2 = __commonJS({
             var valid1 = true;
           }
           if (valid1) {
-            if (data.path !== void 0) {
-              let data4 = data.path;
+            if (data2.path !== void 0) {
+              let data4 = data2.path;
               const _errs18 = errors;
               const _errs19 = errors;
               let valid4 = false;
@@ -37821,8 +37821,8 @@ var require_config_validator2 = __commonJS({
                 }
                 if (coerced4 !== void 0) {
                   data4 = coerced4;
-                  if (data !== void 0) {
-                    data["path"] = coerced4;
+                  if (data2 !== void 0) {
+                    data2["path"] = coerced4;
                   }
                 }
               }
@@ -37990,8 +37990,8 @@ var require_config_validator2 = __commonJS({
               var valid1 = true;
             }
             if (valid1) {
-              if (data.cookies !== void 0) {
-                let data8 = data.cookies;
+              if (data2.cookies !== void 0) {
+                let data8 = data2.cookies;
                 const _errs31 = errors;
                 const _errs32 = errors;
                 let valid6 = false;
@@ -38150,8 +38150,8 @@ var require_config_validator2 = __commonJS({
                 var valid1 = true;
               }
               if (valid1) {
-                if (data.headers !== void 0) {
-                  let data12 = data.headers;
+                if (data2.headers !== void 0) {
+                  let data12 = data2.headers;
                   const _errs45 = errors;
                   if (errors === _errs45) {
                     if (!(data12 && typeof data12 == "object" && !Array.isArray(data12))) {
@@ -38164,8 +38164,8 @@ var require_config_validator2 = __commonJS({
                   var valid1 = true;
                 }
                 if (valid1) {
-                  if (data.query !== void 0) {
-                    let data13 = data.query;
+                  if (data2.query !== void 0) {
+                    let data13 = data2.query;
                     const _errs48 = errors;
                     const _errs49 = errors;
                     let valid9 = false;
@@ -38205,8 +38205,8 @@ var require_config_validator2 = __commonJS({
                         }
                         if (coerced10 !== void 0) {
                           data13 = coerced10;
-                          if (data !== void 0) {
-                            data["query"] = coerced10;
+                          if (data2 !== void 0) {
+                            data2["query"] = coerced10;
                           }
                         }
                       }
@@ -38238,8 +38238,8 @@ var require_config_validator2 = __commonJS({
                     var valid1 = true;
                   }
                   if (valid1) {
-                    if (data.simulate !== void 0) {
-                      let data14 = data.simulate;
+                    if (data2.simulate !== void 0) {
+                      let data14 = data2.simulate;
                       const _errs55 = errors;
                       if (errors === _errs55) {
                         if (data14 && typeof data14 == "object" && !Array.isArray(data14)) {
@@ -38363,8 +38363,8 @@ var require_config_validator2 = __commonJS({
                       var valid1 = true;
                     }
                     if (valid1) {
-                      if (data.authority !== void 0) {
-                        let data19 = data.authority;
+                      if (data2.authority !== void 0) {
+                        let data19 = data2.authority;
                         const _errs65 = errors;
                         if (typeof data19 !== "string") {
                           let dataType15 = typeof data19;
@@ -38381,8 +38381,8 @@ var require_config_validator2 = __commonJS({
                           }
                           if (coerced15 !== void 0) {
                             data19 = coerced15;
-                            if (data !== void 0) {
-                              data["authority"] = coerced15;
+                            if (data2 !== void 0) {
+                              data2["authority"] = coerced15;
                             }
                           }
                         }
@@ -38391,8 +38391,8 @@ var require_config_validator2 = __commonJS({
                         var valid1 = true;
                       }
                       if (valid1) {
-                        if (data.remoteAddress !== void 0) {
-                          let data20 = data.remoteAddress;
+                        if (data2.remoteAddress !== void 0) {
+                          let data20 = data2.remoteAddress;
                           const _errs67 = errors;
                           if (typeof data20 !== "string") {
                             let dataType16 = typeof data20;
@@ -38409,8 +38409,8 @@ var require_config_validator2 = __commonJS({
                             }
                             if (coerced16 !== void 0) {
                               data20 = coerced16;
-                              if (data !== void 0) {
-                                data["remoteAddress"] = coerced16;
+                              if (data2 !== void 0) {
+                                data2["remoteAddress"] = coerced16;
                               }
                             }
                           }
@@ -38419,8 +38419,8 @@ var require_config_validator2 = __commonJS({
                           var valid1 = true;
                         }
                         if (valid1) {
-                          if (data.method !== void 0) {
-                            let data21 = data.method;
+                          if (data2.method !== void 0) {
+                            let data21 = data2.method;
                             const _errs69 = errors;
                             if (typeof data21 !== "string") {
                               let dataType17 = typeof data21;
@@ -38437,8 +38437,8 @@ var require_config_validator2 = __commonJS({
                               }
                               if (coerced17 !== void 0) {
                                 data21 = coerced17;
-                                if (data !== void 0) {
-                                  data["method"] = coerced17;
+                                if (data2 !== void 0) {
+                                  data2["method"] = coerced17;
                                 }
                               }
                             }
@@ -38451,8 +38451,8 @@ var require_config_validator2 = __commonJS({
                             var valid1 = true;
                           }
                           if (valid1) {
-                            if (data.validate !== void 0) {
-                              let data22 = data.validate;
+                            if (data2.validate !== void 0) {
+                              let data22 = data2.validate;
                               const _errs71 = errors;
                               if (typeof data22 !== "boolean") {
                                 let coerced18 = void 0;
@@ -38468,8 +38468,8 @@ var require_config_validator2 = __commonJS({
                                 }
                                 if (coerced18 !== void 0) {
                                   data22 = coerced18;
-                                  if (data !== void 0) {
-                                    data["validate"] = coerced18;
+                                  if (data2 !== void 0) {
+                                    data2["validate"] = coerced18;
                                   }
                                 }
                               }
@@ -39225,13 +39225,13 @@ var require_fastify = __commonJS({
         return this;
         function _addHook(name2, fn2) {
           this[kHooks].add(name2, fn2);
-          this[kChildren].forEach((child) => _addHook.call(child, name2, fn2));
+          this[kChildren].forEach((child2) => _addHook.call(child2, name2, fn2));
         }
       }
       function addSchema(schema) {
         throwIfAlreadyStarted('Cannot call "addSchema"!');
         this[kSchemaController].add(schema);
-        this[kChildren].forEach((child) => child.addSchema(schema));
+        this[kChildren].forEach((child2) => child2.addSchema(schema));
         return this;
       }
       function defaultRoute(req, res) {
@@ -39246,9 +39246,9 @@ var require_fastify = __commonJS({
           const id = getGenReqId(routeEventContext.server, req);
           const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
           const request = new Request(id, null, req, null, childLogger, routeEventContext);
-          const reply = new Reply(res, request, childLogger);
-          routeEventContext.server[kLogController].incomingRequest(request, reply);
-          return options.frameworkErrors(new FST_ERR_BAD_URL(path), request, reply);
+          const reply2 = new Reply(res, request, childLogger);
+          routeEventContext.server[kLogController].incomingRequest(request, reply2);
+          return options.frameworkErrors(new FST_ERR_BAD_URL(path), request, reply2);
         }
         const body = JSON.stringify({
           error: "Bad Request",
@@ -39267,9 +39267,9 @@ var require_fastify = __commonJS({
           const id = getGenReqId(routeEventContext.server, req);
           const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
           const request = new Request(id, null, req, null, childLogger, routeEventContext);
-          const reply = new Reply(res, request, childLogger);
-          routeEventContext.server[kLogController].incomingRequest(request, reply);
-          return options.frameworkErrors(new FST_ERR_MAX_PARAM_LENGTH(path), request, reply);
+          const reply2 = new Reply(res, request, childLogger);
+          routeEventContext.server[kLogController].incomingRequest(request, reply2);
+          return options.frameworkErrors(new FST_ERR_MAX_PARAM_LENGTH(path), request, reply2);
         }
         const body = JSON.stringify({
           error: "Bad Request",
@@ -39291,9 +39291,9 @@ var require_fastify = __commonJS({
               const id = getGenReqId(routeEventContext.server, req);
               const childLogger = createChildLogger(routeEventContext, options.logger, req, id);
               const request = new Request(id, null, req, null, childLogger, routeEventContext);
-              const reply = new Reply(res, request, childLogger);
-              routeEventContext.server[kLogController].incomingRequest(request, reply);
-              return options.frameworkErrors(new FST_ERR_ASYNC_CONSTRAINT(), request, reply);
+              const reply2 = new Reply(res, request, childLogger);
+              routeEventContext.server[kLogController].incomingRequest(request, reply2);
+              return options.frameworkErrors(new FST_ERR_ASYNC_CONSTRAINT(), request, reply2);
             }
             const body = '{"error":"Internal Server Error","message":"Unexpected error from async constraint","statusCode":500}';
             res.writeHead(500, {
@@ -39580,8 +39580,8 @@ var require_sbmh = __commonJS({
       }
       return r;
     };
-    SBMH.prototype._sbmh_feed = function(data) {
-      const len = data.length;
+    SBMH.prototype._sbmh_feed = function(data2) {
+      const len = data2.length;
       const needle = this._needle;
       const needleLength = needle.length;
       const needleLastCharIndex = needleLength - 1;
@@ -39590,8 +39590,8 @@ var require_sbmh = __commonJS({
       let ch;
       if (pos < 0) {
         while (pos < 0 && pos <= len - needleLength) {
-          ch = data[pos + needleLastCharIndex];
-          if (ch === needleLastChar && this._sbmh_memcmp(data, pos, needleLastCharIndex)) {
+          ch = data2[pos + needleLastCharIndex];
+          if (ch === needleLastChar && this._sbmh_memcmp(data2, pos, needleLastCharIndex)) {
             this._lookbehind_size = 0;
             ++this.matches;
             this.emit("info", true);
@@ -39599,7 +39599,7 @@ var require_sbmh = __commonJS({
           }
           pos += this._occ[ch];
         }
-        while (pos < 0 && !this._sbmh_memcmp(data, pos, len - pos)) {
+        while (pos < 0 && !this._sbmh_memcmp(data2, pos, len - pos)) {
           ++pos;
         }
         if (pos >= 0) {
@@ -39612,19 +39612,19 @@ var require_sbmh = __commonJS({
           }
           this._lookbehind_size -= bytesToCutOff;
           this._lookbehind.copy(this._lookbehind, 0, bytesToCutOff, this._lookbehind_size);
-          data.copy(this._lookbehind, this._lookbehind_size);
+          data2.copy(this._lookbehind, this._lookbehind_size);
           this._lookbehind_size += len;
           this._bufpos = len;
           return len;
         }
       }
-      pos = data.indexOf(needle, pos + this._bufpos);
+      pos = data2.indexOf(needle, pos + this._bufpos);
       if (pos !== -1) {
         ++this.matches;
         if (pos === 0) {
           this.emit("info", true);
         } else {
-          this.emit("info", true, data, this._bufpos, pos);
+          this.emit("info", true, data2, this._bufpos, pos);
         }
         return this._bufpos = pos + needleLength;
       }
@@ -39632,28 +39632,28 @@ var require_sbmh = __commonJS({
       if (pos < 0) {
         pos = 0;
       }
-      while (pos !== len && (data[pos] !== needle[0] || Buffer.compare(
-        data.subarray(pos + 1, len),
+      while (pos !== len && (data2[pos] !== needle[0] || Buffer.compare(
+        data2.subarray(pos + 1, len),
         needle.subarray(1, len - pos)
       ) !== 0)) {
         ++pos;
       }
       if (pos !== len) {
-        data.copy(this._lookbehind, 0, pos, len);
+        data2.copy(this._lookbehind, 0, pos, len);
         this._lookbehind_size = len - pos;
       }
       if (pos !== 0) {
-        this.emit("info", false, data, this._bufpos, pos);
+        this.emit("info", false, data2, this._bufpos, pos);
       }
       this._bufpos = len;
       return len;
     };
-    SBMH.prototype._sbmh_lookup_char = function(data, pos) {
-      return pos < 0 ? this._lookbehind[this._lookbehind_size + pos] : data[pos];
+    SBMH.prototype._sbmh_lookup_char = function(data2, pos) {
+      return pos < 0 ? this._lookbehind[this._lookbehind_size + pos] : data2[pos];
     };
-    SBMH.prototype._sbmh_memcmp = function(data, pos, len) {
+    SBMH.prototype._sbmh_memcmp = function(data2, pos, len) {
       for (var i = 0; i < len; ++i) {
-        if (this._sbmh_lookup_char(data, pos + i) !== this._needle[i]) {
+        if (this._sbmh_lookup_char(data2, pos + i) !== this._needle[i]) {
           return false;
         }
       }
@@ -39719,20 +39719,20 @@ var require_HeaderParser = __commonJS({
       this.tail = "";
     }
     inherits(HeaderParser, EventEmitter);
-    HeaderParser.prototype.push = function(data) {
-      if (!Buffer.isBuffer(data)) {
-        data = Buffer.from(data, "binary");
+    HeaderParser.prototype.push = function(data2) {
+      if (!Buffer.isBuffer(data2)) {
+        data2 = Buffer.from(data2, "binary");
       }
-      let end = data.length;
-      let appendEnd = data.length;
+      let end = data2.length;
+      let appendEnd = data2.length;
       let found = false;
       let splitTail = 0;
       const tail = this.tail;
       for (let i = tail.length; i > 0; --i) {
         if (tail.endsWith(S_DCRLF.slice(0, i))) {
-          let matched = data.length >= S_DCRLF.length - i;
+          let matched = data2.length >= S_DCRLF.length - i;
           for (let j = i; matched && j < S_DCRLF.length; ++j) {
-            matched = data[j - i] === S_DCRLF.charCodeAt(j);
+            matched = data2[j - i] === S_DCRLF.charCodeAt(j);
           }
           if (matched) {
             end = S_DCRLF.length - i;
@@ -39744,7 +39744,7 @@ var require_HeaderParser = __commonJS({
         }
       }
       if (!found) {
-        const pos = data.indexOf(B_DCRLF);
+        const pos = data2.indexOf(B_DCRLF);
         if (pos !== -1) {
           end = pos + B_DCRLF.length;
           appendEnd = pos;
@@ -39752,19 +39752,19 @@ var require_HeaderParser = __commonJS({
         }
       }
       if (!found) {
-        this.tail = data.length >= 3 ? data.toString("binary", data.length - 3) : (tail + data.toString("binary")).slice(-3);
+        this.tail = data2.length >= 3 ? data2.toString("binary", data2.length - 3) : (tail + data2.toString("binary")).slice(-3);
       } else {
         this.tail = "";
       }
       if (appendEnd !== 0 && !this.maxed) {
         const remaining = this.maxHeaderSize - this.nread;
         if (appendEnd >= remaining) {
-          this.buffer += data.toString("binary", 0, remaining);
+          this.buffer += data2.toString("binary", 0, remaining);
           this.nread = this.maxHeaderSize;
           this.maxed = true;
           this.dropped = appendEnd - remaining;
         } else {
-          this.buffer += data.toString("binary", 0, appendEnd);
+          this.buffer += data2.toString("binary", 0, appendEnd);
           this.nread += appendEnd;
         }
       } else {
@@ -39923,7 +39923,7 @@ var require_Dicer = __commonJS({
         WritableStream.prototype.emit.apply(this, arguments);
       }
     };
-    Dicer.prototype._write = function(data, encoding, cb) {
+    Dicer.prototype._write = function(data2, encoding, cb) {
       if (!this._hparser && !this._bparser) {
         return cb();
       }
@@ -39936,9 +39936,9 @@ var require_Dicer = __commonJS({
             this._ignore();
           }
         }
-        const r = this._hparser.push(data);
-        if (!this._inHeader && r !== void 0 && r < data.length) {
-          data = data.slice(r);
+        const r = this._hparser.push(data2);
+        if (!this._inHeader && r !== void 0 && r < data2.length) {
+          data2 = data2.slice(r);
         } else {
           return cb();
         }
@@ -39947,7 +39947,7 @@ var require_Dicer = __commonJS({
         this._bparser.push(B_CRLF);
         this._firstWrite = false;
       }
-      this._bparser.push(data);
+      this._bparser.push(data2);
       if (this._pause) {
         this._cb = cb;
       } else {
@@ -39962,8 +39962,8 @@ var require_Dicer = __commonJS({
     Dicer.prototype.setBoundary = function(boundary) {
       const self = this;
       this._bparser = new StreamSearch("\r\n--" + boundary);
-      this._bparser.on("info", function(isMatch, data, start, end) {
-        self._oninfo(isMatch, data, start, end);
+      this._bparser.on("info", function(isMatch, data2, start, end) {
+        self._oninfo(isMatch, data2, start, end);
       });
     };
     Dicer.prototype._ignore = function() {
@@ -39973,15 +39973,15 @@ var require_Dicer = __commonJS({
         this._part.resume();
       }
     };
-    Dicer.prototype._oninfo = function(isMatch, data, start, end) {
+    Dicer.prototype._oninfo = function(isMatch, data2, start, end) {
       let buf;
       const self = this;
       let i = 0;
       let r;
       let shouldWriteMore = true;
-      if (!this._part && this._justMatched && data) {
+      if (!this._part && this._justMatched && data2) {
         while (this._dashes < 2 && start + i < end) {
-          if (data[start + i] === DASH) {
+          if (data2[start + i] === DASH) {
             ++i;
             ++this._dashes;
           } else {
@@ -39994,7 +39994,7 @@ var require_Dicer = __commonJS({
         }
         if (this._dashes === 2) {
           if (start + i < end && this.listenerCount("trailer") !== 0) {
-            this.emit("trailer", data.slice(start + i, end));
+            this.emit("trailer", data2.slice(start + i, end));
           }
           this.reset();
           this._finished = true;
@@ -40027,12 +40027,12 @@ var require_Dicer = __commonJS({
           this._inHeader = true;
         }
       }
-      if (data && start < end && !this._ignoreData) {
+      if (data2 && start < end && !this._ignoreData) {
         if (this._isPreamble || !this._inHeader) {
           if (buf) {
             shouldWriteMore = this._part.push(buf);
           }
-          shouldWriteMore = this._part.push(data.slice(start, end));
+          shouldWriteMore = this._part.push(data2.slice(start, end));
           if (!shouldWriteMore) {
             this._pause = true;
           }
@@ -40040,9 +40040,9 @@ var require_Dicer = __commonJS({
           if (buf) {
             this._hparser.push(buf);
           }
-          r = this._hparser.push(data.slice(start, end));
+          r = this._hparser.push(data2.slice(start, end));
           if (!this._inHeader && r !== void 0 && r < end) {
-            this._oninfo(false, data, start + r, end);
+            this._oninfo(false, data2, start + r, end);
           }
         }
       }
@@ -40134,68 +40134,68 @@ var require_decodeText = __commonJS({
         }
       }
     }
-    function isAscii(data) {
-      for (var i = 0, len = data.length; i < len; ++i) {
-        if (data.charCodeAt(i) > 127) {
+    function isAscii(data2) {
+      for (var i = 0, len = data2.length; i < len; ++i) {
+        if (data2.charCodeAt(i) > 127) {
           return false;
         }
       }
       return true;
     }
     var decoders = {
-      utf8: (data, sourceEncoding) => {
-        if (data.length === 0) {
+      utf8: (data2, sourceEncoding) => {
+        if (data2.length === 0) {
           return "";
         }
-        if (typeof data === "string") {
-          if (isAscii(data)) {
-            return data;
+        if (typeof data2 === "string") {
+          if (isAscii(data2)) {
+            return data2;
           }
-          data = Buffer.from(data, sourceEncoding);
+          data2 = Buffer.from(data2, sourceEncoding);
         }
-        return data.utf8Slice(0, data.length);
+        return data2.utf8Slice(0, data2.length);
       },
-      latin1: (data, sourceEncoding) => {
-        if (data.length === 0) {
+      latin1: (data2, sourceEncoding) => {
+        if (data2.length === 0) {
           return "";
         }
-        if (typeof data === "string") {
-          return data;
+        if (typeof data2 === "string") {
+          return data2;
         }
-        return data.latin1Slice(0, data.length);
+        return data2.latin1Slice(0, data2.length);
       },
-      utf16le: (data, sourceEncoding) => {
-        if (data.length === 0) {
+      utf16le: (data2, sourceEncoding) => {
+        if (data2.length === 0) {
           return "";
         }
-        if (typeof data === "string") {
-          data = Buffer.from(data, sourceEncoding);
+        if (typeof data2 === "string") {
+          data2 = Buffer.from(data2, sourceEncoding);
         }
-        return data.ucs2Slice(0, data.length);
+        return data2.ucs2Slice(0, data2.length);
       },
-      base64: (data, sourceEncoding) => {
-        if (data.length === 0) {
+      base64: (data2, sourceEncoding) => {
+        if (data2.length === 0) {
           return "";
         }
-        if (typeof data === "string") {
-          data = Buffer.from(data, sourceEncoding);
+        if (typeof data2 === "string") {
+          data2 = Buffer.from(data2, sourceEncoding);
         }
-        return data.base64Slice(0, data.length);
+        return data2.base64Slice(0, data2.length);
       },
-      other: (data, sourceEncoding) => {
-        if (data.length === 0) {
+      other: (data2, sourceEncoding) => {
+        if (data2.length === 0) {
           return "";
         }
-        if (typeof data === "string") {
-          data = Buffer.from(data, sourceEncoding);
+        if (typeof data2 === "string") {
+          data2 = Buffer.from(data2, sourceEncoding);
         }
         if (textDecoders.has(exports.toString())) {
           try {
-            return textDecoders.get(exports).decode(data);
+            return textDecoders.get(exports).decode(data2);
           } catch {
           }
         }
-        return typeof data === "string" ? data : data.toString();
+        return typeof data2 === "string" ? data2 : data2.toString();
       }
     };
     function decodeText(text, sourceEncoding, destEncoding) {
@@ -41066,18 +41066,18 @@ var require_multipart = __commonJS({
               }
             };
             boy.emit("file", fieldname, file, filename, encoding, contype);
-            onData = function(data) {
-              if ((nsize += data.length) > fileSizeLimit) {
-                const extralen = fileSizeLimit - nsize + data.length;
+            onData = function(data2) {
+              if ((nsize += data2.length) > fileSizeLimit) {
+                const extralen = fileSizeLimit - nsize + data2.length;
                 if (extralen > 0) {
-                  file.push(data.slice(0, extralen));
+                  file.push(data2.slice(0, extralen));
                 }
                 file.truncated = true;
                 file.bytesRead = fileSizeLimit;
                 part.removeAllListeners("data");
                 file.emit("limit");
                 return;
-              } else if (!file.push(data)) {
+              } else if (!file.push(data2)) {
                 self._pause = true;
               }
               file.bytesRead = nsize;
@@ -41099,14 +41099,14 @@ var require_multipart = __commonJS({
             let buffer = "";
             let truncated = false;
             curField = part;
-            onData = function(data) {
-              if ((nsize += data.length) > fieldSizeLimit) {
-                const extralen = fieldSizeLimit - (nsize - data.length);
-                buffer += data.toString("binary", 0, extralen);
+            onData = function(data2) {
+              if ((nsize += data2.length) > fieldSizeLimit) {
+                const extralen = fieldSizeLimit - (nsize - data2.length);
+                buffer += data2.toString("binary", 0, extralen);
                 truncated = true;
                 part.removeAllListeners("data");
               } else {
-                buffer += data.toString("binary");
+                buffer += data2.toString("binary");
               }
             };
             onEnd = function() {
@@ -41401,7 +41401,7 @@ var require_urlencoded = __commonJS({
       this._valTrunc = false;
       this._hitLimit = false;
     }
-    UrlEncoded.prototype.write = function(data, cb) {
+    UrlEncoded.prototype.write = function(data2, cb) {
       if (this._fields === this.fieldsLimit) {
         if (!this.boy.hitFieldsLimit) {
           this.boy.hitFieldsLimit = true;
@@ -41413,7 +41413,7 @@ var require_urlencoded = __commonJS({
       let idxamp;
       let i;
       let p = 0;
-      const len = data.length;
+      const len = data2.length;
       while (p < len) {
         if (this._state === "key") {
           idxeq = idxamp = void 0;
@@ -41421,10 +41421,10 @@ var require_urlencoded = __commonJS({
             if (!this._checkingBytes) {
               ++p;
             }
-            if (data[i] === 61) {
+            if (data2[i] === 61) {
               idxeq = i;
               break;
-            } else if (data[i] === 38) {
+            } else if (data2[i] === 38) {
               idxamp = i;
               break;
             }
@@ -41437,7 +41437,7 @@ var require_urlencoded = __commonJS({
           }
           if (idxeq !== void 0) {
             if (idxeq > p) {
-              this._key += this.decoder.write(data.toString("binary", p, idxeq));
+              this._key += this.decoder.write(data2.toString("binary", p, idxeq));
             }
             this._endKey();
             this._state = "val";
@@ -41451,7 +41451,7 @@ var require_urlencoded = __commonJS({
           } else if (idxamp !== void 0) {
             ++this._fields;
             if (idxamp > p) {
-              this._key += this.decoder.write(data.toString("binary", p, idxamp));
+              this._key += this.decoder.write(data2.toString("binary", p, idxamp));
             }
             this._endKey();
             const key = this._key;
@@ -41477,7 +41477,7 @@ var require_urlencoded = __commonJS({
             }
           } else if (this._hitLimit) {
             if (i > p) {
-              this._key += this.decoder.write(data.toString("binary", p, i));
+              this._key += this.decoder.write(data2.toString("binary", p, i));
             }
             p = i;
             if ((this._bytesKey = this._key.length) >= this.fieldNameSizeLimit) {
@@ -41487,7 +41487,7 @@ var require_urlencoded = __commonJS({
             }
           } else {
             if (p < len) {
-              this._key += this.decoder.write(data.toString("binary", p));
+              this._key += this.decoder.write(data2.toString("binary", p));
             }
             p = len;
           }
@@ -41497,7 +41497,7 @@ var require_urlencoded = __commonJS({
             if (!this._checkingBytes) {
               ++p;
             }
-            if (data[i] === 38) {
+            if (data2[i] === 38) {
               idxamp = i;
               break;
             }
@@ -41511,7 +41511,7 @@ var require_urlencoded = __commonJS({
           if (idxamp !== void 0) {
             ++this._fields;
             if (idxamp > p) {
-              this._val += this.decoder.write(data.toString("binary", p, idxamp));
+              this._val += this.decoder.write(data2.toString("binary", p, idxamp));
             }
             this._endVal();
             this.boy.emit(
@@ -41534,7 +41534,7 @@ var require_urlencoded = __commonJS({
             }
           } else if (this._hitLimit) {
             if (i > p) {
-              this._val += this.decoder.write(data.toString("binary", p, i));
+              this._val += this.decoder.write(data2.toString("binary", p, i));
             }
             p = i;
             if ((this._bytesVal = this._val.length) >= this.fieldSizeLimit) {
@@ -41544,7 +41544,7 @@ var require_urlencoded = __commonJS({
             }
           } else {
             if (p < len) {
-              this._val += this.decoder.write(data.toString("binary", p));
+              this._val += this.decoder.write(data2.toString("binary", p));
             }
             p = len;
           }
@@ -42187,11 +42187,11 @@ var require_multipart2 = __commonJS({
                 } else if (Array.isArray(field)) {
                   const items = [];
                   for (let i2 = 0; i2 < field.length; ++i2) {
-                    const item = field[i2];
-                    if (item.value !== void 0) {
-                      items.push(item.value);
-                    } else if (item._buf) {
-                      items.push(item._buf);
+                    const item2 = field[i2];
+                    if (item2.value !== void 0) {
+                      items.push(item2.value);
+                    } else if (item2._buf) {
+                      items.push(item2._buf);
                     }
                   }
                   if (items.length) {
@@ -42209,8 +42209,8 @@ var require_multipart2 = __commonJS({
             for (const key in this.body) {
               const value = this.body[key];
               if (Array.isArray(value)) {
-                for (const item of value) {
-                  await append(key, item);
+                for (const item2 of value) {
+                  await append(key, item2);
                 }
               } else {
                 await append(key, value);
@@ -42262,9 +42262,9 @@ var require_multipart2 = __commonJS({
         request[kResponseEnded] = true;
         await request.cleanRequestFiles();
       });
-      fastify.addHook("onRequest", async (request, reply) => {
-        reply.raw.on("close", () => {
-          if (reply.raw.writableFinished) {
+      fastify.addHook("onRequest", async (request, reply2) => {
+        reply2.raw.on("close", () => {
+          if (reply2.raw.writableFinished) {
             return;
           }
           request[kResponseEnded] = true;
@@ -42582,10 +42582,10 @@ var require_multipart2 = __commonJS({
     function ajvFilePlugin(ajv) {
       return ajv.addKeyword({
         keyword: "isFile",
-        compile: (_schema, parent) => {
-          parent.type = "string";
-          parent.format = "binary";
-          delete parent.isFile;
+        compile: (_schema, parent2) => {
+          parent2.type = "string";
+          parent2.format = "binary";
+          delete parent2.isFile;
           return (field) => !!field.file;
         },
         error: {
@@ -47300,7 +47300,7 @@ var require_send = __commonJS({
     var { parseTokenList } = require_parseTokenList();
     var { createHttpError } = require_createHttpError();
     var extname = path.extname;
-    var join5 = path.join;
+    var join6 = path.join;
     var normalize = path.normalize;
     var resolve3 = path.resolve;
     var sep2 = path.sep;
@@ -47395,7 +47395,7 @@ var require_send = __commonJS({
           return { statusCode: 403 };
         }
         parts = path2.split(sep2);
-        path2 = normalize(join5(root, path2));
+        path2 = normalize(join6(root, path2));
       } else {
         if (UP_PATH_REGEXP.test(path2)) {
           debug('malicious path "%s"', path2);
@@ -47681,7 +47681,7 @@ var require_send = __commonJS({
       let err;
       for (let i = 0; i < options.index.length; i++) {
         const index = options.index[i];
-        const p = join5(path2, index);
+        const p = join6(path2, index);
         const { error, stat } = await tryStat(p);
         if (error) {
           err = error;
@@ -48316,13 +48316,13 @@ var require_dirList = __commonJS({
        * note: can't use glob because don't get error on non existing dir
        */
       list: async function(dir, options, dotfiles) {
-        const entries = { dirs: [], files: [] };
+        const entries2 = { dirs: [], files: [] };
         let files = await fs.readdir(dir);
         if (dotfiles === "deny" || dotfiles === "ignore") {
           files = files.filter((file) => file.charAt(0) !== ".");
         }
         if (files.length < 1) {
-          return entries;
+          return entries2;
         }
         const worker = async (filename) => {
           let stats;
@@ -48336,16 +48336,16 @@ var require_dirList = __commonJS({
             if (options.extendedFolderInfo) {
               entry.extendedInfo = await dirList.getExtendedInfo(path.join(dir, filename));
             }
-            entries.dirs.push(entry);
+            entries2.dirs.push(entry);
           } else {
-            entries.files.push(entry);
+            entries2.files.push(entry);
           }
         };
         const queue = fastq.promise(worker, fastqConcurrency);
         await Promise.all(files.map((filename) => queue.push(filename)));
-        entries.dirs.sort((a, b) => a.name.localeCompare(b.name));
-        entries.files.sort((a, b) => a.name.localeCompare(b.name));
-        return entries;
+        entries2.dirs.sort((a, b) => a.name.localeCompare(b.name));
+        entries2.files.sort((a, b) => a.name.localeCompare(b.name));
+        return entries2;
       },
       /**
        * send dir list content, or 404 on error
@@ -48355,33 +48355,33 @@ var require_dirList = __commonJS({
        * @param {string} route request route
        * @param {string} dotfiles
        */
-      send: async function({ reply, dir, options, route, prefix, dotfiles }) {
-        if (reply.request.query.format === "html" && typeof options.render !== "function") {
+      send: async function({ reply: reply2, dir, options, route, prefix, dotfiles }) {
+        if (reply2.request.query.format === "html" && typeof options.render !== "function") {
           throw new FST_STATIC_INVALID_OPTION_VALUE("list.render", "must be a function and is required with the URL parameter `format=html`");
         }
-        let entries;
+        let entries2;
         try {
-          entries = await dirList.list(dir, options, dotfiles);
+          entries2 = await dirList.list(dir, options, dotfiles);
         } catch {
-          return reply.callNotFound();
+          return reply2.callNotFound();
         }
-        const format2 = reply.request.query.format || options.format;
+        const format2 = reply2.request.query.format || options.format;
         if (format2 !== "html") {
           if (options.jsonFormat !== "extended") {
             const nameEntries = { dirs: [], files: [] };
-            entries.dirs.forEach((entry) => nameEntries.dirs.push(entry.name));
-            entries.files.forEach((entry) => nameEntries.files.push(entry.name));
-            await reply.send(nameEntries);
+            entries2.dirs.forEach((entry) => nameEntries.dirs.push(entry.name));
+            entries2.files.forEach((entry) => nameEntries.files.push(entry.name));
+            await reply2.send(nameEntries);
           } else {
-            await reply.send(entries);
+            await reply2.send(entries2);
           }
           return;
         }
         const html = options.render(
-          entries.dirs.map((entry) => dirList.htmlInfo(entry, route, prefix, options)),
-          entries.files.map((entry) => dirList.htmlInfo(entry, route, prefix, options))
+          entries2.dirs.map((entry) => dirList.htmlInfo(entry, route, prefix, options)),
+          entries2.files.map((entry) => dirList.htmlInfo(entry, route, prefix, options))
         );
-        await reply.type("text/html").send(html);
+        await reply2.type("text/html").send(html);
       },
       /**
        * provide the html information about entry and route, to get name and full route
@@ -48529,12 +48529,12 @@ var require_static = __commonJS({
           hide: opts.schemaHide ?? true
         },
         logLevel: opts.logLevel,
-        errorHandler(error, request, reply) {
+        errorHandler(error, request, reply2) {
           if (error?.code === "ERR_STREAM_PREMATURE_CLOSE") {
-            reply.request.raw.destroy();
+            reply2.request.raw.destroy();
             return;
           }
-          return fastify.errorHandler(error, request, reply);
+          return fastify.errorHandler(error, request, reply2);
         }
       };
       if (opts.decorateReply !== false) {
@@ -48583,18 +48583,18 @@ var require_static = __commonJS({
             ...routeOpts,
             method: ["HEAD", "GET"],
             path: prefix + "*",
-            handler(req, reply) {
+            handler(req, reply2) {
               matchRoutePrefix ??= createRoutePrefixMatcher(req.routeOptions.url);
               const pathname = getPathnameForSend(req.raw.url, matchRoutePrefix);
               if (pathname === null) {
-                return reply.send(forbiddenPathError());
+                return reply2.send(forbiddenPathError());
               }
               if (pathname === void 0) {
-                return reply.callNotFound();
+                return reply2.callNotFound();
               }
               return pumpSendToReply(
                 req,
-                reply,
+                reply2,
                 pathname,
                 sendOptions.root,
                 0,
@@ -48605,8 +48605,8 @@ var require_static = __commonJS({
             }
           });
           if (opts.redirect === true && prefix !== opts.prefix) {
-            fastify.get(opts.prefix, routeOpts, (req, reply) => {
-              reply.redirect(getRedirectUrl(req.raw.url), 301);
+            fastify.get(opts.prefix, routeOpts, (req, reply2) => {
+              reply2.redirect(getRedirectUrl(req.raw.url), 301);
             });
           }
         } else {
@@ -48651,22 +48651,22 @@ var require_static = __commonJS({
         }
       }
       const allowedPath = opts.allowedPath;
-      async function sendDirectoryList(reply, pathname) {
+      async function sendDirectoryList(reply2, pathname) {
         const dir = dirList.path(opts.root, pathname);
         if (!dir) {
           return false;
         }
         await dirList.send({
-          reply,
+          reply: reply2,
           dir,
           options: opts.list,
           route: pathname,
           prefix,
           dotfiles: opts.dotfiles
-        }).catch((err) => reply.send(err));
+        }).catch((err) => reply2.send(err));
         return true;
       }
-      async function pumpSendToReply(request, reply, pathname, rootPath, rootPathOffset = 0, pumpOptions, checkedEncodings, validatePathSpelling = false) {
+      async function pumpSendToReply(request, reply2, pathname, rootPath, rootPathOffset = 0, pumpOptions, checkedEncodings, validatePathSpelling = false) {
         const pathnameOrig = pathname;
         const normalizedPathname = normalizeRequestPathname(pathname);
         const options = Object.assign({}, sendOptions, pumpOptions);
@@ -48678,20 +48678,20 @@ var require_static = __commonJS({
             options.root = rootPath;
           }
         } else if (path.isAbsolute(pathname) === false) {
-          return reply.callNotFound();
+          return reply2.callNotFound();
         }
         if (dotDotSegmentRegex.test(pathname) && !leadingDotDotSegmentRegex.test(pathname)) {
-          return reply.send(forbiddenPathError());
+          return reply2.send(forbiddenPathError());
         }
         const isWindowsFilesystemPath = path.win32.isAbsolute(pathname) && !pathname.startsWith("/");
         if (!isWindowsFilesystemPath && isNonCanonicalPathname(pathname)) {
-          return reply.send(forbiddenPathError());
+          return reply2.send(forbiddenPathError());
         }
         let basePathSpellingStatus;
         if (validatePathSpelling && !isWindowsFilesystemPath) {
           basePathSpellingStatus = (await getPathSpellingStatus(pathname, options.root)).status;
           if (basePathSpellingStatus === "alias" || basePathSpellingStatus === "unverifiable") {
-            return reply.send(forbiddenPathError());
+            return reply2.send(forbiddenPathError());
           }
         }
         let encoding;
@@ -48703,7 +48703,7 @@ var require_static = __commonJS({
             if (pathname.endsWith("/")) {
               pathname = findIndexFile(pathname, options.root, options.index);
               if (!pathname) {
-                return reply.callNotFound();
+                return reply2.callNotFound();
               }
               pathnameForSend = pathnameForSend + pathname + encodingExtensionMap[encoding];
             } else {
@@ -48718,11 +48718,11 @@ var require_static = __commonJS({
             options.extensions
           );
           if (pathSpellingStatus === "alias" || pathSpellingStatus === "unverifiable") {
-            return reply.send(forbiddenPathError());
+            return reply2.send(forbiddenPathError());
           }
         }
         if (allowedPath && !allowedPath(normalizedPathname, options.root, request)) {
-          return reply.callNotFound();
+          return reply2.callNotFound();
         }
         if (allowedPath && (callerOnFile === void 0 || typeof callerOnFile === "function")) {
           options.onFile = async function authorizeFinalPath(selectedPath, selectedStat) {
@@ -48749,7 +48749,7 @@ var require_static = __commonJS({
           sendResult = await send(request.raw, encodeURI(pathnameForSend), options);
         } catch (error) {
           if (error === finalPathDenied) {
-            return reply.callNotFound();
+            return reply2.callNotFound();
           }
           throw error;
         }
@@ -48765,25 +48765,25 @@ var require_static = __commonJS({
             const path2 = metadata.path;
             if (opts.list) {
               await dirList.send({
-                reply,
+                reply: reply2,
                 dir: path2,
                 options: opts.list,
                 route: pathname,
                 prefix,
                 dotfiles: opts.dotfiles
-              }).catch((err) => reply.send(err));
+              }).catch((err) => reply2.send(err));
             }
             if (opts.redirect === true) {
               try {
-                reply.redirect(getRedirectUrl(request.raw.url), 301);
+                reply2.redirect(getRedirectUrl(request.raw.url), 301);
               } catch (error) {
-                await reply.send(error);
+                await reply2.send(error);
               }
             } else {
               if (!pathname.endsWith("/") && findIndexFile(pathname, options.root, options.index)) {
                 return pumpSendToReply(
                   request,
-                  reply,
+                  reply2,
                   pathname + "/",
                   rootPath,
                   void 0,
@@ -48792,13 +48792,13 @@ var require_static = __commonJS({
                   validatePathSpelling
                 );
               }
-              return reply.callNotFound();
+              return reply2.callNotFound();
             }
             break;
           }
           case "error": {
             if (statusCode === 403 && (!options.index || !options.index.length) && pathnameForSend[pathnameForSend.length - 1] === "/") {
-              if (opts.list && await sendDirectoryList(reply, pathname)) {
+              if (opts.list && await sendDirectoryList(reply2, pathname)) {
                 return;
               }
             }
@@ -48809,7 +48809,7 @@ var require_static = __commonJS({
                   if (indexPathname) {
                     return pumpSendToReply(
                       request,
-                      reply,
+                      reply2,
                       pathname + "/",
                       rootPath,
                       void 0,
@@ -48820,14 +48820,14 @@ var require_static = __commonJS({
                   }
                 }
               }
-              if (opts.list && dirList.handle(pathname, opts.list) && await sendDirectoryList(reply, pathname)) {
+              if (opts.list && dirList.handle(pathname, opts.list) && await sendDirectoryList(reply2, pathname)) {
                 return;
               }
               if (encoding) {
                 checkedEncodings.add(encoding);
                 return pumpSendToReply(
                   request,
-                  reply,
+                  reply2,
                   pathnameOrig,
                   rootPath,
                   rootPathOffset,
@@ -48839,7 +48839,7 @@ var require_static = __commonJS({
               if (Array.isArray(rootPath) && rootPathOffset < rootPath.length - 1) {
                 return pumpSendToReply(
                   request,
-                  reply,
+                  reply2,
                   pathname,
                   rootPath,
                   rootPathOffset + 1,
@@ -48848,27 +48848,27 @@ var require_static = __commonJS({
                   validatePathSpelling
                 );
               }
-              return reply.callNotFound();
+              return reply2.callNotFound();
             }
             if (metadata.error.status === 404) {
-              return reply.callNotFound();
+              return reply2.callNotFound();
             }
-            await reply.send(metadata.error);
+            await reply2.send(metadata.error);
             break;
           }
           case "file": {
-            const newStatusCode = reply.statusCode !== 200 ? reply.statusCode : statusCode;
-            reply.code(newStatusCode);
-            reply.headers(headers);
-            setHeaders?.(reply, metadata.path, metadata.stat);
+            const newStatusCode = reply2.statusCode !== 200 ? reply2.statusCode : statusCode;
+            reply2.code(newStatusCode);
+            reply2.headers(headers);
+            setHeaders?.(reply2, metadata.path, metadata.stat);
             if (opts.preCompressed) {
-              addVaryAcceptEncoding(reply);
+              addVaryAcceptEncoding(reply2);
             }
             if (encoding) {
-              reply.header("content-type", getContentType(pathname));
-              reply.header("content-encoding", encoding);
+              reply2.header("content-type", getContentType(pathname));
+              reply2.header("content-encoding", encoding);
             }
-            await reply.send(stream);
+            await reply2.send(stream);
             break;
           }
         }
@@ -48884,9 +48884,9 @@ var require_static = __commonJS({
         toSetUp.config.rootPath = rootPath;
         fastify.route(toSetUp);
       }
-      async function serveFileHandler(req, reply) {
+      async function serveFileHandler(req, reply2) {
         const routeConfig = req.routeOptions?.config;
-        return pumpSendToReply(req, reply, routeConfig.file, routeConfig.rootPath);
+        return pumpSendToReply(req, reply2, routeConfig.file, routeConfig.rootPath);
       }
     }
     function normalizeRoot(root) {
@@ -48990,15 +48990,15 @@ var require_static = __commonJS({
         return { status: "exact" };
       }
       const segments = pathname.split("/").filter(Boolean);
-      let parent = root;
+      let parent2 = root;
       for (const segment of segments) {
-        let entries;
+        let entries2;
         try {
-          entries = await readdir(parent);
+          entries2 = await readdir(parent2);
         } catch (error) {
           return { status: isMissingPathError(error) ? "missing" : "unverifiable" };
         }
-        if (!entries.includes(segment)) {
+        if (!entries2.includes(segment)) {
           const candidate2 = path.join(root, ...segments);
           try {
             await stat(candidate2);
@@ -49007,7 +49007,7 @@ var require_static = __commonJS({
             return { status: isMissingPathError(error) ? "missing" : "unverifiable" };
           }
         }
-        parent = path.join(parent, segment);
+        parent2 = path.join(parent2, segment);
       }
       return { status: "exact" };
     }
@@ -49066,10 +49066,10 @@ var require_static = __commonJS({
         supportedEncodings.filter((enc) => !checked.has(enc))
       );
     }
-    function addVaryAcceptEncoding(reply) {
-      const current = reply.getHeader("vary");
+    function addVaryAcceptEncoding(reply2) {
+      const current = reply2.getHeader("vary");
       if (current === void 0) {
-        reply.header("vary", "accept-encoding");
+        reply2.header("vary", "accept-encoding");
         return;
       }
       const value = Array.isArray(current) ? current.join(", ") : String(current);
@@ -49084,7 +49084,7 @@ var require_static = __commonJS({
           start = i + 1;
         }
       }
-      reply.header("vary", value + ", accept-encoding");
+      reply2.header("vary", value + ", accept-encoding");
     }
     function createRoutePrefixTokens(routePrefix) {
       const tokens = [];
@@ -49201,13 +49201,326 @@ import { createServer } from "node:net";
 import { spawn } from "node:child_process";
 import { closeSync as closeSync2, existsSync as existsSync5, mkdirSync as mkdirSync4, openSync as openSync2, readFileSync as readFileSync3, statSync as statSync4, unlinkSync as unlinkSync2, writeSync } from "node:fs";
 import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
-import { join as join4 } from "node:path";
+import { join as join5 } from "node:path";
+
+// packages/shared/src/types.ts
+function maxLevel(skill2) {
+  return Math.max(...Object.keys(skill2.levels).map(Number).filter((n) => n >= 1 && n <= 6));
+}
+
+// packages/shared/src/text.ts
+function stripAccents(s) {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
+}
+function basicNormalize(s) {
+  return s.normalize("NFC").replace(/[’‘`´]/g, "'").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function looseNormalize(s) {
+  return stripAccents(basicNormalize(s)).replace(/[.,;:!?«»"()\-'’]/g, " ").replace(/\s+/g, " ").trim();
+}
+function parseIntegers(s) {
+  const matches = s.replace(/(\d)\s(?=\d{3}\b)/g, "$1").match(/-?\d+/g);
+  return matches ? matches.map((m) => Number.parseInt(m, 10)) : [];
+}
+function parseSequence(s, expectedCount) {
+  const text = s.replace(/[\u00a0\u202f]/g, " ");
+  const parts = text.split(/[,;]+/).map((p) => p.trim()).filter(Boolean);
+  const thousandsInParts = parts.flatMap((part) => /^\d{1,3}( \d{3})+$/.test(part) ? [Number(part.replace(/ /g, ""))] : (part.match(/\d+/g) ?? []).map(Number));
+  const allSplit = (text.match(/\d+/g) ?? []).map(Number);
+  const grouped = [];
+  const groupable = [];
+  for (const tok of text.split(/[,;\s-]+/).filter((x) => /^\d+$/.test(x))) {
+    const last = grouped.length - 1;
+    if (tok.length === 3 && last >= 0 && /^\d{1,3}$/.test(String(grouped[last])) && groupable[last]) {
+      grouped[last] = grouped[last] * 1e3 + Number(tok);
+      groupable[last] = false;
+    } else {
+      grouped.push(Number(tok));
+      groupable.push(tok.length <= 3);
+    }
+  }
+  const candidates = /[,;]/.test(text) ? [thousandsInParts, allSplit, grouped] : [allSplit, grouped];
+  if (expectedCount !== void 0) {
+    const fit = candidates.find((c) => c.length === expectedCount);
+    if (fit) return fit;
+  }
+  return candidates[0];
+}
+
+// packages/shared/src/rng.ts
+function createRng(seed) {
+  let a = seed >>> 0;
+  const next = () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    int(min, max) {
+      return min + Math.floor(next() * (max - min + 1));
+    },
+    pick(arr) {
+      if (arr.length === 0) throw new Error("pick() on an empty list");
+      return arr[Math.floor(next() * arr.length)];
+    },
+    shuffle(arr) {
+      const out = [...arr];
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    }
+  };
+}
+
+// packages/shared/src/i18n.ts
+var i18n_exports = {};
+__export(i18n_exports, {
+  child: () => child,
+  parent: () => parent,
+  pickLine: () => pickLine,
+  subjectClass: () => subjectClass,
+  subjectName: () => subjectName
+});
+var child = {
+  appTitle: "Le Jardin du Savoir",
+  continueAdventure: "Continuer l\u2019aventure",
+  practiceFrench: "Pratiquer le fran\xE7ais",
+  practiceMath: "Pratiquer les math\xE9matiques",
+  parentsArea: "Espace parents",
+  moveHelp: "Fl\xE8ches ou W A S D pour marcher. Espace ou E pour parler. Tu peux aussi cliquer.",
+  hint: "Un indice ?",
+  hintTitle: "Indice",
+  doneOnPaper: "J\u2019ai termin\xE9 sur papier",
+  writeOnPaper: "\xC9cris ta r\xE9ponse sur ta feuille.",
+  callParent: "Bravo pour ton travail ! Appelle un parent pour envoyer ta r\xE9ponse.",
+  waitingParent: "Un parent regarde ta r\xE9ponse\u2026",
+  correctTitle: "Bravo !",
+  correctLines: ["Tu as r\xE9ussi !", "C\u2019est exactement \xE7a !", "Super travail !"],
+  tryTogetherTitle: "On essaie ensemble.",
+  tryTogetherLines: ["Regardons ensemble.", "Ce n\u2019est pas grave, on apprend.", "On va pratiquer encore."],
+  theAnswerWas: "La r\xE9ponse \xE9tait :",
+  nextActivity: "Activit\xE9 suivante",
+  backToWorld: "Retour au jardin",
+  stepDone: "Tu as termin\xE9 cette \xE9tape !",
+  missionDone: "Mission accomplie !",
+  illegibleChild: "On va reprendre la photo. Ce n\u2019est pas ta faute !",
+  close: "Fermer",
+  aiOffline: "Mode sans Internet",
+  goTalk: "Va parler \xE0",
+  seedsFound: "Graines trouv\xE9es",
+  // Errors seen by the child: always in French and with no technical detail (the detail goes to the console).
+  serverDown: "Le jeu ne r\xE9pond pas. Demande \xE0 un parent de fermer le jeu et de l\u2019ouvrir de nouveau.",
+  levelUp: "\xC7a monte d\u2019un cran!",
+  gameLoadError: "Le jeu n\u2019a pas pu commencer.",
+  sendError: "Ta r\xE9ponse n\u2019est pas partie. R\xE9essaie dans un instant.",
+  // Giving up a paper activity (does not count as an error; the mission step stays available)
+  stopActivity: "J\u2019arr\xEAte",
+  stopQuestion: "Tu veux arr\xEAter cette activit\xE9? Ce n\u2019est pas grave : tu pourras en faire une autre plus tard.",
+  stopYes: "Oui, j\u2019arr\xEAte",
+  stopNo: "Non, je continue",
+  progressSaved: "Tes progr\xE8s sont gard\xE9s dans l\u2019ordinateur.",
+  // Status line of the home screen
+  statusOk: "Jeu pr\xEAt",
+  statusConnecting: "Connexion\u2026",
+  statusAi: "Lecture par IA",
+  statusAiOn: "activ\xE9e",
+  statusAiOff: "saisie \xE0 la main",
+  statusVoice: "Voix",
+  statusVoiceNotCanadian: "(pas du Canada)",
+  statusNoVoice: "aucune voix fran\xE7aise dans ce navigateur"
+};
+var parent = {
+  areaTitle: "Espace parents",
+  gateTitle: "Espace parents",
+  gateExplain: "Ce blocage sert seulement \xE0 \xE9viter que l\u2019enfant entre ici par erreur. Ce n\u2019est pas un mot de passe et il ne prot\xE8ge pas les donn\xE9es.",
+  gateQuestion: "Combien font",
+  enter: "Entrer",
+  back: "Retour",
+  pendingTitle: "R\xE9ponses \xE0 v\xE9rifier",
+  noPending: "Aucune r\xE9ponse en attente de v\xE9rification.",
+  sendPhoto: "Envoyer la photo de la r\xE9ponse",
+  choosePhoto: "Choisir une photo",
+  photoTip: "Photographiez seulement la r\xE9ponse, avec un bon \xE9clairage et la feuille bien droite. \xC9vitez les visages et les autres pages.",
+  retakePhoto: "Changer de photo",
+  uploadPhoto: "Utiliser cette photo",
+  typeManually: "Saisir la r\xE9ponse \xE0 la main",
+  readWithAi: "Lire avec l\u2019IA (Claude)",
+  aiDisabled: "Lecture par IA d\xE9sactiv\xE9e ou non configur\xE9e \u2014 utilisez la transcription manuelle.",
+  reading: "Lecture de l\u2019image\u2026",
+  confirmTitle: "Confirmez ce que Melina a \xE9crit",
+  confirmRule: "Confirmez exactement ce qui est \xE9crit, m\xEAme si la r\xE9ponse est fausse. La correction scolaire vient ensuite.",
+  transcription: "Transcription",
+  uncertain: "Passages incertains",
+  modelConfidence: "Confiance d\xE9clar\xE9e par le mod\xE8le (signal d\u2019appoint, ce n\u2019est pas une probabilit\xE9)",
+  helpQuestion: "A-t-elle re\xE7u de l\u2019aide pour r\xE9soudre?",
+  helpNone: "A fait seule",
+  helpHint: "A utilis\xE9 l\u2019indice de l\u2019app",
+  helpAdult: "Un adulte a aid\xE9 \xE0 r\xE9soudre",
+  saveSample: "Garder cette photo comme exemple d\u2019\xE9criture",
+  allowExternal: "Permettre d\u2019envoyer cet exemple \xE0 l\u2019IA lors de lectures futures",
+  confirm: "Confirmer la lecture",
+  illegible: "Illisible",
+  cancel: "Annuler",
+  dashboard: "Tableau de bord",
+  history: "Historique",
+  skills: "Comp\xE9tences",
+  reviews: "Prochaines r\xE9visions",
+  samples: "Exemples d\u2019\xE9criture",
+  settings: "IA et donn\xE9es",
+  practiceChoice: "Choisir la prochaine activit\xE9"
+};
+var subjectName = { french: "Fran\xE7ais", mathematics: "Math\xE9matiques", english: "Anglais", cognitive: "M\xE9moire visuelle", "social-studies": "Univers social" };
+var subjectClass = { french: "fr", mathematics: "ma", english: "en", cognitive: "co", "social-studies": "so" };
+function pickLine(lines2, seed) {
+  return lines2[Math.abs(seed) % lines2.length] ?? lines2[0] ?? "";
+}
+
+// packages/shared/src/preschool-animals.ts
+var preschoolAnimals = [
+  ["chat", "le "],
+  ["chien", "le "],
+  ["lapin", "le "],
+  ["canard", "le "],
+  ["poule", "la "],
+  ["vache", "la "],
+  ["cochon", "le "],
+  ["mouton", "le "],
+  ["poisson", "le "],
+  ["cheval", "le "],
+  ["grenouille", "la "],
+  ["h\xE9risson", "le "],
+  ["tortue", "la "],
+  ["papillon", "le "],
+  ["\xE9cureuil", "l\u2019"],
+  ["abeille", "l\u2019"]
+];
+var preschoolExtraAnimals = [
+  ["souris", "la "],
+  ["ch\xE8vre", "la "],
+  ["\xE2ne", "l\u2019"],
+  ["coccinelle", "la "],
+  ["renard", "le "],
+  ["hibou", "le "],
+  ["escargot", "l\u2019"],
+  ["libellule", "la "],
+  ["raton laveur", "le "],
+  ["castor", "le "],
+  ["orignal", "l\u2019"],
+  ["mouffette", "la "]
+];
+var preschoolAnimalLevels = [
+  [...preschoolAnimals.slice(0, 8), ...preschoolExtraAnimals.slice(0, 4)],
+  [...preschoolAnimals.slice(0, 12), ...preschoolExtraAnimals.slice(0, 8)],
+  [...preschoolAnimals, ...preschoolExtraAnimals]
+];
+
+// packages/shared/src/preschool-shapes.ts
+var preschoolShapeLevels = [
+  ["rond", "carr\xE9", "triangle"],
+  ["rond", "carr\xE9", "triangle", "rectangle", "ovale"],
+  ["rond", "carr\xE9", "triangle", "rectangle", "ovale", "losange", "\xE9toile"]
+];
+
+// packages/shared/src/preschool-numbers.ts
+var preschoolNumberCards = {
+  "count-flowers": { title: "Les fleurs \xE0 compter", description: "Compte les fleurs et touche le nombre", image: "/art/scene/sunflower.svg", tone: "honey" },
+  "match-butterflies": { title: "Les groupes de papillons", description: "Trouve le groupe qui a autant de papillons", image: "sparkles", tone: "plum" }
+};
+var isPreschoolNumberActivity = (activity) => Object.hasOwn(preschoolNumberCards, activity);
+var preschoolNumberWords = ["", "un", "deux", "trois", "quatre"];
+function preschoolQuantity(count, item2) {
+  if (count === 1) return item2 === "fleur" ? "une fleur" : "un papillon";
+  return `${preschoolNumberWords[count]} ${item2}s`;
+}
+
+// packages/shared/src/preschool-garden.ts
+var gardenColors = {
+  rouge: "#dc4664",
+  bleu: "#3d74d2",
+  jaune: "#edb326",
+  vert: "#2e9a69",
+  violet: "#9352b8",
+  orange: "#e47a35"
+};
+function gardenPaintObject(scene) {
+  if (scene === "kite") return "le cerf-volant";
+  if (scene === "pinwheel") return "le moulin";
+  return "la fleur";
+}
+var gardenHideouts = {
+  bench: { sur: "sur le banc", sous: "sous le banc", derri\u00E8re: "derri\xE8re le banc" },
+  box: { dans: "dans la caisse", devant: "devant la caisse", derri\u00E8re: "derri\xE8re la caisse" }
+};
+var gardenPositionExamples = {
+  sur: "Regarde la bille sur la pierre. Elle touche le dessus.",
+  sous: "Regarde la bille sous la pierre. Elle est plus bas.",
+  dans: "Regarde la bille dans le bol. Elle est \xE0 l\u2019int\xE9rieur.",
+  devant: "Regarde la bille devant le bol. Elle est du c\xF4t\xE9 o\xF9 tu regardes.",
+  derri\u00E8re: "Regarde la bille derri\xE8re le bol. Le bol en cache une partie."
+};
+var gardenStoryLabels = {
+  semer: "Planter la graine",
+  arroser: "Arroser la terre",
+  pousser: "La fleur pousse",
+  cueillir: "Cueillir une pomme",
+  laver: "Laver la pomme",
+  manger: "Manger la pomme",
+  bottes: "Mettre ses bottes",
+  sauter: "Sauter dans la flaque",
+  s\u00E9cher: "S\xE9cher ses bottes"
+};
+var gardenFeelingLabels = {
+  joie: "Contente",
+  tristesse: "Triste",
+  surprise: "Surprise",
+  col\u00E8re: "F\xE2ch\xE9e"
+};
+var preschoolGardenCards = {
+  colors: { title: "Les couleurs du jardin", description: "Choisis la bonne couleur", image: "/art/scene/sunflower.svg", tone: "peach" },
+  hide: { title: "O\xF9 est Lila ?", description: "Explore les cachettes de Lila", image: "/art/scene/crate.svg", tone: "aqua" },
+  stories: { title: "Les petites histoires de Lila", description: "Fais avancer une histoire", image: "open_book", tone: "honey" },
+  feelings: { title: "Les \xE9motions de Lila", description: "Observe et nomme les \xE9motions", image: "bubbles", tone: "plum" }
+};
+
+// packages/shared/src/preschool-play.ts
+var preschoolPlayCards = {
+  sounds: { title: "Les bruits du jardin", description: "\xC9coute et retrouve le bruit", image: "bell", tone: "sky", art: "cloche" },
+  dance: { title: "Bouge avec Lila", description: "Danse, \xE9coute et fais la statue", image: "hedgehog", tone: "rose", art: "dance" },
+  teamwork: { title: "On aide le jardin ensemble", description: "Fais pousser le jardin \xE0 deux ou avec Lila", image: "sparkles", tone: "leaf", art: "graine" },
+  market: { title: "Le petit march\xE9 de Lila", description: "Pr\xE9pare et donne le panier", image: "basket", tone: "honey", art: "panier" },
+  sizes: { title: "Grand ou petit ?", description: "Compare la taille des objets", image: "bubbles", tone: "plum", art: "ballon" }
+};
+var soundSources = {
+  pluie: "la pluie",
+  cloche: "la cloche",
+  bois: "le bois",
+  papier: "le papier",
+  cl\u00E9s: "les cl\xE9s",
+  robinet: "le robinet",
+  chien: "le chien",
+  pas: "les pas",
+  grenouille: "la grenouille"
+};
+var marketFoods = { pomme: "une pomme", poire: "une poire", carotte: "une carotte", tarte: "une tarte" };
+var marketOrder = (parts) => [...parts].sort().join("+");
+var movementLabels = {
+  bouger: "Danser",
+  statue: "Faire la statue",
+  lent: "Bouger lentement",
+  vite: "Bouger vite"
+};
 
 // apps/server/src/app.ts
 var import_fastify = __toESM(require_fastify(), 1);
 var import_multipart = __toESM(require_multipart2(), 1);
 var import_static = __toESM(require_static(), 1);
 import { createReadStream, statSync as statSync3 } from "node:fs";
+import { join as join4 } from "node:path";
 
 // content/mathematics/skills.json
 var skills_default = {
@@ -49422,6 +49735,28 @@ var skills_default2 = {
       curriculumRef: "PFEQ Fran\xE7ais, 1er cycle \u2014 \xC9crire : orthographe d'usage (mots fr\xE9quents). Valider la liste avec la Liste orthographique du MEQ et l\u2019\xE9cole.",
       reviewStatus: "to-validate",
       inspiredBy: "Fiche Jour 1 (dict\xE9e et mots \xE0 compl\xE9ter); r\xE9ponse d\u2019opinion dans Le temps des pommes"
+    },
+    {
+      id: "fr.alphabet-order",
+      version: 1,
+      subject: "french",
+      cycle: 1,
+      grade: 1,
+      title: "Ordre alphab\xE9tique",
+      titleFr: "Je trouve la lettre suivante",
+      description: "Rep\xE8re quelle lettre vient apr\xE8s une autre dans l\u2019alphabet; le niveau d\xE9pend des r\xE9ussites dans ce jeu uniquement.",
+      prerequisites: [],
+      exerciseTypes: ["alphabet-race"],
+      levels: {
+        "1": "Apr\xE8s A, trouve les trois lettres suivantes, une \xE0 la fois, parmi deux choix.",
+        "2": "Apr\xE8s A, trouve quatre lettres de suite, une \xE0 la fois, parmi trois choix.",
+        "3": "Trouve cinq lettres cons\xE9cutives dans le d\xE9but de l\u2019alphabet, parmi trois choix.",
+        "4": "Trouve six lettres cons\xE9cutives dans l\u2019alphabet, parmi trois choix.",
+        "5": "Trouve huit lettres cons\xE9cutives avec des distracteurs vari\xE9s.",
+        "6": "D\xE9fi : trouve dix lettres cons\xE9cutives dans diff\xE9rentes parties de l\u2019alphabet."
+      },
+      curriculumRef: "Reconnaissance des lettres et ordre alphab\xE9tique; jeu de pratique original, sans pr\xE9tention \xE0 mesurer la lecture ou le d\xE9codage.",
+      reviewStatus: "to-validate"
     }
   ]
 };
@@ -49476,6 +49811,34 @@ var skills_default3 = {
   ]
 };
 
+// content/cognitive/skills.json
+var skills_default4 = {
+  skills: [
+    {
+      id: "cognitive.visual-memory",
+      version: 1,
+      subject: "cognitive",
+      cycle: 1,
+      grade: 1,
+      title: "M\xE9moire visuelle",
+      titleFr: "Je me souviens des images",
+      description: "Retrouve des paires d\u2019images en te rappelant o\xF9 elles se trouvent. La progression d\xE9crit seulement la r\xE9ussite dans ce jeu.",
+      prerequisites: [],
+      exerciseTypes: ["memory-pairs"],
+      levels: {
+        "1": "Retrouver 2 paires parmi 4 cartes.",
+        "2": "Retrouver 3 paires parmi 6 cartes.",
+        "3": "Retrouver 4 paires parmi 8 cartes.",
+        "4": "Retrouver 5 paires parmi 10 cartes.",
+        "5": "Retrouver 6 paires parmi 12 cartes.",
+        "6": "D\xE9fi : retrouver 8 paires parmi 16 cartes."
+      },
+      curriculumRef: "Habilet\xE9 cognitive pratiqu\xE9e dans le jeu; ce n\u2019est pas une comp\xE9tence scolaire mesur\xE9e et aucun transfert g\xE9n\xE9ral n\u2019est revendiqu\xE9.",
+      reviewStatus: "to-validate"
+    }
+  ]
+};
+
 // content/missions/garden.json
 var garden_default = {
   id: "garden-seeds",
@@ -49513,11 +49876,1569 @@ var garden_default = {
   completionReward: { key: "garden.bloom", label: "Le potager fleurit!" }
 };
 
+// packages/curriculum/src/math-workshop/item.ts
+function item(form, question, answer, distractors, hint, explanation, visual) {
+  return { form, question, answer, distractors, hint, explanation, visual };
+}
+function numberChoices(answer, step = 1) {
+  return [answer + step, answer >= step ? answer - step : answer + 2 * step, answer + 3 * step];
+}
+var pick = (rng, values) => values[rng.int(0, values.length - 1)];
+
+// packages/curriculum/src/math-workshop/arithmetic.ts
+var sign = (a, b) => a === b ? "=" : a < b ? "<" : ">";
+var operations = ["Addition", "Soustraction", "Multiplication", "Division"];
+var numberSense = (rng, level) => {
+  const form = pick(rng, level < 3 ? ["line", "compare", "parity", "groups", "band"] : ["line", "compare", "parity", "groups", "band", "decompose"]);
+  const max = level < 3 ? 90 : level === 3 ? 190 : level === 4 ? 490 : 999;
+  const a = rng.int(10, max - 12);
+  if (form === "compare") {
+    const b = a + rng.int(-9, 9);
+    return item(form, `Quel signe compl\xE8te ${a} \u25A1 ${b} ?`, sign(a, b), ["<", ">", "="], "Compare d\u2019abord les chiffres les plus \xE0 gauche.", `${a} ${sign(a, b)} ${b}. On compare les centaines, puis les dizaines, puis les unit\xE9s.`);
+  }
+  if (form === "parity") {
+    const n2 = level === 1 ? rng.int(2, 30) : a;
+    const even = n2 % 2 === 0;
+    return item(form, `${n2} est-il pair ou impair ?`, even ? "Pair" : "Impair", ["Pair", "Impair"], "Essaie de faire des paires de deux. Reste-t-il un objet seul ?", `${n2} est ${even ? "pair : on peut tout mettre par deux." : "impair : il reste un objet sans partenaire."}`);
+  }
+  if (form === "groups") {
+    const size = pick(rng, [2, 5, 10]);
+    const groups = rng.int(3, level < 3 ? 6 : 9);
+    const count = size * groups;
+    return item(form, `Les points sont rang\xE9s par groupes de ${size}. Combien y en a-t-il en tout ?`, count, numberChoices(count, size), "Compte par bonds de la taille d\u2019un groupe.", `${groups} groupes de ${size} donnent ${count} points.`, { kind: "groups", total: count, perGroup: size, item: "points" });
+  }
+  if (form === "decompose") {
+    const h = rng.int(1, level >= 5 ? 10 : level === 4 ? 4 : 1);
+    const d = h === 10 ? 0 : rng.int(0, 9);
+    const u = h === 10 ? 0 : rng.int(0, 9);
+    const n2 = h * 100 + d * 10 + u;
+    return item(form, `Quel nombre est \xE9gal \xE0 ${h * 100} + ${d * 10} + ${u} ?`, n2, [n2 + 10, n2 - 10, n2 + 1], "L\u2019addition donne la valeur des centaines, des dizaines et des unit\xE9s.", `${h * 100} + ${d * 10} + ${u} = ${n2}.`, { kind: "tens-units", hundreds: h, tens: d, units: u });
+  }
+  if (form === "band") {
+    const first2 = Math.floor(a / 10) * 10;
+    const index2 = rng.int(3, 7);
+    const n2 = first2 + index2;
+    return item(form, "Compl\xE8te la case vide de la bande de nombres.", n2, numberChoices(n2), "Chaque case avance d\u2019une unit\xE9.", `Entre ${n2 - 1} et ${n2 + 1}, on place ${n2}.`, { kind: "math-pattern", objects: Array.from({ length: 10 }, (_, i) => i === index2 ? "?" : String(first2 + i)) });
+  }
+  const step = pick(rng, level < 3 ? [1, 2, 5] : [2, 5, 10]);
+  const first = Math.min(a, 1e3 - step * 5);
+  const index = rng.int(1, 4);
+  const n = first + index * step;
+  return item(form, "Quel nombre manque sur la droite ?", n, numberChoices(n, step), "Regarde l\u2019\xE9cart entre deux graduations voisines.", `Chaque graduation ajoute ${step}. La case vide indique ${n}.`, { kind: "math-number-line", values: Array.from({ length: 6 }, (_, i) => i === index ? null : first + i * step) });
+};
+var estimation = (rng, level) => {
+  const form = pick(rng, level < 3 ? ["round", "quantity"] : ["round", "quantity", "sum", "difference"]);
+  if (form === "quantity") {
+    const perGroup = 5;
+    const rows = rng.int(3, 8);
+    const actual = rows * perGroup - rng.int(1, 3);
+    const answer = Math.round(actual / 10) * 10;
+    return item(form, "\xC0 quelle dizaine le nombre de points est-il le plus proche ?", answer, [answer - 10, answer + 10, answer + 20], "Prends une rang\xE9e comme rep\xE8re, puis regarde combien de rang\xE9es sont remplies.", `On compte ${actual} points. La dizaine la plus proche est ${answer}.`, { kind: "groups", total: actual, perGroup, item: "points" });
+  }
+  const place = level >= 4 ? 100 : 10;
+  const round2 = (n) => Math.round(n / place) * place;
+  const a = rng.int(place + 2, place * 5 - 1);
+  const b = rng.int(place, a);
+  const unit = place === 10 ? "dizaine" : "centaine";
+  if (form === "round") {
+    return item(form, `Arrondis ${a} \xE0 la ${unit} la plus proche.`, round2(a), numberChoices(round2(a), place), `Trouve les deux bornes entre lesquelles il se situe. \xC0 mi-chemin, arrondis vers le haut.`, `${a} s\u2019arrondit \xE0 ${round2(a)} \xE0 la ${unit} pr\xE8s.`);
+  }
+  const plus = form === "sum";
+  const approx = plus ? round2(a) + round2(b) : round2(a) - round2(b);
+  return item(form, `Arrondis les deux nombres \xE0 la ${unit}, puis estime ${a} ${plus ? "+" : "\u2212"} ${b}.`, approx, numberChoices(approx, place), "Arrondis chaque nombre s\xE9par\xE9ment avant de calculer.", `${a} devient ${round2(a)} et ${b} devient ${round2(b)}. L\u2019estimation est ${approx}.`);
+};
+var operationsAndParts = (rng, level) => {
+  const form = pick(rng, level < 3 ? ["operation", "missing-add", "missing-sub", "equal", "compare-expressions"] : ["operation", "missing-add", "missing-sub", "equal", "compare-expressions", "three-digits", "two-digits"]);
+  const plus = rng.int(0, 1) === 0;
+  if (form === "operation") {
+    return item(form, plus ? "Lila r\xE9unit les graines de deux paniers. Quelle op\xE9ration donne le total ?" : "Lila distribue quelques graines de son panier. Quelle op\xE9ration indique ce qu\u2019il lui reste ?", plus ? operations[0] : operations[1], operations, "Demande-toi si la quantit\xE9 augmente ou diminue.", plus ? "On r\xE9unit deux quantit\xE9s : c\u2019est une addition." : "On enl\xE8ve une partie de la quantit\xE9 : c\u2019est une soustraction.");
+  }
+  if (form === "three-digits" || form === "two-digits") {
+    const high = form === "three-digits";
+    const exchange = level >= 5;
+    const hundreds = high ? rng.int(3, 5) : 0;
+    const units = exchange ? rng.int(2, 5) : rng.int(4, 5);
+    const a2 = hundreds * 100 + rng.int(3, 5) * 10 + units;
+    const otherUnits = exchange ? rng.int(plus ? 10 - units : units + 1, 9) : rng.int(1, 3);
+    const b2 = (high ? rng.int(1, 2) * 100 : 0) + rng.int(1, exchange && !plus && !high ? Math.floor(a2 / 10) - 1 : 3) * 10 + otherUnits;
+    const answer = plus ? a2 + b2 : a2 - b2;
+    return item(`${form}-${exchange ? "exchange" : "direct"}`, `Calcule ${a2} ${plus ? "+" : "\u2212"} ${b2}.`, answer, numberChoices(answer, 10), exchange ? "Aligne les valeurs de position. Au besoin, \xE9change 10 unit\xE9s contre une dizaine, ou une dizaine contre 10 unit\xE9s." : "Aligne centaines avec centaines, dizaines avec dizaines et unit\xE9s avec unit\xE9s.", `${a2} ${plus ? "+" : "\u2212"} ${b2} = ${answer}. V\xE9rifie le r\xE9sultat par l\u2019op\xE9ration inverse.`);
+  }
+  const a = rng.int(4, level < 3 ? 16 : 74);
+  const b = rng.int(3, level < 3 ? 14 : 51);
+  const total = a + b;
+  if (form === "compare-expressions") {
+    const shift = rng.int(-2, 2);
+    const right = total + shift;
+    return item(form, `Quel signe place-t-on entre ${a} + ${b} et ${right + 3} \u2212 3 ?`, sign(total, right), ["<", ">", "="], "Trouve la valeur de chaque expression avant de les comparer.", `La premi\xE8re vaut ${total} et la seconde vaut ${right}. Le signe est ${sign(total, right)}.`);
+  }
+  if (form === "equal") {
+    const shift = rng.int(1, Math.min(4, b - 1));
+    return item(form, `Quel nombre compl\xE8te ${a} + ${b} = ${a + shift} + \u25A1 ?`, b - shift, numberChoices(b - shift), "Les deux c\xF4t\xE9s du signe \xE9gal doivent avoir la m\xEAme valeur.", `Le total reste ${total}. On ajoute ${shift} au premier nombre et on en enl\xE8ve autant au deuxi\xE8me.`);
+  }
+  if (form === "missing-sub") {
+    const findStart = level >= 3 && plus;
+    return item(form, findStart ? `Compl\xE8te : \u25A1 \u2212 ${a} = ${b}.` : `Compl\xE8te : ${total} \u2212 \u25A1 = ${a}.`, findStart ? total : b, numberChoices(findStart ? total : b), "Reconstitue le tout avec les deux parties.", `${a} + ${b} = ${total}, donc ${total} \u2212 ${a} = ${b} et ${total} \u2212 ${b} = ${a}.`);
+  }
+  return item(form, `Compl\xE8te : ${a} + \u25A1 = ${total}.`, b, numberChoices(b), "Soustrais la partie connue au total.", `${total} \u2212 ${a} = ${b}, donc ${a} + ${b} = ${total}.`);
+};
+var mentalMath = (rng, level) => {
+  const n = rng.int(2, level < 3 ? 9 : 39);
+  const forms = ["double", "near-double", "make-ten", "jump", "compensate", "ten-plus", "small-move", "ten-pair"];
+  const form = pick(rng, level === 1 ? ["double", "small-move", "ten-pair"] : level === 2 ? forms.filter((name) => name !== "compensate") : forms);
+  const move = (start2, jump, op, exercise2, findJump = false) => ({ ...exercise2, movement: { start: start2, jump, op, ...findJump ? { findJump } : {} } });
+  if (form === "ten-pair") {
+    const first = rng.int(1, 9);
+    return move(first, 10, "+", item(form, `Quel nombre compl\xE8te ${first} + \u25A1 = 10 ?`, 10 - first, numberChoices(10 - first), "Pars du premier nombre et compte les pas jusqu\u2019\xE0 dix.", `${first} et ${10 - first} forment une dizaine.`), true);
+  }
+  if (form === "small-move") {
+    const amount = rng.int(0, 2);
+    const adding = rng.int(0, 1) === 0;
+    const answer = adding ? n + amount : n - amount;
+    return move(n, amount, adding ? "+" : "-", item(form, `Calcule ${n} ${adding ? "+" : "\u2212"} ${amount}.`, answer, numberChoices(answer), "Sur une droite num\xE9rique, un pas correspond \xE0 une unit\xE9.", amount === 0 ? "Ajouter ou retirer z\xE9ro laisse le nombre inchang\xE9." : `On ${adding ? "avance" : "recule"} de ${amount} pas pour atteindre ${answer}.`));
+  }
+  if (form === "double" || form === "near-double") {
+    const extra = Number(form === "near-double");
+    return move(n, n + extra, "+", item(form, `Calcule mentalement ${n} + ${n + extra}.`, 2 * n + extra, numberChoices(2 * n + extra), "Pense d\u2019abord au double du plus petit nombre.", `Le double de ${n} est ${2 * n}${extra ? ` et on ajoute encore 1 pour obtenir ${2 * n + 1}` : ""}.`));
+  }
+  if (form === "make-ten") {
+    const a = rng.int(6, 9);
+    const b = rng.int(11 - a, 9);
+    return move(a, b, "+", item(form, `Calcule mentalement ${a} + ${b}.`, a + b, numberChoices(a + b), "Compl\xE8te d\u2019abord la dizaine avec une partie du deuxi\xE8me nombre.", `${a} + ${10 - a} = 10, puis 10 + ${a + b - 10} = ${a + b}.`));
+  }
+  if (form === "compensate") {
+    const a = n + 12;
+    if (rng.int(0, 1) === 0) return move(a, 9, "+", item(form, `Calcule mentalement ${a} + 9.`, a + 9, numberChoices(a + 9), "Avance d\u2019une dizaine, puis corrige ton d\xE9placement.", `${a} + 10 = ${a + 10}, puis ${a + 10} \u2212 1 = ${a + 9}.`));
+    return move(a, 9, "-", item(form, `Calcule mentalement ${a} \u2212 9.`, a - 9, numberChoices(a - 9), "Recule d\u2019une dizaine, puis corrige ton d\xE9placement.", `${a} \u2212 10 = ${a - 10}, puis ${a - 10} + 1 = ${a - 9}.`));
+  }
+  const by = form === "ten-plus" ? 10 : level >= 3 ? 20 : 5;
+  const start = n + by;
+  if (rng.int(0, 1) === 0) return move(start, by, "-", item("ten-minus", `Calcule mentalement ${start} \u2212 ${by}.`, n, numberChoices(n, 5), "Sur la droite num\xE9rique, recule du nombre de pas indiqu\xE9.", `${start} \u2212 ${by} = ${n}.`));
+  return move(n, by, "+", item(form, `Calcule mentalement ${n} + ${by}.`, start, numberChoices(start, by === 5 ? 1 : 10), "Imagine le d\xE9placement sur la droite num\xE9rique.", `En partant de ${n} et en avan\xE7ant de ${by}, on arrive \xE0 ${start}.`, { kind: "math-number-line", values: [n, null] }));
+};
+var groupingAndSharing = (rng, level) => {
+  const perGroup = rng.int(2, level < 3 ? 5 : 6);
+  const groups = rng.int(2, level < 3 ? 5 : 6);
+  const total = groups * perGroup;
+  const form = pick(rng, ["multiply", "share", "make-groups"]);
+  const visual = level <= 2 && form === "multiply" ? { kind: "groups", total, perGroup, item: "points" } : void 0;
+  const packing = { groups, perGroup, form };
+  if (form === "multiply") return { ...item(form, `Lila pr\xE9pare ${groups} pots, avec ${perGroup} graines dans chaque pot. Combien de graines en tout ?`, total, numberChoices(total, perGroup), "Additionne une m\xEAme quantit\xE9 pour chaque pot.", `${groups} groupes de ${perGroup}, c\u2019est ${groups} \xD7 ${perGroup} = ${total}.`, visual), packing };
+  if (form === "share") return { ...item(form, `Lila partage ${total} graines en parts \xE9gales entre ${groups} pots. Combien de graines y a-t-il dans chaque pot ?`, perGroup, numberChoices(perGroup), "Distribue une graine dans chaque pot \xE0 tour de r\xF4le.", `Chaque pot re\xE7oit ${perGroup} graines, car ${groups} \xD7 ${perGroup} = ${total}.`), packing };
+  return { ...item(form, `Avec ${total} graines, combien de pots de ${perGroup} graines peut-on remplir ?`, groups, numberChoices(groups), "Compte combien de fois on peut prendre un groupe de cette taille.", `On remplit ${groups} pots, car ${groups} groupes de ${perGroup} font ${total}.`), packing };
+};
+
+// packages/curriculum/src/math-workshop/applications.ts
+var patternFruit = { "\u{1F34E}": "Pomme", "\u{1F350}": "Poire", "\u{1F353}": "Fraise", "\u{1FAD0}": "Bleuet" };
+var patternsAndFractions = {
+  patterns(rng, level) {
+    const symbols = rng.shuffle(["\u{1F34E}", "\u{1F350}", "\u{1F353}", "\u{1FAD0}"]);
+    const names2 = patternFruit;
+    const motif = pick(rng, level === 1 ? [[0, 1], [0, 1, 1]] : [[0, 1, 2], [0, 0, 1, 2], [0, 1, 2, 1]]);
+    const length = motif.length * 2 + 1;
+    const gap = level < 3 ? length - 1 : rng.int(motif.length, length - 1);
+    const answer = symbols[motif[gap % motif.length]];
+    const objects = Array.from({ length }, (_, i) => i === gap ? "?" : symbols[motif[i % motif.length]]);
+    return item("object-pattern", "Quel fruit compl\xE8te la suite ?", names2[answer], symbols.map((symbol) => names2[symbol]), "Retrouve le plus petit groupe de fruits qui se r\xE9p\xE8te.", `Le motif se r\xE9p\xE8te : ${motif.map((i) => names2[symbols[i]]).join(", ")}. Le fruit manquant est \xAB ${names2[answer]} \xBB.`, { kind: "math-pattern", objects });
+  },
+  fractions(rng, level) {
+    const parts = pick(rng, level === 1 ? [2, 4] : level < 4 ? [2, 3, 4] : [3, 4, 6, 8]);
+    const shaded = level < 3 ? 1 : rng.int(1, parts - 1);
+    const representation = pick(rng, ["band", "circle", "collection"]);
+    const visual = { kind: "math-fraction", parts, shaded, representation };
+    if (level >= 4 && rng.int(0, 1) === 0) {
+      const white = parts - shaded;
+      return item("fraction-remaining", "Quelle fraction est rest\xE9e blanche ?", `${white}/${parts}`, [`${shaded}/${parts}`, `1/${parts}`, `${white}/${parts + 1}`, `${parts}/${parts}`], "Compte les parts blanches et le nombre total de parts \xE9gales.", `Il y a ${white} ${white === 1 ? "part blanche" : "parts blanches"} sur ${parts}, ce qui donne ${white}/${parts}.`, visual);
+    }
+    if (shaded === 1 && parts <= 4 && rng.int(0, 1) === 0) {
+      const names2 = ["La moiti\xE9", "Un tiers", "Un quart"];
+      return item("fraction-name", "Comment nomme-t-on la part color\xE9e ?", names2[parts - 2], names2, "Compte les parts \xE9gales que forme le tout.", `Une part sur ${parts} : on \xE9crit 1/${parts} et on dit \xAB ${names2[parts - 2]} \xBB.`, visual);
+    }
+    return item("fraction-shaded", "Quelle fraction est color\xE9e ?", `${shaded}/${parts}`, [`${parts}/${shaded}`, `${shaded + 1}/${parts}`, `${shaded}/${parts + 1}`], "Compte le nombre total de parts \xE9gales, puis les parts color\xE9es.", `Le nombre du haut indique la quantit\xE9 color\xE9e (${shaded}). Celui du bas indique le nombre total de parts (${parts}). On \xE9crit ${shaded}/${parts}.`, visual);
+  }
+};
+var time = (hours, minutes) => `${hours} h ${String(minutes).padStart(2, "0")}`;
+var clock = (rng, level) => {
+  const hour = rng.int(1, 12);
+  const minute = level === 1 ? 0 : pick(rng, level <= 3 ? [0, 15, 30, 45] : [5, 10, 20, 25, 35, 40, 50, 55]);
+  const visual = { kind: "math-clock", hour, minute };
+  if (level >= 3 && rng.int(0, 2) === 0) {
+    const afternoon = rng.int(0, 1) === 1;
+    const h = hour % 12 + (afternoon ? 12 : 0);
+    const moment = hour === 12 ? afternoon ? "\xE0 partir de midi" : "\xE0 partir de minuit" : afternoon ? "l\u2019apr\xE8s-midi" : "le matin";
+    const rule = hour === 12 ? afternoon ? "\xC0 midi, on \xE9crit 12 h." : "\xC0 minuit, on \xE9crit 0 h." : afternoon ? "Apr\xE8s midi, on ajoute 12 aux heures." : "Le matin, on garde ce nombre d\u2019heures.";
+    return item("day-period", `L\u2019horloge indique un rendez-vous ${moment}. Quelle heure \xE9crit-on sur 24 heures ?`, time(h, minute), [time((h + 12) % 24, minute), time((h + 1) % 24, minute), time(h, (minute + 15) % 60)], "Lis les deux aiguilles, puis pense au moment de la journ\xE9e.", `L\u2019horloge montre ${time(hour, minute)}. ${rule} On \xE9crit ${time(h, minute)}.`, visual);
+  }
+  return item("clock-face", "Quelle heure indique l\u2019horloge ?", time(hour, minute), [time(hour % 12 + 1, minute), time(hour, (minute + 15) % 60), time(hour, (minute + 30) % 60)], "La courte aiguille donne l\u2019heure. Compte par cinq pour lire la longue.", `La courte aiguille se rapporte \xE0 ${hour} h et la grande indique ${minute} min. Il est ${time(hour, minute)}.`, visual);
+};
+var temperature = (rng, level) => {
+  const degrees = level === 1 ? rng.int(1, 5) * 5 : rng.int(3, 27);
+  const visual = { kind: "math-thermometer", degrees };
+  if (level >= 3 && rng.int(0, 1) === 0) {
+    const later = degrees + rng.int(1, 5);
+    const difference = later - degrees;
+    return item("temperature-rise", `\xC0 midi, il fait ${later} \xB0C. De combien de degr\xE9s la temp\xE9rature a-t-elle augment\xE9 depuis la mesure montr\xE9e ?`, difference, numberChoices(difference), "Lis la premi\xE8re temp\xE9rature \xE0 la hauteur du liquide, puis calcule la diff\xE9rence.", `Le thermom\xE8tre indique ${degrees} \xB0C. L\u2019\xE9cart est ${later} \u2212 ${degrees} = ${difference} \xB0C.`, visual);
+  }
+  return item("thermometer", "Quelle temp\xE9rature indique le thermom\xE8tre, en degr\xE9s Celsius ?", degrees, numberChoices(degrees, level === 1 ? 5 : 1), "Observe o\xF9 la colonne color\xE9e s\u2019arr\xEAte.", `Le liquide atteint la graduation ${degrees}. La temp\xE9rature est de ${degrees} \xB0C.`, visual);
+};
+var calendar = (rng, level) => {
+  const months = [["mars 2026", 6, 31], ["avril 2026", 2, 30], ["septembre 2026", 1, 30], ["octobre 2026", 3, 31]];
+  const [month, firstWeekday, days] = pick(rng, months);
+  const mark = rng.int(4, 22);
+  const weekdays = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const column = (firstWeekday + mark - 1) % 7;
+  const visual = { kind: "math-calendar", month, firstWeekday, days, mark };
+  if (level >= 3 && rng.int(0, 1) === 0) {
+    const offset = pick(rng, [2, 3, 7]);
+    return item("calendar-count", `Quelle date du mois est ${offset} jours apr\xE8s le jour entour\xE9 ?`, mark + offset, numberChoices(mark + offset), "Commence au jour entour\xE9. Chaque nouvelle case est un jour de plus.", `On part du ${mark} et on ajoute ${offset} jours, ce qui donne le ${mark + offset}.`, visual);
+  }
+  return item("calendar-day", "Quel est le jour de la semaine de la date entour\xE9e ?", weekdays[column], weekdays, "Remonte de la date entour\xE9e jusqu\u2019au titre de sa colonne.", `Le ${mark} est dans la colonne \xAB ${weekdays[column]} \xBB.`, visual);
+};
+var data = (rng, level) => {
+  const display = pick(rng, level === 1 ? ["table", "bars", "tallies"] : ["table", "bars", "tallies", "pictogram"]);
+  const perSymbol = display === "pictogram" && level >= 3 ? 2 : 1;
+  const quantities2 = rng.shuffle([2, 3, 4, 5, 6, 7]);
+  const labels = rng.shuffle(["Pommes", "Poires", "Prunes"]);
+  const rows = labels.map((label, i) => ({ label, quantity: quantities2[i] * perSymbol }));
+  const selected = rng.int(0, 2);
+  const visual = { kind: "math-data", title: "Fruits choisis par la classe", rows, display, perSymbol };
+  const row = rows[selected];
+  if (level >= 3 && rng.int(0, 2) === 0) {
+    const best = rows.reduce((a, b) => a.quantity > b.quantity ? a : b);
+    return item("data-compare", "Quel fruit a re\xE7u le plus de votes ?", best.label, labels, "Compare les nombres qui correspondent aux trois fruits.", `\xAB ${best.label} \xBB a re\xE7u le plus de votes : ${best.quantity}.`, visual);
+  }
+  if (level >= 4 && rng.int(0, 1) === 0) {
+    const other = rows[(selected + 1) % rows.length];
+    const delta = Math.abs(row.quantity - other.quantity);
+    return item("data-difference", `Quelle est la diff\xE9rence de votes entre \xAB ${row.label} \xBB et \xAB ${other.label} \xBB ?`, delta, numberChoices(delta), "Lis les deux valeurs puis soustrais la plus petite de la plus grande.", `${Math.max(row.quantity, other.quantity)} \u2212 ${Math.min(row.quantity, other.quantity)} = ${delta}.`, visual);
+  }
+  return item(`data-${display}`, `Combien de votes compte la cat\xE9gorie \xAB ${row.label} \xBB ?`, row.quantity, [...rows.map((r) => r.quantity), row.quantity + perSymbol], display === "pictogram" ? "Lis la l\xE9gende pour savoir combien vaut chaque symbole." : "Rep\xE8re le fruit et lis sa valeur sur la m\xEAme rang\xE9e.", `La valeur associ\xE9e \xE0 \xAB ${row.label} \xBB est ${row.quantity}.`, visual);
+};
+var probability = (rng, level) => {
+  if (level >= 3 && rng.int(0, 2) === 0) {
+    const a = rng.int(2, level <= 3 ? 3 : 4);
+    const b = rng.int(2, level <= 3 ? 3 : 5);
+    return item("combinations", `Lila a ${a} t-shirts et ${b} pantalons. Combien de tenues diff\xE9rentes peut-elle faire avec un morceau de chaque sorte ?`, a * b, [a + b, a * b + a, a * b + b], "Pour chaque t-shirt, essaie tous les pantalons. Tu peux faire un tableau.", `Chaque t-shirt donne ${b} choix. On a donc ${a} \xD7 ${b} = ${a * b} tenues.`);
+  }
+  const descriptors = ["Certain", "Possible", "Impossible"];
+  const red = rng.int(2, 6);
+  const yellow = rng.int(1, 5);
+  const scenario = rng.int(0, level >= 2 ? 3 : 2);
+  if (scenario === 0) return item("certain", "Un sac contient seulement des jetons rouges. En prenant un jeton, obtiendras-tu du rouge ?", "Certain", descriptors, "Imagine chaque jeton qu\u2019on pourrait tirer.", "Tous les jetons sont rouges. Le r\xE9sultat est certain.");
+  if (scenario === 1) return item("impossible", "Un sac contient des jetons rouges et jaunes. Est-ce possible d\u2019en tirer un bleu ?", "Impossible", descriptors, "Le sac contient-il au moins un jeton de la couleur cherch\xE9e ?", "Il n\u2019y a aucun jeton bleu dans le sac.");
+  const yellowTokens = `${yellow} ${yellow === 1 ? "jeton jaune" : "jetons jaunes"}`;
+  if (scenario === 2) return item("possible", `Le sac contient ${red} jetons rouges et ${yellowTokens}. Tirer un jeton jaune est-il certain, possible ou impossible ?`, "Possible", descriptors, "V\xE9rifie qu\u2019il y a du jaune et qu\u2019il y a aussi une autre couleur.", "On peut tirer un jeton jaune, ou bien un rouge. Le jaune est possible.");
+  return item("more-likely", `Le sac contient ${red + yellow} jetons rouges et ${yellowTokens}. Quelle couleur est la plus probable ?`, "Rouge", ["Rouge", "Jaune", "M\xEAme chance"], "Compare le nombre de jetons de chaque couleur.", "Il y a plus de jetons rouges. Un jeton rouge est donc plus probable.");
+};
+var reasoning = (rng, level) => {
+  const plus = rng.int(0, 1) === 0;
+  const a = rng.int(14, level <= 2 ? 36 : 95);
+  const b = rng.int(3, 12);
+  const distractor = rng.int(2, 9);
+  const story = `Lila a ${a} graines. Elle ${plus ? "en re\xE7oit" : "en s\xE8me"} ${b}. Il y a aussi ${distractor} pots vides.`;
+  const form = pick(rng, ["goal", "data", "plan", "check", "solve"]);
+  const answer = plus ? a + b : a - b;
+  if (form === "goal") return item(form, `${story} Elle veut savoir combien de graines elle a maintenant. Que doit-elle trouver ?`, "Le nombre de graines maintenant", ["Le nombre de graines maintenant", "Le nombre de pots", "Le nombre de graines au d\xE9part"], "Relis la derni\xE8re phrase. Elle dit ce qu\u2019on cherche.", "La question porte sur les graines apr\xE8s le changement.");
+  if (form === "data") return item(form, `${story} Pour trouver les graines restantes dans ses mains, quel renseignement peut-on laisser de c\xF4t\xE9 ?`, "Le nombre de pots", ["Le nombre de pots", "Les graines au d\xE9part", plus ? "Les graines re\xE7ues" : "Les graines sem\xE9es"], "Garde les renseignements qui changent le nombre de graines.", "Les pots ne changent pas la quantit\xE9 de graines.");
+  if (form === "plan") return item(form, `${story} Quel calcul montre combien de graines elle a maintenant ?`, `${a} ${plus ? "+" : "\u2212"} ${b}`, [`${a} + ${b}`, `${a} \u2212 ${b}`, `${a} + ${distractor}`, `${a} \u2212 ${distractor}`], "Choisis une op\xE9ration qui d\xE9crit ce qui arrive aux graines.", `Les graines ${plus ? "augmentent" : "diminuent"}. On calcule ${a} ${plus ? "+" : "\u2212"} ${b}.`);
+  if (form === "check") return item(form, `${story} Lila propose ${answer} graines. Quel calcul inverse v\xE9rifie sa r\xE9ponse ?`, `${answer} ${plus ? "\u2212" : "+"} ${b}`, [`${answer} + ${b}`, `${answer} \u2212 ${b}`, `${answer} + ${distractor}`, `${answer} \u2212 ${distractor}`], "Pour revenir au nombre de d\xE9part, fais l\u2019op\xE9ration inverse.", `${answer} ${plus ? "\u2212" : "+"} ${b} donne bien ${a}, le nombre initial.`);
+  return item(form, `${story} Combien de graines a-t-elle maintenant ?`, answer, numberChoices(answer), "\xC9cris ou dessine la quantit\xE9 de d\xE9part, puis montre ce qui change.", `${a} ${plus ? "+" : "\u2212"} ${b} = ${answer}. Elle a maintenant ${answer} graines.`);
+};
+var calculator = (rng, level) => {
+  if (level >= 3 && rng.int(0, 1) === 0) {
+    const factor = rng.int(2, 9);
+    const groups = rng.int(2, 9);
+    const product = factor * groups;
+    const multiply = rng.int(0, 1) === 0;
+    const expression = multiply ? `${factor} \xD7 ${groups}` : `${product} \xF7 ${groups}`;
+    const answer = multiply ? product : factor;
+    return item("calculator-groups", `V\xE9rifie ${expression} avec une calculatrice. Quel r\xE9sultat s\u2019affiche ?`, answer, numberChoices(answer), "Saisis les deux nombres avec le bon signe entre eux.", `${expression} = ${answer}.`);
+  }
+  const a = rng.int(25, level < 3 ? 85 : 690);
+  const b = rng.int(12, Math.min(a - 1, 1e3 - a));
+  const plus = rng.int(0, 1) === 0;
+  const total = plus ? a + b : a - b;
+  return item("calculator-check", `V\xE9rifie ${a} ${plus ? "+" : "\u2212"} ${b} avec une calculatrice. Quel r\xE9sultat s\u2019affiche ?`, total, numberChoices(total, 10), "Saisis le premier nombre, le signe, le second nombre, puis le signe \xE9gal.", `${a} ${plus ? "+" : "\u2212"} ${b} = ${total}. Relis l\u2019op\xE9ration avant de valider.`);
+};
+
+// packages/curriculum/src/math-workshop/spatial.ts
+var lines = ["ligne droite", "ligne courbe", "ligne bris\xE9e", "ligne mixte"];
+var figures = ["triangle", "carr\xE9", "rectangle", "losange", "cercle"];
+var solids = ["cube", "prisme", "pyramide", "cylindre", "c\xF4ne", "boule"];
+var geometry = (rng, level) => {
+  const form = pick(rng, level < 3 ? ["line", "open", "figure"] : ["line", "open", "figure", "sides"]);
+  if (form === "line") {
+    const model2 = pick(rng, lines);
+    const clues = ["elle va dans une seule direction", "elle tourne sans former de coin", "elle est form\xE9e de segments qui changent de direction", "elle r\xE9unit des parties droites et courbes"];
+    return item(form, "De quel type de ligne s\u2019agit-il ?", model2, [...lines], "Cherche les segments, les coins et les courbes.", `C\u2019est une ${model2} : ${clues[lines.indexOf(model2)]}.`, { kind: "math-model", model: model2 });
+  }
+  if (form === "open") {
+    const model2 = rng.int(0, 1) === 0 ? "ouvert" : "ferm\xE9";
+    return item(form, "Le contour est-il ouvert ou ferm\xE9 ?", model2, ["ouvert", "ferm\xE9"], "Suis le contour avec ton doigt. Les deux extr\xE9mit\xE9s se touchent-elles ?", model2 === "ferm\xE9" ? "Le contour revient \xE0 son point de d\xE9part." : "On peut rep\xE9rer deux extr\xE9mit\xE9s s\xE9par\xE9es.", { kind: "math-model", model: model2 });
+  }
+  const model = pick(rng, figures);
+  const sides = { triangle: 3, carr\u00E9: 4, rectangle: 4, losange: 4, cercle: 0 }[model];
+  const properties = {
+    triangle: "Trois c\xF4t\xE9s droits se rejoignent en trois sommets.",
+    carr\u00E9: "Les quatre c\xF4t\xE9s sont \xE9gaux et les coins sont droits.",
+    rectangle: "Les coins sont droits et les c\xF4t\xE9s oppos\xE9s sont de m\xEAme longueur.",
+    losange: "Les quatre c\xF4t\xE9s sont \xE9gaux et ses coins ne sont pas droits.",
+    cercle: "Le contour est courbe, sans c\xF4t\xE9 droit ni sommet."
+  };
+  const visual = { kind: "math-model", model };
+  if (form === "sides") return item(form, "Combien de c\xF4t\xE9s droits vois-tu ?", sides, [0, 2, 3, 4], "Compte seulement les segments droits du contour.", properties[model], visual);
+  return item(form, "Quel nom d\xE9crit le plus pr\xE9cis\xE9ment cette figure ?", model, [...figures], "Compte les c\xF4t\xE9s droits. Observe leur longueur et les coins.", properties[model], visual);
+};
+var solidShapes = (rng, level) => {
+  if (level >= 3 && rng.int(0, 3) === 0) {
+    const base2 = pick(rng, ["carr\xE9e", "rectangulaire", "triangulaire"]);
+    const sides = base2 === "triangulaire" ? 3 : 4;
+    const prism = rng.int(0, 1) === 0;
+    const name = prism ? `Le prisme \xE0 base ${base2}` : `La pyramide \xE0 base ${base2}`;
+    const faces = sides + (prism ? 2 : 1);
+    const sidesDescription = prism ? `${sides} rectangles sur les c\xF4t\xE9s` : `${sides} triangles qui se rejoignent en une pointe`;
+    const bases = prism ? "deux bases identiques" : "une seule base";
+    if (level >= 4 && rng.int(0, 1) === 0) {
+      return item("solid", `Combien de faces compte ${name.toLowerCase()} ?`, faces, [3, 4, 5, 6, 7], "Compte les bases, puis une face lat\xE9rale pour chaque c\xF4t\xE9 de la base.", `${name} a ${bases} et ${sidesDescription}. Cela fait ${faces} faces.`);
+    }
+    const options = ["carr\xE9e", "rectangulaire", "triangulaire"].flatMap((shape) => [`Le prisme \xE0 base ${shape}`, `La pyramide \xE0 base ${shape}`]);
+    const baseDescription = prism ? `deux bases de forme ${base2}` : `une base de forme ${base2}`;
+    return item("solid", `Quel solide poss\xE8de ${baseDescription} et ${sidesDescription} ?`, name, options, "Observe la forme de la base et v\xE9rifie si les faces lat\xE9rales se rejoignent en une pointe.", `${name} a ${bases} et ${sidesDescription}.`);
+  }
+  if (level >= 2 && rng.int(0, 2) === 0) {
+    const faces = pick(rng, [
+      ["filet A", "cube", "Six carr\xE9s peuvent se replier pour former un cube."],
+      ["filet C", "pyramide", "Les triangles se referment autour de la base pour former une pyramide."],
+      ["filet D", "prisme", "Deux triangles forment les bases du prisme et trois rectangles les relient."]
+    ]);
+    return item("net", "Quel solide peut-on construire en pliant ce d\xE9veloppement ?", faces[1], [...solids], "Rep\xE8re la forme des bases et les faces qui se replient autour.", faces[2], { kind: "math-model", model: faces[0] });
+  }
+  const model = pick(rng, solids);
+  const explanation = {
+    cube: "Ses six faces sont des carr\xE9s.",
+    prisme: "Il a deux bases triangulaires identiques et parall\xE8les.",
+    pyramide: "Ses faces lat\xE9rales triangulaires se rencontrent en une pointe.",
+    cylindre: "Il a deux bases circulaires et une surface courbe.",
+    c\u00F4ne: "Il a une base circulaire et une pointe.",
+    boule: "Sa surface est courbe dans toutes les directions."
+  }[model];
+  return item("solid", "Quel solide est repr\xE9sent\xE9 ?", model, [...solids], "Observe les bases, les surfaces et les pointes.", explanation, { kind: "math-model", model });
+};
+var orientation = (rng, level) => {
+  if (rng.int(0, 4) === 0) {
+    const examples = [
+      ["Lila glisse une graine dans un pot. O\xF9 se trouve la graine ?", "\xC0 l\u2019int\xE9rieur", "La graine est dans le pot."],
+      ["Un arrosoir est pos\xE9 hors de la remise. O\xF9 est l\u2019arrosoir ?", "\xC0 l\u2019ext\xE9rieur", "Il se trouve hors de la remise."],
+      ["Les pots entourent un arbre. O\xF9 sont-ils par rapport \xE0 l\u2019arbre ?", "Autour", "On en trouve de plusieurs c\xF4t\xE9s de l\u2019arbre."],
+      ["Lila marche en t\xEAte du groupe sur le sentier. O\xF9 est-elle par rapport au groupe ?", "Devant", "Elle est \xE0 l\u2019avant."],
+      ["Un v\xE9lo suit Lila sur le sentier. O\xF9 est le v\xE9lo par rapport \xE0 elle ?", "Derri\xE8re", "Le v\xE9lo vient apr\xE8s elle sur le chemin."],
+      ["Le manche d\u2019une pelle est debout. Dans quel sens est-il plac\xE9 ?", "\xC0 la verticale", "Le manche va de bas en haut."],
+      ["Une planche est pos\xE9e \xE0 plat sur la table. Dans quel sens est-elle plac\xE9e ?", "\xC0 l\u2019horizontale", "La planche est parall\xE8le au sol."]
+    ];
+    const [question, answer, explanation] = pick(rng, examples);
+    const options = examples.map((example) => example[1]);
+    return item("position-vocabulary", question, answer, options, "Imagine les objets dans la sc\xE8ne et place-les l\u2019un par rapport \xE0 l\u2019autre.", explanation);
+  }
+  const side = rng.int(0, 1) === 0 ? -1 : 1;
+  const x = side === -1 ? rng.int(2, 3) : rng.int(1, 2);
+  const y = rng.int(1, 3);
+  const names2 = rng.shuffle(["Pommier", "\xC9tang", "Grange", "Rosier"]);
+  const landmarks = [
+    { x: x + side, y: y - 1, label: names2[0] },
+    { x: x - side, y: y - 1, label: names2[1] },
+    { x: x + side, y: y + 1, label: names2[2] },
+    { x: x - side, y: y + 1, label: names2[3] }
+  ];
+  const direction = side === -1 ? "gauche" : "droite";
+  const visual = { kind: "math-map", start: [x, y], landmarks };
+  if (level === 1) {
+    return item("position", `Quel lieu est une case plus haut et une case \xE0 ${direction} du d\xE9part ?`, names2[0], names2, "Pars de l\u2019\xE9toile et suis les lignes du quadrillage.", `En passant \xE0 la rang\xE9e du dessus et en allant \xE0 ${direction}, on arrive au lieu \xAB ${names2[0]} \xBB.`, visual);
+  }
+  if (level >= 4 && rng.int(0, 1) === 0) {
+    return item("coordinates", `Quel lieu est dans la colonne ${"ABCDE"[x + side]}, rang\xE9e ${y} ?`, names2[0], names2, "Rep\xE8re la colonne avec sa lettre et la rang\xE9e avec son num\xE9ro.", `La colonne et la rang\xE9e se croisent au lieu \xAB ${names2[0]} \xBB.`, visual);
+  }
+  return item("route", `Depuis l\u2019\xE9toile, avance de deux cases \xE0 ${direction}, recule d\u2019une case, puis monte d\u2019une case. O\xF9 arrives-tu ?`, names2[0], names2, "Fais chaque mouvement dans l\u2019ordre. Commence sur l\u2019\xE9toile.", `Deux cases puis un retour font une case \xE0 ${direction}. Une case plus haut, c\u2019est le lieu \xAB ${names2[0]} \xBB.`, visual);
+};
+var measure = (rng, level) => {
+  const form = pick(rng, level === 1 ? ["measure", "compare"] : ["measure", "compare", "unit", "dimensions", "convert"]);
+  const length = rng.int(3, 8);
+  const nonzeroStart = Math.min(3, level - 1);
+  if (form === "unit") {
+    const objects = [["la longueur d\u2019une graine", "centim\xE8tre"], ["la largeur d\u2019un cahier, environ deux unit\xE9s", "d\xE9cim\xE8tre"], ["la longueur d\u2019une classe", "m\xE8tre"]];
+    const [thing, unit] = pick(rng, objects);
+    return item(form, `Quelle unit\xE9 convient le mieux pour mesurer ${thing} ?`, unit, ["centim\xE8tre", "d\xE9cim\xE8tre", "m\xE8tre"], "Pense \xE0 une r\xE8gle, \xE0 dix centim\xE8tres, puis \xE0 une tr\xE8s grande r\xE8gle.", `Le ${unit} est le meilleur choix ici.`);
+  }
+  if (form === "convert") {
+    const n = rng.int(1, 8);
+    const byMetre = level >= 3 && rng.int(0, 1) === 0;
+    const factor = byMetre ? 100 : 10;
+    const unit = byMetre ? "m" : "dm";
+    if (level === 5 && rng.int(0, 1) === 0) {
+      const cm = n * factor + rng.int(-1, 1) * 5;
+      const answer = cm === n * factor ? "M\xEAme longueur" : cm > n * factor ? "Ruban B" : "Ruban A";
+      return item(form, `Le ruban A mesure ${n} ${unit}. Le ruban B mesure ${cm} cm. Quel ruban est le plus long ?`, answer, ["Ruban A", "Ruban B", "M\xEAme longueur"], "Exprime les deux longueurs en centim\xE8tres avant de les comparer.", `Le ruban A mesure ${n * factor} cm et le ruban B mesure ${cm} cm. R\xE9ponse : ${answer}.`);
+    }
+    return item(form, `Combien de centim\xE8tres font ${n} ${unit} ?`, n * factor, numberChoices(n * factor, factor), "Trouve d\u2019abord combien de centim\xE8tres vaut une unit\xE9.", `1 ${unit} vaut ${factor} cm. ${n} ${unit} valent ${n * factor} cm.`);
+  }
+  if (form === "dimensions") {
+    return item(form, `La bo\xEEte mesure ${length} cm de longueur, ${length - 2} cm de largeur et ${length + 1} cm de hauteur. Quelle est sa largeur en centim\xE8tres ?`, length - 2, [length, length + 1, length + 2], "Cherche le nombre donn\xE9 pour le c\xF4t\xE9 de gauche \xE0 droite sur la face avant.", `La largeur indiqu\xE9e est ${length - 2} cm.`);
+  }
+  const segments = [{ label: "Ruban A", from: nonzeroStart, to: length + nonzeroStart }];
+  if (form === "compare") {
+    segments.push({ label: "Ruban B", from: 1, to: length - 1 });
+    return item(form, "Quel ruban est le plus long ?", "Ruban A", ["Ruban A", "Ruban B", "M\xEAme longueur"], "Compare la distance entre le d\xE9but et la fin de chaque ruban.", `Le ruban A mesure ${length} cm, contre ${length - 2} cm pour le ruban B.`, { kind: "math-ruler", segments });
+  }
+  return item(form, "Quelle est la longueur du ruban en centim\xE8tres ?", length, numberChoices(length), "Compte les intervalles entre le d\xE9but et la fin du ruban.", `${length + nonzeroStart} \u2212 ${nonzeroStart} = ${length} cm.`, { kind: "math-ruler", segments });
+};
+
+// packages/curriculum/src/math-workshop/index.ts
+var domains = {
+  number: "Nombres et op\xE9rations",
+  strategy: "R\xE9solution et calcul mental",
+  space: "G\xE9om\xE9trie et rep\xE9rage",
+  measure: "Mesures et temps",
+  data: "Statistique et probabilit\xE9"
+};
+var topics = [
+  { id: "numbers", title: "Explorer les nombres", domain: "number", stages: ["Bandes et groupements avec de petites quantit\xE9s", "Comparer jusqu\u2019\xE0 99", "Dizaines et centaines jusqu\u2019\xE0 199", "Nombres jusqu\u2019\xE0 500", "Nombres et d\xE9compositions jusqu\u2019\xE0 1 000"], generate: numberSense },
+  { id: "estimation", title: "Estimer et arrondir", domain: "number", stages: ["Prendre un groupe comme rep\xE8re", "Choisir la dizaine la plus proche", "Estimer une somme ou une diff\xE9rence", "Arrondir \xE0 la centaine", "V\xE9rifier un r\xE9sultat par estimation"], generate: estimation },
+  { id: "operations", title: "Comprendre les op\xE9rations", domain: "number", stages: ["Choisir une addition ou une soustraction", "Trouver un terme manquant", "Comparer des expressions", "Calculer sans \xE9change", "Calculer avec un \xE9change"], generate: operationsAndParts },
+  { id: "patterns", title: "Les suites d\u2019objets", domain: "number", stages: ["R\xE9p\xE9ter un motif court", "R\xE9p\xE9ter un motif de trois ou quatre objets", "Compl\xE9ter une case au milieu", "Lire un motif en ordre", "Rep\xE9rer des motifs plus longs"], generate: patternsAndFractions.patterns },
+  { id: "fractions", title: "Les parts \xE9gales", domain: "number", stages: ["Une moiti\xE9 ou un quart", "Reconna\xEEtre un tiers", "Compter plusieurs parts", "D\xE9crire la partie restante", "Lire une bande avec plus de parts"], generate: patternsAndFractions.fractions },
+  { id: "sharing", title: "Multiplier et partager", domain: "number", stages: ["Voir des groupes \xE9gaux", "Partager de petites collections", "Trouver la taille ou le nombre de groupes", "Raisonner sans dessin", "V\xE9rifier par l\u2019op\xE9ration inverse"], generate: groupingAndSharing },
+  { id: "reasoning", title: "R\xE9soudre un probl\xE8me", domain: "strategy", stages: ["Rep\xE9rer la question", "Choisir les donn\xE9es utiles", "Choisir une op\xE9ration", "Calculer et formuler le r\xE9sultat", "V\xE9rifier par l\u2019op\xE9ration inverse"], generate: reasoning },
+  { id: "mental", title: "Calculer de t\xEAte", domain: "strategy", stages: ["Les doubles", "Faire une dizaine", "Compensation et bonds", "Strat\xE9gies avec des nombres \xE0 deux chiffres", "Transf\xE9rer les strat\xE9gies"], generate: mentalMath },
+  { id: "calculator", title: "V\xE9rifier \xE0 la calculatrice", domain: "strategy", stages: ["Saisir une addition simple", "Choisir le bon signe", "Saisir des centaines", "Lire puis comparer le r\xE9sultat", "V\xE9rifier une op\xE9ration \xE0 plusieurs chiffres"], generate: calculator },
+  { id: "shapes", title: "Les lignes et les figures", domain: "space", stages: ["Distinguer lignes et courbes", "Contour ouvert ou ferm\xE9", "Reconna\xEEtre les figures planes", "Compter les c\xF4t\xE9s droits", "Justifier le nom par les propri\xE9t\xE9s"], generate: geometry },
+  { id: "solids", title: "Les solides et leurs faces", domain: "space", stages: ["Reconna\xEEtre les solides", "Observer les bases", "Relier un d\xE9veloppement \xE0 un solide", "Distinguer les faces", "Lire plusieurs d\xE9veloppements"], generate: solidShapes },
+  { id: "map", title: "Se d\xE9placer sur un plan", domain: "space", stages: ["Rep\xE9rer un objet", "Suivre un chemin court", "Combiner plusieurs d\xE9placements", "Lire une case par ses coordonn\xE9es", "V\xE9rifier le trajet inverse"], generate: orientation },
+  { id: "length", title: "Longueurs et mesures", domain: "measure", stages: ["Mesurer \xE0 partir de z\xE9ro", "Comparer et choisir son unit\xE9", "Lire une r\xE8gle depuis un autre rep\xE8re", "Choisir entre cm, dm et m", "Comparer des mesures exprim\xE9es dans deux unit\xE9s"], generate: measure },
+  { id: "clock", title: "Lire l\u2019heure", domain: "measure", stages: ["Heures justes", "Quarts d\u2019heure et demies", "Matin et apr\xE8s-midi", "Lire par bonds de cinq minutes", "\xC9crire l\u2019heure sur 24 heures"], generate: clock },
+  { id: "temperature", title: "Lire un thermom\xE8tre", domain: "measure", stages: ["Rep\xE9rer les graduations de cinq degr\xE9s", "Lire les degr\xE9s interm\xE9diaires", "Comparer deux temp\xE9ratures", "Mesurer un changement", "Choisir la bonne m\xE9thode de lecture"], generate: temperature },
+  { id: "calendar", title: "Se rep\xE9rer dans le calendrier", domain: "measure", stages: ["Trouver une date", "Lire le jour de la semaine", "Compter les jours qui passent", "Franchir un changement de rang\xE9e", "Se d\xE9placer d\u2019une semaine"], generate: calendar },
+  { id: "data", title: "Lire les tableaux et les graphiques", domain: "data", stages: ["Lire un tableau ou un diagramme simple", "Relier un vote \xE0 une cat\xE9gorie", "Utiliser la l\xE9gende d\u2019un pictogramme", "Comparer des valeurs", "Calculer l\u2019\xE9cart entre deux r\xE9sultats"], generate: data },
+  { id: "probability", title: "Pr\xE9voir et combiner", domain: "data", stages: ["Certain, possible et impossible", "Comparer deux possibilit\xE9s", "Trouver toutes les combinaisons", "Organiser les choix dans un tableau", "V\xE9rifier le nombre de possibilit\xE9s"], generate: probability }
+];
+var skillKey = (id) => `math.workshop-${id}`;
+var gameKey = (id) => `game.math-workshop-${id}`;
+var paperKey = (id) => `math-workshop.${id}`;
+function workshopRound(topicId, rng, difficulty, seed) {
+  const topic = topics.find((candidate2) => candidate2.id === topicId);
+  if (!topic) throw new Error(`Unknown math topic: ${topicId}`);
+  const value = topic.generate(rng, difficulty);
+  return { round: exercise(topic, rng, difficulty, seed, true, value), movement: value.movement, packing: value.packing };
+}
+var workshopSkills = topics.map((topic) => ({
+  id: skillKey(topic.id),
+  version: 1,
+  subject: "mathematics",
+  cycle: 1,
+  grade: 2,
+  title: topic.title,
+  titleFr: topic.title,
+  description: topic.stages.join(" \xB7 "),
+  prerequisites: [],
+  exerciseTypes: [paperKey(topic.id)],
+  levels: { 1: topic.stages[0], 2: topic.stages[1], 3: topic.stages[2], 4: topic.stages[3], 5: topic.stages[4] },
+  curriculumRef: `Progression qu\xE9b\xE9coise, 1er cycle \xB7 ${domains[topic.domain]}`,
+  reviewStatus: "to-validate",
+  inspiredBy: "Notions de l\u2019aide-m\xE9moire de math\xE9matique de 2e ann\xE9e; exercices originaux."
+}));
+function exercise(topic, rng, difficulty, seed, screen, value = topic.generate(rng, difficulty)) {
+  const answer = String(value.answer);
+  const wrong = rng.shuffle([...new Set(value.distractors.map(String))]).filter((option) => option !== answer && (typeof value.answer !== "number" || Number(option) >= 0 && Number(option) <= 1e3)).slice(0, 3);
+  const options = rng.shuffle([answer, ...wrong]);
+  const clockChoices = screen && value.form === "clock-face" && difficulty >= 2 && rng.int(0, 1) === 0;
+  const question = clockChoices ? `Quelle horloge indique ${answer} ?` : value.question;
+  const visual = clockChoices ? void 0 : value.visual;
+  const expected = typeof value.answer === "number" ? { type: "number", value: value.answer } : { type: "word", value: answer, accentsMatter: false };
+  return {
+    exerciseId: screen ? gameKey(topic.id) : paperKey(topic.id),
+    exerciseVersion: 1,
+    skillId: skillKey(topic.id),
+    subject: "mathematics",
+    difficulty,
+    seed,
+    responseType: expected.type,
+    questionKey: `workshop:${value.form}:${question}:${JSON.stringify(visual ?? null)}`,
+    instruction: "Observe et trouve la r\xE9ponse.",
+    statement: screen || expected.type === "number" ? question : `${question} Choix : ${options.join(" / ")}.`,
+    ...visual ? { visual } : {},
+    ...screen ? { game: { game: "math-workshop", options, ...topic.id === "calculator" ? { calculator: true } : {}, ...clockChoices ? { clockChoices } : {} } } : {},
+    expected,
+    hint: value.hint,
+    explanation: value.explanation,
+    answerFormat: expected.type === "number" ? "un nombre" : "une r\xE9ponse parmi les choix",
+    readingHint: expected.type === "number" ? "un nombre \xE9crit en chiffres" : "la r\xE9ponse \xE9crite",
+    commonErrors: [],
+    origin: "Original \u2014 atelier de math\xE9matique, 2e ann\xE9e.",
+    retryMessage: "Reprenons \xE9tape par \xE9tape."
+  };
+}
+var workshopGames = topics.map((topic) => ({
+  id: gameKey(topic.id),
+  version: 1,
+  title: topic.title,
+  collection: domains[topic.domain],
+  description: topic.stages.join(" \xB7 "),
+  subject: "mathematics",
+  skills: [skillKey(topic.id)],
+  responseType: "number",
+  roundsPerSession: 3,
+  generate: (_skill, difficulty, rng, seed) => exercise(topic, rng, difficulty, seed, true)
+}));
+var workshopTemplates = topics.map((topic) => ({
+  id: paperKey(topic.id),
+  version: 1,
+  skillId: skillKey(topic.id),
+  description: topic.title,
+  responseType: "number",
+  generate: (rng, difficulty, seed) => exercise(topic, rng, difficulty, seed, false)
+}));
+
+// packages/curriculum/src/language-workshop/english.ts
+var scenes = [
+  ["Mia has a blue bag. She puts a book in her bag.", "Quel objet Mia met-elle dans son sac ?", "Un livre", "Un crayon", "Une balle"],
+  ["Tom opens his lunch box. He takes out an apple.", "Quel fruit Tom sort-il de sa bo\xEEte ?", "Une pomme", "Une poire", "Une banane"],
+  ["Sara has two pencils. She gives one pencil to Ben.", "Qu\u2019est-ce que Sara donne \xE0 Ben ?", "Un crayon", "Un livre", "Un sac"],
+  ["It is raining. Liam puts on his boots.", "Qu\u2019est-ce que Liam met \xE0 ses pieds ?", "Des bottes", "Des chaussettes", "Des sandales"],
+  ["The dog runs to the door. Then it sits down.", "Que fait le chien \xE0 la fin ?", "Il s\u2019assoit", "Il dort", "Il court"],
+  ["A red ball is under the chair. Ella picks it up.", "O\xF9 se trouve la balle au d\xE9but ?", "Sous la chaise", "Sur la chaise", "Pr\xE8s de la porte"],
+  ["Ben has a small plant. First he puts it by the window. Then he gives it water.", "Que fait Ben apr\xE8s avoir plac\xE9 la plante ?", "Il l\u2019arrose", "Il ouvre la fen\xEAtre", "Il change le pot"],
+  ["The class goes outside. Mia has a ball, but she leaves it in the classroom.", "O\xF9 Mia laisse-t-elle sa balle ?", "Dans la classe", "Dans la cour", "Dans son sac"],
+  ["Leo sees two birds in the tree. One bird flies away. The other bird stays in the tree.", "Combien d\u2019oiseaux restent dans l\u2019arbre ?", "Un", "Deux", "Aucun"],
+  ["Emma draws a green leaf. Her friend draws a yellow flower. They put both pictures on the wall.", "Que dessine l\u2019amie d\u2019Emma ?", "Une fleur jaune", "Une feuille verte", "Une fleur rouge"],
+  ["Nora wants to play outside. It starts to rain, so she plays with her blocks inside.", "Pourquoi Nora joue-t-elle \xE0 l\u2019int\xE9rieur ?", "Il pleut", "Elle a faim", "Il fait nuit"],
+  ["At school, Sam cannot find his pencil. Ava gives him a pencil. Sam says thank you.", "Qui donne un crayon \xE0 Sam ?", "Ava", "Sam", "La personne qui enseigne"]
+];
+var listenStory = (rng, level) => {
+  const [say, question, answer, ...wrong] = rng.pick(level <= 2 ? scenes.slice(0, 7) : scenes);
+  return {
+    tag: "listen-details",
+    prompt: question,
+    answer,
+    wrong,
+    say,
+    hint: "\xC9coute de nouveau. Cherche les mots qui r\xE9pondent \xE0 la question.",
+    explanation: `R\xE9ponse : ${answer}. Tu as entendu : \xAB ${say} \xBB`
+  };
+};
+var dialogues = [
+  ["How are you?", "I\u2019m fine, thank you", "My name is Alex", "See you tomorrow", "Quelqu\u2019un te demande comment tu vas."],
+  ["What\u2019s your name?", "My name is Alex", "I\u2019m fine, thank you", "It\u2019s a pencil", "Quelqu\u2019un te demande ton pr\xE9nom."],
+  ["It\u2019s time to go home. See you tomorrow!", "See you tomorrow", "Good morning", "Yes, please", "Quelqu\u2019un te dit au revoir jusqu\u2019\xE0 demain."],
+  ["Would you like some water?", "Yes, please", "I\u2019m seven", "You\u2019re welcome", "On t\u2019offre de l\u2019eau et tu en veux."],
+  ["Thank you for your help!", "You\u2019re welcome", "I\u2019m seven", "Yes, please", "Quelqu\u2019un te remercie pour ton aide."],
+  ["Can I borrow a pencil, please?", "Here you go", "I\u2019m fine, thank you", "I\u2019m seven", "Quelqu\u2019un veut emprunter un crayon et tu peux le lui pr\xEAter."],
+  ["How old are you?", "I\u2019m seven", "See you tomorrow", "My name is Alex", "Quelqu\u2019un te demande ton \xE2ge. Imagine que tu as sept ans."],
+  ["What colour is the sky today?", "It\u2019s blue", "It\u2019s a bird", "I like apples", "Devant un dessin du ciel bleu, quelqu\u2019un te demande sa couleur."],
+  ["Which fruit do you like?", "I like apples", "I\u2019m seven", "I see a dog", "Quelqu\u2019un veut savoir quel fruit tu aimes."],
+  ["Do you need help with your bag?", "Yes, please", "My name is Alex", "I like apples", "On te propose de l\u2019aide et tu veux l\u2019accepter."],
+  ["Good morning, class!", "Good morning", "Thank you for your help", "I\u2019m seven", "La classe entend une salutation du matin."],
+  ["I\u2019m sorry I dropped your book.", "That\u2019s okay", "Here you go", "I\u2019m seven", "Quelqu\u2019un s\u2019excuse d\u2019avoir \xE9chapp\xE9 ton livre."]
+];
+var reply = (rng, level) => {
+  const [say, answer, wrong1, wrong2, context] = rng.pick(level <= 2 ? dialogues.slice(0, 7) : dialogues);
+  return {
+    tag: "everyday-reply",
+    prompt: "\xC9coute et choisis une r\xE9ponse que tu pourrais dire.",
+    answer,
+    wrong: [wrong1, wrong2],
+    say,
+    sayChoices: true,
+    hint: `${context} \xC9coute les r\xE9ponses, puis choisis celle qui convient.`,
+    explanation: `Tu as entendu : \xAB ${say} \xBB ${context} \xC0 ton tour de dire \xAB ${answer} \xBB \xE0 voix haute.`
+  };
+};
+
+// packages/curriculum/src/language-workshop/french.ts
+var nouns = [
+  ["chat", "chatte", "petit", "petite"],
+  ["chien", "chienne", "brun", "brune"],
+  ["lapin", "lapine", "blanc", "blanche"],
+  ["ami", "amie", "favori", "favorite"],
+  ["voisin", "voisine", "content", "contente"],
+  ["ruban", "corde", "long", "longue"],
+  ["sac", "poche", "vert", "verte"],
+  ["gilet", "veste", "doux", "douce"],
+  ["camion", "voiture", "bleu", "bleue"],
+  ["panier", "bo\xEEte", "joli", "jolie"],
+  ["renard", "renarde", "malin", "maligne"],
+  ["poussin", "poule", "jaune", "jaune"]
+];
+var agreement = (rng, level) => {
+  const [masc, fem, adjective, feminine2] = rng.pick(nouns);
+  if (level === 1) {
+    const female2 = rng.pick([true, false]);
+    const noun3 = female2 ? fem : masc;
+    const answer2 = female2 ? "une" : "un";
+    return { tag: "determinant", prompt: `Quel d\xE9terminant compl\xE8te \xAB ___ ${noun3} \xBB ?`, answer: answer2, wrong: [female2 ? "un" : "une", "des"], hint: "Le nom est au singulier. Essaie de dire le petit groupe \xE0 voix haute.", explanation: `On dit \xAB ${answer2} ${noun3} \xBB. Ici, \xAB ${noun3} \xBB est ${female2 ? "f\xE9minin" : "masculin"}.` };
+  }
+  if (level === 2 || level >= 4 && rng.int(0, 2) === 0) {
+    const answer2 = `${fem} ${feminine2}`;
+    return { tag: "feminine", prompt: `Quel groupe peut suivre le d\xE9terminant \xAB une \xBB ?`, answer: answer2, wrong: [`${masc} ${adjective}`, `${fem}s ${feminine2}s`, ...adjective === feminine2 ? [] : [`${fem} ${adjective}`]], hint: "\xAB Une \xBB annonce un nom f\xE9minin singulier. Accorde le mot qui d\xE9crit le nom.", explanation: `On \xE9crit \xAB une ${answer2} \xBB. Avec \xAB ${fem} \xBB, l\u2019adjectif prend la forme \xAB ${feminine2} \xBB.`, visual: { kind: "text", title: "Au f\xE9minin singulier", paragraphs: [`un ${masc} ${adjective}`] } };
+  }
+  const female = rng.pick([true, false]);
+  const noun2 = female ? fem : masc;
+  const adj = female ? feminine2 : adjective;
+  const answer = `${noun2}s ${adj}s`;
+  return { tag: "group-agreement", prompt: `Mets au pluriel \xAB ${female ? "une" : "un"} ${noun2} ${adj} \xBB. Quel groupe peut suivre \xAB des \xBB ?`, answer, wrong: [`${noun2} ${adj}`, `${noun2}s ${adj}`, `${noun2} ${adj}s`], hint: "Avec \xAB des \xBB, v\xE9rifie les marques du pluriel sur le nom et sur l\u2019adjectif.", explanation: `On \xE9crit \xAB des ${answer} \xBB. Le nom et l\u2019adjectif prennent tous les deux la marque du pluriel.` };
+};
+var verbs = [
+  ["aimer", ["aime", "aimes", "aime", "aimons", "aimez", "aiment"], "les histoires"],
+  ["aller", ["vais", "vas", "va", "allons", "allez", "vont"], "au jardin"],
+  ["avoir", ["ai", "as", "a", "avons", "avez", "ont"], "un panier"],
+  ["dire", ["dis", "dis", "dit", "disons", "dites", "disent"], "merci"],
+  ["\xEAtre", ["suis", "es", "est", "sommes", "\xEAtes", "sont"], "dans la cour"],
+  ["faire", ["fais", "fais", "fait", "faisons", "faites", "font"], "un dessin"]
+];
+var pronouns = ["je", "tu", "il", "nous", "vous", "ils"];
+var present = (rng, level) => {
+  const [verb, forms, tail] = rng.pick(level === 1 ? [verbs[0], verbs[2], verbs[4]] : verbs);
+  const index = rng.int(0, level === 1 ? 2 : 5);
+  const pronoun = pronouns[index];
+  const answer = forms[index];
+  const lead = index === 0 && /^[aeiouê]/.test(answer) ? "J\u2019" : `${pronoun[0].toUpperCase()}${pronoun.slice(1)} `;
+  if (level >= 3 && rng.int(0, 2) === 0) {
+    const marked = lead.startsWith("J\u2019") ? `Je n\u2019${answer}` : `${lead}${/^[aeiouê]/.test(answer) ? "n\u2019" : "ne "}${answer}`;
+    return { tag: "find-verb", prompt: "Quel mot est le verbe dans cette phrase ?", answer, wrong: ["pas", ...tail.split(" ").filter((word) => word.length >= 3)], hint: "Regarde quel mot est encadr\xE9 par \xAB ne \xBB ou \xAB n\u2019 \xBB et \xAB pas \xBB.", explanation: `\xAB ${answer} \xBB est le verbe. Il est plac\xE9 entre les deux marques de n\xE9gation.`, visual: { kind: "text", title: "La phrase", paragraphs: [`${marked} pas ${tail}.`] } };
+  }
+  if (level >= 4 && rng.int(0, 2) === 0) {
+    const phrases = ["Moi", "Toi", "Milo", "Lila et moi", "L\xE9a et toi", "Milo et Jules"];
+    const subject = phrases[index];
+    return {
+      tag: `present-${verb}`,
+      prompt: `Quel petit mot peut reprendre \xAB ${subject} \xBB dans une phrase avec le verbe \xAB ${verb} \xBB ?`,
+      answer: pronoun,
+      wrong: pronouns.filter((option) => option !== pronoun),
+      hint: "Demande-toi qui parle et combien de personnes sont d\xE9sign\xE9es.",
+      explanation: `On reprend \xAB ${subject} \xBB avec \xAB ${pronoun} \xBB. On peut dire \xAB ${lead}${answer} ${tail}. \xBB`
+    };
+  }
+  return { tag: `present-${verb}`, prompt: `Compl\xE8te la phrase avec le verbe \xAB ${verb} \xBB au pr\xE9sent.`, answer, wrong: forms.filter((form) => form !== answer), hint: `Rep\xE8re le pronom \xAB ${pronoun} \xBB et relis la phrase en essayant chaque forme.`, explanation: `Avec \xAB ${pronoun} \xBB, on \xE9crit \xAB ${lead}${answer} ${tail}. \xBB`, visual: { kind: "text", title: "Aujourd\u2019hui", paragraphs: [`${lead}___ ${tail}.`] } };
+};
+var spellings = [
+  ["soft-g", "On boit de l\u2019oran__ade.", "ge", ["g", "gu", "j"], "Pour garder le son de \xAB girafe \xBB devant a ou o, on ajoute un e apr\xE8s g.", "orangeade"],
+  ["hard-g", "La __itare est dans son \xE9tui.", "gu", ["g", "ge", "j"], "Devant i ou e, \xAB gu \xBB garde le son de \xAB gant \xBB.", "guitare"],
+  ["hard-g", "Les enfants font une __irlande.", "gu", ["g", "ge", "j"], "Devant i ou e, \xAB gu \xBB garde le son de \xAB gant \xBB.", "guirlande"],
+  ["soft-c", "Le gar__on lance le ballon.", "\xE7", ["c", "s", "z"], "La c\xE9dille donne le son s \xE0 la lettre c devant a, o ou u.", "gar\xE7on"],
+  ["soft-c", "Nous tra__ons une ligne.", "\xE7", ["c", "s", "z"], "La c\xE9dille donne le son s \xE0 la lettre c devant a, o ou u.", "tra\xE7ons"],
+  ["hard-c", "On range les livres dans un sa__.", "c", ["\xE7", "s", "z"], "Le dernier son de \xAB sac \xBB se prononce comme le premier de \xAB cube \xBB.", "sac"],
+  ["double-s", "Un poi__on nage dans l\u2019\xE9tang.", "ss", ["s", "z", "c"], "Entre deux voyelles, \xAB ss \xBB donne le son de \xAB soleil \xBB.", "poisson"],
+  ["single-s", "La mai__on a une porte bleue.", "s", ["ss", "\xE7", "c"], "Entre deux voyelles, un seul s peut donner le son de \xAB z\xE8bre \xBB.", "maison"],
+  ["accent", "Le b__b__ dort.", "\xE9 \xB7 \xE9", ["e \xB7 e", "\xE8 \xB7 \xE8", "\xE9 \xB7 \xE8"], "Le son \xAB \xE9 \xBB de \xAB \xE9t\xE9 \xBB s\u2019\xE9crit avec deux accents aigus dans ce mot.", "b\xE9b\xE9"],
+  ["accent", "Je pr\xEAte ma r__gle \xE0 L\xE9a.", "\xE8", ["\xE9", "e", "\xE0"], "Dans \xAB r\xE8gle \xBB, le e prend un accent grave.", "r\xE8gle"],
+  ["diaeresis", "Elle mange un fruit appel\xE9 ma__s.", "\xEF", ["i", "\xEE", "\xE9"], "Le tr\xE9ma signale que les deux voyelles se prononcent s\xE9par\xE9ment.", "ma\xEFs"],
+  ["apostrophe", "Nous regardons __ arbre.", "l\u2019", ["le", "la", "les"], "Devant une voyelle, \xAB le \xBB ou \xAB la \xBB devient \xAB l\u2019 \xBB dans cet exemple.", "l\u2019arbre"],
+  ["apostrophe", "__ \xE9coute les oiseaux.", "J\u2019", ["Je", "Tu", "Ils"], "Devant le e d\u2019\xAB \xE9coute \xBB, \xAB je \xBB devient \xAB j\u2019 \xBB.", "J\u2019\xE9coute"]
+];
+var spellingRules = (rng, level) => {
+  if (level >= 3 && rng.int(0, 3) === 0) {
+    const [sentence2, answer2, without, double] = rng.pick([
+      ["Maman me dit : \xAB ___ un crayon. \xBB", "Donne-moi", "Donne moi", "Donnemoi"],
+      ["Je dis \xE0 Jules : \xAB ___ deux pas. \xBB", "Recule de", "Recule-de", "Reculede"],
+      ["Je parle \xE0 mon ami : \xAB ___ la bo\xEEte. \xBB", "Passe-moi", "Passe moi", "Passemoi"],
+      ["La biblioth\xE9caire dit : \xAB ___ la page. \xBB", "Montre-moi", "Montre moi", "Montremoi"]
+    ]);
+    return { tag: "hyphen", prompt: `Choisis la bonne \xE9criture. ${sentence2}`, answer: answer2, wrong: [without, double], hint: "V\xE9rifie si \xAB moi \xBB est plac\xE9 juste apr\xE8s un verbe qui donne un ordre.", explanation: `On \xE9crit \xAB ${answer2} \xBB. Apr\xE8s ce type de verbe, on relie \xAB moi \xBB au verbe par un trait d\u2019union. Dans \xAB recule de \xBB, \xAB de \xBB reste s\xE9par\xE9.` };
+  }
+  const [tag, sentence, answer, wrong, hint, word] = rng.pick(level <= 2 ? spellings.filter(([type]) => type !== "diaeresis") : spellings);
+  return { tag, prompt: `Choisis ce qui compl\xE8te la phrase. ${sentence}`, answer, wrong, hint, explanation: `On \xE9crit \xAB ${word} \xBB. ${hint}` };
+};
+var lexiconRows = [
+  ["chat", "chaton", "chien", "poisson"],
+  ["petit", "petite", "grand", "court"],
+  ["lait", "laitier", "sucre", "jus"],
+  ["grand", "grande", "petit", "court"],
+  ["dent", "dentiste", "doigt", "main"],
+  ["vert", "verte", "jaune", "brun"],
+  ["bois", "bois\xE9", "herbe", "terre"],
+  ["chant", "chanter", "danse", "musique"],
+  ["renard", "renarde", "hibou", "souris"],
+  ["bord", "bordure", "coin", "ligne"]
+];
+var proper = [["L\xE9a", "fille", "\xE9cole", "cour"], ["Montr\xE9al", "ville", "rue", "pont"], ["\xC9mile", "gar\xE7on", "ami", "cahier"], ["Toronto", "quartier", "b\xE2timent", "parc"], ["Zo\xE9", "enfant", "chat", "classe"], ["L\xE9vis", "route", "autobus", "maison"]];
+var vocabulary = (rng, level) => {
+  const mode = rng.int(0, level === 1 ? 1 : 2);
+  if (mode === 0) {
+    const [answer, ...wrong] = rng.pick(proper);
+    return { tag: "proper-name", prompt: "Quel nom d\xE9signe une personne ou un lieu pr\xE9cis et prend une majuscule ?", answer, wrong, hint: "Un pr\xE9nom ou le nom d\u2019une ville d\xE9signe quelqu\u2019un ou un endroit pr\xE9cis.", explanation: `\xAB ${answer} \xBB est un nom propre. Il commence par une majuscule.` };
+  }
+  const [word, family, noun1, noun2] = rng.pick(lexiconRows);
+  if (mode === 2) {
+    const last = Array.from(word).at(-1);
+    return { tag: "silent-letter", prompt: `Dans \xAB ${word} \xBB, quelle lettre finale est muette ? Le mot \xAB ${family} \xBB peut t\u2019aider.`, answer: last, wrong: ["d", "t", "s", "n"].filter((letter) => letter !== last), hint: "Prononce le mot de la famille et compare sa partie commune avec le premier mot.", explanation: `Le mot \xAB ${family} \xBB aide \xE0 retrouver le \xAB ${last} \xBB final de \xAB ${word} \xBB.` };
+  }
+  return { tag: "word-family", prompt: `Quel mot est de la m\xEAme famille que \xAB ${word} \xBB ?`, answer: family, wrong: [noun1, noun2], hint: "Cherche une partie commune et un lien de sens.", explanation: `\xAB ${word} \xBB et \xAB ${family} \xBB ont une partie commune et un sens li\xE9.` };
+};
+var scenes2 = [
+  ["Lila", "arrose les fleurs"],
+  ["Milo", "ouvre la porte"],
+  ["\xC9mile", "range le livre"],
+  ["L\xE9a", "dessine un bateau"],
+  ["Zo\xE9", "cherche son chapeau"],
+  ["Hugo", "\xE9coute la pluie"],
+  ["No\xE9", "attrape une balle"],
+  ["Maya", "lave les raisins"],
+  ["Sara", "plante une graine"],
+  ["Jules", "apporte son crayon"],
+  ["Amir", "aime les pommes"],
+  ["Alice", "observe les oiseaux"]
+];
+var sentences = (rng, level) => {
+  const [who, action] = rng.pick(scenes2);
+  const [verb, ...rest] = action.split(" ");
+  const tail = rest.join(" ");
+  const affirmative = `${who} ${action}.`;
+  if (level >= 4 && rng.int(0, 3) === 0) {
+    const group2 = `${who === "Amir" || who === "\xC9mile" || who === "Hugo" || who === "Jules" || who === "Milo" || who === "No\xE9" ? "Il" : "Elle"} ${action}`;
+    return {
+      tag: "sentence-revision",
+      prompt: "Relis les phrases. Laquelle commence par une majuscule et se termine par un point ?",
+      answer: `${group2}.`,
+      wrong: [group2, `${group2[0].toLowerCase()}${group2.slice(1)}.`, `${group2[0].toLowerCase()}${group2.slice(1)}`],
+      hint: "V\xE9rifie la premi\xE8re lettre et regarde juste apr\xE8s le dernier mot.",
+      explanation: "Une phrase qui raconte quelque chose commence par une majuscule et peut se terminer par un point."
+    };
+  }
+  if (level === 1 || rng.int(0, 2) === 0) {
+    return { tag: "word-order", prompt: "Mets les mots dans l\u2019ordre pour former une phrase.", answer: affirmative, wrong: [`${who} ${tail} ${verb}.`, `${tail} ${verb} ${who}.`, `${verb} ${who} ${tail}.`], hint: "Commence par dire de qui on parle, puis ce que cette personne fait.", explanation: `La phrase commence par \xAB ${who} \xBB. Ensuite, on dit ce qu\u2019elle ou il fait.`, visual: { kind: "text", title: "Les groupes de mots", paragraphs: [rng.shuffle([who, verb, tail]).join("  /  ")] } };
+  }
+  const negative = /^[aeiou]/.test(verb) ? "n\u2019" : "ne ";
+  const answer = `${who} ${negative}${verb} pas ${tail}.`;
+  return { tag: "negative-sentence", prompt: "Quelle est la forme n\xE9gative de cette phrase ?", answer, wrong: [affirmative, `${who} ${verb} pas ${tail}.`, `${who} ${negative}${verb} ${tail}.`], hint: "Place \xAB ne \xBB ou \xAB n\u2019 \xBB avant le verbe et \xAB pas \xBB juste apr\xE8s.", explanation: `Les marques de n\xE9gation entourent le verbe \xAB ${verb} \xBB dans la phrase \xAB ${answer} \xBB`, visual: { kind: "text", title: "La phrase de d\xE9part", paragraphs: [affirmative] } };
+};
+var stories = [
+  ["La mitaine", "L\xE9a part jouer dans la neige.", "Elle voit qu\u2019il lui manque une mitaine. Elle cherche pr\xE8s du banc.", "Elle retrouve sa mitaine sous le banc."],
+  ["La plante", "No\xE9 d\xE9pose une graine dans un pot.", "Chaque matin, il verse un peu d\u2019eau sur la terre.", "Une petite feuille appara\xEEt dans le pot."],
+  ["Le ballon", "Maya apporte un ballon dans la cour.", "Le ballon roule derri\xE8re une bo\xEEte. Son ami d\xE9place la bo\xEEte.", "Ils reprennent leur jeu avec le ballon."],
+  ["Le dessin", "Hugo pr\xE9pare un dessin pour sa s\u0153ur.", "Il manque de bleu. Zo\xE9 lui pr\xEAte un crayon.", "Hugo offre le dessin termin\xE9 \xE0 sa s\u0153ur."],
+  ["La flaque", "Jules sort apr\xE8s la pluie.", "Il veut traverser une flaque et pose un pied sur une pierre.", "Il arrive de l\u2019autre c\xF4t\xE9 avec les pieds secs."],
+  ["Le panier", "Milo pr\xE9pare un panier de fruits.", "Une pomme tombe. Il la ramasse et lave la pomme.", "Il partage les fruits avec ses amis."],
+  ["Le cerf-volant", "Sara apporte un cerf-volant au parc.", "Le vent tombe. Sara attend avec son p\xE8re.", "Le vent revient et le cerf-volant monte."],
+  ["Les livres", "Amir emprunte deux livres.", "Il en ouvre un \xE0 la maison et le lit avec sa m\xE8re.", "Le lendemain, il raconte son passage pr\xE9f\xE9r\xE9."],
+  ["Le bateau", "Alice plie un bateau en papier.", "Elle le pose dans l\u2019eau. Il penche d\u2019un c\xF4t\xE9.", "Elle d\xE9place le bateau et il flotte bien."],
+  ["La cloche", "\xC9mile joue dans la cour.", "La cloche sonne. Il range le ballon avec son ami.", "La classe commence."]
+];
+var reading = (rng, level) => {
+  const [title, first, middle, last] = rng.pick(stories);
+  const paragraphs = [first, middle, last];
+  if (level >= 4 && rng.int(0, 2) === 0) {
+    return {
+      tag: "reading-clues",
+      prompt: "Quel titre correspond le mieux \xE0 ce r\xE9cit ?",
+      answer: title,
+      wrong: rng.shuffle(stories.map(([other]) => other).filter((other) => other !== title)).slice(0, 2),
+      hint: "Relis le r\xE9cit et rep\xE8re l\u2019objet ou l\u2019\xE9v\xE9nement qui relie plusieurs passages.",
+      explanation: `\xAB ${title} \xBB annonce le sujet du r\xE9cit. Relis le d\xE9but et la fin pour retrouver les indices.`,
+      visual: { kind: "text", title: "Le r\xE9cit", paragraphs }
+    };
+  }
+  const part = level === 1 ? rng.pick([0, 2]) : rng.int(0, 2);
+  const positions = ["au d\xE9but", "au milieu", "\xE0 la fin"];
+  return { tag: "story-order", prompt: `Quel \xE9v\xE9nement se passe ${positions[part]} de l\u2019histoire ?`, answer: paragraphs[part], wrong: paragraphs.filter((_, index) => index !== part), hint: "Relis le passage demand\xE9. Cherche ce qui lance l\u2019action, ce qui arrive ensuite ou comment elle se termine.", explanation: `C\u2019est ${positions[part]} du r\xE9cit : \xAB ${paragraphs[part]} \xBB`, visual: { kind: "text", title, paragraphs } };
+};
+
+// packages/curriculum/src/language-workshop/index.ts
+var topics2 = [
+  { id: "agreement", subject: "french", title: "Les mots qui s\u2019accordent", description: "Choisis le d\xE9terminant et accorde le nom et l\u2019adjectif.", stages: ["Un ou une", "F\xE9minin du nom et de l\u2019adjectif", "Pluriel du groupe du nom", "Genre et nombre", "R\xE9vision des accords"], generate: agreement },
+  { id: "present", subject: "french", title: "Les verbes d\u2019aujourd\u2019hui", description: "Associe les pronoms aux formes fr\xE9quentes du pr\xE9sent.", stages: ["Je, tu, il", "Six verbes fr\xE9quents", "Rep\xE9rer un verbe avec ne\u2026 pas", "Pronoms du pluriel", "R\xE9vision des formes et des indices"], generate: present },
+  { id: "spelling", subject: "french", title: "Les sons et leurs lettres", description: "Choisis les lettres et les signes qui compl\xE8tent les mots.", stages: ["Sons de c, g et s", "Accents et apostrophes", "Tr\xE9ma et trait d\u2019union", "Indices dans une phrase", "R\xE9vision des graphies"], generate: spellingRules },
+  { id: "vocabulary", subject: "french", title: "Les familles de mots", description: "Relie les mots qui se ressemblent par leur forme et leur sens.", stages: ["Noms propres et familles", "Relier des mots", "Retrouver une lettre finale", "Observer les parties communes", "R\xE9vision du vocabulaire"], generate: vocabulary },
+  { id: "sentences", subject: "french", title: "Les phrases en ordre", description: "Ordonne les mots et transforme la phrase avec ne\u2026 pas.", stages: ["Former une phrase", "Trouver les marques de n\xE9gation", "Placer ne et pas", "Employer n\u2019 devant une voyelle", "R\xE9vision de l\u2019ordre et de la n\xE9gation"], generate: sentences },
+  { id: "stories", subject: "french", title: "Le fil de l\u2019histoire", description: "Retrouve ce qui se passe au d\xE9but, au milieu et \xE0 la fin.", stages: ["D\xE9but et fin", "Milieu du r\xE9cit", "Rep\xE9rer un \xE9v\xE9nement", "Relire avec un but", "Utiliser les indices du texte"], generate: reading },
+  { id: "listen-story", subject: "english", title: "Les petites histoires en anglais", description: "\xC9coute une sc\xE8ne et retrouve le d\xE9tail entendu.", stages: ["Objets familiers", "Actions et lieux", "D\xE9tails dans un r\xE9cit", "Ordre des actions", "R\xE9\xE9couter pour v\xE9rifier"], generate: listenStory },
+  { id: "reply", subject: "english", title: "\xC0 toi de parler anglais", description: "\xC9coute, choisis une r\xE9ponse et essaie de la dire.", stages: ["Saluer et se pr\xE9senter", "Offrir et remercier", "Reconna\xEEtre une question", "R\xE9pondre dans une situation famili\xE8re", "R\xE9vision des \xE9changes"], generate: reply }
+];
+var skillId = (topic) => `${topic.subject === "french" ? "fr" : "en"}.workshop-${topic.id}`;
+var gameId = (topic) => `game.language-workshop-${topic.id}`;
+var paperId = (topic) => `language-workshop.${topic.id}`;
+var languageSkills = topics2.map((topic) => ({
+  id: skillId(topic),
+  version: 1,
+  subject: topic.subject,
+  cycle: 1,
+  grade: 2,
+  title: topic.title,
+  titleFr: topic.title,
+  description: topic.description,
+  prerequisites: [],
+  exerciseTypes: topic.subject === "french" ? [paperId(topic)] : [],
+  levels: { 1: topic.stages[0], 2: topic.stages[1], 3: topic.stages[2], 4: topic.stages[3], 5: topic.stages[4] },
+  curriculumRef: `Progression qu\xE9b\xE9coise, 1er cycle \xB7 ${topic.subject === "french" ? "Fran\xE7ais, langue d\u2019enseignement" : "Anglais, langue seconde"}`,
+  reviewStatus: "to-validate",
+  inspiredBy: topic.subject === "french" ? "Notions de l\u2019aide-m\xE9moire de fran\xE7ais de 2e ann\xE9e et progression du Qu\xE9bec." : "Comp\xE9tences orales du premier cycle, Qu\xE9bec."
+}));
+function build(topic, rng, difficulty, seed, screen) {
+  const task = topic.generate(rng, difficulty);
+  const options = rng.shuffle([task.answer, ...rng.shuffle([...new Set(task.wrong)]).filter((value) => value !== task.answer).slice(0, 3)]);
+  const expected = screen ? { type: "word", value: task.answer, accentsMatter: true } : { type: "number", value: options.indexOf(task.answer) + 1 };
+  const choices = options.map((option, index) => `${index + 1}) ${option}`).join("   /   ");
+  return {
+    exerciseId: screen ? gameId(topic) : paperId(topic),
+    exerciseVersion: 1,
+    skillId: skillId(topic),
+    subject: topic.subject,
+    responseType: expected.type,
+    difficulty,
+    seed,
+    questionKey: `language:${task.tag}:${task.prompt}:${task.say ?? ""}:${task.answer}:${JSON.stringify(task.visual ?? null)}`,
+    instruction: screen ? task.say ? "\xC9coute en anglais, puis choisis ta r\xE9ponse." : "Lis et choisis ta r\xE9ponse." : "\xC9cris le num\xE9ro de ton choix. Puis, dis pourquoi tu l\u2019as choisi.",
+    statement: screen ? task.prompt : `${task.prompt} ${choices}`,
+    ...task.visual ? { visual: task.visual } : {},
+    ...screen ? { game: { game: "language-workshop", options, ...task.say ? { say: task.say } : {}, ...task.sayChoices ? { sayChoices: true } : {} } } : {},
+    expected,
+    hint: task.hint,
+    explanation: task.explanation,
+    answerFormat: screen ? "un choix" : "le num\xE9ro du choix",
+    readingHint: screen ? "un choix" : "un num\xE9ro de choix en chiffres",
+    commonErrors: [],
+    origin: "Original \u2014 atelier de langue, 2e ann\xE9e.",
+    retryMessage: "Essaie avec cet indice."
+  };
+}
+var languageGames = topics2.map((topic) => ({
+  id: gameId(topic),
+  version: 1,
+  title: topic.title,
+  description: topic.description,
+  collection: topic.subject === "french" ? "Fran\xE7ais" : "Anglais oral",
+  subject: topic.subject,
+  skills: [skillId(topic)],
+  responseType: "word",
+  roundsPerSession: 3,
+  generate: (_skill, difficulty, rng, seed) => build(topic, rng, difficulty, seed, true)
+}));
+function storyStructureRound(rng, difficulty, seed) {
+  const topic = topics2.find((entry) => entry.id === "stories");
+  return build(topic, rng, difficulty, seed, true);
+}
+var languageTemplates = topics2.filter((topic) => topic.subject === "french").map((topic) => ({
+  id: paperId(topic),
+  version: 1,
+  skillId: skillId(topic),
+  description: topic.title,
+  responseType: "number",
+  generate: (rng, difficulty, seed) => build(topic, rng, difficulty, seed, false)
+}));
+
+// packages/curriculum/src/social-studies/dossiers.ts
+var dossiers = {
+  3: [
+    ["Un fleuve habit\xE9", "Vers 1500, des villages iroquoiens sont install\xE9s dans la vall\xE9e du Saint-Laurent. Le fleuve permet de p\xEAcher et de se d\xE9placer.", "Quel cours d\u2019eau relie plusieurs villages de ce dossier ?", "Le Saint-Laurent", "Le Mississippi", "Le fleuve Fraser", "Le Saint-Laurent fournit des ressources et sert de voie de d\xE9placement."],
+    ["Habiter ensemble", "Dans des villages iroquoiens vers 1500, plusieurs familles apparent\xE9es vivent sous un m\xEAme toit. Le b\xE2timent est fait \xE0 partir de bois et d\u2019\xE9corce.", "Quelle habitation correspond \xE0 ces indices ?", "Une maison longue", "Une tour d\u2019habitation", "Un fort de pierre", "Une maison longue peut abriter plusieurs familles apparent\xE9es."],
+    ["Cultiver pr\xE8s du village", "Dans des villages iroquoiens, on cultive entre autres le ma\xEFs, les haricots et les courges. On pratique aussi la chasse et la p\xEAche.", "Quelle activit\xE9 explique la pr\xE9sence de champs pr\xE8s du village ?", "L\u2019agriculture", "La navigation", "La fabrication de poterie", "Les champs servent \xE0 cultiver des plantes qui nourrissent le village."],
+    ["Des objets qui racontent", "Un objet trouv\xE9 lors d\u2019une fouille est fait d\u2019argile cuite. Il aurait pu servir \xE0 pr\xE9parer ou \xE0 conserver des aliments.", "Quel savoir-faire a produit cet objet ?", "La poterie", "La vannerie", "La construction navale", "La cuisson de l\u2019argile permet de fabriquer un r\xE9cipient en poterie."],
+    ["Deux mani\xE8res d\u2019habiter", "Vers 1500, des communaut\xE9s iroquoiennes habitent des villages de maisons longues. Des communaut\xE9s algonquiennes se d\xE9placent selon les saisons et les ressources.", "Quel \xE9l\xE9ment est compar\xE9 dans ce dossier ?", "Le mode de vie et l\u2019habitation", "Les langues parl\xE9es", "La fa\xE7on de choisir les dirigeants", "Les indices concernent les d\xE9placements et les logements. Les pratiques varient selon les communaut\xE9s."],
+    ["Des chemins sur l\u2019eau", "Un groupe veut rejoindre un village qui se trouve au bord du fleuve. Dans ce dossier, un canot est disponible et la voie terrestre est coup\xE9e.", "Quel moyen de transport permet de suivre le fleuve ?", "Le canot", "La raquette", "La charrette", "Le canot se d\xE9place sur l\u2019eau. Les raquettes servent \xE0 marcher sur la neige."],
+    ["Deux territoires vers 1500", "Le premier dossier montre la vall\xE9e du Saint-Laurent. Le second pr\xE9sente des villes et des cultures en terrasses dans les Andes.", "\xC0 quelle soci\xE9t\xE9 appartient le second dossier ?", "La soci\xE9t\xE9 inca", "La soci\xE9t\xE9 canadienne vers 1820", "La soci\xE9t\xE9 fran\xE7aise en Nouvelle-France", "Les Andes sont en Am\xE9rique du Sud. La soci\xE9t\xE9 inca s\u2019y d\xE9veloppe bien avant les p\xE9riodes des deux autres choix."],
+    ["Premiers \xE9tablissements fran\xE7ais", "Qu\xE9bec, Trois-Rivi\xE8res et Montr\xE9al sont des \xE9tablissements fran\xE7ais de la vall\xE9e du Saint-Laurent au XVIIe si\xE8cle. Les bateaux transportent des personnes et des biens.", "Quel rep\xE8re de la Nouvelle-France correspond \xE0 cette \xE9poque ?", "Vers 1645", "Vers 1500", "Vers 1905", "1645 se situe au XVIIe si\xE8cle, apr\xE8s la fondation de ces trois \xE9tablissements."]
+  ],
+  4: [
+    ["Des terres en lani\xE8res", "Un plan de la vall\xE9e du Saint-Laurent montre de longues terres \xE9troites. Leur extr\xE9mit\xE9 rejoint le cours d\u2019eau.", "Quel avantage donne ce d\xE9coupage \xE0 plusieurs familles ?", "Un acc\xE8s au cours d\u2019eau", "Un acc\xE8s direct \xE0 chaque lac", "Des terres dans deux colonies \xE0 la fois", "En pla\xE7ant plusieurs petites fa\xE7ades le long du cours d\u2019eau, plusieurs familles peuvent y acc\xE9der."],
+    ["Les \xE9tablissements sur le fleuve", "Vers 1645, une grande partie de la population fran\xE7aise de Nouvelle-France est concentr\xE9e pr\xE8s du Saint-Laurent. Le fleuve relie plusieurs \xE9tablissements.", "Quel indice expliquerait ce regroupement ?", "Les bateaux peuvent transporter personnes et biens", "Les trains relient les \xE9tablissements", "Les villages se trouvent surtout pr\xE8s de l\u2019oc\xE9an Pacifique", "\xC0 cette \xE9poque, le fleuve est une voie importante pour la circulation des personnes et des marchandises."],
+    ["Un territoire \xE9tendu", "Vers 1745, la France revendique un vaste territoire reli\xE9 aux Grands Lacs et au Mississippi. Beaucoup de familles canadiennes vivent encore dans la vall\xE9e du Saint-Laurent.", "Quelle conclusion respecte les deux indices ?", "Le territoire revendiqu\xE9 est plus vaste que la zone o\xF9 vivent la plupart des familles", "Toutes les familles vivent pr\xE8s du Mississippi", "La zone habit\xE9e et le territoire revendiqu\xE9 ont toujours les m\xEAmes limites", "Une revendication territoriale et la r\xE9partition de la population sont deux informations distinctes."],
+    ["Deux colonies au m\xEAme moment", "Vers 1745, les dossiers pr\xE9sentent une assembl\xE9e dans plusieurs colonies anglo-am\xE9ricaines. La Nouvelle-France est administr\xE9e sous l\u2019autorit\xE9 du roi de France.", "Quel aspect peut-on comparer avec ces indices ?", "Le gouvernement", "Le climat", "Le relief", "Les indices d\xE9crivent qui prend des d\xE9cisions et comment la colonie est administr\xE9e."],
+    ["Un poste sur un trajet", "Des voyageurs empruntent les Grands Lacs. Ils s\u2019arr\xEAtent \xE0 un poste o\xF9 des groupes \xE9changent des fourrures et d\u2019autres biens.", "Quel lien entre le territoire et le commerce montre ce dossier ?", "Les voies d\u2019eau relient des lieux d\u2019\xE9change", "Le commerce se fait seulement pr\xE8s des montagnes", "Les postes sont install\xE9s loin de tout trajet", "Des voies de transport rendent accessibles des lieux d\u2019\xE9change entre plusieurs groupes."],
+    ["Des changements dans les \xE9changes", "Un dossier sur la soci\xE9t\xE9 iroquoienne compare 1500 et 1745. Le second inventaire contient un chaudron de m\xE9tal obtenu dans des \xE9changes avec des Europ\xE9ens.", "Quel changement cet objet aide-t-il \xE0 documenter ?", "L\u2019utilisation de certains produits europ\xE9ens", "L\u2019apparition du premier village iroquoien", "L\u2019invention des trains pr\xE8s du fleuve", "Le chaudron renseigne sur les \xE9changes et les objets utilis\xE9s. Il ne suffit pas \xE0 d\xE9crire toutes les communaut\xE9s."],
+    ["De nouveaux arrivants", "Au XVIIe si\xE8cle, la monarchie encourage le peuplement de la Nouvelle-France. Des femmes connues sous le nom de Filles du Roy arrivent dans la colonie.", "Quel changement ce dossier aide-t-il \xE0 expliquer ?", "La croissance de la population de la colonie", "La disparition du fleuve", "La construction d\u2019un r\xE9seau ferroviaire", "Ces arriv\xE9es font partie des mesures de peuplement de la colonie."],
+    ["Deux villes et leurs dates", "Trois-Rivi\xE8res est fond\xE9e en 1634. Montr\xE9al est fond\xE9e en 1642. Les deux villes se d\xE9veloppent pr\xE8s du Saint-Laurent.", "Quel \xE9tablissement est fond\xE9 le premier parmi les deux ?", "Trois-Rivi\xE8res", "Montr\xE9al", "Les deux la m\xEAme ann\xE9e", "1634 pr\xE9c\xE8de 1642. Une ligne du temps permet de comparer ces deux rep\xE8res."],
+    ["Deux fa\xE7ons de cultiver vers 1500", "Dans la vall\xE9e du Saint-Laurent, des villages iroquoiens cultivent des champs pr\xE8s des habitations. Dans les Andes, des communaut\xE9s incas am\xE9nagent des terrasses sur les pentes.", "Que montrent ces deux exemples ?", "Les soci\xE9t\xE9s adaptent leurs cultures au territoire", "L\u2019agriculture se pratique seulement dans des vall\xE9es", "Les deux soci\xE9t\xE9s cultivent sur le m\xEAme continent avec les m\xEAmes am\xE9nagements", "Les champs et les terrasses sont deux mani\xE8res d\u2019am\xE9nager des terres pour y cultiver des plantes."],
+    ["Villages et d\xE9placements vers 1500", "Un dossier iroquoien d\xE9crit des villages entour\xE9s de champs cultiv\xE9s. Un dossier algonquien d\xE9crit des d\xE9placements saisonniers pour rejoindre des lieux de chasse et de p\xEAche.", "Quelle comparaison est appuy\xE9e par les deux dossiers ?", "Les activit\xE9s influencent la fa\xE7on d\u2019occuper le territoire", "Les deux soci\xE9t\xE9s organisent leurs d\xE9placements de la m\xEAme mani\xE8re", "La chasse n\xE9cessite des champs autour des habitations", "Les lieux de culture et les d\xE9placements li\xE9s aux ressources renseignent sur la fa\xE7on d\u2019occuper le territoire."]
+  ],
+  5: [
+    ["Deux parties d\u2019un territoire", "Vers 1820, le Bas-Canada comprend la vall\xE9e du Saint-Laurent. Une partie du Haut-Canada est situ\xE9e pr\xE8s des Grands Lacs.", "Quel rep\xE8re aide \xE0 situer le Haut-Canada dans ce dossier ?", "Les Grands Lacs", "L\u2019oc\xE9an Arctique", "La baie de Fundy", "La r\xE9gion des Grands Lacs est un rep\xE8re utile pour situer le Haut-Canada."],
+    ["Du bois jusqu\u2019au port", "Au d\xE9but du XIXe si\xE8cle, le bois est transport\xE9 par les cours d\u2019eau vers des ports o\xF9 il peut \xEAtre charg\xE9 sur des navires.", "Quel lien montre ce dossier ?", "Les cours d\u2019eau facilitent le commerce du bois", "Le bois se transporte seulement par avion", "Les ports se d\xE9veloppent loin des voies de transport", "Les rivi\xE8res et les ports relient les zones de coupe aux march\xE9s."],
+    ["Une assembl\xE9e \xE9lue", "Apr\xE8s l\u2019Acte constitutionnel de 1791, le Haut-Canada et le Bas-Canada disposent d\u2019assembl\xE9es \xE9lues. Le gouverneur conserve des pouvoirs.", "Quel changement ces assembl\xE9es repr\xE9sentent-elles ?", "Des \xE9lecteurs peuvent choisir des repr\xE9sentants", "Le gouverneur est remplac\xE9 par tous les habitants", "Toutes les d\xE9cisions sont prises directement par les \xE9lecteurs", "L\u2019\xE9lection de repr\xE9sentants introduit une nouvelle forme de participation sans supprimer le r\xF4le du gouverneur."],
+    ["Du travail en ville", "Vers 1905, de nombreuses usines qu\xE9b\xE9coises regroupent des travailleurs et des machines en ville. Des familles s\u2019installent pr\xE8s des emplois.", "Quel changement de peuplement ce dossier aide-t-il \xE0 expliquer ?", "L\u2019urbanisation", "Le recul des villes", "La disparition de tous les villages", "Les emplois industriels peuvent attirer de nouveaux habitants vers les villes."],
+    ["Produire et transporter", "Une photographie de 1905 montre une usine pr\xE8s d\u2019une voie ferr\xE9e. Un carnet indique l\u2019arriv\xE9e de mati\xE8res premi\xE8res et le d\xE9part de produits finis.", "Pourquoi l\u2019emplacement est-il utile \xE0 l\u2019usine ?", "Le train transporte des mat\xE9riaux et des produits", "La voie ferr\xE9e produit elle-m\xEAme les marchandises", "L\u2019usine n\u2019a besoin ni de livraisons ni de clients", "Une liaison ferroviaire peut rapprocher une usine de ses fournisseurs et de ses march\xE9s."],
+    ["Les Prairies et le Qu\xE9bec", "Vers 1905, un dossier des Prairies pr\xE9sente des champs de bl\xE9. Un dossier du Qu\xE9bec montre une usine qui emploie de nombreux ouvriers.", "Quel aspect ces documents permettent-ils de comparer ?", "Les activit\xE9s \xE9conomiques", "Le droit de vote", "La langue des habitants", "Les documents donnent des indices sur des activit\xE9s de production dans les deux r\xE9gions."],
+    ["Une trace de la f\xE9d\xE9ration", "En 1867, une f\xE9d\xE9ration canadienne est cr\xE9\xE9e. En 1905, le Qu\xE9bec en fait partie et dispose de ses propres institutions provinciales.", "Quel \xE9v\xE9nement vient en premier ?", "La cr\xE9ation de la f\xE9d\xE9ration en 1867", "La situation pr\xE9sent\xE9e vers 1905", "Les deux ont lieu en 1905", "1867 vient avant 1905. La f\xE9d\xE9ration offre un rep\xE8re pour comprendre la place du Qu\xE9bec \xE0 cette \xE9poque."],
+    ["Deux outils diff\xE9rents", "Une carte pr\xE9sente les fronti\xE8res du Qu\xE9bec. Une frise place des \xE9v\xE9nements entre 1820 et 1905.", "Quel outil aide \xE0 savoir lequel de deux \xE9v\xE9nements a eu lieu en premier ?", "La frise", "La carte des fronti\xE8res", "La l\xE9gende de la carte", "La frise organise les \xE9v\xE9nements dans le temps. La carte donne leur contexte spatial."],
+    ["Des \xE9coles accessibles", "Au Qu\xE9bec, des r\xE9formes des ann\xE9es 1960 changent l\u2019organisation des \xE9tudes. La cr\xE9ation des c\xE9geps en 1967 ajoute un parcours entre le secondaire et l\u2019universit\xE9.", "Quel secteur change dans ce dossier ?", "L\u2019\xE9ducation", "L\u2019agriculture", "Le transport maritime", "Les c\xE9geps font partie des changements dans l\u2019organisation de l\u2019\xE9ducation au Qu\xE9bec."]
+  ],
+  6: [
+    ["Une trace de la R\xE9volution tranquille", "Des dossiers des ann\xE9es 1960 et 1970 montrent une r\xE9forme de l\u2019\xE9ducation et la cr\xE9ation des c\xE9geps. Ces \xE9tablissements existent encore aujourd\u2019hui.", "Quelle trace de cette p\xE9riode reconna\xEEt-on ?", "Les c\xE9geps", "Les maisons longues de 1500", "Les postes de traite de 1745", "Les c\xE9geps constituent un exemple de changement de l\u2019\xE9ducation qui a laiss\xE9 une trace dans le Qu\xE9bec actuel."],
+    ["Des rivi\xE8res et de l\u2019\xE9nergie", "Vers 1980, les grands projets de la Baie James utilisent des cours d\u2019eau du nord du Qu\xE9bec pour produire de l\u2019\xE9lectricit\xE9. Ils modifient le territoire et concernent les communaut\xE9s qui y vivent.", "Quel \xE9l\xE9ment du territoire sert \xE0 la production hydro\xE9lectrique ?", "L\u2019eau des rivi\xE8res", "Les champs de bl\xE9", "Les rues d\u2019un quartier", "Les centrales utilisent l\u2019\xE9nergie de l\u2019eau. Une carte et des t\xE9moignages peuvent aussi documenter les effets de ces projets."],
+    ["Un fleuve qui relie des r\xE9gions", "La Voie maritime du Saint-Laurent ouvre en 1959. Des navires peuvent circuler entre les Grands Lacs et l\u2019Atlantique gr\xE2ce \xE0 des passages et des \xE9cluses am\xE9nag\xE9s.", "Quel changement ce projet facilite-t-il ?", "Le transport par bateau jusqu\u2019aux Grands Lacs", "Le remplacement du fleuve par une voie ferr\xE9e", "La disparition des ports", "La Voie maritime am\xE9liore l\u2019acc\xE8s de la navigation commerciale entre l\u2019Atlantique et les Grands Lacs."],
+    ["Deux communaut\xE9s, deux lieux", "Le premier dossier situe des communaut\xE9s mi\u2019kmaq en Gasp\xE9sie et dans les Maritimes. Le second situe des communaut\xE9s inuit au Nunavik, dans le nord du Qu\xE9bec.", "Quel lieu correspond au second dossier ?", "Le Nunavik", "La Gasp\xE9sie", "Les Prairies", "Le Nunavik se trouve dans le nord du Qu\xE9bec. Ces dossiers donnent des rep\xE8res et ne r\xE9sument pas toutes les communaut\xE9s."],
+    ["Comparer sans confondre", "Le dossier inuit pr\xE9sente l\u2019inuktitut. Le dossier mi\u2019kmaq pr\xE9sente la langue mi\u2019kmaq. Les deux documents se rapportent \xE0 des communaut\xE9s vers 1980.", "Quel aspect est compar\xE9 dans ces documents ?", "La langue", "Le relief", "Les voies ferr\xE9es", "Les deux indices d\xE9crivent des langues distinctes de communaut\xE9s diff\xE9rentes."],
+    ["Prot\xE9ger des terres", "En 1978, le Qu\xE9bec adopte une loi sur la protection du territoire agricole. L\u2019usage de terrains prot\xE9g\xE9s est encadr\xE9.", "Quelle d\xE9cision est li\xE9e \xE0 cet objectif ?", "Prot\xE9ger des terres pour l\u2019agriculture", "Changer les fronti\xE8res du Qu\xE9bec", "Fermer tous les ports du Qu\xE9bec", "Le zonage agricole encadre l\u2019usage des terres pour pr\xE9server le territoire agricole."],
+    ["Les r\xE8gles de d\xE9cision", "Dans le dossier A, des \xE9lecteurs peuvent choisir entre des candidats lors d\u2019\xE9lections. Dans le dossier B, une autorit\xE9 prend les d\xE9cisions et les \xE9lecteurs ne peuvent pas choisir leurs dirigeants.", "Quel indice permet de comparer les deux modes de gouvernement ?", "La possibilit\xE9 de choisir les dirigeants par le vote", "La temp\xE9rature en hiver", "Le nombre de rivi\xE8res", "Le droit de vote est un indice de participation politique. Il faut plusieurs indices pour d\xE9crire compl\xE8tement un r\xE9gime."],
+    ["Des changements sur une frise", "Jean Lesage est \xE9lu en 1960. La Charte de la langue fran\xE7aise est adopt\xE9e en 1977. Les deux \xE9v\xE9nements pr\xE9c\xE8dent 1980.", "Quel rep\xE8re vient apr\xE8s l\u2019\xE9lection de 1960 ?", "L\u2019adoption de la Charte en 1977", "L\u2019ouverture de la Voie maritime en 1959", "La cr\xE9ation de la f\xE9d\xE9ration en 1867", "1977 se situe apr\xE8s 1960. Les deux autres dates sont ant\xE9rieures \xE0 1960."],
+    ["Des \xE9conomies vers 1905", "Un dossier sur les Prairies montre du bl\xE9 charg\xE9 dans un train. Un dossier sur le Qu\xE9bec montre une usine qui re\xE7oit des mati\xE8res premi\xE8res par rail.", "Qu\u2019est-ce qui est commun aux deux exemples ?", "Le rail relie les lieux de production et d\u2019\xE9change", "La production d\xE9pend uniquement de la culture du bl\xE9", "L\u2019activit\xE9 se d\xE9roule uniquement pr\xE8s de l\u2019oc\xE9an", "Le rail soutient des activit\xE9s diff\xE9rentes en reliant les producteurs, les fournisseurs ou les march\xE9s."],
+    ["Deux \xE9poques au Qu\xE9bec", "Un dossier de 1905 montre des usines qui attirent des familles en ville. Un dossier de 1980 montre de grandes centrales hydro\xE9lectriques install\xE9es sur des cours d\u2019eau du Nord.", "Quelle conclusion tient compte des deux exemples ?", "Les activit\xE9s \xE9conomiques transforment diff\xE9rents milieux", "Les emplois de 1905 se concentrent tous pr\xE8s des centrales du Nord", "Les cours d\u2019eau cessent d\u2019avoir un r\xF4le dans l\u2019\xE9conomie", "Les usines changent la situation des villes. Les centrales et les barrages modifient aussi des territoires plus \xE9loign\xE9s."]
+  ]
+};
+var chronology = {
+  3: [["Premier voyage de Jacques Cartier dans le golfe du Saint-Laurent", 1534], ["Fondation de Qu\xE9bec par Samuel de Champlain", 1608], ["Fondation de Trois-Rivi\xE8res", 1634], ["Fondation de Ville-Marie, aujourd\u2019hui Montr\xE9al", 1642]],
+  4: [["Fondation de Qu\xE9bec", 1608], ["Fondation de Trois-Rivi\xE8res", 1634], ["Fondation de Ville-Marie", 1642], ["D\xE9but de l\u2019arriv\xE9e des Filles du Roy", 1663], ["Premier si\xE8ge de Louisbourg par les forces de la Nouvelle-Angleterre", 1745]],
+  5: [["Acte constitutionnel qui cr\xE9e le Haut-Canada et le Bas-Canada", 1791], ["D\xE9but des r\xE9bellions dans le Haut-Canada et le Bas-Canada", 1837], ["Cr\xE9ation de la f\xE9d\xE9ration canadienne", 1867], ["Entr\xE9e de l\u2019Alberta et de la Saskatchewan dans la f\xE9d\xE9ration", 1905]],
+  6: [["Ouverture de la Voie maritime du Saint-Laurent", 1959], ["\xC9lection du gouvernement de Jean Lesage", 1960], ["Adoption de la Charte de la langue fran\xE7aise", 1977], ["Adoption de la loi qu\xE9b\xE9coise sur la protection du territoire agricole", 1978]]
+};
+
+// packages/curriculum/src/social-studies/geography.ts
+var canada = { name: "le Canada", longitude: -123, latitude: 61, location: "Le Canada occupe le nord de l\u2019Am\xE9rique du Nord." };
+var usa = { name: "les \xC9tats-Unis", longitude: -91, latitude: 33, location: "La partie principale des \xC9tats-Unis se trouve entre le Canada et le Mexique." };
+var france = { name: "la France m\xE9tropolitaine", longitude: 2, latitude: 47, location: "La France m\xE9tropolitaine se situe dans l\u2019ouest de l\u2019Europe, au bord de l\u2019Atlantique." };
+var peru = { name: "le P\xE9rou", longitude: -77, latitude: -8, location: "Le P\xE9rou se trouve dans l\u2019ouest de l\u2019Am\xE9rique du Sud, au bord du Pacifique." };
+var brazil = { name: "le Br\xE9sil", longitude: -40, latitude: -19, location: "Le Br\xE9sil se trouve dans l\u2019est de l\u2019Am\xE9rique du Sud, au bord de l\u2019Atlantique." };
+var japan = { name: "le Japon", longitude: 138, latitude: 36, location: "Le Japon est un archipel \xE0 l\u2019est de l\u2019Asie, dans le Pacifique." };
+var australia = { name: "l\u2019Australie", longitude: 134, latitude: -24, location: "L\u2019Australie se trouve au sud de l\u2019Asie, entre les oc\xE9ans Indien et Pacifique." };
+var pacific = { name: "l\u2019oc\xE9an Pacifique", longitude: -143, latitude: 10, location: "Le Pacifique est \xE0 l\u2019ouest des Am\xE9riques et \xE0 l\u2019est de l\u2019Asie. Sur cette carte, on le voit aux deux bords." };
+var atlantic = { name: "l\u2019oc\xE9an Atlantique", longitude: -33, latitude: 22, location: "L\u2019Atlantique s\xE9pare les Am\xE9riques de l\u2019Europe et de l\u2019Afrique." };
+var arctic = { name: "l\u2019oc\xE9an Arctique", longitude: 20, latitude: 84, location: "L\u2019Arctique entoure le p\xF4le Nord, au nord du Canada, de l\u2019Europe et de l\u2019Asie." };
+var indian = { name: "l\u2019oc\xE9an Indien", longitude: 75, latitude: -27, location: "L\u2019oc\xE9an Indien se trouve entre l\u2019Afrique, l\u2019Asie et l\u2019Australie." };
+var southern = { name: "l\u2019oc\xE9an Austral", longitude: 24, latitude: -63, location: "L\u2019oc\xE9an Austral entoure l\u2019Antarctique, pr\xE8s du p\xF4le Sud." };
+function locate(rng, places2, tag, difficulty) {
+  const candidates = rng.shuffle([...places2]).slice(0, difficulty >= 4 ? 4 : 3);
+  const target = candidates[0];
+  const marked = rng.shuffle(candidates);
+  const choices = marked.map((_, index) => String.fromCharCode(65 + index));
+  return {
+    tag,
+    question: `Sur la carte, quel rep\xE8re indique ${target.name} ?`,
+    answer: choices[marked.indexOf(target)],
+    choices,
+    board: { kind: "world-map", markers: marked.map(({ longitude, latitude }, index) => ({ label: choices[index], longitude, latitude })) },
+    hint: target.location,
+    explanation: target.location
+  };
+}
+var local = [
+  ["Deux hivers", "Dans le premier village, la neige reste au sol presque tout l\u2019hiver. Dans le second, les hivers sont doux et il pleut souvent.", "O\xF9 les enfants ont-ils habituellement plus d\u2019occasions de jouer dans la neige ?", "Dans le premier village", "Dans le second village", "Autant dans les deux villages", "La neige reste au sol plus longtemps dans le premier village."],
+  ["Le temps qu\u2019il fait", "Aujourd\u2019hui, il pleut dans le village. Sur les images de plusieurs ann\xE9es, on voit de la neige pendant presque tous les hivers.", "Quel indice aide \xE0 conna\xEEtre les hivers habituels du village ?", "Les observations de plusieurs ann\xE9es", "La pluie d\u2019aujourd\u2019hui", "La couleur des maisons", "La m\xE9t\xE9o peut changer chaque jour. Pour parler du climat, on regarde ce qui est habituel pendant de nombreuses ann\xE9es."],
+  ["Des chemins diff\xE9rents", "Le premier chemin traverse un terrain plat. Le second monte jusqu\u2019au sommet d\u2019une colline.", "Sur quel chemin faut-il monter ?", "Sur le chemin de la colline", "Sur le chemin du terrain plat", "Sur les deux chemins", "Le relief d\xE9crit la forme du terrain. Une colline s\u2019\xE9l\xE8ve au-dessus du terrain qui l\u2019entoure."]
+];
+var climate = [
+  ["Le nord et la c\xF4te ouest", "\xC0 Iqaluit, dans le Nunavut, les hivers sont habituellement tr\xE8s froids. \xC0 Vancouver, sur la c\xF4te ouest, les hivers sont plus doux et il tombe souvent de la pluie.", "Quelle comparaison est appuy\xE9e par ces observations ?", "Les hivers habituels sont plus froids \xE0 Iqaluit", "Les deux villes ont les m\xEAmes hivers", "Les hivers sont habituellement plus froids \xE0 Vancouver", "Le climat peut \xEAtre tr\xE8s diff\xE9rent entre deux r\xE9gions d\u2019un m\xEAme pays."],
+  ["De la c\xF4te aux Prairies", "Sur la c\xF4te de la Colombie-Britannique, l\u2019air humide du Pacifique apporte beaucoup de pluie \xE0 certains endroits. Dans le sud des Prairies, certains secteurs re\xE7oivent moins de pr\xE9cipitations.", "Quelle diff\xE9rence les observations d\xE9crivent-elles ?", "La quantit\xE9 habituelle de pr\xE9cipitations", "La longueur des journ\xE9es d\u2019une seule semaine", "Le nombre de pays voisins", "Les quantit\xE9s de pluie et de neige observ\xE9es sur de nombreuses ann\xE9es aident \xE0 comparer deux climats."],
+  ["Les Andes et le Saint-Laurent", "Un dossier montre des pentes am\xE9nag\xE9es en terrasses dans les Andes. L\u2019autre montre des terres plus plates pr\xE8s du Saint-Laurent.", "Quelle comparaison porte sur le relief ?", "Le contraste entre les pentes et les terres plus plates", "Le contraste entre deux temp\xE9ratures", "Les langues parl\xE9es dans les deux r\xE9gions", "Le relief d\xE9crit la forme du sol. Les temp\xE9ratures et les pr\xE9cipitations d\xE9crivent plut\xF4t le climat \xE0 long terme."]
+];
+var mountainClimate = ["Deux milieux dans les Andes", "Dans une vall\xE9e des Andes, les temp\xE9ratures habituelles sont plus douces que sur les versants situ\xE9s beaucoup plus haut. Au sommet, la neige peut rester longtemps.", "Qu\u2019est-ce qui contribue \xE0 cette diff\xE9rence de temp\xE9rature ?", "L\u2019altitude", "Le nom de la montagne", "La forme du trac\xE9 sur la carte", "Dans cette r\xE9gion, les temp\xE9ratures baissent en g\xE9n\xE9ral \xE0 mesure que l\u2019altitude augmente."];
+var volcanoes = [
+  ["Du magma \xE0 la lave", "De la roche fondue remonte sous la surface de la Terre. Pendant l\u2019\xE9ruption, elle sort et s\u2019\xE9coule sur le sol.", "Comment s\u2019appelle la roche fondue qui s\u2019\xE9coule \xE0 la surface ?", "La lave", "La neige", "Le sable", "Sous la surface, la roche fondue s\u2019appelle le magma. Quand elle s\u2019\xE9coule \xE0 la surface, on parle de lave."],
+  ["Apr\xE8s la coul\xE9e", "Une coul\xE9e de lave descend une pente. Plus tard, elle se refroidit en surface, durcit et recouvre une partie du terrain.", "Comment la coul\xE9e a-t-elle chang\xE9 le paysage ?", "Elle a ajout\xE9 une couche de roche", "Elle a form\xE9 une couche de glace", "Elle a effac\xE9 les pentes de toute la r\xE9gion", "En refroidissant, la lave se solidifie et peut modifier le relief local."],
+  ["Des cendres dans le vent", "Une \xE9ruption projette de minuscules fragments de roche et de verre. Le vent les pousse vers des champs et des villages voisins.", "Qu\u2019est-ce que le vent transporte dans ce dossier ?", "Des cendres volcaniques", "Une coul\xE9e de lave liquide", "Des blocs de glace", "Les cendres volcaniques sont assez fines pour \xEAtre transport\xE9es par le vent et retomber loin du volcan."]
+];
+function readFieldNote(note, tag) {
+  const [title, evidence, question, answer, alternativeA, alternativeB, explanation] = note;
+  return {
+    tag,
+    question,
+    answer,
+    choices: [answer, alternativeA, alternativeB],
+    visual: { kind: "text", title, paragraphs: [evidence] },
+    hint: "Relis les observations et cherche l\u2019indice qui r\xE9pond \xE0 la question.",
+    explanation
+  };
+}
+function geography(rng, grade, difficulty) {
+  if (grade === 2) {
+    const options = [readFieldNote(local[0], "climate"), readFieldNote(local[1], "climate"), readFieldNote(local[2], "landforms")];
+    return rng.pick(options);
+  }
+  const topic = rng.int(difficulty < 2 ? 2 : 0, grade >= 5 ? 3 : 2);
+  if (topic === 0) return locate(rng, grade >= 5 ? [canada, usa, france, peru, brazil, japan, australia] : [canada, usa, france, peru], "countries", difficulty);
+  if (topic === 1) return locate(rng, grade >= 5 ? [pacific, atlantic, arctic, indian, southern] : [pacific, atlantic, arctic], "oceans", difficulty);
+  if (topic === 3) return readFieldNote(rng.pick(volcanoes), "volcanoes");
+  if (grade <= 4) return rng.pick([readFieldNote(climate[2], "landforms"), readFieldNote(mountainClimate, "climate")]);
+  const comparison = rng.pick(climate);
+  return readFieldNote(comparison, comparison === climate[2] ? "landforms" : "climate");
+}
+
+// packages/curriculum/src/social-studies/index.ts
+var chapters = {
+  1: "Mes rep\xE8res",
+  2: "Notre quartier, ici et autrefois",
+  3: "Territoires et soci\xE9t\xE9s vers 1500",
+  4: "La Nouvelle-France et ses voisins",
+  5: "Le Canada de 1820 et le Qu\xE9bec de 1905",
+  6: "Le Qu\xE9bec vers 1980 et la diversit\xE9 des territoires"
+};
+var grades = [1, 2, 3, 4, 5, 6];
+var skillId2 = (grade) => `social.grade-${grade}`;
+var socialSkills = grades.map((grade) => ({
+  id: skillId2(grade),
+  version: 1,
+  subject: "social-studies",
+  cycle: grade <= 2 ? 1 : grade <= 4 ? 2 : 3,
+  grade,
+  title: `Univers social \xB7 ${grade === 1 ? "1re" : `${grade}e`} ann\xE9e`,
+  titleFr: chapters[grade],
+  description: chapters[grade],
+  prerequisites: [],
+  exerciseTypes: [],
+  curriculumRef: "Qu\xE9bec \xB7 Progression en g\xE9ographie, histoire et \xE9ducation \xE0 la citoyennet\xE9",
+  reviewStatus: "to-validate",
+  levels: grade <= 2 ? { 1: "Observer le quartier", 2: "Rep\xE9rer les points de r\xE9f\xE9rence", 3: "Lire un trajet", 4: "Interpr\xE9ter des indices", 5: "Comparer et se rep\xE9rer" } : { 1: "Lire un dossier illustr\xE9 par des rep\xE8res", 2: "Mobiliser les indices", 3: "Se rep\xE9rer dans le temps", 4: "Comparer des documents", 5: "Situer des changements" }
+}));
+var places = [
+  ["\xC9cole", "\u{1F3EB}", "suivre un cours"],
+  ["Biblioth\xE8que", "\u{1F4DA}", "rendre un livre emprunt\xE9"],
+  ["Parc", "\u{1F6DD}", "jouer dehors sur la glissade"],
+  ["\xC9picerie", "\u{1F6D2}", "acheter du pain et des pommes"],
+  ["Arr\xEAt d\u2019autobus", "\u{1F68F}", "attendre l\u2019autobus"],
+  ["Clinique", "\u{1FA7A}", "voir un m\xE9decin"],
+  ["Bureau de poste", "\u{1F4EE}", "envoyer un colis par la poste"],
+  ["Piscine", "\u{1F3CA}", "prendre un cours de natation"]
+];
+var cells = [0, 1, 2, 3, 5, 6, 7, 8];
+var directionText = (distance, negative, positive) => `${Math.abs(distance)} ${Math.abs(distance) === 1 ? "case" : "cases"} ${distance < 0 ? negative : positive}`;
+function neighbourhood(rng, grade, difficulty) {
+  const landmarks = rng.shuffle(places).map(([name, icon], index) => ({ name, icon, cell: cells[index] }));
+  const route = grade === 1 || difficulty >= 2 ? rng.int(0, difficulty === 1 ? 1 : 2) : 0;
+  const possible = route === 2 && difficulty >= 3 ? landmarks.filter((place) => place.cell % 2 === 0) : landmarks.filter((place) => place.cell % 2 === 1);
+  const destination = rng.pick(grade === 1 && difficulty >= 2 || route !== 0 ? possible : landmarks);
+  const activity = places.find(([name]) => name === destination.name)[2];
+  const board = { kind: "neighbourhood", start: 4, places: landmarks };
+  const choices = landmarks.map((place) => place.name);
+  if (route === 0 || grade === 1 && difficulty === 1 && route === 1) {
+    return {
+      tag: grade === 1 ? "local-map" : "services",
+      question: grade === 1 ? `Rep\xE8re le lieu \xAB ${destination.name} \xBB sur le plan.` : `Touche le lieu o\xF9 Lila doit aller pour ${activity}.`,
+      answer: destination.name,
+      choices,
+      board,
+      hint: "Lis les noms et observe les dessins sur le plan.",
+      explanation: `Le lieu \xE0 trouver est \xAB ${destination.name} \xBB. On peut y aller pour ${activity}.`
+    };
+  }
+  const dx = destination.cell % 3 - 1;
+  const dy = Math.floor(destination.cell / 3) - 1;
+  const cardinal = difficulty >= 3;
+  const path = [
+    dx ? directionText(dx, cardinal ? "vers l\u2019ouest" : "\xE0 gauche", cardinal ? "vers l\u2019est" : "\xE0 droite") : "",
+    dy ? directionText(dy, cardinal ? "vers le nord" : "vers le haut", cardinal ? "vers le sud" : "vers le bas") : ""
+  ].filter(Boolean).join(", puis ");
+  return {
+    tag: cardinal ? "cardinal-directions" : "local-route",
+    question: `Pars de l\u2019\xE9toile. Avance de ${path}. O\xF9 arrives-tu ?`,
+    answer: destination.name,
+    choices,
+    board,
+    hint: cardinal ? "Sur ce plan, le nord est en haut et l\u2019est est \xE0 droite. Pars de l\u2019\xE9toile." : "Pars de l\u2019\xE9toile au milieu. Compte les cases une \xE0 une.",
+    explanation: `Depuis l\u2019\xE9toile, le trajet \xAB ${path} \xBB m\xE8ne \xE0 \xAB ${destination.name} \xBB.`
+  };
+}
+var localRecords = [
+  ["Des photos \xE0 ranger", "Lila est n\xE9e, puis a appris \xE0 marcher. Plus tard, elle est entr\xE9e \xE0 l\u2019\xE9cole.", "Que fait Lila apr\xE8s avoir appris \xE0 marcher, dans ce r\xE9cit ?", "Elle entre \xE0 l\u2019\xE9cole", "Elle vient au monde", "Elle apprend \xE0 marcher", "Place les trois \xE9v\xE9nements du premier au dernier."],
+  ["Une \xE9quipe", "Milo joue au soccer avec une \xE9quipe. Ariane entra\xEEne le groupe et montre les exercices.", "Qui aide l\u2019\xE9quipe \xE0 apprendre les exercices ?", "Ariane, l\u2019entra\xEEneuse", "Milo, un joueur", "La personne qui conduit l\u2019autobus", "Un groupe a des membres qui ont des r\xF4les diff\xE9rents."],
+  ["Hier et aujourd\u2019hui", "Sur une ancienne photo du village, une famille transporte des sacs avec une voiture tir\xE9e par un cheval. Sur une photo r\xE9cente, une camionnette livre des bo\xEEtes.", "Quel aspect a chang\xE9 entre les deux photos ?", "Le moyen de transport", "La saison indiqu\xE9e", "La forme de la rivi\xE8re", "Compare la fa\xE7on de transporter les marchandises sur chaque photo."],
+  ["Deux lieux de vie", "Lila voit des rues et de grands immeubles pr\xE8s de chez elle. Dans le village de son ami, elle voit surtout des champs et des fermes.", "Qu\u2019est-ce que Lila remarque en comparant les deux lieux ?", "Des paysages et des activit\xE9s diff\xE9rents", "Le m\xEAme nombre de rues", "La m\xEAme adresse", "Les paysages et les activit\xE9s varient d\u2019un milieu \xE0 l\u2019autre."],
+  ["Au bord de l\u2019eau", "Une carte du village montre une rivi\xE8re. Un pont relie les maisons et l\u2019\xE9cole situ\xE9es de chaque c\xF4t\xE9.", "Quel ouvrage permet de rejoindre l\u2019\xE9cole sans entrer dans l\u2019eau ?", "Le pont", "La rivi\xE8re", "La colline", "Le pont relie les deux rives."],
+  ["Une place pour chaque personne", "Les enfants se relaient pour parler au conseil de classe. Chaque enfant peut donner son id\xE9e quand vient son tour.", "Quelle r\xE8gle aide tout le groupe \xE0 participer ?", "Chacun parle \xE0 son tour", "Parler tous en m\xEAme temps", "R\xE9server la parole \xE0 une seule personne", "Attendre son tour aide les autres \xE0 \xE9couter chaque id\xE9e."],
+  ["Du champ au magasin", "Une ferme du village produit des pommes. Une personne livre les caisses \xE0 l\u2019\xE9picerie, o\xF9 les familles font leurs achats.", "O\xF9 les pommes sont-elles produites ?", "\xC0 la ferme", "\xC0 l\u2019\xE9picerie", "Au bureau de poste", "La ferme produit les pommes. L\u2019\xE9picerie les vend."],
+  ["Un paysage sur une photo", "Le village est pr\xE8s d\u2019un plan d\u2019eau. Des maisons sont au bord de l\u2019eau et des collines entourent le lieu.", "Quel \xE9l\xE9ment fait partie du paysage naturel ?", "Les collines", "Les maisons", "Les routes", "Les collines sont une forme naturelle de relief. Les maisons et les routes sont am\xE9nag\xE9es par des personnes."],
+  ["Au fil des saisons", "\xC0 l\u2019automne, les enfants ramassent des feuilles. En hiver, ils glissent sur la neige. Au printemps, ils pr\xE9parent le jardin.", "Quelle activit\xE9 vient apr\xE8s les glissades dans ce r\xE9cit ?", "Pr\xE9parer le jardin", "Ramasser les feuilles", "Recommencer les glissades", "Dans ce r\xE9cit, on pr\xE9pare le jardin au printemps, apr\xE8s l\u2019hiver."]
+];
+function historical(rng, grade, difficulty) {
+  const events = chronology[grade];
+  if (difficulty >= 2 && rng.int(0, difficulty >= 4 ? 1 : 3) === 0) {
+    const [event, year] = rng.pick(events);
+    if (difficulty >= 4) {
+      const trio = [event, ...rng.shuffle(events.filter((other) => other[0] !== event)).slice(0, 2).map((other) => other[0])];
+      const ordered = events.filter((entry) => trio.includes(entry[0])).sort((a, b) => a[1] - b[1]);
+      const first = rng.pick([true, false]);
+      const selected = first ? ordered[0] : ordered.at(-1);
+      return {
+        tag: "chronology",
+        question: `Sur cette frise, quel \xE9v\xE9nement est ${first ? "le plus ancien" : "le plus r\xE9cent"} ?`,
+        answer: selected[0],
+        choices: trio,
+        visual: { kind: "text", title: "Carnet chronologique", paragraphs: ordered.map(([label, date]) => `${date} \xB7 ${label}`) },
+        hint: "Lis les dates de la frise et compare les ann\xE9es.",
+        explanation: `Parmi ces trois \xE9v\xE9nements, celui de ${selected[1]} est ${first ? "le premier" : "le dernier"}.`
+      };
+    }
+    return {
+      tag: "chronology",
+      question: "Place l\u2019\xE9v\xE9nement sur la frise.",
+      answer: String(year),
+      choices: events.map((entry) => String(entry[1])),
+      board: { kind: "timeline" },
+      visual: { kind: "text", title: "\xC9v\xE9nement \xE0 placer", paragraphs: [`${event} \xB7 ${year}`] },
+      hint: "Rep\xE8re l\u2019ann\xE9e dans la fiche puis trouve sa place sur la frise.",
+      explanation: `\xAB ${event} \xBB se place en ${year}. Les ann\xE9es augmentent vers la droite.`
+    };
+  }
+  const [title, evidence, question, answer, alternativeA, alternativeB, explanation] = rng.pick(dossiers[grade]);
+  return {
+    tag: "historical-evidence",
+    question,
+    answer,
+    choices: [answer, alternativeA, alternativeB],
+    visual: { kind: "text", title, paragraphs: [evidence] },
+    hint: "Relis le dossier. Cherche l\u2019indice qui justifie ton choix.",
+    explanation
+  };
+}
+var socialGame = {
+  id: "game.explore-quartier",
+  version: 1,
+  title: "Explore ton quartier",
+  description: "Lis des plans et d\xE9couvre les soci\xE9t\xE9s sur leur territoire.",
+  collection: "Univers social",
+  skills: grades.map(skillId2),
+  subject: "social-studies",
+  responseType: "word",
+  roundsPerSession: 3,
+  generate(skill2, difficulty, rng, seed, opts) {
+    const grade = grades.find((year) => skillId2(year) === skill2);
+    if (!grade) throw new Error(`Unknown social studies route: ${skill2}`);
+    let task;
+    if (grade !== 1 && (grade !== 2 || difficulty >= 2) && rng.int(0, 2) === 0) task = geography(rng, grade, difficulty);
+    else if (grade >= 3) task = historical(rng, grade, difficulty);
+    else if (difficulty > 1 && rng.int(0, grade === 1 ? 4 : 2) === 0) {
+      const [title, evidence, question, answer, wrong1, wrong2, clue] = rng.pick(grade === 1 ? localRecords.filter((_, index) => index !== 2 && index !== 3) : localRecords);
+      task = { tag: "local-community", question, answer, choices: [answer, wrong1, wrong2], visual: { kind: "text", title, paragraphs: [evidence] }, hint: "Relis la fiche et rep\xE8re le lieu, le groupe ou l\u2019\xE9v\xE9nement demand\xE9.", explanation: clue };
+    } else task = neighbourhood(rng, grade, difficulty);
+    const guidance = grade % 2 === 0 ? void 0 : task.board?.kind === "neighbourhood" ? "Observe les dessins, les noms et l\u2019\xE9toile avant de choisir." : task.board?.kind === "world-map" ? "Rep\xE8re d\u2019abord les grandes terres et les \xE9tendues d\u2019eau, puis regarde les lettres." : task.tag === "chronology" ? "Commence par comparer les ann\xE9es. Une ann\xE9e plus petite vient avant une ann\xE9e plus grande." : "Lis la question, puis cherche dans le document les mots qui peuvent justifier ton choix.";
+    const schoolGrade2 = opts?.schoolGrade;
+    return {
+      exerciseId: this.id,
+      exerciseVersion: this.version,
+      skillId: skill2,
+      subject: this.subject,
+      responseType: "word",
+      difficulty,
+      seed,
+      instruction: "Observe les rep\xE8res, puis choisis ta r\xE9ponse.",
+      statement: task.question,
+      ...task.visual ? { visual: task.visual } : {},
+      questionKey: `social:${task.tag}:${grade}:${task.answer}:${task.question}:${JSON.stringify(task.board ?? task.visual ?? null)}`,
+      game: {
+        game: "social-studies",
+        grade,
+        chapter: chapters[grade],
+        options: rng.shuffle([...task.choices]),
+        ...task.board ? { board: task.board } : {},
+        ...schoolGrade2 && schoolGrade2 > grade ? { schoolGrade: schoolGrade2 } : {},
+        ...guidance ? { guidance } : {}
+      },
+      expected: { type: "word", value: task.answer, accentsMatter: false },
+      answerFormat: "un choix",
+      readingHint: "le choix s\xE9lectionn\xE9",
+      hint: task.hint,
+      explanation: task.explanation,
+      commonErrors: [],
+      origin: "D\xE9fi original \xB7 Univers social, primaire",
+      retryMessage: "Regarde les indices une deuxi\xE8me fois."
+    };
+  }
+};
+
+// packages/curriculum/src/preschool-garden.ts
+function colorPrompt(color, scene) {
+  const choice = color === "orange" ? "la couleur orange" : `le ${color}`;
+  return `Choisis ${choice}. Touche ${gardenPaintObject(scene)}.`;
+}
+var storySteps = [
+  { answer: "semer", scene: "plant-start", prompt: "Lila veut planter une fleur. Montre la graine.", explanation: "Elle plante une graine.", choices: ["arroser", "laver"] },
+  { answer: "cueillir", scene: "snack-start", prompt: "Lila veut une pomme. Aide-la \xE0 la cueillir.", explanation: "Elle cueille une pomme.", choices: ["laver", "arroser"] },
+  { answer: "bottes", scene: "rain-start", prompt: "Il pleut. Trouve les bottes de Lila.", explanation: "Elle met ses bottes.", choices: ["sauter", "manger"] },
+  { answer: "arroser", scene: "plant-seeded", prompt: "La graine est dans la terre. Que fait Lila ensuite ?", explanation: "Elle arrose la terre.", choices: ["semer", "pousser"] },
+  { answer: "laver", scene: "snack-picked", prompt: "Lila a cueilli une pomme. Que fait-elle avant de la manger ?", explanation: "Elle lave la pomme.", choices: ["cueillir", "manger"] },
+  { answer: "sauter", scene: "rain-dressed", prompt: "Lila a mis ses bottes. Que fait-elle dans la flaque ?", explanation: "Elle saute dans la flaque.", choices: ["s\xE9cher", "bottes"] },
+  { answer: "pousser", scene: "plant-watered", prompt: "Lila a plant\xE9 et arros\xE9 la graine. Que se passe-t-il apr\xE8s quelques jours ?", explanation: "La fleur pousse.", choices: ["semer", "arroser"] },
+  { answer: "manger", scene: "snack-cleaned", prompt: "Lila a cueilli et lav\xE9 la pomme. Que fait-elle au go\xFBter ?", explanation: "Elle mange la pomme.", choices: ["cueillir", "laver"] },
+  { answer: "s\xE9cher", scene: "rain-wet", prompt: "Lila a saut\xE9 dans la flaque. Ses bottes sont mouill\xE9es. Que fait-elle en rentrant ?", explanation: "Elle fait s\xE9cher ses bottes.", choices: ["sauter", "bottes"] }
+];
+var feelings = [
+  { answer: "joie", scene: "gift", prompt: "Lila retrouve son jouet pr\xE9f\xE9r\xE9 et sourit. Comment se sent-elle ?", explanation: "Lila est contente." },
+  { answer: "tristesse", scene: "broken", prompt: "Le jouet de Lila se casse et elle a envie de pleurer. Comment se sent-elle ?", explanation: "Lila est triste." },
+  { answer: "surprise", scene: "butterfly", prompt: "Un papillon se pose sur le nez de Lila sans pr\xE9venir. Elle ouvre grand les yeux. Comment se sent-elle ?", explanation: "Lila est surprise." },
+  { answer: "col\xE8re", scene: "fallen", prompt: "Le vent renverse la tour de Lila. Elle fronce les sourcils et serre les poings. Comment se sent-elle ?", explanation: "Lila est f\xE2ch\xE9e." },
+  { answer: "joie", scene: "friend", prompt: "Son ami arrive et Lila l\u2019accueille avec un grand sourire. Comment se sent-elle ?", explanation: "Lila est contente." },
+  { answer: "tristesse", scene: "goodbye", prompt: "Son ami repart. Il manque \xE0 Lila et elle verse une larme. Comment se sent-elle ?", explanation: "Lila est triste." },
+  { answer: "surprise", scene: "sprout", prompt: "Lila d\xE9couvre une pousse l\xE0 o\xF9 il n\u2019y avait rien hier. Elle ouvre la bouche en grand. Comment se sent-elle ?", explanation: "Lila est surprise." },
+  { answer: "col\xE8re", scene: "wind", prompt: "Le vent emporte le dessin de Lila. Elle serre les poings. Comment se sent-elle ?", explanation: "Lila est f\xE2ch\xE9e." }
+];
+var gardenLevels = {
+  colors: { 1: "Reconna\xEEtre trois couleurs de base", 2: "Ajouter le vert et le violet", 3: "Six couleurs sur diff\xE9rents objets" },
+  hide: { 1: "Sur ou sous le banc", 2: "Ajouter dans et devant avec la caisse", 3: "Trouver aussi derri\xE8re" },
+  stories: { 1: "Choisir une action famili\xE8re", 2: "Relier deux actions", 3: "Anticiper la suite d\u2019une histoire" },
+  feelings: { 1: "Reconna\xEEtre la joie et la tristesse", 2: "Ajouter la surprise", 3: "Quatre \xE9motions dans des situations vari\xE9es" }
+};
+var gardenHints = {
+  colors: "\xC9coute la couleur, puis regarde les pastilles de peinture.",
+  hide: "\xC9coute le petit mot qui te dit o\xF9 regarder.",
+  stories: "\xC9coute l\u2019histoire et regarde ce que tu peux faire.",
+  feelings: "Pense \xE0 ce qui est arriv\xE9 et regarde les visages."
+};
+function chooseCard(cards, recent, rng, level, focus) {
+  const history2 = recent.map((key) => key.split(":"));
+  const practiced = new Set(history2.filter((key) => Number(key[5]) === level).map((key) => key[2]));
+  const unpracticed = cards.filter((card) => focus.includes(card.answer) && !practiced.has(card.answer));
+  if (unpracticed.length) return rng.pick(unpracticed);
+  const last = history2[0]?.[2];
+  if (new Set(cards.map((card) => card.answer)).size === 2 && last !== history2[1]?.[2]) {
+    return rng.pick(cards);
+  }
+  const fresh = cards.filter((card) => card.answer !== last);
+  const pool = fresh.length ? fresh : cards;
+  const unseenScenes = pool.filter((card) => !history2.slice(0, 4).some((key) => key[3] === card.scene));
+  return rng.pick(unseenScenes.length ? unseenScenes : pool);
+}
+function gardenRound(activity, level, rng, recent) {
+  let cards;
+  let distractors = [];
+  let focus = [];
+  const count = level === 1 ? 2 : 3;
+  switch (activity) {
+    case "colors": {
+      distractors = Object.keys(gardenColors).slice(0, level === 1 ? 3 : level === 2 ? 5 : 6);
+      focus = level === 2 ? ["vert", "violet"] : level === 3 ? ["orange"] : [];
+      cards = distractors.map((answer) => {
+        const scene = level === 1 ? "flower" : rng.pick(["flower", "kite", "pinwheel"]);
+        return { answer, scene, prompt: colorPrompt(answer, scene), explanation: `C\u2019est ${answer} !` };
+      });
+      break;
+    }
+    case "hide": {
+      const scenes3 = level === 1 ? ["bench"] : ["bench", "box"];
+      focus = level === 2 ? ["dans", "devant"] : level === 3 ? ["derri\xE8re"] : [];
+      cards = scenes3.flatMap((scene) => {
+        const places2 = Object.entries(gardenHideouts[scene]).slice(0, level === 3 ? 3 : 2);
+        return places2.map(([answer, place]) => ({
+          answer,
+          scene,
+          prompt: `Cherche ${place}.`,
+          explanation: `Lila \xE9tait ${place} !`,
+          choices: places2.map(([id]) => id).filter((id) => id !== answer)
+        }));
+      });
+      break;
+    }
+    case "stories":
+      cards = storySteps.slice((Math.min(level, 3) - 1) * 3, Math.min(level, 3) * 3);
+      focus = cards.map((card2) => card2.answer);
+      distractors = Object.keys(gardenStoryLabels);
+      break;
+    case "feelings":
+      distractors = Object.keys(gardenFeelingLabels).slice(0, level === 1 ? 2 : level === 2 ? 3 : 4);
+      focus = level === 2 ? ["surprise"] : level === 3 ? ["col\xE8re"] : [];
+      cards = feelings.filter((card2) => distractors.includes(card2.answer));
+      break;
+  }
+  const card = chooseCard(cards, recent, rng, level, focus);
+  const alternatives = rng.shuffle((card.choices ?? distractors).filter((id) => id !== card.answer));
+  const options = rng.shuffle([card.answer, ...alternatives.slice(0, count - 1)]);
+  const game = { game: "preschool", activity, sample: card.answer, options, scene: card.scene };
+  return { game, statement: card.prompt, explanation: card.explanation };
+}
+
+// packages/curriculum/src/preschool-play.ts
+var playLevels = {
+  sounds: { 1: "Quatre bruits familiers, deux choix", 2: "Reconna\xEEtre le papier, les cl\xE9s et les pas", 3: "Neuf bruits, dont la grenouille et l\u2019eau du robinet" },
+  dance: { 1: "Danser et faire la statue", 2: "Reconna\xEEtre la musique lente", 3: "Distinguer vite, lentement et arr\xEAt" },
+  teamwork: { 1: "Pr\xE9parer la terre et arroser", 2: "Ajouter la graine", 3: "Choisir l\u2019aide selon l\u2019\xE9tat de la plante" },
+  market: { 1: "Pr\xE9parer un article", 2: "Rassembler deux articles", 3: "Pr\xE9parer une commande de trois articles" },
+  sizes: { 1: "Deux tailles tr\xE8s diff\xE9rentes", 2: "Comparer trois objets", 3: "Reconna\xEEtre aussi la taille moyenne" }
+};
+var playHints = {
+  sounds: "R\xE9\xE9coute le bruit. Est-ce un son qui dure ou plusieurs petits bruits ?",
+  dance: "\xC9coute les battements. Quand ils s\u2019arr\xEAtent, fais la statue.",
+  teamwork: "Regarde ce dont la plante a besoin. Puis choisis un seul objet.",
+  market: "\xC9coute la commande \xE0 nouveau et v\xE9rifie les articles dans ton panier.",
+  sizes: "Regarde la place que chaque objet prend. Le petit prend moins de place."
+};
+var teamworkCues = [
+  [
+    { answer: "arrosoir", scene: "dry", prompt: "La terre est s\xE8che. Touche l\u2019arrosoir.", explanation: "Avec l\u2019arrosoir, on mouille la terre." },
+    { answer: "pot", scene: "empty", prompt: "Il faut un endroit pour la terre. Touche le pot.", explanation: "Le pot garde la terre." }
+  ],
+  [
+    { answer: "arrosoir", scene: "dry", prompt: "La plante a soif. Avec quoi peux-tu l\u2019arroser ?", explanation: "Tu as arros\xE9 la plante." },
+    { answer: "pot", scene: "empty", prompt: "O\xF9 peux-tu mettre la terre ?", explanation: "Tu as mis la terre dans le pot." },
+    { answer: "graine", scene: "soil", prompt: "Le pot est pr\xEAt. Que peux-tu planter dans la terre ?", explanation: "Tu as plant\xE9 une graine." }
+  ],
+  [
+    { answer: "arrosoir", scene: "sprout-dry", prompt: "La pousse a d\xE9j\xE0 un pot. La terre est s\xE8che. Qu\u2019est-ce qui lui manque ?", explanation: "La pousse avait besoin d\u2019eau." },
+    { answer: "pot", scene: "sprout-large", prompt: "La pousse a grandi. Il lui faut plus de place. Que peux-tu lui donner ?", explanation: "La pousse a plus de place dans son nouveau pot." },
+    { answer: "graine", scene: "soil", prompt: "Lila a rempli un autre pot. Que peux-tu planter pour avoir une autre pousse ?", explanation: "Une nouvelle graine pourra pousser." }
+  ]
+];
+function chooseTarget(options, rng, recent, level, priority = []) {
+  const keys = recent.map((key) => key.split(":"));
+  const practiced = new Set(keys.filter((key) => Number(key[5]) === level).map((key) => key[2]));
+  const newTargets = options.filter((value) => priority.includes(value) && !practiced.has(value));
+  if (newTargets.length) return rng.pick(newTargets);
+  const last = keys[0]?.[2];
+  if (options.length === 2 && last !== keys[1]?.[2]) return rng.pick(options);
+  const fresh = options.filter((value) => value !== last);
+  return rng.pick(fresh.length ? fresh : options);
+}
+function soundChoices(sources, unlocked, count, rng, recent) {
+  const rounds = recent.map((key) => {
+    const [, , target, clip, cards] = key.split(":");
+    return { target, clip, cards: cards?.split(".") ?? [] };
+  });
+  const freshUnlocked = unlocked.filter((source) => !rounds.some((round2) => round2.target === source));
+  const age = (source) => {
+    const last = rounds.findIndex((round2) => round2.target === source);
+    return last === -1 ? rounds.length : last;
+  };
+  const answer = freshUnlocked.length ? rng.pick(freshUnlocked) : rng.shuffle(sources).sort((a, b) => age(b) - age(a))[0];
+  const previousClip = rounds.find((round2) => round2.target === answer)?.clip;
+  const variation = previousClip === "listen-0" ? 1 : previousClip === "listen-1" ? 0 : rng.pick([0, 1]);
+  const others = sources.filter((source) => source !== answer);
+  const groups = count === 2 ? others.map((source) => [source]) : others.flatMap((first, index) => others.slice(index + 1).map((second) => [first, second]));
+  const recentLineups = rounds.slice(0, 3).map((round2) => round2.cards.sort().join("."));
+  const score = (group2) => {
+    const lineup = [answer, ...group2].sort().join(".");
+    const repeated = recentLineups.includes(lineup) ? 8 : 0;
+    const overlap = group2.reduce((sum, source) => sum + (rounds[0]?.cards.includes(source) ? 2 : 0) + (rounds[1]?.cards.includes(source) ? 1 : 0), 0);
+    return repeated + overlap;
+  };
+  const alternatives = rng.shuffle(groups).sort((a, b) => score(a) - score(b))[0];
+  return { answer, choices: rng.shuffle([answer, ...alternatives]), variation };
+}
+var listWords = (items) => new Intl.ListFormat("fr-CA").format(items);
+function playRound(activity, difficulty, rng, recent) {
+  const level = Math.min(3, difficulty);
+  const count = level === 1 ? 2 : 3;
+  let cue;
+  let choices;
+  let variation;
+  switch (activity) {
+    case "sounds": {
+      const familiar = ["pluie", "cloche", "bois", "chien"];
+      const newSounds = ["papier", "cl\xE9s", "pas"];
+      const sources = level === 1 ? familiar : level === 2 ? [...familiar, ...newSounds] : Object.keys(soundSources);
+      const unlocked = level === 2 ? newSounds : level === 3 ? ["robinet", "grenouille"] : [];
+      const { answer, choices: cards, variation: take } = soundChoices(sources, unlocked, count, rng, recent);
+      choices = cards;
+      variation = take;
+      cue = { answer, scene: `listen-${variation}`, prompt: "\xC9coute le bruit. Qu\u2019est-ce qui fait ce bruit ?", explanation: `Tu as entendu ${soundSources[answer]}.` };
+      break;
+    }
+    case "dance": {
+      const moves = level === 1 ? ["bouger", "statue"] : level === 2 ? ["bouger", "statue", "lent"] : ["vite", "statue", "lent"];
+      const answer = chooseTarget(moves, rng, recent, level, level === 2 ? ["lent"] : level === 3 ? ["vite", "lent"] : []);
+      choices = rng.shuffle(moves);
+      cue = {
+        answer,
+        scene: "rhythm",
+        prompt: level === 1 ? "\xC9coute le signal. Danse ou fais la statue !" : "\xC9coute le rythme. Quel mouvement vas-tu faire ?",
+        explanation: answer === "statue" ? "La musique s\u2019arr\xEAte. On fait la statue !" : `On peut ${movementLabels[answer].toLowerCase()} !`
+      };
+      break;
+    }
+    case "teamwork": {
+      const available = teamworkCues[level - 1];
+      const answer = chooseTarget(
+        available.map((entry) => entry.answer),
+        rng,
+        recent,
+        level,
+        level === 2 ? ["graine"] : level === 3 ? ["pot", "arrosoir"] : []
+      );
+      cue = available.find((entry) => entry.answer === answer);
+      choices = rng.shuffle(available.map((entry) => entry.answer));
+      break;
+    }
+    case "market": {
+      const foods = Object.keys(marketFoods).slice(0, level + 1);
+      const orders = foods.map((omitted) => marketOrder(foods.filter((food) => food !== omitted)));
+      const answer = chooseTarget(orders, rng, recent, level, orders);
+      const words = listWords(answer.split("+").map((food) => marketFoods[food]));
+      choices = rng.shuffle(orders);
+      cue = { answer, scene: `market-${level}`, prompt: `Bonjour ! Dans mon panier, je voudrais ${words}.`, explanation: `Dans le panier, il fallait ${words}.` };
+      break;
+    }
+    case "sizes": {
+      const toys = level === 1 ? ["ballon", "ourson"] : level === 2 ? ["ballon", "ourson", "bateau"] : ["ballon", "ourson", "bateau", "cube"];
+      const sizes = level === 1 ? ["petit", "grand"] : ["petit", "moyen", "grand"];
+      const answer = chooseTarget(level === 3 ? sizes : ["petit", "grand"], rng, recent, level, level === 3 ? ["moyen"] : []);
+      const lastToy = recent[0]?.split(":")[3];
+      const toy = rng.pick(toys.filter((item2) => item2 !== lastToy));
+      choices = rng.shuffle(sizes);
+      cue = { answer, scene: toy, prompt: `Montre le ${answer} ${toy}.`, explanation: `C\u2019est le ${answer} ${toy}.` };
+      break;
+    }
+  }
+  const game = { game: "preschool", activity, sample: cue.answer, options: choices, scene: cue.scene, variation };
+  return { game, statement: cue.prompt, explanation: cue.explanation };
+}
+
+// packages/curriculum/src/preschool.ts
+var activities = {
+  shapes: { title: "Les formes du jardin", description: "Retrouve la m\xEAme forme", items: preschoolShapeLevels[2], prompt: "Touche la m\xEAme forme." },
+  baskets: { title: "Les petits paniers", description: "\xC9coute et trouve le bon panier", items: ["1", "2", "3"], prompt: "\xC9coute et touche un panier." },
+  animals: { title: "Les amis du jardin", description: "\xC9coute et retrouve un animal", items: preschoolAnimalLevels[2].map(([name]) => name), prompt: "Retrouve cet animal." },
+  "count-flowers": { ...preschoolNumberCards["count-flowers"], items: ["1", "2", "3", "4"], prompt: "Compte les fleurs. Touche le bon nombre." },
+  "match-butterflies": { ...preschoolNumberCards["match-butterflies"], items: ["1", "2", "3", "4"], prompt: "Regarde les papillons en haut. Touche le groupe qui en a autant." }
+};
+var additionalCards = { ...preschoolGardenCards, ...preschoolPlayCards };
+var additionalLevels = { ...gardenLevels, ...playLevels };
+var additionalHints = { ...gardenHints, ...playHints };
+var names = Object.keys(activities);
+var newNames = Object.keys(additionalCards);
+var skill = (name) => `cognitive.preschool-${name}`;
+var quantities = ["aucune pomme", "une pomme", "deux pommes", "trois pommes"];
+var preschoolAnimalHint = "\xC9coute le nom de l\u2019animal, puis regarde les images.";
+var animalArticles = new Map(preschoolAnimalLevels[2]);
+function rotatingVisualChoices(activity, rng, available, count, recentKeys) {
+  const recent = recentKeys.filter((key) => key.startsWith(`preschool:${activity}:`)).map((key) => key.split(":"));
+  const recentlyShown = new Set(recent.slice(0, 2).flatMap(([, , target, options]) => [target, ...options?.split(".") ?? []]));
+  const targets = recent.map(([, , target]) => target);
+  const fresh = available.filter((name) => !targets.includes(name));
+  const unseen = fresh.filter((name) => !recentlyShown.has(name));
+  const sample = unseen.length ? rng.pick(unseen) : fresh.length ? rng.pick(fresh) : available.reduce((oldest, name) => targets.indexOf(name) > targets.indexOf(oldest) ? name : oldest);
+  const alternatives = rng.shuffle(available.filter((name) => name !== sample)).sort((a, b) => Number(recentlyShown.has(a)) - Number(recentlyShown.has(b))).slice(0, count - 1);
+  return { sample, options: rng.shuffle([sample, ...alternatives]) };
+}
+function visualChoices(activity, rng, available, count, recentKeys) {
+  const recent = recentKeys.filter((key) => key.startsWith(`preschool:${activity}:`)).map((key) => key.split(":")[2]);
+  const avoid = recent.slice(0, 1);
+  const fresh = available.length === 2 && recent[0] !== recent[1] ? available : available.filter((item2) => !avoid.includes(item2));
+  const sample = rng.pick(fresh.length ? [...fresh] : available.filter((item2) => item2 !== recent[0]));
+  const alternatives = rng.shuffle(available.filter((animal) => animal !== sample)).slice(0, count - 1);
+  return { sample, options: rng.shuffle([sample, ...alternatives]) };
+}
+function basketPrompt(sample) {
+  return `Touche le panier avec ${quantities[Number(sample)]}.`;
+}
+function preschoolHint(activity, sample, scene) {
+  if (activity === "animals") return preschoolAnimalHint;
+  if (activity === "baskets") return "Compte les pommes une \xE0 une.";
+  if (activity === "shapes") return "Regarde les contours de la forme et compare-les.";
+  if (activity === "count-flowers") return "Touche chaque fleur une fois pour la compter.";
+  if (activity === "match-butterflies") return "Compte les papillons en haut, puis ceux de chaque groupe.";
+  if (activity === "hide" && sample && gardenPositionExamples[sample]) return gardenPositionExamples[sample];
+  if (activity === "stories" && scene) {
+    const example = scene.startsWith("rain") ? "Lila plante une graine, puis elle l\u2019arrose." : "Lila met ses bottes, puis elle saute dans la flaque.";
+    return `Par exemple, ${example} Maintenant, regarde ton histoire.`;
+  }
+  return additionalHints[activity];
+}
+var preschoolSkills = names.map((name) => ({
+  id: skill(name),
+  version: 1,
+  subject: "cognitive",
+  cycle: 1,
+  grade: 0,
+  title: activities[name].title,
+  titleFr: activities[name].title,
+  description: activities[name].description,
+  prerequisites: [],
+  exerciseTypes: [],
+  levels: name === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Compter des pommes dispos\xE9es autrement" } : name === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec" } : isPreschoolNumberActivity(name) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
+  curriculumRef: "Rep\xE8res du d\xE9veloppement \xE0 3 ans \xB7 CDC et Head Start (36 \xE0 48 mois)",
+  reviewStatus: "to-validate"
+}));
+var existingGames = names.map((activity) => {
+  const { title, description, items, prompt } = activities[activity];
+  return {
+    id: `game.preschool-${activity}`,
+    version: 1,
+    title,
+    description,
+    collection: "Premiers jeux",
+    skills: [skill(activity)],
+    subject: "cognitive",
+    responseType: "word",
+    roundsPerSession: 3,
+    generate(skillId3, difficulty, rng, seed, opts) {
+      const levelIndex = difficulty === 1 ? 0 : difficulty === 2 ? 1 : 2;
+      const available = activity === "animals" ? preschoolAnimalLevels[levelIndex].map(([name]) => name) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
+      const count = difficulty === 1 ? 2 : 3;
+      const { options, sample } = activity === "shapes" || activity === "animals" ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? []) : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
+      const animalName = `${animalArticles.get(sample) ?? ""}${sample}`;
+      const statement = activity === "baskets" ? basketPrompt(sample) : activity === "animals" ? `Touche ${animalName}.` : prompt;
+      return {
+        exerciseId: this.id,
+        exerciseVersion: this.version,
+        skillId: skillId3,
+        subject: this.subject,
+        responseType: this.responseType,
+        difficulty,
+        seed,
+        questionKey: `preschool:${activity}:${sample}:${options.join(".")}`,
+        instruction: statement,
+        statement,
+        game: { game: "preschool", activity, sample, options },
+        expected: { type: "word", value: sample, accentsMatter: true },
+        answerFormat: "un choix",
+        readingHint: "le choix s\xE9lectionn\xE9",
+        commonErrors: [],
+        hint: preschoolHint(activity),
+        explanation: activity === "baskets" ? `Il y a ${quantities[Number(sample)]}.` : activity === "animals" ? `Tu cherchais ${animalName}.` : activity === "count-flowers" ? `Il y a ${preschoolQuantity(Number(sample), "fleur")}.` : activity === "match-butterflies" ? `Chaque groupe a ${preschoolQuantity(Number(sample), "papillon")}.` : `Tu cherchais la forme \xAB ${sample} \xBB.`,
+        retryMessage: "On essaie ensemble.",
+        origin: "Activit\xE9 originale \xB7 premiers apprentissages"
+      };
+    }
+  };
+});
+for (const activity of newNames) {
+  const { title, description } = additionalCards[activity];
+  preschoolSkills.push({
+    id: skill(activity),
+    version: 1,
+    subject: "cognitive",
+    cycle: 1,
+    grade: 0,
+    title,
+    titleFr: title,
+    description,
+    prerequisites: [],
+    exerciseTypes: [],
+    levels: additionalLevels[activity],
+    curriculumRef: "\xC9veil langagier et social \xB7 Premiers apprentissages",
+    reviewStatus: "to-validate"
+  });
+}
+var preschoolGames = [...existingGames, ...newNames.map((activity) => {
+  const { title, description } = additionalCards[activity];
+  return {
+    id: `game.preschool-${activity}`,
+    version: 1,
+    title,
+    description,
+    collection: "Premiers jeux",
+    skills: [skill(activity)],
+    subject: "cognitive",
+    responseType: "word",
+    roundsPerSession: 3,
+    generate(skillId3, difficulty, rng, seed, opts) {
+      const recent = (opts.recentKeys ?? []).filter((key) => key.startsWith(`preschool:${activity}:`));
+      const { game, statement, explanation } = activity === "colors" || activity === "hide" || activity === "stories" || activity === "feelings" ? gardenRound(activity, difficulty, rng, recent) : playRound(activity, difficulty, rng, recent);
+      return {
+        exerciseId: this.id,
+        exerciseVersion: this.version,
+        skillId: skillId3,
+        subject: this.subject,
+        responseType: this.responseType,
+        difficulty,
+        seed,
+        questionKey: `preschool:${activity}:${game.sample}:${game.scene}:${game.options.join(".")}:${difficulty}`,
+        instruction: statement,
+        statement,
+        game,
+        expected: { type: "word", value: game.sample, accentsMatter: true },
+        answerFormat: "un choix",
+        readingHint: "le choix s\xE9lectionn\xE9",
+        commonErrors: [],
+        hint: preschoolHint(activity, game.sample, game.scene),
+        explanation,
+        retryMessage: "On essaie ensemble.",
+        origin: "Activit\xE9 originale \xB7 premiers apprentissages"
+      };
+    }
+  };
+})];
+
 // packages/curriculum/src/catalog.ts
 var skills = [
   ...skills_default.skills,
   ...skills_default2.skills,
-  ...skills_default3.skills
+  ...skills_default3.skills,
+  ...skills_default4.skills,
+  ...workshopSkills,
+  ...languageSkills,
+  ...socialSkills,
+  ...preschoolSkills
 ];
 var missions = [garden_default];
 function skillsBySubject(subject) {
@@ -49527,80 +51448,6 @@ function getMission(id) {
   const m = missions.find((x) => x.id === id);
   if (!m) throw new Error(`Unknown mission: ${id}`);
   return m;
-}
-
-// packages/shared/src/types.ts
-function maxLevel(skill) {
-  return Math.max(...Object.keys(skill.levels).map(Number).filter((n) => n >= 1 && n <= 6));
-}
-
-// packages/shared/src/text.ts
-function stripAccents(s) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
-}
-function basicNormalize(s) {
-  return s.normalize("NFC").replace(/[’‘`´]/g, "'").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/\s+/g, " ").trim().toLowerCase();
-}
-function looseNormalize(s) {
-  return stripAccents(basicNormalize(s)).replace(/[.,;:!?«»"()\-'’]/g, " ").replace(/\s+/g, " ").trim();
-}
-function parseIntegers(s) {
-  const matches = s.replace(/(\d)\s(?=\d{3}\b)/g, "$1").match(/-?\d+/g);
-  return matches ? matches.map((m) => Number.parseInt(m, 10)) : [];
-}
-function parseSequence(s, expectedCount) {
-  const text = s.replace(/[\u00a0\u202f]/g, " ");
-  const parts = text.split(/[,;]+/).map((p) => p.trim()).filter(Boolean);
-  const thousandsInParts = parts.flatMap((part) => /^\d{1,3}( \d{3})+$/.test(part) ? [Number(part.replace(/ /g, ""))] : (part.match(/\d+/g) ?? []).map(Number));
-  const allSplit = (text.match(/\d+/g) ?? []).map(Number);
-  const grouped = [];
-  const groupable = [];
-  for (const tok of text.split(/[,;\s-]+/).filter((x) => /^\d+$/.test(x))) {
-    const last = grouped.length - 1;
-    if (tok.length === 3 && last >= 0 && /^\d{1,3}$/.test(String(grouped[last])) && groupable[last]) {
-      grouped[last] = grouped[last] * 1e3 + Number(tok);
-      groupable[last] = false;
-    } else {
-      grouped.push(Number(tok));
-      groupable.push(tok.length <= 3);
-    }
-  }
-  const candidates = /[,;]/.test(text) ? [thousandsInParts, allSplit, grouped] : [allSplit, grouped];
-  if (expectedCount !== void 0) {
-    const fit = candidates.find((c) => c.length === expectedCount);
-    if (fit) return fit;
-  }
-  return candidates[0];
-}
-
-// packages/shared/src/rng.ts
-function createRng(seed) {
-  let a = seed >>> 0;
-  const next = () => {
-    a = a + 1831565813 >>> 0;
-    let t = a;
-    t = Math.imul(t ^ t >>> 15, t | 1);
-    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    int(min, max) {
-      return min + Math.floor(next() * (max - min + 1));
-    },
-    pick(arr) {
-      if (arr.length === 0) throw new Error("pick() on an empty list");
-      return arr[Math.floor(next() * arr.length)];
-    },
-    shuffle(arr) {
-      const out = [...arr];
-      for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(next() * (i + 1));
-        [out[i], out[j]] = [out[j], out[i]];
-      }
-      return out;
-    }
-  };
 }
 
 // content/french/texts.json
@@ -51032,18 +52879,18 @@ function pickHoles(rng, len, count, must = []) {
   }
   return holes;
 }
-function decadeChangeIndex(cells) {
-  for (let i = 1; i < cells.length; i++) {
-    const a = cells[i - 1].value;
-    const b = cells[i].value;
+function decadeChangeIndex(cells2) {
+  for (let i = 1; i < cells2.length; i++) {
+    const a = cells2[i - 1].value;
+    const b = cells2[i].value;
     if (Math.floor(a / 10) !== Math.floor(b / 10)) return i;
   }
   return -1;
 }
 function linePath(rng, start, step, holeCount) {
-  const cells = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * step }));
-  const change = decadeChangeIndex(cells);
-  return { layout: "line", cells, step, holes: pickHoles(rng, PATH_LEN, holeCount, change > 0 ? [change] : []) };
+  const cells2 = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * step }));
+  const change = decadeChangeIndex(cells2);
+  return { layout: "line", cells: cells2, step, holes: pickHoles(rng, PATH_LEN, holeCount, change > 0 ? [change] : []) };
 }
 function buildLinePath(rng, difficulty) {
   if (difficulty === 1) return linePath(rng, rng.int(1, 11), 1, 3);
@@ -51058,8 +52905,8 @@ function buildTensPath(rng) {
   const backward = rng.next() < 0.5;
   const ones = rng.int(1, 9);
   const start = backward ? rng.int(6, 9) * 10 + ones : rng.int(0, 2) * 10 + ones;
-  const cells = Array.from({ length: 6 }, (_, i) => ({ value: start + i * (backward ? -10 : 10) }));
-  return { layout: "line", cells, step: backward ? -10 : 10, holes: pickHoles(rng, cells.length, 2) };
+  const cells2 = Array.from({ length: 6 }, (_, i) => ({ value: start + i * (backward ? -10 : 10) }));
+  return { layout: "line", cells: cells2, step: backward ? -10 : 10, holes: pickHoles(rng, cells2.length, 2) };
 }
 var MOVES = [
   { dr: 1, dc: 0, w: 3 },
@@ -51099,9 +52946,9 @@ function buildGridPath(rng) {
     const vIdx = pos.map((_, i) => i).filter((i) => i > 0 && vertical(i));
     const hIdx = pos.map((_, i) => i).filter((i) => i > 0 && !vertical(i));
     if (vIdx.length < 2 || hIdx.length < 2) continue;
-    const cells = pos.map((p) => ({ value: 10 * (r0 + p.r) + (c0 + p.c) + 1, row: p.r, col: p.c }));
+    const cells2 = pos.map((p) => ({ value: 10 * (r0 + p.r) + (c0 + p.c) + 1, row: p.r, col: p.c }));
     const holes = pickHoles(rng, GRID_LEN, rng.pick([3, 4]), [rng.pick(vIdx), rng.pick(hIdx)]);
-    return { layout: "grid", cells, step: 0, holes, grid: { rows: GRID_ROWS, cols: GRID_COLS } };
+    return { layout: "grid", cells: cells2, step: 0, holes, grid: { rows: GRID_ROWS, cols: GRID_COLS } };
   }
   throw new Error("could not build the path on the grid");
 }
@@ -51119,9 +52966,9 @@ function buildHundredTensPath(rng) {
   const ones = rng.int(1, 9);
   const before = rng.int(2, 6);
   const start = backward ? h + (before - 1) * 10 + ones : h - before * 10 + ones;
-  const cells = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * (backward ? -10 : 10) }));
-  const change = cells.findIndex((x, i) => i > 0 && Math.floor(x.value / 100) !== Math.floor(cells[i - 1].value / 100));
-  return { layout: "line", cells, step: backward ? -10 : 10, holes: pickHoles(rng, PATH_LEN, 4, change > 0 ? [change] : []) };
+  const cells2 = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * (backward ? -10 : 10) }));
+  const change = cells2.findIndex((x, i) => i > 0 && Math.floor(x.value / 100) !== Math.floor(cells2[i - 1].value / 100));
+  return { layout: "line", cells: cells2, step: backward ? -10 : 10, holes: pickHoles(rng, PATH_LEN, 4, change > 0 ? [change] : []) };
 }
 function buildThousandPath(rng) {
   const backward = rng.next() < 0.5;
@@ -51131,9 +52978,9 @@ function buildThousandPath(rng) {
   const before = rng.int(2, 6);
   const offset = big ? rng.int(1, 9) * 10 + rng.int(0, 9) : 0;
   const start = backward ? k + (before - 1) * Math.abs(step) + offset : k - before * Math.abs(step) + offset;
-  const cells = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * step }));
-  const change = cells.findIndex((x, i) => i > 0 && Math.floor(x.value / 1e3) !== Math.floor(cells[i - 1].value / 1e3));
-  return { layout: "line", cells, step, holes: pickHoles(rng, PATH_LEN, 4, change > 0 ? [change] : []) };
+  const cells2 = Array.from({ length: PATH_LEN }, (_, i) => ({ value: start + i * step }));
+  const change = cells2.findIndex((x, i) => i > 0 && Math.floor(x.value / 1e3) !== Math.floor(cells2[i - 1].value / 1e3));
+  return { layout: "line", cells: cells2, step, holes: pickHoles(rng, PATH_LEN, 4, change > 0 ? [change] : []) };
 }
 function buildCountingPath(rng, difficulty) {
   if (difficulty >= 6) return buildThousandPath(rng);
@@ -51430,7 +53277,12 @@ function pluralDistractors(sing, plural2, rule) {
       // adjective that already ends in s/x («gris», «joyeux»): confusion with the feminine plural
       .../[sxz]$/.test(sw[sw.length - 1]) ? [pw.map((w, i) => i === pw.length - 1 ? `${sw[i]}es` : w).join(" ")] : []
     ];
-    return [...new Set(out)].filter((c) => c !== plural2);
+    const options = [...new Set(out)].filter((c) => c !== plural2);
+    if (options.length < 2) {
+      const unchanged = pw.findIndex((word, index) => word === sw[index]);
+      if (unchanged >= 0) options.push(pw.with(unchanged, `${pw[unchanged]}s`).join(" "));
+    }
+    return options;
   }
   const stem = sing.replace(/(s|x|z)$/, "");
   const aux = /(al|ail)$/.test(sing) ? [sing.replace(/(al|ail)$/, "aux")] : [];
@@ -51977,16 +53829,16 @@ var CONTAINERS = [
   { id: "basket", en: "basket", fr: "le panier", pic: "\u{1F9FA}", noun: "basket" },
   { id: "box", en: "box", fr: "la bo\xEEte", pic: "\u{1F4E6}", noun: "box" }
 ];
-function coloured(noun, colour) {
-  const n = COLOURED[noun];
+function coloured(noun2, colour) {
+  const n = COLOURED[noun2];
   const adj = (COLOUR_FR[colour] ?? [colour, colour])[n.feminine ? 1 : 0];
-  return { id: `${colour}-${noun}`, en: `${colour} ${noun}`, fr: `${n.feminine ? "la" : "le"} ${n.fr} ${adj}`, pic: n.pics[colour], noun, colour };
+  return { id: `${colour}-${noun2}`, en: `${colour} ${noun2}`, fr: `${n.feminine ? "la" : "le"} ${n.fr} ${adj}`, pic: n.pics[colour], noun: noun2, colour };
 }
 var PLAIN = englishWords.filter((w) => w.kind === "noun" && w.level <= 2 && ["animals", "garden", "food", "classroom", "body"].includes(w.theme));
 var plain = (w) => ({ id: w.id, en: w.en, fr: w.fr, pic: w.pic, noun: w.id });
-function colourGrid(rng, nouns, colours) {
+function colourGrid(rng, nouns2, colours) {
   for (let tries = 0; tries < 50; tries++) {
-    const ns = rng.shuffle(Object.keys(COLOURED)).slice(0, nouns);
+    const ns = rng.shuffle(Object.keys(COLOURED)).slice(0, nouns2);
     const common = Object.keys(COLOUR_FR).filter((c) => ns.every((n) => COLOURED[n].pics[c]));
     if (common.length < colours) continue;
     const cs = rng.shuffle(common).slice(0, colours);
@@ -52104,283 +53956,6 @@ var COMMAND_TAG_LABELS = {
   "en-trois-etapes": "anglais : trois \xE9tapes"
 };
 
-// packages/curriculum/src/tags.ts
-var TAG_LABELS = {
-  addition: "addition",
-  soustraction: "soustraction",
-  retenue: "retenue (10 unit\xE9s = 1 dizaine)",
-  emprunt: "emprunt (\xE9changer une dizaine)",
-  "retenue-centaine": "retenue vers les centaines",
-  "emprunt-centaine": "emprunt d\u2019une centaine",
-  "nombres-3-chiffres": "nombres \xE0 3 chiffres",
-  "probleme-ecrit": "probl\xE8mes \xE9crits",
-  "saut-centaines": "sauts de centaines",
-  "suite-decroissante": "suites qui reculent",
-  "bonds-1-2": "bonds de 1 ou 2",
-  "bonds-5-10": "bonds de 5 ou 10",
-  "bonds-3-4": "bonds de 3 ou 4",
-  "grands-bonds": "grands bonds (20, 25, 50, 100)",
-  "passage-dizaine": "changement de dizaine (39 \u2192 40)",
-  "passage-centaine": "changement de centaine (199 \u2192 200)",
-  "compte-a-rebours": "compter \xE0 rebours",
-  "grille-100": "grille de 100 (+10 / \u221210)",
-  "bonds-de-10": "compter de 10 en 10",
-  "materiel-dizaines": "barres et cubes",
-  "composer-nombre": "composer un nombre",
-  "role-chiffre": "valeur de chaque chiffre",
-  centaines: "centaines",
-  "zero-au-milieu": "z\xE9ro au milieu (305)",
-  "echange-dizaines": "10 dizaines = 1 centaine",
-  "dizaines-en-tout": "dizaines en tout",
-  "caisses-fermees": "caisses d\xE9j\xE0 pleines",
-  "groupes-exacts": "groupes de 10 exacts",
-  "groupe-incomplet": "groupe incomplet",
-  "deux-etapes": "probl\xE8mes en deux \xE9tapes",
-  "complement-a-10": "compl\xE9ter \xE0 10",
-  points: "compter des points",
-  "calcul-passage-dizaine": "calcul en passant par 10",
-  "calcul-2-chiffres": "calcul \xE0 2 chiffres",
-  "forme-decomposee": "forme d\xE9compos\xE9e (300 + 40 + 7)",
-  "pluriel-s": "pluriel en -s",
-  "pluriel-x": "pluriel en -x (-au, -eau, -eu)",
-  "pluriel-same": "noms en s, x, z (ne changent pas)",
-  "pluriel-sou": "noms en -ou (-s)",
-  "pluriel-xou": "exceptions en -oux (bijoux, cailloux\u2026)",
-  "pluriel-eus": "bleus, pneus",
-  "pluriel-gn": "accord dans le groupe du nom",
-  "pluriel-aux": "pluriel en -aux (chevaux) \u2014 d\xE9fi",
-  "pluriel-als": "exceptions en -als (bals, chandails) \u2014 d\xE9fi",
-  "nombres-4-chiffres": "nombres \xE0 4 chiffres \u2014 d\xE9fi",
-  "passage-millier": "changement de millier (999 \u2192 1000) \u2014 d\xE9fi",
-  milliers: "milliers \u2014 d\xE9fi",
-  inference: "inf\xE9rence (lire entre les lignes) \u2014 d\xE9fi",
-  "son-eau": "son \xAB eau \xBB",
-  "son-ai-ei": "son \xAB ai / ei \xBB",
-  "son-ou": "son \xAB ou \xBB",
-  "son-on": "son \xAB on \xBB",
-  "son-an-en": "son \xAB an / en \xBB",
-  "son-in-ain": "son \xAB in / ain \xBB",
-  "son-oi": "son \xAB oi \xBB",
-  "son-eu": "son \xAB eu \xBB",
-  "son-ch-gn": "sons \xAB ch \xBB et \xAB gn \xBB",
-  "son-qu": "son \xAB qu \xBB",
-  accents: "accents (\xE9, \xE8, \xEA, \xE0\u2026)",
-  cedille: "c\xE9dille (\xE7)",
-  "lettre-muette": "lettre muette \xE0 la fin",
-  "consonne-double": "consonne double (ss, ll, tt\u2026)",
-  "mot-long": "mots longs",
-  "question-qui": "questions \xAB qui \xBB",
-  "question-ou": "questions \xAB o\xF9 \xBB",
-  "question-quand": "questions \xAB quand \xBB",
-  "question-pourquoi": "questions \xAB pourquoi \xBB",
-  "question-comment": "questions \xAB comment \xBB",
-  "question-combien": "questions \xAB combien \xBB",
-  "question-quoi": "questions \xAB quoi / quel \xBB",
-  "texte-long": "textes longs",
-  ...ENGLISH_TAG_LABELS,
-  ...COMMAND_TAG_LABELS
-};
-var nums = (s) => (s.match(/\d+/g) ?? []).map(Number);
-var innerZero = (n) => {
-  const s = String(n);
-  return s.length >= 3 && (s[s.length - 2] === "0" || s.length === 4 && s[1] === "0");
-};
-var PRONOUNCED_FINAL = /* @__PURE__ */ new Set(["cactus", "virus", "fils", "autobus", "bus", "ours", "tennis", "ma\xEFs", "oasis", "h\xE9las", "sens", "mars", "atlas", "bonus", "huit", "sept", "net", "but", "ouest", "est", "ao\xFBt", "six", "dix", "index", "lynx", "gaz", "cap", "stop", "sud", "express", "os"]);
-var silentFinal = (word) => {
-  const w = word.normalize("NFC").toLowerCase();
-  return [...w].length > 3 && /[tdsxzp]$/.test(w) && !PRONOUNCED_FINAL.has(w);
-};
-var V = "aeiouy\xE9\xE8\xEA\xEB\xE0\xE2\xEE\xEF\xF4\xFB\xF9\xFC";
-var SILENT_ENT = new Set(
-  school_words_default.themes.flatMap(
-    (t) => t.weeks.flat().flatMap((e) => typeof e === "object" && /^(ils|elles)\b/.test(e.text ?? "") ? (e.forms ?? []).filter((f) => f.endsWith("ent")) : [])
-  )
-);
-var silentEnt = (word) => SILENT_ENT.has(word.normalize("NFC").toLowerCase());
-var crosses = (vals, unit) => vals.some((v, i) => i > 0 && Math.floor(v / unit) !== Math.floor(vals[i - 1] / unit));
-function addSubTags(x, y, plus) {
-  const t = [plus ? "addition" : "soustraction"];
-  const u = (n) => n % 10;
-  const d = (n) => Math.floor(n / 10) % 10;
-  const columns = Math.min(x, y) >= 10;
-  if (plus) {
-    if (u(x) + u(y) >= 10) t.push(columns ? "retenue" : "calcul-passage-dizaine");
-    if (Math.max(x, y) >= 100 && d(x) + d(y) + (u(x) + u(y) >= 10 ? 1 : 0) >= 10) t.push("retenue-centaine");
-  } else {
-    if (u(x) < u(y)) t.push(columns ? "emprunt" : "calcul-passage-dizaine");
-    if (x >= 100 && d(x) - (u(x) < u(y) ? 1 : 0) < d(y)) t.push("emprunt-centaine");
-  }
-  const top = Math.max(x, y, plus ? x + y : x - y);
-  if (top >= 1e3) t.push("nombres-4-chiffres");
-  else if (top >= 100) t.push("nombres-3-chiffres");
-  return t;
-}
-function stepTags(vals) {
-  const step = (vals[1] ?? 0) - (vals[0] ?? 0);
-  const a = Math.abs(step);
-  const t = [];
-  if (step < 0) t.push("suite-decroissante");
-  t.push(a <= 2 ? "bonds-1-2" : a === 5 || a === 10 ? "bonds-5-10" : a <= 4 ? "bonds-3-4" : "grands-bonds");
-  if (crosses(vals, 100)) t.push("passage-centaine");
-  if (vals.some((v) => v >= 1e3)) t.push("nombres-4-chiffres");
-  else if (vals.some((v) => v >= 100)) t.push("nombres-3-chiffres");
-  return t;
-}
-function spellingTags(word) {
-  const w = word.normalize("NFC");
-  const t = [];
-  const has = (re) => re.test(w);
-  const nasal = (g) => new RegExp(`${g}(?![${V}nm])`);
-  if (has(/eau/)) t.push("son-eau");
-  if (/(ai|ei)/.test(w.replace(new RegExp(`(ai|ei)n(?![${V}n])`, "g"), ""))) t.push("son-ai-ei");
-  if (has(/ou/)) t.push("son-ou");
-  if (w !== "monsieur" && (has(nasal("on")) || has(/om[bp]/))) t.push("son-on");
-  const enWord = silentEnt(w) ? w.slice(0, -3) : w;
-  if (has(nasal("an")) || nasal("en").test(enWord) || has(/am[bp]|em[bp]/)) t.push("son-an-en");
-  if (has(nasal("in")) || has(/im[bp]/)) t.push("son-in-ain");
-  if (has(/oi/)) t.push("son-oi");
-  if (has(/eu|œu/)) t.push("son-eu");
-  if (has(/ch|gn/)) t.push("son-ch-gn");
-  if (has(/qu/)) t.push("son-qu");
-  if (has(/[éèêëàâîïôûùü]/)) t.push("accents");
-  if (has(/ç/)) t.push("cedille");
-  if (silentFinal(w)) t.push("lettre-muette");
-  if (has(/(bb|cc|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)/)) t.push("consonne-double");
-  if ([...w].length >= 7) t.push("mot-long");
-  return t;
-}
-function tagsOf(ex) {
-  const k = ex.questionKey;
-  const g = ex.game;
-  switch (ex.skillId) {
-    case "math.add-sub": {
-      if (g && g.game === "frog-jump") {
-        const start = g.start;
-        const jump = g.jump;
-        const plus = g.op === "+";
-        const t2 = addSubTags(start, jump, plus);
-        if (jump >= 100) t2.push("saut-centaines");
-        return t2;
-      }
-      const m = /^as-(\d+)([+-])(\d+)$/.exec(k);
-      if (!m) return [];
-      const t = addSubTags(Number(m[1]), Number(m[3]), m[2] === "+");
-      if (/Lila a/.test(ex.statement)) t.push("probleme-ecrit");
-      return t;
-    }
-    case "math.sequences": {
-      const m = /^(?:seq|nt)-(-?\d+)-(-?\d+)/.exec(k);
-      if (!m) return [];
-      const start = Number(m[1]);
-      const step = Number(m[2]);
-      return stepTags(Array.from({ length: 6 }, (_, i) => start + i * step));
-    }
-    case "math.counting": {
-      const m = /^(?:np-(?:line|grid)|cnt)-([\d.]+)-/.exec(k);
-      if (!m) return [];
-      const vals = m[1].split(".").map(Number);
-      const t = [];
-      if (k.startsWith("np-grid")) t.push("grille-100");
-      else {
-        const step = (vals[1] ?? 0) - (vals[0] ?? 0);
-        if (step < 0) t.push("compte-a-rebours");
-        if (Math.abs(step) === 10) t.push("bonds-de-10");
-      }
-      if (crosses(vals, 10) && !k.startsWith("np-grid")) t.push("passage-dizaine");
-      if (crosses(vals, 100)) t.push("passage-centaine");
-      if (crosses(vals, 1e3)) t.push("passage-millier");
-      if (vals.some((v) => v >= 1e3)) t.push("nombres-4-chiffres");
-      else if (vals.some((v) => v >= 100)) t.push("nombres-3-chiffres");
-      return t;
-    }
-    case "math.place-value": {
-      if (k.startsWith("ac-")) return ["materiel-dizaines", ...g?.packed > 0 ? ["caisses-fermees"] : []];
-      const n = nums(k)[1] ?? nums(k)[0] ?? 0;
-      if (k.startsWith("pv1")) return ["materiel-dizaines"];
-      if (k.startsWith("pv2a")) return ["composer-nombre"];
-      if (k.startsWith("pv2b")) return ["role-chiffre"];
-      if (k.startsWith("pv3")) return ["centaines", "composer-nombre", ...innerZero(n) ? ["zero-au-milieu"] : []];
-      if (k.startsWith("pv4")) return ["centaines", "role-chiffre", ...k.endsWith("-dizaines") && innerZero(n) ? ["zero-au-milieu"] : []];
-      if (k.startsWith("pv5a")) return ["centaines", "echange-dizaines"];
-      if (k.startsWith("pv5b")) return ["centaines", "dizaines-en-tout"];
-      if (k.startsWith("pv6")) return ["milliers", .../^pv6b/.test(k) && innerZero(n) ? ["zero-au-milieu"] : []];
-      return [];
-    }
-    case "math.grouping-tens": {
-      if (k.startsWith("ac-missing")) return ["complement-a-10"];
-      if (k.startsWith("ac-")) return ["groupe-incomplet", ...g?.packed > 0 ? ["caisses-fermees"] : []];
-      if (k.startsWith("gt1")) return ["groupes-exacts"];
-      if (k.startsWith("gt2")) return ["groupe-incomplet"];
-      if (k.startsWith("gt3")) return ["groupe-incomplet", "deux-etapes"];
-      if (k.startsWith("gt4")) return ["groupe-incomplet", "centaines"];
-      if (k.startsWith("gt5")) return ["deux-etapes", "centaines"];
-      if (k.startsWith("gt6")) return ["groupe-incomplet", "milliers"];
-      return [];
-    }
-    case "math.representations": {
-      const v = ex.expected.type === "number" ? ex.expected.value : nums(ex.expected.type === "word" ? ex.expected.value : "").reduce((a, b) => a + b, 0);
-      const d = ex.difficulty;
-      if (d === 1 || k.startsWith("rep-dots")) return ["points"];
-      if (d === 2) return ["calcul-passage-dizaine"];
-      if (d === 3 || k.startsWith("rep-tens")) return ["materiel-dizaines"];
-      if (d === 4) {
-        const expr = /(\d+) ([+−]) (\d+)/.exec(k);
-        if (!expr) return ["calcul-2-chiffres"];
-        const t2 = addSubTags(Number(expr[1]), Number(expr[3]), expr[2] === "+");
-        return ["calcul-2-chiffres", ...t2.filter((x) => x === "retenue" || x === "emprunt")];
-      }
-      const t = ["forme-decomposee", "centaines"];
-      if (innerZero(v)) t.push("zero-au-milieu");
-      return t;
-    }
-    case "fr.plural": {
-      const sing = k.replace(/^(wf|pl)-/, "").replace(/_/g, " ");
-      const entry = words_default.plural.find((w) => w.singular.slice(w.singular.indexOf(" ") + 1) === sing);
-      return entry ? [`pluriel-${entry.rule}`] : [];
-    }
-    case "fr.spelling":
-      return ex.expected.type === "word" ? spellingTags(ex.expected.value) : [];
-    case "en.listen-words":
-      return listenTags(ex);
-    case "en.commands":
-      return commandTags(ex);
-    case "fr.comprehension": {
-      const q = ex.statement.trim();
-      const t = [
-        /^Pourquoi/i.test(q) ? "question-pourquoi" : /^Comment/i.test(q) ? "question-comment" : /^Qui|^Avec qui|^Devant qui/i.test(q) ? "question-qui" : /^Où|^Sur quoi|^Près/i.test(q) ? "question-ou" : /^Quand|^Quel jour|^En quel mois|^Depuis combien/i.test(q) ? "question-quand" : /^Combien/i.test(q) ? "question-combien" : "question-quoi"
-      ];
-      if (ex.difficulty >= 4) t.push("texte-long");
-      if (ex.difficulty >= 6) t.push("inference");
-      return t;
-    }
-    default:
-      return [];
-  }
-}
-
-// packages/curriculum/src/pick.ts
-var CANDIDATES = 12;
-function pickPreferred(make, seed, avoidKeys, prefer) {
-  let best;
-  let bestScore = -Infinity;
-  let fallback;
-  const tries = prefer ? CANDIDATES : 25;
-  for (let attempt = 0; attempt < tries + 25; attempt++) {
-    const s = seed + attempt * 7919 >>> 0;
-    const ex = make(s);
-    fallback ??= ex;
-    if (avoidKeys.includes(ex.questionKey)) continue;
-    if (!prefer) return ex;
-    const score = prefer(tagsOf(ex));
-    if (score > bestScore) {
-      best = ex;
-      bestScore = score;
-    }
-    if (attempt + 1 >= tries && best) break;
-  }
-  return best ?? fallback;
-}
-
 // packages/curriculum/src/hiddenwords.ts
 var STEP = { h: [0, 1], v: [1, 0], d: [1, 1] };
 var LEVELS = {
@@ -52411,7 +53986,7 @@ function occurrences(grid, w, dirs) {
 }
 function buildGrid(rng, words, size, dirs) {
   for (let attempt = 0; attempt < 300; attempt++) {
-    const cells = Array.from({ length: size }, () => Array(size).fill(null));
+    const cells2 = Array.from({ length: size }, () => Array(size).fill(null));
     const placements = [];
     let failed = false;
     for (const w of [...words].sort((a, b) => letters(b).length - letters(a).length)) {
@@ -52426,10 +54001,10 @@ function buildGrid(rng, words, size, dirs) {
         const row = rng.int(0, maxR);
         const col = rng.int(0, maxC);
         if (ls.every((ch, k) => {
-          const cur = cells[row + dr * k][col + dc * k];
+          const cur = cells2[row + dr * k][col + dc * k];
           return cur === null || cur === ch;
         })) {
-          ls.forEach((ch, k) => cells[row + dr * k][col + dc * k] = ch);
+          ls.forEach((ch, k) => cells2[row + dr * k][col + dc * k] = ch);
           placements.push({ word: w, row, col, dir });
           placed = true;
         }
@@ -52440,7 +54015,7 @@ function buildGrid(rng, words, size, dirs) {
       }
     }
     if (failed) continue;
-    const grid = cells.map((row) => row.map((ch) => ch ?? FILL[Math.floor(rng.next() * FILL.length)]));
+    const grid = cells2.map((row) => row.map((ch) => ch ?? FILL[Math.floor(rng.next() * FILL.length)]));
     if (words.every((w) => occurrences(grid, w, ["h", "v", "d"]) === 1)) return { grid, placements };
   }
   throw new Error("could not build the grid");
@@ -52638,6 +54213,591 @@ function schoolPool(weekKey) {
   return { pool, focus };
 }
 var isSchoolWeek = (key) => typeof key === "string" && schoolWeeks.some((w) => w.key === key);
+
+// packages/curriculum/src/school-plurals.ts
+var masculine = [
+  "caf\xE9",
+  "c\xF4t\xE9",
+  "\xE9t\xE9",
+  "boucher",
+  "souper",
+  "fr\xE8re",
+  "cornet",
+  "furet",
+  "plaisir",
+  "bout",
+  "biberon",
+  "monstre",
+  "su\xE7on",
+  "trombone",
+  "an",
+  "dimanche",
+  "fant\xF4me",
+  "panda",
+  "moment",
+  "parent",
+  "vendredi",
+  "vent",
+  "automne",
+  "sofa",
+  "chemin",
+  "lutin",
+  "chanteur",
+  "c\u0153ur",
+  "bruit",
+  "fruit",
+  "gar\xE7on",
+  "l\xE9gume",
+  "citron",
+  "coq",
+  "cube",
+  "cousin",
+  "tr\xE9sor",
+  "perroquet",
+  "arbre",
+  "hiver",
+  "jardin",
+  "bourdon",
+  "canard",
+  "homme",
+  "oncle",
+  "prince",
+  "porc"
+];
+var feminine = [
+  "\xE9cole",
+  "f\xE9e",
+  "id\xE9e",
+  "poup\xE9e",
+  "ch\xE8vre",
+  "fen\xEAtre",
+  "f\xEAte",
+  "for\xEAt",
+  "gu\xEApe",
+  "pri\xE8re",
+  "t\xEAte",
+  "paire",
+  "peine",
+  "reine",
+  "semaine",
+  "le\xE7on",
+  "bombe",
+  "chanson",
+  "montagne",
+  "potion",
+  "campagne",
+  "chambre",
+  "jument",
+  "banane",
+  "cerise",
+  "lecture",
+  "nature",
+  "patate",
+  "salade",
+  "tomate",
+  "auto",
+  "moto",
+  "main",
+  "peur",
+  "s\u0153ur",
+  "figure",
+  "girafe",
+  "guitare",
+  "image",
+  "orange",
+  "poire",
+  "carotte",
+  "cousine",
+  "rose",
+  "tasse",
+  "musique",
+  "patte",
+  "cour",
+  "journ\xE9e",
+  "cane",
+  "femme",
+  "princesse",
+  "tante",
+  "truie"
+];
+function noun(article, singular, rule = "s", plural2 = `${singular}s`) {
+  return { singular: `${article} ${singular}`, plural: `des ${plural2}`, rule, sourceWords: [singular] };
+}
+function group(singular, plural2, sourceWords) {
+  return { singular, plural: `des ${plural2}`, rule: "gn", sourceWords };
+}
+var schoolPlurals = [
+  ...masculine.map((word) => noun("un", word)),
+  ...feminine.map((word) => noun("une", word)),
+  ...["nez", "temps", "bois", "cactus", "fils", "virus", "printemps"].map((word) => noun("un", word, "same", word)),
+  ...["voix", "brebis", "souris"].map((word) => noun("une", word, "same", word)),
+  ...["chameau", "tableau", "tra\xEEneau", "cheveu", "v\u0153u", "oiseau"].map((word) => noun("un", word, "x", `${word}x`)),
+  noun("une", "peau", "x", "peaux"),
+  noun("un", "loup", "s"),
+  noun("un", "bisou", "sou"),
+  noun("un", "mal", "aux", "maux"),
+  group("une chambre blanche", "chambres blanches", ["chambre", "blanche"]),
+  group("un panda blanc", "pandas blancs", ["panda", "blanc"]),
+  group("un parent emb\xEAt\xE9", "parents emb\xEAt\xE9s", ["parent", "emb\xEAt\xE9"]),
+  group("un lutin vilain", "lutins vilains", ["lutin", "vilain"]),
+  group("un long chemin", "longs chemins", ["long", "chemin"]),
+  group("une longue semaine", "longues semaines", ["longue", "semaine"]),
+  group("un grand chameau", "grands chameaux", ["grand", "chameau"]),
+  group("une voix forte", "voix fortes", ["voix", "forte"]),
+  group("un vent froid", "vents froids", ["vent", "froid"]),
+  group("un jardin propre", "jardins propres", ["jardin", "propre"])
+];
+var rulesByLevel = {
+  1: ["s"],
+  2: ["s", "x"],
+  3: ["same", "x"],
+  4: ["eus", "sou", "xou"],
+  5: ["gn"],
+  6: ["als", "aux"]
+};
+var sourceWeek = /* @__PURE__ */ new Map();
+schoolWeeks.forEach((week, index) => {
+  for (const { text, forms } of week.words) {
+    for (const word of [...forms, ...text.replace(/\([^)]*\)/g, "").split("/").map((form) => form.trim())]) {
+      if (!sourceWeek.has(word)) sourceWeek.set(word, index);
+    }
+  }
+});
+var entries = schoolPlurals.map((plural2) => ({
+  plural: plural2,
+  week: Math.max(...plural2.sourceWords.map((word) => sourceWeek.get(word) ?? Infinity))
+}));
+var schoolPluralRule = new Map(schoolPlurals.map((entry) => [splitArticle(entry.singular)[1], entry.rule]));
+function schoolPluralFor(rng, level, weekKey, recentKeys) {
+  const selectedWeek = schoolWeeks.findIndex((week) => week.key === weekKey);
+  const eligible = entries.filter((entry) => entry.week <= (selectedWeek < 0 ? schoolWeeks.length - 1 : selectedWeek));
+  const compatible = eligible.filter((entry) => rulesByLevel[level].includes(entry.plural.rule));
+  const focus = compatible.filter((entry) => entry.week === selectedWeek);
+  const review = level === 3 && !focus.length && rng.int(0, 2) !== 0 ? eligible.filter((entry) => entry.week === selectedWeek && entry.plural.rule === "s") : [];
+  for (const pool of [focus, review, compatible]) {
+    if (!pool.length) continue;
+    const fresh = pool.filter(({ plural: plural2 }) => !recentKeys.includes(`wf-${splitArticle(plural2.singular)[1].replace(/ /g, "_")}`));
+    if (fresh.length) return rng.pick(fresh).plural;
+  }
+  return (focus[0] ?? review[0] ?? compatible[0])?.plural;
+}
+
+// packages/curriculum/src/tags.ts
+var workshopLabels = {
+  "wk-line": "lire une droite num\xE9rique",
+  "wk-band": "compl\xE9ter une bande de nombres",
+  "wk-compare": "comparer et ordonner",
+  "wk-parity": "pair et impair",
+  "wk-groups": "d\xE9nombrer par groupements",
+  "wk-decompose": "d\xE9composer les nombres",
+  "wk-round": "arrondir",
+  "wk-quantity": "estimer une collection",
+  "wk-sum": "estimer une somme",
+  "wk-difference": "estimer une diff\xE9rence",
+  "wk-operation": "choisir une op\xE9ration",
+  "wk-missing-add": "terme manquant dans une addition",
+  "wk-missing-sub": "terme manquant dans une soustraction",
+  "wk-equal": "expressions \xE9quivalentes",
+  "wk-compare-expressions": "comparer des expressions",
+  "wk-three-digits-direct": "calcul \xE0 trois chiffres sans \xE9change",
+  "wk-three-digits-exchange": "calcul \xE0 trois chiffres avec \xE9change",
+  "wk-two-digits-direct": "calcul \xE0 deux chiffres sans \xE9change",
+  "wk-two-digits-exchange": "calcul \xE0 deux chiffres avec \xE9change",
+  "wk-object-pattern": "motifs qui se r\xE9p\xE8tent",
+  "wk-fraction-shaded": "lire la partie color\xE9e",
+  "wk-fraction-remaining": "lire la partie restante",
+  "wk-fraction-name": "moiti\xE9, tiers et quart",
+  "wk-multiply": "groupements \xE9gaux",
+  "wk-share": "partage \xE9quitable",
+  "wk-make-groups": "former des groupes",
+  "wk-goal": "rep\xE9rer ce qu\u2019on cherche",
+  "wk-data": "choisir les donn\xE9es utiles",
+  "wk-plan": "choisir une d\xE9marche",
+  "wk-check": "v\xE9rifier par l\u2019op\xE9ration inverse",
+  "wk-solve": "r\xE9soudre un probl\xE8me",
+  "wk-double": "doubles",
+  "wk-near-double": "presque doubles",
+  "wk-make-ten": "compl\xE9ter la dizaine",
+  "wk-small-move": "effet de z\xE9ro et bonds de un ou deux",
+  "wk-ten-pair": "les compl\xE9ments \xE0 dix",
+  "wk-jump": "calcul par bonds",
+  "wk-compensate": "compensation avec neuf",
+  "wk-ten-plus": "ajouter dix",
+  "wk-ten-minus": "reculer sur la droite",
+  "wk-calculator-check": "v\xE9rifier avec la calculatrice",
+  "wk-calculator-groups": "v\xE9rifier les groupements avec la calculatrice",
+  "wk-line-types": "distinguer les types de lignes",
+  "wk-open": "lignes ouvertes et ferm\xE9es",
+  "wk-figure": "reconna\xEEtre les figures planes",
+  "wk-sides": "compter les c\xF4t\xE9s",
+  "wk-solid": "reconna\xEEtre les solides",
+  "wk-net": "plier un d\xE9veloppement",
+  "wk-position": "rep\xE9rer sur le plan",
+  "wk-position-vocabulary": "vocabulaire de position",
+  "wk-route": "suivre un trajet",
+  "wk-coordinates": "lire une case sur le plan",
+  "wk-measure": "lire une r\xE8gle",
+  "wk-unit": "choisir une unit\xE9",
+  "wk-dimensions": "d\xE9crire les dimensions",
+  "wk-convert": "changer d\u2019unit\xE9",
+  "wk-clock-face": "lire les aiguilles",
+  "wk-day-period": "distinguer matin et apr\xE8s-midi",
+  "wk-thermometer": "lire le thermom\xE8tre",
+  "wk-temperature-rise": "comparer des temp\xE9ratures",
+  "wk-calendar-count": "compter des jours",
+  "wk-calendar-day": "rep\xE9rer le jour de la semaine",
+  "wk-data-table": "lire un tableau",
+  "wk-data-bars": "lire un diagramme \xE0 bandes",
+  "wk-data-tallies": "lire les marques de d\xE9nombrement",
+  "wk-data-pictogram": "lire un pictogramme et sa l\xE9gende",
+  "wk-data-difference": "calculer un \xE9cart",
+  "wk-data-compare": "comparer les donn\xE9es",
+  "wk-combinations": "compter les combinaisons",
+  "wk-certain": "reconna\xEEtre un \xE9v\xE9nement certain",
+  "wk-possible": "reconna\xEEtre un \xE9v\xE9nement possible",
+  "wk-impossible": "reconna\xEEtre un \xE9v\xE9nement impossible",
+  "wk-more-likely": "comparer les chances"
+};
+var TAG_LABELS = {
+  ...workshopLabels,
+  "social-local-map": "rep\xE8res sur un plan",
+  "social-services": "r\xF4le des lieux du quartier",
+  "social-local-route": "suivre un trajet",
+  "social-cardinal-directions": "points cardinaux",
+  "social-local-community": "milieux, r\xF4les et changements",
+  "social-chronology": "situer un \xE9v\xE9nement dans le temps",
+  "social-historical-evidence": "interpr\xE9ter des indices du pass\xE9",
+  "social-countries": "situer des pays sur une carte",
+  "social-oceans": "situer les oc\xE9ans",
+  "social-climate": "comparer les climats",
+  "social-landforms": "reconna\xEEtre le relief",
+  "social-volcanoes": "comprendre les \xE9ruptions volcaniques",
+  "lang-determinant": "genre du d\xE9terminant",
+  "lang-feminine": "f\xE9minin du nom et de l\u2019adjectif",
+  "lang-group-agreement": "accords du groupe du nom",
+  "lang-present-aimer": "aimer au pr\xE9sent",
+  "lang-present-aller": "aller au pr\xE9sent",
+  "lang-present-avoir": "avoir au pr\xE9sent",
+  "lang-present-dire": "dire au pr\xE9sent",
+  "lang-present-\xEAtre": "\xEAtre au pr\xE9sent",
+  "lang-present-faire": "faire au pr\xE9sent",
+  "lang-find-verb": "rep\xE9rer un verbe",
+  "lang-soft-g": "g doux",
+  "lang-hard-g": "g dur",
+  "lang-soft-c": "c doux et c\xE9dille",
+  "lang-hard-c": "c dur",
+  "lang-double-s": "deux s entre voyelles",
+  "lang-single-s": "un s entre voyelles",
+  "lang-accent": "accents",
+  "lang-diaeresis": "tr\xE9ma",
+  "lang-hyphen": "trait d\u2019union",
+  "lang-apostrophe": "apostrophe",
+  "lang-proper-name": "majuscule des noms propres",
+  "lang-silent-letter": "lettre finale muette",
+  "lang-word-family": "familles de mots",
+  "lang-word-order": "ordre de la phrase",
+  "lang-negative-sentence": "phrase n\xE9gative",
+  "lang-story-order": "organisation du r\xE9cit",
+  "lang-sentence-revision": "majuscule et point",
+  "lang-reading-clues": "indices pour choisir un titre",
+  "lang-listen-details": "d\xE9tails d\u2019un r\xE9cit entendu",
+  "lang-everyday-reply": "r\xE9ponses dans une situation famili\xE8re",
+  addition: "addition",
+  soustraction: "soustraction",
+  retenue: "retenue (10 unit\xE9s = 1 dizaine)",
+  emprunt: "emprunt (\xE9changer une dizaine)",
+  "retenue-centaine": "retenue vers les centaines",
+  "emprunt-centaine": "emprunt d\u2019une centaine",
+  "nombres-3-chiffres": "nombres \xE0 3 chiffres",
+  "probleme-ecrit": "probl\xE8mes \xE9crits",
+  "saut-centaines": "sauts de centaines",
+  "suite-decroissante": "suites qui reculent",
+  "bonds-1-2": "bonds de 1 ou 2",
+  "bonds-5-10": "bonds de 5 ou 10",
+  "bonds-3-4": "bonds de 3 ou 4",
+  "grands-bonds": "grands bonds (20, 25, 50, 100)",
+  "passage-dizaine": "changement de dizaine (39 \u2192 40)",
+  "passage-centaine": "changement de centaine (199 \u2192 200)",
+  "compte-a-rebours": "compter \xE0 rebours",
+  "grille-100": "grille de 100 (+10 / \u221210)",
+  "bonds-de-10": "compter de 10 en 10",
+  "materiel-dizaines": "barres et cubes",
+  "composer-nombre": "composer un nombre",
+  "role-chiffre": "valeur de chaque chiffre",
+  centaines: "centaines",
+  "zero-au-milieu": "z\xE9ro au milieu (305)",
+  "echange-dizaines": "10 dizaines = 1 centaine",
+  "dizaines-en-tout": "dizaines en tout",
+  "caisses-fermees": "caisses d\xE9j\xE0 pleines",
+  "groupes-exacts": "groupes de 10 exacts",
+  "groupe-incomplet": "groupe incomplet",
+  "deux-etapes": "probl\xE8mes en deux \xE9tapes",
+  "complement-a-10": "compl\xE9ter \xE0 10",
+  points: "compter des points",
+  "calcul-passage-dizaine": "calcul en passant par 10",
+  "calcul-2-chiffres": "calcul \xE0 2 chiffres",
+  "forme-decomposee": "forme d\xE9compos\xE9e (300 + 40 + 7)",
+  "pluriel-s": "pluriel en -s",
+  "pluriel-x": "pluriel en -x (-au, -eau, -eu)",
+  "pluriel-same": "noms en s, x, z (ne changent pas)",
+  "pluriel-sou": "noms en -ou (-s)",
+  "pluriel-xou": "exceptions en -oux (bijoux, cailloux\u2026)",
+  "pluriel-eus": "bleus, pneus",
+  "pluriel-gn": "accord dans le groupe du nom",
+  "pluriel-aux": "pluriel en -aux (chevaux) \u2014 d\xE9fi",
+  "pluriel-als": "exceptions en -als (bals, chandails) \u2014 d\xE9fi",
+  "nombres-4-chiffres": "nombres \xE0 4 chiffres \u2014 d\xE9fi",
+  "passage-millier": "changement de millier (999 \u2192 1000) \u2014 d\xE9fi",
+  milliers: "milliers \u2014 d\xE9fi",
+  inference: "inf\xE9rence (lire entre les lignes) \u2014 d\xE9fi",
+  "son-eau": "son \xAB eau \xBB",
+  "son-ai-ei": "son \xAB ai / ei \xBB",
+  "son-ou": "son \xAB ou \xBB",
+  "son-on": "son \xAB on \xBB",
+  "son-an-en": "son \xAB an / en \xBB",
+  "son-in-ain": "son \xAB in / ain \xBB",
+  "son-oi": "son \xAB oi \xBB",
+  "son-eu": "son \xAB eu \xBB",
+  "son-ch-gn": "sons \xAB ch \xBB et \xAB gn \xBB",
+  "son-qu": "son \xAB qu \xBB",
+  accents: "accents (\xE9, \xE8, \xEA, \xE0\u2026)",
+  cedille: "c\xE9dille (\xE7)",
+  "lettre-muette": "lettre muette \xE0 la fin",
+  "consonne-double": "consonne double (ss, ll, tt\u2026)",
+  "mot-long": "mots longs",
+  "question-qui": "questions \xAB qui \xBB",
+  "question-ou": "questions \xAB o\xF9 \xBB",
+  "question-quand": "questions \xAB quand \xBB",
+  "question-pourquoi": "questions \xAB pourquoi \xBB",
+  "question-comment": "questions \xAB comment \xBB",
+  "question-combien": "questions \xAB combien \xBB",
+  "question-quoi": "questions \xAB quoi / quel \xBB",
+  "texte-long": "textes longs",
+  ...ENGLISH_TAG_LABELS,
+  ...COMMAND_TAG_LABELS,
+  "memory-pairs-2": "m\xE9moire visuelle : 2 paires",
+  "memory-pairs-3": "m\xE9moire visuelle : 3 paires",
+  "memory-pairs-4": "m\xE9moire visuelle : 4 paires",
+  "memory-pairs-5": "m\xE9moire visuelle : 5 paires",
+  "memory-pairs-6": "m\xE9moire visuelle : 6 paires",
+  "memory-pairs-8": "m\xE9moire visuelle : 8 paires",
+  "alphabet-first-letters": "suite de l\u2019alphabet : d\xE9but",
+  "alphabet-whole-sequence": "suite de l\u2019alphabet : lettres vari\xE9es",
+  "alphabet-long-sequence": "suite de l\u2019alphabet : longue s\xE9quence"
+};
+var nums = (s) => (s.match(/\d+/g) ?? []).map(Number);
+var innerZero = (n) => {
+  const s = String(n);
+  return s.length >= 3 && (s[s.length - 2] === "0" || s.length === 4 && s[1] === "0");
+};
+var PRONOUNCED_FINAL = /* @__PURE__ */ new Set(["cactus", "virus", "fils", "autobus", "bus", "ours", "tennis", "ma\xEFs", "oasis", "h\xE9las", "sens", "mars", "atlas", "bonus", "huit", "sept", "net", "but", "ouest", "est", "ao\xFBt", "six", "dix", "index", "lynx", "gaz", "cap", "stop", "sud", "express", "os"]);
+var silentFinal = (word) => {
+  const w = word.normalize("NFC").toLowerCase();
+  return [...w].length > 3 && /[tdsxzp]$/.test(w) && !PRONOUNCED_FINAL.has(w);
+};
+var V = "aeiouy\xE9\xE8\xEA\xEB\xE0\xE2\xEE\xEF\xF4\xFB\xF9\xFC";
+var SILENT_ENT = new Set(
+  school_words_default.themes.flatMap(
+    (t) => t.weeks.flat().flatMap((e) => typeof e === "object" && /^(ils|elles)\b/.test(e.text ?? "") ? (e.forms ?? []).filter((f) => f.endsWith("ent")) : [])
+  )
+);
+var silentEnt = (word) => SILENT_ENT.has(word.normalize("NFC").toLowerCase());
+var crosses = (vals, unit) => vals.some((v, i) => i > 0 && Math.floor(v / unit) !== Math.floor(vals[i - 1] / unit));
+function addSubTags(x, y, plus) {
+  const t = [plus ? "addition" : "soustraction"];
+  const u = (n) => n % 10;
+  const d = (n) => Math.floor(n / 10) % 10;
+  const columns = Math.min(x, y) >= 10;
+  if (plus) {
+    if (u(x) + u(y) >= 10) t.push(columns ? "retenue" : "calcul-passage-dizaine");
+    if (Math.max(x, y) >= 100 && d(x) + d(y) + (u(x) + u(y) >= 10 ? 1 : 0) >= 10) t.push("retenue-centaine");
+  } else {
+    if (u(x) < u(y)) t.push(columns ? "emprunt" : "calcul-passage-dizaine");
+    if (x >= 100 && d(x) - (u(x) < u(y) ? 1 : 0) < d(y)) t.push("emprunt-centaine");
+  }
+  const top = Math.max(x, y, plus ? x + y : x - y);
+  if (top >= 1e3) t.push("nombres-4-chiffres");
+  else if (top >= 100) t.push("nombres-3-chiffres");
+  return t;
+}
+function stepTags(vals) {
+  const step = (vals[1] ?? 0) - (vals[0] ?? 0);
+  const a = Math.abs(step);
+  const t = [];
+  if (step < 0) t.push("suite-decroissante");
+  t.push(a <= 2 ? "bonds-1-2" : a === 5 || a === 10 ? "bonds-5-10" : a <= 4 ? "bonds-3-4" : "grands-bonds");
+  if (crosses(vals, 100)) t.push("passage-centaine");
+  if (vals.some((v) => v >= 1e3)) t.push("nombres-4-chiffres");
+  else if (vals.some((v) => v >= 100)) t.push("nombres-3-chiffres");
+  return t;
+}
+function spellingTags(word) {
+  const w = word.normalize("NFC");
+  const t = [];
+  const has = (re) => re.test(w);
+  const nasal = (g) => new RegExp(`${g}(?![${V}nm])`);
+  if (has(/eau/)) t.push("son-eau");
+  if (/(ai|ei)/.test(w.replace(new RegExp(`(ai|ei)n(?![${V}n])`, "g"), ""))) t.push("son-ai-ei");
+  if (has(/ou/)) t.push("son-ou");
+  if (w !== "monsieur" && (has(nasal("on")) || has(/om[bp]/))) t.push("son-on");
+  const enWord = silentEnt(w) ? w.slice(0, -3) : w;
+  if (has(nasal("an")) || nasal("en").test(enWord) || has(/am[bp]|em[bp]/)) t.push("son-an-en");
+  if (has(nasal("in")) || has(/im[bp]/)) t.push("son-in-ain");
+  if (has(/oi/)) t.push("son-oi");
+  if (has(/eu|œu/)) t.push("son-eu");
+  if (has(/ch|gn/)) t.push("son-ch-gn");
+  if (has(/qu/)) t.push("son-qu");
+  if (has(/[éèêëàâîïôûùü]/)) t.push("accents");
+  if (has(/ç/)) t.push("cedille");
+  if (silentFinal(w)) t.push("lettre-muette");
+  if (has(/(bb|cc|dd|ff|gg|ll|mm|nn|pp|rr|ss|tt)/)) t.push("consonne-double");
+  if ([...w].length >= 7) t.push("mot-long");
+  return t;
+}
+function tagsOf(ex) {
+  const k = ex.questionKey;
+  if (k.startsWith("social:")) return [`social-${k.split(":", 2)[1]}`];
+  if (k.startsWith("language:")) return [`lang-${k.split(":", 2)[1]}`];
+  if (k.startsWith("workshop:")) {
+    const form = k.split(":", 2)[1];
+    const tag = ex.skillId.endsWith("-shapes") && form === "line" ? "wk-line-types" : `wk-${form}`;
+    return [tag];
+  }
+  const g = ex.game;
+  switch (ex.skillId) {
+    case "cognitive.visual-memory":
+      return g?.game === "memory" ? [`memory-pairs-${Number(g.pairCount)}`] : [];
+    case "fr.alphabet-order":
+      return ex.difficulty <= 2 ? ["alphabet-first-letters"] : ex.difficulty >= 5 ? ["alphabet-long-sequence"] : ["alphabet-whole-sequence"];
+    case "math.add-sub": {
+      if (g && g.game === "frog-jump") {
+        const start = g.start;
+        const jump = g.jump;
+        const plus = g.op === "+";
+        const t2 = addSubTags(start, jump, plus);
+        if (jump >= 100) t2.push("saut-centaines");
+        return t2;
+      }
+      const m = /^as-(\d+)([+-])(\d+)$/.exec(k);
+      if (!m) return [];
+      const t = addSubTags(Number(m[1]), Number(m[3]), m[2] === "+");
+      if (/Lila a/.test(ex.statement)) t.push("probleme-ecrit");
+      return t;
+    }
+    case "math.sequences": {
+      const m = /^(?:seq|nt)-(-?\d+)-(-?\d+)/.exec(k);
+      if (!m) return [];
+      const start = Number(m[1]);
+      const step = Number(m[2]);
+      return stepTags(Array.from({ length: 6 }, (_, i) => start + i * step));
+    }
+    case "math.counting": {
+      const m = /^(?:np-(?:line|grid)|cnt)-([\d.]+)-/.exec(k);
+      if (!m) return [];
+      const vals = m[1].split(".").map(Number);
+      const t = [];
+      if (k.startsWith("np-grid")) t.push("grille-100");
+      else {
+        const step = (vals[1] ?? 0) - (vals[0] ?? 0);
+        if (step < 0) t.push("compte-a-rebours");
+        if (Math.abs(step) === 10) t.push("bonds-de-10");
+      }
+      if (crosses(vals, 10) && !k.startsWith("np-grid")) t.push("passage-dizaine");
+      if (crosses(vals, 100)) t.push("passage-centaine");
+      if (crosses(vals, 1e3)) t.push("passage-millier");
+      if (vals.some((v) => v >= 1e3)) t.push("nombres-4-chiffres");
+      else if (vals.some((v) => v >= 100)) t.push("nombres-3-chiffres");
+      return t;
+    }
+    case "math.place-value": {
+      if (k.startsWith("ac-pallet-")) return ["centaines", "composer-nombre", ...g?.exchange ? ["echange-dizaines"] : []];
+      if (k.startsWith("ac-")) return ["materiel-dizaines", ...g?.packed > 0 ? ["caisses-fermees"] : []];
+      const n = nums(k)[1] ?? nums(k)[0] ?? 0;
+      if (k.startsWith("pv1")) return ["materiel-dizaines"];
+      if (k.startsWith("pv2a")) return ["composer-nombre"];
+      if (k.startsWith("pv2b")) return ["role-chiffre"];
+      if (k.startsWith("pv3")) return ["centaines", "composer-nombre", ...innerZero(n) ? ["zero-au-milieu"] : []];
+      if (k.startsWith("pv4")) return ["centaines", "role-chiffre", ...k.endsWith("-dizaines") && innerZero(n) ? ["zero-au-milieu"] : []];
+      if (k.startsWith("pv5a")) return ["centaines", "echange-dizaines"];
+      if (k.startsWith("pv5b")) return ["centaines", "dizaines-en-tout"];
+      if (k.startsWith("pv6")) return ["milliers", .../^pv6b/.test(k) && innerZero(n) ? ["zero-au-milieu"] : []];
+      return [];
+    }
+    case "math.grouping-tens": {
+      if (k.startsWith("ac-missing")) return ["complement-a-10"];
+      if (k.startsWith("ac-")) return ["groupe-incomplet", ...g?.packed > 0 ? ["caisses-fermees"] : []];
+      if (k.startsWith("gt1")) return ["groupes-exacts"];
+      if (k.startsWith("gt2")) return ["groupe-incomplet"];
+      if (k.startsWith("gt3")) return ["groupe-incomplet", "deux-etapes"];
+      if (k.startsWith("gt4")) return ["groupe-incomplet", "centaines"];
+      if (k.startsWith("gt5")) return ["deux-etapes", "centaines"];
+      if (k.startsWith("gt6")) return ["groupe-incomplet", "milliers"];
+      return [];
+    }
+    case "math.representations": {
+      const v = ex.expected.type === "number" ? ex.expected.value : nums(ex.expected.type === "word" ? ex.expected.value : "").reduce((a, b) => a + b, 0);
+      const d = ex.difficulty;
+      if (d === 1 || k.startsWith("rep-dots")) return ["points"];
+      if (d === 2) return ["calcul-passage-dizaine"];
+      if (d === 3 || k.startsWith("rep-tens")) return ["materiel-dizaines"];
+      if (d === 4) {
+        const expr = /(\d+) ([+−]) (\d+)/.exec(k);
+        if (!expr) return ["calcul-2-chiffres"];
+        const t2 = addSubTags(Number(expr[1]), Number(expr[3]), expr[2] === "+");
+        return ["calcul-2-chiffres", ...t2.filter((x) => x === "retenue" || x === "emprunt")];
+      }
+      const t = ["forme-decomposee", "centaines"];
+      if (innerZero(v)) t.push("zero-au-milieu");
+      return t;
+    }
+    case "fr.plural": {
+      const sing = k.replace(/^(wf|pl)-/, "").replace(/_/g, " ");
+      const entry = words_default.plural.find((w) => w.singular.slice(w.singular.indexOf(" ") + 1) === sing);
+      const rule = entry?.rule ?? schoolPluralRule.get(sing);
+      return rule ? [`pluriel-${rule}`] : [];
+    }
+    case "fr.spelling":
+      return ex.expected.type === "word" ? spellingTags(ex.expected.value) : [];
+    case "en.listen-words":
+      return listenTags(ex);
+    case "en.commands":
+      return commandTags(ex);
+    case "fr.comprehension": {
+      const q = ex.statement.trim();
+      const t = [
+        /^Pourquoi/i.test(q) ? "question-pourquoi" : /^Comment/i.test(q) ? "question-comment" : /^Qui|^Avec qui|^Devant qui/i.test(q) ? "question-qui" : /^Où|^Sur quoi|^Près/i.test(q) ? "question-ou" : /^Quand|^Quel jour|^En quel mois|^Depuis combien/i.test(q) ? "question-quand" : /^Combien/i.test(q) ? "question-combien" : "question-quoi"
+      ];
+      if (ex.difficulty >= 4) t.push("texte-long");
+      if (ex.difficulty >= 6) t.push("inference");
+      return t;
+    }
+    default:
+      return [];
+  }
+}
+
+// packages/curriculum/src/pick.ts
+var CANDIDATES = 12;
+function pickPreferred(make, seed, avoidKeys, prefer) {
+  let best;
+  let bestScore = -Infinity;
+  let fallback;
+  const tries = prefer ? CANDIDATES : 25;
+  for (let attempt = 0; attempt < tries + 25; attempt++) {
+    const s = seed + attempt * 7919 >>> 0;
+    const ex = make(s);
+    fallback ??= ex;
+    if (avoidKeys.includes(ex.questionKey)) continue;
+    if (!prefer) return ex;
+    const score = prefer(tagsOf(ex));
+    if (score > bestScore) {
+      best = ex;
+      bestScore = score;
+    }
+    if (attempt + 1 >= tries && best) break;
+  }
+  return best ?? fallback;
+}
 
 // packages/curriculum/src/generators.ts
 var ADJ_FIRST = /^(beaux|belles|nouveaux|nouvelles|gros|grosses|petits|petites|grands|grandes|bons|bonnes|jolis|jolies|vieux|vieilles|longs|longues) /;
@@ -53179,7 +55339,7 @@ var spelling = {
   skillId: "fr.spelling",
   responseType: "word",
   description: "Compl\xE9ter et \xE9crire des mots familiers.",
-  generate(rng, difficulty, seed) {
+  generate(rng, difficulty, seed, options) {
     const b = base(this, "french", difficulty, seed);
     const hard = schoolPool(null).pool.filter((e) => e.emoji && letters(e.word).length >= 4);
     const lvl3 = hard.filter((e) => e.level >= 3);
@@ -53187,10 +55347,16 @@ var spelling = {
     const chosenPool = difficulty >= 6 ? lvl4.length >= 10 ? lvl4 : lvl3 : lvl3.length >= 10 ? lvl3 : hard;
     const pick4 = chosenPool.map((e) => ({ word: e.word, emoji: e.emoji, blanks: [], level: e.level }));
     const lvl = words_default.spelling.filter((w2) => w2.level === Math.min(difficulty, 3));
-    const w = difficulty >= 4 && pick4.length ? rng.pick(pick4) : rng.pick(lvl.length ? lvl : words_default.spelling);
+    const week = options?.schoolWeek ? schoolPool(options.schoolWeek) : null;
+    const illustrated = week?.pool.filter((entry) => entry.emoji && week.focus.has(entry.word)) ?? [];
+    const difference = Math.min(...illustrated.map((entry) => Math.abs(entry.level - difficulty)));
+    const close = illustrated.filter((entry) => Math.abs(entry.level - difficulty) === difference);
+    const inClass = close.length ? rng.pick(close) : null;
+    const w = inClass ? { ...inClass, blanks: [] } : difficulty >= 4 && pick4.length ? rng.pick(pick4) : rng.pick(lvl.length ? lvl : words_default.spelling);
     const letters2 = letters(w.word);
     const hidden = /* @__PURE__ */ new Set();
-    if (difficulty >= 4) for (const i of blanksFor({ word: w.word, level: 3 }, difficulty === 4 ? 3 : 4)) hidden.add(i);
+    if (inClass) for (const i of blanksFor(inClass, difficulty > 4 ? 4 : difficulty)) hidden.add(i);
+    else if (difficulty >= 4) for (const i of blanksFor({ word: w.word, level: 3 }, difficulty === 4 ? 3 : 4)) hidden.add(i);
     else
       for (const [from, to] of w.blanks) {
         for (let i = from ?? 0; i <= (to ?? from ?? 0); i++) hidden.add(i);
@@ -53265,24 +55431,164 @@ var representations = {
     return { ...common, questionKey: `rep-expr-${text}`, instruction: "Calcule.", statement: `Quel nombre est \xE9gal \xE0 ${text}?`, commonErrors: [] };
   }
 };
-var templates = [placeValue, groupingTens, addSub, sequences, countingPath, representations, comprehension, plural, spelling];
-var hasPaper = (skillId) => templates.some((t) => t.skillId === skillId);
-function templatesForSkill(skillId) {
-  return templates.filter((t) => t.skillId === skillId);
+var templates = [placeValue, groupingTens, addSub, sequences, countingPath, representations, comprehension, plural, spelling, ...workshopTemplates, ...languageTemplates];
+var hasPaper = (skillId3) => templates.some((t) => t.skillId === skillId3);
+function templatesForSkill(skillId3) {
+  return templates.filter((t) => t.skillId === skillId3);
 }
-function generateExercise(skillId, difficulty, seed, avoidKeys = [], prefer) {
-  const list = templatesForSkill(skillId);
-  if (list.length === 0) throw new Error(`No generator for ${skillId}`);
+function generateExercise(skillId3, difficulty, seed, avoidKeys = [], prefer, options) {
+  const list = templatesForSkill(skillId3);
+  if (list.length === 0) throw new Error(`No generator for ${skillId3}`);
   return pickPreferred(
     (s) => {
       const rng = createRng(s);
       const tpl = list[Math.floor(rng.next() * list.length)];
-      return tpl.generate(rng, difficulty, s);
+      return tpl.generate(rng, difficulty, s, options);
     },
     seed,
     avoidKeys,
     prefer
   );
+}
+
+// packages/curriculum/src/memory.ts
+var MOTIFS = [
+  { id: "sunflower", face: "\u{1F33B}", label: "tournesol" },
+  { id: "apple", face: "\u{1F34E}", label: "pomme" },
+  { id: "frog", face: "\u{1F438}", label: "grenouille" },
+  { id: "butterfly", face: "\u{1F98B}", label: "papillon" },
+  { id: "ladybug", face: "\u{1F41E}", label: "coccinelle" },
+  { id: "bee", face: "\u{1F41D}", label: "abeille" },
+  { id: "rabbit", face: "\u{1F430}", label: "lapin" },
+  { id: "turtle", face: "\u{1F422}", label: "tortue" },
+  { id: "fish", face: "\u{1F41F}", label: "poisson" },
+  { id: "pear", face: "\u{1F350}", label: "poire" },
+  { id: "rainbow", face: "\u{1F308}", label: "arc-en-ciel" },
+  { id: "sun", face: "\u2600\uFE0F", label: "soleil" }
+];
+var memoryPairCount = (difficulty) => ({ 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 8 })[difficulty];
+function buildMemoryRound(difficulty, rng) {
+  const pairCount = memoryPairCount(difficulty);
+  const selected = rng.shuffle(MOTIFS).slice(0, pairCount);
+  const unshuffled = selected.flatMap((motif, pair) => [
+    { pair, face: motif.face, label: motif.label },
+    { pair, face: motif.face, label: motif.label }
+  ]);
+  const shuffled = rng.shuffle(unshuffled);
+  const cards = shuffled.map((card, i) => ({ id: `card-${i + 1}`, face: card.face, label: card.label }));
+  const pairs = selected.map((_, pair) => shuffled.flatMap((card, i) => card.pair === pair ? [cards[i].id] : []));
+  return {
+    spec: { game: "memory", cards, pairCount },
+    expected: { type: "memory", pairs, maxMistakes: Math.max(1, Math.floor(pairCount / 2)) }
+  };
+}
+function gradeMemoryTrace(spec2, expected, answer) {
+  if (answer.length > 64 * 1024 || spec2.cards.length !== spec2.pairCount * 2 || expected.pairs.length !== spec2.pairCount) return null;
+  const turns = answer.split(",");
+  if (turns.length < spec2.cards.length || turns.length % 2 !== 0 || turns.some((id) => !id)) return null;
+  const cardIds = new Set(spec2.cards.map((card) => card.id));
+  const pairOf = /* @__PURE__ */ new Map();
+  expected.pairs.forEach((pair, pairIndex) => {
+    if (pair.length !== 2 || pair[0] === pair[1]) return;
+    pair.forEach((id) => pairOf.set(id, pairIndex));
+  });
+  if (cardIds.size !== spec2.cards.length || pairOf.size !== spec2.cards.length || [...cardIds].some((id) => !pairOf.has(id))) return null;
+  const matched = /* @__PURE__ */ new Set();
+  let mistakes = 0;
+  for (let i = 0; i < turns.length; i += 2) {
+    const a = turns[i];
+    const b = turns[i + 1];
+    if (!cardIds.has(a) || !cardIds.has(b) || a === b || matched.has(a) || matched.has(b)) return null;
+    if (pairOf.get(a) === pairOf.get(b)) {
+      matched.add(a);
+      matched.add(b);
+    } else mistakes++;
+  }
+  if (matched.size !== spec2.cards.length) return null;
+  return { mistakes, withinMistakeBudget: mistakes <= expected.maxMistakes };
+}
+
+// packages/curriculum/src/alphabet-race.ts
+var FRENCH_ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+var TARGETS = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 8, 6: 10 };
+var ALPHABET_END = { 1: 5, 2: 9, 3: 13, 4: 18, 5: 25, 6: 25 };
+var START_MAX = { 1: 0, 2: 0, 3: 3, 4: 7, 5: 9, 6: 15 };
+var RETRIES_PER_TARGET = 3;
+function buildAlphabetRaceRound(difficulty, rng) {
+  const targetCount = TARGETS[difficulty];
+  const maxStart = Math.min(START_MAX[difficulty], FRENCH_ALPHABET.length - targetCount - 1);
+  const startIndex = difficulty <= 2 ? 0 : rng.int(0, maxStart);
+  const previousLetter = FRENCH_ALPHABET[startIndex];
+  const sequence = Array.from({ length: targetCount }, (_, offset) => FRENCH_ALPHABET[startIndex + offset + 1]);
+  const lanes = difficulty === 1 ? 2 : 3;
+  const pool = FRENCH_ALPHABET.slice(0, ALPHABET_END[difficulty] + 1);
+  const correctIds = [];
+  const targets = sequence.map((target, step) => {
+    const waves = Array.from({ length: RETRIES_PER_TARGET }, (_, waveIndex) => {
+      const distractors = rng.shuffle(pool.filter((letter) => letter !== target)).slice(0, lanes - 1);
+      const letters2 = rng.shuffle([target, ...distractors]);
+      const choices = letters2.map((letter, lane) => ({ id: `s${step}-w${waveIndex}-l${lane}`, letter, lane }));
+      const correct = choices.find((choice) => choice.letter === target);
+      if (!correct) throw new Error("Alphabet race target was not generated.");
+      (correctIds[step] ??= []).push(correct.id);
+      return choices;
+    });
+    return { waves };
+  });
+  return {
+    spec: { game: "alphabet-race", previousLetter, targetCount, maxDamage: 3, lanes, targets },
+    expected: { type: "alphabet-race", sequence, correctIds, maxMistakes: 2, crashAt: 3 }
+  };
+}
+function gradeAlphabetRaceTrace(spec2, expected, answer) {
+  if (answer.length > 4096 || spec2.targets.length !== spec2.targetCount || expected.sequence.length !== spec2.targetCount || expected.correctIds.length !== spec2.targetCount) return null;
+  if (spec2.lanes !== 2 && spec2.lanes !== 3 || spec2.maxDamage !== expected.crashAt || expected.crashAt !== 3) return null;
+  const ids = /* @__PURE__ */ new Set();
+  for (let step2 = 0; step2 < spec2.targets.length; step2++) {
+    const target = spec2.targets[step2];
+    const correctForStep = expected.correctIds[step2];
+    if (!target || !correctForStep || target.waves.length !== RETRIES_PER_TARGET || correctForStep.length !== RETRIES_PER_TARGET) return null;
+    for (let wave = 0; wave < target.waves.length; wave++) {
+      const choices = target.waves[wave];
+      if (!choices || choices.length !== spec2.lanes) return null;
+      const letters2 = new Set(choices.map((choice) => choice.letter));
+      const lanes = new Set(choices.map((choice) => choice.lane));
+      if (letters2.size !== choices.length || lanes.size !== choices.length || [...lanes].some((lane) => lane < 0 || lane >= spec2.lanes)) return null;
+      for (const choice of choices) {
+        if (!/^[A-Z]$/.test(choice.letter) || !choice.id || ids.has(choice.id)) return null;
+        ids.add(choice.id);
+      }
+      const expectedLetter = expected.sequence[step2];
+      if (!expectedLetter || !choices.some((choice) => choice.id === correctForStep[wave] && choice.letter === expectedLetter)) return null;
+    }
+  }
+  const turns = answer.split(",");
+  if (!turns.length || turns.some((id) => !id)) return null;
+  let step = 0;
+  let retry = 0;
+  let mistakes = 0;
+  for (let index = 0; index < turns.length; index++) {
+    const id = turns[index];
+    const target = spec2.targets[step];
+    const choices = target?.waves[retry];
+    const expectedId = expected.correctIds[step]?.[retry];
+    if (!choices || !expectedId || !choices.some((choice) => choice.id === id)) return null;
+    if (id === expectedId) {
+      step++;
+      retry = 0;
+    } else {
+      mistakes++;
+      retry++;
+    }
+    const ended = index === turns.length - 1;
+    if (step === spec2.targetCount || mistakes === expected.crashAt) {
+      if (!ended) return null;
+    } else if (ended) return null;
+  }
+  const complete = step === spec2.targetCount;
+  const crashed = mistakes >= expected.crashAt;
+  if (!complete && !crashed) return null;
+  return { mistakes, complete, crashed, correct: complete && mistakes <= expected.maxMistakes };
 }
 
 // packages/curriculum/src/evaluate.ts
@@ -53309,6 +55615,12 @@ function evaluate(instance, confirmedText) {
       break;
     }
     case "word": {
+      if (instance.questionKey?.startsWith("language:")) {
+        normalized = raw.trim().normalize("NFC");
+        correct = normalized === exp.value.normalize("NFC");
+        display = exp.value;
+        break;
+      }
       const ans = basicNormalize(raw).replace(/[.!?]+$/, "");
       const base2 = [exp.value, ...exp.alternatives ?? []].map((t) => basicNormalize(t));
       const targets = [...base2, ...base2.filter((t) => !RECTIF_KEEP.has(t)).map((t) => t.replace(/î/g, "i").replace(/û/g, "u"))];
@@ -53332,6 +55644,22 @@ function evaluate(instance, confirmedText) {
         })
       );
       display = exp.display;
+      break;
+    }
+    case "memory": {
+      const spec2 = instance.game?.game === "memory" ? instance.game : null;
+      const grade = spec2 ? gradeMemoryTrace(spec2, exp, raw) : null;
+      normalized = grade ? `memory-errors:${grade.mistakes}` : "memory-invalid";
+      correct = grade !== null;
+      display = "Toutes les paires trouv\xE9es";
+      break;
+    }
+    case "alphabet-race": {
+      const spec2 = instance.game?.game === "alphabet-race" ? instance.game : null;
+      const grade = spec2 ? gradeAlphabetRaceTrace(spec2, exp, raw) : null;
+      normalized = grade ? `alphabet-race-errors:${grade.mistakes}` : "alphabet-race-invalid";
+      correct = grade?.correct ?? false;
+      display = exp.sequence.join(" \u2192 ");
       break;
     }
   }
@@ -53372,13 +55700,62 @@ var appleCrates = {
   version: 1,
   title: "Les caisses de pommes",
   description: "Ranger des fruits dans des caisses de 10 et dire le total ou le nombre de caisses (d\xE9nombrement organis\xE9, dizaines et unit\xE9s).",
-  skills: ["math.place-value", "math.grouping-tens"],
+  skills: ["math.place-value", "math.grouping-tens", "math.workshop-sharing"],
   subject: "mathematics",
   responseType: "number",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed, opts) {
     const f = rng.pick(fruits);
-    const question = skillId === "math.grouping-tens" ? "crates" : "total";
+    if (skillId3 === "math.workshop-sharing") {
+      const { round: round2, packing } = workshopRound("sharing", rng, difficulty, seed);
+      if (!packing) throw new Error("Missing crate groups");
+      const { groups, perGroup, form } = packing;
+      const total2 = groups * perGroup;
+      const share = form === "share";
+      const multiply = form === "multiply";
+      const question2 = share ? "per-crate" : multiply ? "total" : "crates";
+      const statement = share ? `Partage ${total2} ${f.label} entre ${groups} caisses. Combien de ${f.label} par caisse ?` : multiply ? `Lila a ${groups} caisses de ${perGroup} ${f.label}. Combien de ${f.label} y a-t-il en tout ?` : `Range ${total2} ${f.label} dans des caisses de ${perGroup}. Combien de caisses pleines obtiens-tu ?`;
+      const hint = share ? "Donne un fruit \xE0 chaque caisse \xE0 tour de r\xF4le. Compte les fruits dans une seule caisse." : multiply ? "Additionne le m\xEAme nombre de fruits pour chaque caisse." : "Compte les caisses quand elles sont toutes remplies.";
+      return {
+        ...round2,
+        ...gameBase(this, skillId3, difficulty, seed),
+        visual: void 0,
+        statement,
+        instruction: statement,
+        hint,
+        explanation: `${groups} caisses de ${perGroup} ${f.label} donnent ${groups} \xD7 ${perGroup} = ${total2} ${f.label}.`,
+        game: { game: "apple-crates", loose: multiply ? 0 : total2, packed: multiply ? groups : 0, perCrate: perGroup, share, question: question2, fruit: f.fruit, fruitLabel: f.label }
+      };
+    }
+    if (opts.schoolGrade === 2 && difficulty >= 3 && skillId3 === "math.place-value" && rng.int(0, 3) !== 0) {
+      const exchange = difficulty >= 4 && rng.int(0, 1) === 0;
+      const pallets = rng.int(1, difficulty === 3 ? 4 : difficulty === 4 && exchange ? 8 : 9);
+      const packed2 = exchange ? 9 : rng.int(0, 7);
+      const loose2 = exchange ? pallets === 9 ? 10 : rng.int(10, 19) : rng.int(1, 19);
+      const total2 = 100 * pallets + 10 * packed2 + loose2;
+      const hundreds = Math.floor(total2 / 100);
+      const tens = Math.floor(total2 % 100 / 10);
+      const units = total2 % 10;
+      return {
+        ...gameBase(this, skillId3, difficulty, seed),
+        questionKey: `ac-pallet-${pallets}-${packed2}-${loose2}-${Number(exchange)}`,
+        instruction: "Range les fruits. Une caisse contient 10 fruits et une palette contient 10 caisses.",
+        statement: `Combien de ${f.label} y a-t-il en tout ?`,
+        hint: "Compte 100 fruits par palette, puis 10 par caisse pleine. Ajoute les fruits de la derni\xE8re caisse.",
+        answerFormat: "un nombre",
+        readingHint: "un nombre",
+        game: { game: "apple-crates", perCrate: 10, loose: loose2, packed: packed2, pallets, exchange, question: "total", fruit: f.fruit, fruitLabel: f.label },
+        expected: { type: "number", value: total2 },
+        explanation: `${hundreds} \xD7 100 + ${tens} \xD7 10 + ${units} = ${total2}.`,
+        commonErrors: [
+          { match: String(packed2 * 10 + loose2), type: "palettes-oubliees", message: "Compte aussi les palettes. Chacune contient 100 fruits." },
+          { match: String(pallets * 10 + packed2 * 10 + loose2), type: "palettes-comptees-comme-caisses", message: "Une palette contient dix caisses de dix fruits, donc 100 fruits." }
+        ],
+        origin: "Original \u2014 valeur de position et \xE9changes, 2e ann\xE9e.",
+        retryMessage: "Recompte les palettes, les caisses et les fruits \xE0 l\u2019unit\xE9."
+      };
+    }
+    const question = skillId3 === "math.grouping-tens" ? "crates" : "total";
     let loose;
     let packed = 0;
     if (question === "total") {
@@ -53410,7 +55787,7 @@ var appleCrates = {
     const common = {
       exerciseId: this.id,
       exerciseVersion: this.version,
-      skillId,
+      skillId: skillId3,
       subject: "mathematics",
       difficulty,
       responseType: "number",
@@ -53465,10 +55842,10 @@ var appleCrates = {
     };
   }
 };
-var gameBase = (g, skillId, difficulty, seed) => ({
+var gameBase = (g, skillId3, difficulty, seed) => ({
   exerciseId: g.id,
   exerciseVersion: g.version,
-  skillId,
+  skillId: skillId3,
   subject: g.subject,
   difficulty,
   responseType: g.responseType,
@@ -53479,11 +55856,24 @@ var numberTrain = {
   version: 1,
   title: "Le train des nombres",
   description: "D\xE9couvrir la r\xE8gle d\u2019une suite de nombres et compl\xE9ter le wagon manquant (compter par bonds de 1, 2, 5 ou 10, en ordre croissant et d\xE9croissant).",
-  skills: ["math.sequences"],
+  skills: ["math.sequences", "math.workshop-patterns"],
   subject: "mathematics",
   responseType: "number",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed, opts) {
+    if (skillId3 === "math.workshop-patterns") {
+      const { round: round2 } = workshopRound("patterns", rng, difficulty, seed);
+      if (round2.visual?.kind !== "math-pattern" || round2.game?.game !== "math-workshop") throw new Error("Missing train pattern");
+      const { objects } = round2.visual;
+      return {
+        ...round2,
+        ...gameBase(this, skillId3, difficulty, seed),
+        responseType: "word",
+        visual: void 0,
+        statement: "Quel fruit faut-il charger dans le wagon vide ?",
+        game: { game: "number-train", pattern: objects, options: round2.game.options, symbols: patternFruit }
+      };
+    }
     let step;
     let start;
     if (difficulty === 1) {
@@ -53496,6 +55886,11 @@ var numberTrain = {
       step = rng.pick([-2, -10, 3, -5, -1]);
       start = step < 0 ? rng.int(55, 95) : rng.int(1, 30);
       if (step === -5) start = rng.int(11, 19) * 5;
+    } else if (opts.schoolGrade === 2 && difficulty <= 5) {
+      step = rng.pick(difficulty === 4 ? [2, 5, 10, -2, -5, -10] : [2, 5, 10, -2, -5, -10, 100, -100]);
+      const maximum = difficulty === 4 ? 500 : 1e3;
+      const limit = step * 5;
+      start = rng.int(Math.max(0, -limit), Math.min(maximum, maximum - limit));
     } else {
       ;
       ({ step, start } = bigSequence(rng, difficulty));
@@ -53509,7 +55904,7 @@ var numberTrain = {
     if (Math.abs(step) !== 1) errs.push({ match: String(prev + (step > 0 ? 1 : -1)), type: "compte-de-un", message: "Ce train ne compte pas de 1 en 1. Regarde l\u2019\xE9cart entre deux wagons voisins." });
     if (step < 0) errs.push({ match: String(prev - step), type: "sens-inverse", message: "Attention : dans ce train, les nombres diminuent." });
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `nt-${start}-${step}-${hole}`,
       instruction: "Trouve la r\xE8gle du train.",
       statement: "Quel nombre manque sur le wagon?",
@@ -53530,11 +55925,21 @@ var frogJump = {
   version: 1,
   title: "Saute-grenouille",
   description: "Additionner et soustraire mentalement : la grenouille part d\u2019un nombre, fait un saut et l\u2019enfant choisit o\xF9 elle arrive.",
-  skills: ["math.add-sub"],
+  skills: ["math.add-sub", "math.workshop-mental"],
   subject: "mathematics",
   responseType: "number",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed, opts) {
+    if (skillId3 === "math.workshop-mental") {
+      const { round: round2, movement } = workshopRound("mental", rng, difficulty, seed);
+      if (round2.game?.game !== "math-workshop" || !movement) throw new Error("Missing mental math movement");
+      return {
+        ...round2,
+        ...gameBase(this, skillId3, difficulty, seed),
+        visual: void 0,
+        game: { game: "frog-jump", ...movement, options: round2.game.options, line: true }
+      };
+    }
     const op = rng.pick(difficulty === 1 ? ["+", "+", "-"] : ["+", "-"]);
     let start;
     let jump;
@@ -53568,14 +55973,14 @@ var frogJump = {
     const then = (n, size) => n > 0 ? `, puis ${bonds(n, size)}` : "";
     const how = thousands > 0 ? `Fais d\u2019abord ${bonds(thousands, 1e3)}${then(Math.floor(jump % 1e3 / 100), 100)}.` : hundreds > 0 ? `Fais d\u2019abord ${bonds(hundreds, 100)}${then(Math.floor(jump % 100 / 10), 10)}.` : jump >= 10 && ones > 0 ? `Fais d\u2019abord ${tens > 1 ? `${tens} bonds` : "1 bond"} de 10, puis ${ones > 1 ? `${ones} petits bonds` : "1 petit bond"} de 1.` : jump >= 10 ? `Compte par bonds de 10 \xE0 partir de ${start}.` : `Compte ${jump} petits bonds \xE0 partir de ${start}.`;
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `fj-${start}${op}${jump}`,
       instruction: "Aide la grenouille \xE0 sauter.",
       statement: `La grenouille est sur ${start}. Elle ${op === "+" ? "avance" : "recule"} de ${jump}. O\xF9 arrive-t-elle?`,
       hint: how,
       answerFormat: "un nombre",
       readingHint: "un nombre",
-      game: { game: "frog-jump", start, jump, op, options },
+      game: { game: "frog-jump", start, jump, op, options, ...opts.schoolGrade === 2 ? { line: true } : {} },
       expected: { type: "number", value: target },
       explanation: `${start} ${op === "+" ? "+" : "\u2212"} ${jump} = ${target}.`,
       commonErrors: [
@@ -53601,9 +56006,10 @@ var wordFishing = {
   subject: "french",
   responseType: "word",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed, opts) {
     const pool = words_default.plural.filter((w2) => w2.level === difficulty);
-    const w = rng.pick(pool.length ? pool : words_default.plural);
+    const school = opts.schoolGrade === 2 || opts.schoolGrade == null && opts.schoolWeek ? schoolPluralFor(rng, difficulty, opts.schoolWeek, opts.recentKeys ?? []) : void 0;
+    const w = school ?? rng.pick(pool.length ? pool : words_default.plural);
     const [, sing] = splitArticle(w.singular);
     const [article, plural2] = splitArticle(w.plural);
     const options = rng.shuffle([plural2, ...rng.shuffle(pluralDistractors(sing, plural2, w.rule)).slice(0, 2)]);
@@ -53614,7 +56020,7 @@ var wordFishing = {
     if (w.rule === "aux") errs.push({ match: `${sing}s`, type: "pluriel-aux", message: pluralRule.aux ?? "" });
     if (w.rule === "als") errs.push({ match: sing.replace(/(al|ail)$/, "aux"), type: "pluriel-als", message: pluralRule.als ?? "" });
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `wf-${sing.replace(/ /g, "_")}`,
       instruction: w.rule === "gn" ? "P\xEAche le groupe de mots bien \xE9crit au pluriel." : "P\xEAche le mot bien \xE9crit au pluriel.",
       statement: `${w.singular} \u2192 ${article} \u2026`,
@@ -53625,7 +56031,7 @@ var wordFishing = {
       expected: { type: "word", value: plural2, accentsMatter: true, alternatives: [w.plural, `des ${plural2}`, `les ${plural2}`] },
       explanation: `${w.singular} \u2192 ${w.plural}. ${pluralRule[w.rule] ?? ""}`,
       commonErrors: errs.filter((e) => options.includes(e.match)),
-      origin: "Original \u2014 r\xE8gles du pluriel align\xE9es sur l\u2019aide-m\xE9moire de l\u2019\xE9cole (2e ann\xE9e).",
+      origin: school ? "Vocabulaire de l\u2019aide-m\xE9moire de l\u2019\xE9cole (2e ann\xE9e), exercice original." : "Original \u2014 r\xE8gles du pluriel align\xE9es sur l\u2019aide-m\xE9moire de l\u2019\xE9cole (2e ann\xE9e).",
       retryMessage: "Pas tout \xE0 fait. Regarde bien la fin des mots."
     };
   }
@@ -53635,16 +56041,26 @@ var mysteryStory = {
   version: 1,
   title: "L\u2019histoire myst\xE8re",
   description: "Lire un court texte original et choisir la r\xE9ponse \xE0 une question portant sur une information \xE9crite dans le texte.",
-  skills: ["fr.comprehension"],
+  skills: ["fr.comprehension", "fr.workshop-stories"],
   subject: "french",
   responseType: "short-text",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed) {
+    if (skillId3 === "fr.workshop-stories") {
+      const ex = storyStructureRound(rng, difficulty, seed);
+      if (ex.game?.game !== "language-workshop") throw new Error("Missing story options");
+      return {
+        ...ex,
+        exerciseId: this.id,
+        exerciseVersion: this.version,
+        game: { game: "mystery-story", prompt: ex.statement, options: ex.game.options }
+      };
+    }
     const pool = texts_default.texts.filter((t) => t.level === difficulty);
     const text = rng.pick(pool.length ? pool : texts_default.texts);
     const q = rng.pick(text.questions);
     const partial = {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `ms-${text.id}-${q.id}`,
       instruction: "Lis l\u2019histoire, puis choisis la bonne r\xE9ponse.",
       statement: q.q,
@@ -53672,12 +56088,12 @@ var numberPath = {
   subject: "mathematics",
   responseType: "sequence",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed) {
     const p = buildCountingPath(rng, difficulty);
     const missing = holeValues(p);
     const grid = p.layout === "grid";
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `np-${p.layout}-${p.cells.map((c) => c.value).join(".")}-${p.holes.join(".")}`,
       instruction: grid ? "Trouve les nombres cach\xE9s dans la grille de 100." : "Compl\xE8te les nombres qui manquent sur le chemin.",
       statement: grid ? "Quels nombres manquent sur ce morceau de la grille de 100?" : "Quels nombres manquent sur le chemin?",
@@ -53707,7 +56123,7 @@ var hiddenWords = {
   subject: "french",
   responseType: "word",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed, opts) {
+  generate(skillId3, difficulty, rng, seed, opts) {
     const { size, dirs } = LEVELS[difficulty];
     const { pool, focus } = schoolPool(difficulty >= 6 ? null : opts.schoolWeek);
     const avoid = new Set((opts.recentKeys ?? []).flatMap((k) => k.startsWith("hw-") ? k.slice(3).split(/[.-]/) : []));
@@ -53719,7 +56135,7 @@ var hiddenWords = {
     const gh = soundHint(target.word, blanks);
     const pattern = ls.map((ch, i) => blanks.includes(i) ? null : ch);
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `hw-${chosen.map((w) => w.word).sort().join(".")}-${target.word}`,
       instruction: "Trouve les mots cach\xE9s dans la grille.",
       statement: "Compl\xE8te le mot que tu as trouv\xE9.",
@@ -53750,12 +56166,12 @@ var dominoes = {
   subject: "mathematics",
   responseType: "word",
   roundsPerSession: 3,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed) {
     const d = buildDominoRound(rng, difficulty);
     const pieces = rng.shuffle([d.correct, ...d.distractors.map((x) => x.face)]).map((left) => ({ label: faceLabel(left), left, right: decoFace(rng, difficulty) }));
     const right = faceLabel(d.correct);
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `do-${faceLabel(d.open)}-${right}`,
       instruction: "Trouve le domino qui s\u2019attache : il doit montrer le m\xEAme nombre.",
       statement: "Quel domino va avec le bout libre?",
@@ -53780,10 +56196,10 @@ var listenGarden = {
   subject: "english",
   responseType: "word",
   roundsPerSession: 5,
-  generate(skillId, difficulty, rng, seed, opts) {
+  generate(skillId3, difficulty, rng, seed, opts) {
     const { target, spec: spec2 } = buildListenRound(difficulty, rng, opts.due);
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `lg-${target.id}`,
       instruction: spec2.mode === "riddle" ? "\xC9coute la devinette en anglais et touche la r\xE9ponse." : spec2.mode === "phrase" ? "\xC9coute la phrase en anglais et touche la bonne image." : "\xC9coute le mot en anglais et touche la bonne image.",
       // the English text is never written before the answer (listening game): the statement is generic
@@ -53809,10 +56225,10 @@ var gardenSays = {
   subject: "english",
   responseType: "word",
   roundsPerSession: 5,
-  generate(skillId, difficulty, rng, seed) {
+  generate(skillId3, difficulty, rng, seed) {
     const r = buildCommandRound(difficulty, rng);
     return {
-      ...gameBase(this, skillId, difficulty, seed),
+      ...gameBase(this, skillId3, difficulty, seed),
       questionKey: `gs-${r.answer.join("-")}`,
       instruction: r.spec.steps > 1 ? "\xC9coute la consigne en anglais et fais-la, dans l\u2019ordre." : "\xC9coute la consigne en anglais et fais-la.",
       statement: "\xC9coute bien.",
@@ -53828,16 +56244,83 @@ var gardenSays = {
     };
   }
 };
-var games = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays];
+var gardenPairs = {
+  id: "game.garden-pairs",
+  version: 1,
+  title: "Les paires du jardin",
+  description: "M\xE9moire visuelle : retourne deux cartes \xE0 la fois et retrouve les images pareilles. Le niveau augmente selon les r\xE9ussites, jamais selon la vitesse.",
+  skills: ["cognitive.visual-memory"],
+  subject: "cognitive",
+  responseType: "word",
+  roundsPerSession: 3,
+  generate(skillId3, difficulty, rng, seed) {
+    const { spec: spec2, expected } = buildMemoryRound(difficulty, rng);
+    return {
+      exerciseId: this.id,
+      exerciseVersion: this.version,
+      skillId: skillId3,
+      subject: "cognitive",
+      difficulty,
+      responseType: "word",
+      seed,
+      questionKey: `gp-${difficulty}-${spec2.cards.map((card) => card.label).sort().join("-")}`,
+      instruction: "Retourne deux cartes \xE0 la fois et retrouve les images pareilles.",
+      statement: "Prends ton temps. O\xF9 as-tu vu cette image?",
+      hint: "Observe bien o\xF9 se trouve chaque image avant de choisir la prochaine.",
+      answerFormat: "toutes les paires",
+      readingHint: "une suite de cartes retourn\xE9es",
+      game: spec2,
+      expected,
+      explanation: "Tu as retrouv\xE9 toutes les paires. Regarder l\u2019image et sa place aide \xE0 la retrouver.",
+      commonErrors: [],
+      origin: "Original \u2014 jeu de m\xE9moire visuelle; la progression mesure la r\xE9ussite dans ce jeu uniquement."
+    };
+  }
+};
+var alphabetRace = {
+  id: "game.alphabet-race",
+  version: 1,
+  title: "La course des lettres",
+  description: "Conduis dans la bonne voie pour attraper les lettres dans l\u2019ordre de l\u2019alphabet.",
+  skills: ["fr.alphabet-order"],
+  subject: "french",
+  responseType: "word",
+  roundsPerSession: 3,
+  generate(skillId3, difficulty, rng, seed) {
+    const { spec: spec2, expected } = buildAlphabetRaceRound(difficulty, rng);
+    return {
+      exerciseId: this.id,
+      exerciseVersion: this.version,
+      skillId: skillId3,
+      subject: "french",
+      difficulty,
+      responseType: "word",
+      seed,
+      questionKey: `ar-${difficulty}-${spec2.previousLetter}-${expected.sequence.join("")}`,
+      instruction: "Conduis dans la voie de la lettre qui vient juste apr\xE8s.",
+      statement: `Apr\xE8s ${spec2.previousLetter}, trouve la lettre suivante dans l\u2019alphabet.`,
+      hint: "R\xE9cite l\u2019alphabet depuis la derni\xE8re lettre attrap\xE9e. La suivante est la bonne.",
+      answerFormat: "une course de lettres",
+      readingHint: "les voies et les lettres attrap\xE9es",
+      game: spec2,
+      expected,
+      explanation: `Apr\xE8s ${spec2.previousLetter}, on continue : ${expected.sequence.join(" \u2192 ")}.`,
+      commonErrors: [],
+      origin: "Original \u2014 suite de l\u2019alphabet pratiqu\xE9e par choix de voie.",
+      retryMessage: "La voiture peut repartir. Regarde la derni\xE8re lettre attrap\xE9e et cherche celle qui vient juste apr\xE8s."
+    };
+  }
+};
+var games = [appleCrates, numberTrain, frogJump, wordFishing, mysteryStory, numberPath, hiddenWords, dominoes, listenGarden, gardenSays, gardenPairs, alphabetRace, socialGame, ...workshopGames, ...languageGames, ...preschoolGames];
 function getGame(id) {
   const g = games.find((x) => x.id === id);
   if (!g) throw new Error(`Unknown game: ${id}`);
   return g;
 }
-function generateGameRound(gameId, skillId, difficulty, seed, avoidKeys = [], opts = {}) {
-  const g = getGame(gameId);
-  if (!g.skills.includes(skillId)) throw new Error(`Game ${gameId} does not train ${skillId}`);
-  return pickPreferred((s) => g.generate(skillId, difficulty, createRng(s), s, opts), seed, avoidKeys, opts.prefer);
+function generateGameRound(gameId2, skillId3, difficulty, seed, avoidKeys = [], opts = {}) {
+  const g = getGame(gameId2);
+  if (!g.skills.includes(skillId3)) throw new Error(`Game ${gameId2} does not train ${skillId3}`);
+  return pickPreferred((s) => g.generate(skillId3, difficulty, createRng(s), s, opts), seed, avoidKeys, opts.prefer);
 }
 
 // packages/curriculum/src/praise.ts
@@ -54055,19 +56538,19 @@ function cratesWorked(g, expected, statement) {
   };
 }
 function pathWorked(g, values) {
-  const cells = g.cells.map((c) => c.value);
+  const cells2 = g.cells.map((c) => c.value);
   const steps = [];
   let m = 0;
-  for (let i = 0; i < cells.length; i++) {
-    if (cells[i] !== null) continue;
+  for (let i = 0; i < cells2.length; i++) {
+    if (cells2[i] !== null) continue;
     const v = values[m++];
-    const prev = cells[i - 1];
+    const prev = cells2[i - 1];
     if (prev !== null && prev !== void 0) {
       const d = v - prev;
       const why = Math.abs(d) === 10 ? " (une ligne plus bas ou plus haut : 10 de plus ou de moins)" : (d > 0 ? v % 10 === 0 : prev % 10 === 0) ? " (la dizaine change)" : "";
       steps.push(`Apr\xE8s ${prev} vient ${v}${why}.`);
-    } else steps.push(`Avant ${cells.slice(i + 1).find((x) => x !== null)} vient ${v}.`);
-    cells[i] = v;
+    } else steps.push(`Avant ${cells2.slice(i + 1).find((x) => x !== null)} vient ${v}.`);
+    cells2[i] = v;
   }
   const back = (values[1] ?? 0) < (values[0] ?? 0);
   return {
@@ -54107,14 +56590,24 @@ function dominoWorked(g) {
   };
 }
 function workedFor(ex) {
+  if (ex.skillId.startsWith("math.workshop-") && (ex.expected.type === "number" || ex.expected.type === "word")) {
+    return { plan: ex.hint ?? "Relis la question.", steps: [ex.explanation], answer: `R\xE9ponse : ${ex.expected.value}.` };
+  }
   const g = ex.game;
   const exp = ex.expected;
   if (g?.game === "frog-jump") {
     const f = g;
     return addSubWorked(f.start, f.jump, f.op === "+");
   }
-  if (g?.game === "number-train" && exp.type === "number") return sequenceWorked(g.terms, [exp.value]);
-  if (g?.game === "apple-crates" && exp.type === "number") return cratesWorked(g, exp.value, ex.statement);
+  if (g?.game === "number-train" && exp.type === "number") {
+    const train = g;
+    if ("terms" in train) return sequenceWorked(train.terms, [exp.value]);
+  }
+  if (g?.game === "apple-crates" && exp.type === "number") {
+    const crates = g;
+    if (crates.pallets) return { plan: ex.hint ?? "", steps: [ex.explanation], answer: String(exp.value) };
+    return cratesWorked(crates, exp.value, ex.statement);
+  }
   if (g?.game === "number-path" && exp.type === "sequence") return pathWorked(g, exp.values);
   if (g?.game === "dominoes") return dominoWorked(g);
   if (g) return null;
@@ -54148,8 +56641,36 @@ function workedHint(w) {
   return w.hintStep && w.steps.length > 1 ? `${w.plan} ${w.steps[0]}` : w.plan;
 }
 
+// packages/curriculum/src/school.ts
+var scope = {
+  "math.place-value": [null, 2, 5, 6],
+  "math.grouping-tens": [null, 1, 5, 6],
+  "math.add-sub": [null, 1, 5, 6],
+  "math.sequences": [null, 2, 5, 6],
+  "math.counting": [1, 1, 5, 6],
+  "math.representations": [1, 2, 5, 6],
+  "fr.comprehension": [null, 2, 5, 6],
+  "fr.plural": [null, 1, 5, 5],
+  "fr.spelling": [null, 1, 6, 6],
+  "fr.alphabet-order": [1, 6, 6, 6],
+  "en.listen-words": [null, 6, 6, 6],
+  "en.commands": [null, 6, 6, 6]
+};
+function schoolSkillLimit(grade, skillId3, maximum) {
+  if (skillId3.startsWith("cognitive.preschool-")) return grade === 0 ? maximum : null;
+  if (skillId3.startsWith("social.grade-")) return skillId3 === `social.grade-${grade}` ? maximum : null;
+  if (/^(fr|en)\.workshop-/.test(skillId3) && grade !== 2) return null;
+  if (grade !== null && grade < 2 && skillId3.startsWith("math.workshop-")) return null;
+  const row = scope[skillId3];
+  if (grade === null || !row) return maximum;
+  const limit = row[Math.min(grade, 3)];
+  return limit === null ? null : Math.min(limit, maximum);
+}
+
 // packages/curriculum/src/index.ts
 function toPublic(i) {
+  const game = i.game;
+  const preschoolStatement = game?.game !== "preschool" ? void 0 : game.activity === "baskets" ? basketPrompt(game.sample) : game.activity === "colors" ? colorPrompt(game.sample, game.scene) : void 0;
   return {
     exerciseId: i.exerciseId,
     exerciseVersion: i.exerciseVersion,
@@ -54157,10 +56678,10 @@ function toPublic(i) {
     subject: i.subject,
     difficulty: i.difficulty,
     responseType: i.responseType,
-    instruction: i.instruction,
-    statement: i.statement,
+    instruction: preschoolStatement ?? i.instruction,
+    statement: preschoolStatement ?? i.statement,
     visual: i.visual,
-    hint: i.hint,
+    hint: i.game?.game === "preschool" ? preschoolHint(i.game.activity, i.game.sample, i.game.scene) : i.game && i.questionKey.startsWith("language:") ? void 0 : i.hint,
     answerFormat: i.answerFormat,
     readingHint: i.readingHint,
     game: i.game
@@ -54698,7 +57219,7 @@ var KIND_LINE = {
   clip: "Clip vid\xE9o court et r\xE9aliste pour un jeu \xE9ducatif destin\xE9 aux enfants"
 };
 function buildPrompt(style, spec2) {
-  const lines = [
+  const lines2 = [
     `${KIND_LINE[spec2.kind]}.`,
     `Sujet : ${spec2.brief}`,
     `Style : ${style.summary}`,
@@ -54708,7 +57229,7 @@ function buildPrompt(style, spec2) {
     spec2.reference ? "Utilisez l\u2019image de r\xE9f\xE9rence comme mod\xE8le exact de l\u2019animal : m\xEAme pelage, m\xEAmes couleurs, m\xEAmes proportions et m\xEAmes marques; changez seulement la pose demand\xE9e." : "",
     `Ne jamais inclure : ${[...spec2.mustNot, ...style.never].join("; ")}.`
   ];
-  return lines.filter(Boolean).join("\n");
+  return lines2.filter(Boolean).join("\n");
 }
 
 // packages/art/src/providers.ts
@@ -54803,13 +57324,13 @@ function crc32(bytes) {
   for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 255] ^ c >>> 8;
   return (c ^ 4294967295) >>> 0;
 }
-function chunk(type, data) {
-  const out = new Uint8Array(12 + data.length);
+function chunk(type, data2) {
+  const out = new Uint8Array(12 + data2.length);
   const dv = new DataView(out.buffer);
-  dv.setUint32(0, data.length);
+  dv.setUint32(0, data2.length);
   for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
-  out.set(data, 8);
-  dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+  out.set(data2, 8);
+  dv.setUint32(8 + data2.length, crc32(out.subarray(4, 8 + data2.length)));
   return out;
 }
 function encodePng(width, height, rgba) {
@@ -54831,7 +57352,7 @@ function encodePng(width, height, rgba) {
   return out;
 }
 function alphaStats(px) {
-  const { width: w, height: h, data } = px;
+  const { width: w, height: h, data: data2 } = px;
   let transparent = 0;
   let opaque = 0;
   let x0 = w;
@@ -54840,7 +57361,7 @@ function alphaStats(px) {
   let y1 = -1;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const a = data[(y * w + x) * 4 + 3];
+      const a = data2[(y * w + x) * 4 + 3];
       if (a <= 8) transparent++;
       else {
         if (a >= 128) opaque++;
@@ -54853,7 +57374,7 @@ function alphaStats(px) {
   }
   const corner = (cx, cy) => {
     const n = Math.max(2, Math.round(Math.min(w, h) * 0.02));
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (data[((cy ? h - 1 - y : y) * w + (cx ? w - 1 - x : x)) * 4 + 3] > 8) return false;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (data2[((cy ? h - 1 - y : y) * w + (cx ? w - 1 - x : x)) * 4 + 3] > 8) return false;
     return true;
   };
   const total = w * h;
@@ -55013,16 +57534,16 @@ function draw(w, h, hue, transparent, frame) {
 
 // packages/art/src/check.ts
 var pct = (v) => `${Math.round(v * 100)} %`;
-function techCheck(spec2, data, info, maxBytes) {
+function techCheck(spec2, data2, info, maxBytes) {
   const checks = [];
   if (!info) return { ok: false, width: 0, height: 0, checks: [{ id: "format", label: "Fichier d\u2019image valide", ok: false, detail: "Le contenu n\u2019est ni PNG, ni JPEG, ni WebP." }] };
   checks.push({ id: "format", label: "Fichier d\u2019image valide", ok: true, detail: `${info.mime.replace("image/", "").toUpperCase()}, ${info.width}\xD7${info.height}` });
-  checks.push({ id: "bytes", label: "Taille du fichier", ok: data.length <= maxBytes, detail: `${(data.length / 1024 / 1024).toFixed(2).replace(".", ",")} Mo` });
+  checks.push({ id: "bytes", label: "Taille du fichier", ok: data2.length <= maxBytes, detail: `${(data2.length / 1024 / 1024).toFixed(2).replace(".", ",")} Mo` });
   const want = spec2.size[0] / spec2.size[1];
   const got = info.width / info.height;
   checks.push({ id: "ratio", label: "Proportions demand\xE9es", ok: Math.abs(got - want) / want <= 0.05, detail: `demand\xE9 ${spec2.size[0]}\xD7${spec2.size[1]}, re\xE7u ${info.width}\xD7${info.height}` });
   checks.push({ id: "resolution", label: "R\xE9solution suffisante", ok: info.width >= spec2.size[0] * 0.5, detail: `${info.width} pixels de largeur` });
-  const px = isPng(data) ? decodePng(data) : null;
+  const px = isPng(data2) ? decodePng(data2) : null;
   if (!px) {
     checks.push({ id: "alpha", label: spec2.transparent ? "Fond vraiment transparent" : "Image sans transparence", ok: null, detail: "Ce format n\u2019a pas pu \xEAtre lu ici; v\xE9rifiez \xE0 l\u2019\u0153il." });
   } else {
@@ -55043,8 +57564,8 @@ function techCheck(spec2, data, info, maxBytes) {
   }
   return { ok: checks.every((c) => c.ok !== false), width: info.width, height: info.height, checks };
 }
-function reviewPreview(data, maxSide = 768) {
-  const px = decodePng(data);
+function reviewPreview(data2, maxSide = 768) {
+  const px = decodePng(data2);
   if (!px) return null;
   const k = Math.max(1, Math.ceil(Math.max(px.width, px.height) / maxSide));
   const w = Math.floor(px.width / k);
@@ -55557,6 +58078,70 @@ CREATE INDEX idx_assignments_profile ON assignments(profile_id, created_at);
     // which wrong answers she gave before the right one (e.g. «tree» when she heard «three»): JSON list, in order.
     // It tells the parents WHAT she confuses (research report on English, «diagnostic distractors»).
     sql: `ALTER TABLE assignments ADD COLUMN wrong_answers TEXT;`
+  },
+  {
+    version: 8,
+    name: "local administrator and student accounts",
+    sql: `
+CREATE TABLE app_users (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role TEXT NOT NULL CHECK (role IN ('admin','student')),
+  credential_hash TEXT NOT NULL,
+  profile_id TEXT UNIQUE REFERENCES profiles(id),
+  disabled_at TEXT,
+  created_at TEXT NOT NULL,
+  last_login_at TEXT,
+  CHECK ((role = 'admin' AND profile_id IS NULL) OR (role = 'student' AND profile_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX idx_app_users_single_admin ON app_users(role) WHERE role = 'admin';
+CREATE TABLE auth_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX idx_auth_sessions_expiry ON auth_sessions(expires_at);
+`
+  },
+  {
+    version: 9,
+    name: "family accounts and child memberships",
+    rebuild: true,
+    sql: `
+CREATE TABLE family_users_new (
+  id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role TEXT NOT NULL CHECK(role IN ('admin','student','family')),
+  credential_hash TEXT NOT NULL, profile_id TEXT UNIQUE REFERENCES profiles(id),
+  disabled_at TEXT, created_at TEXT NOT NULL, last_login_at TEXT,
+  CHECK ((role='student') = (profile_id IS NOT NULL))
+);
+INSERT INTO family_users_new SELECT id,username,role,credential_hash,profile_id,disabled_at,created_at,last_login_at FROM app_users;
+DROP TABLE app_users;
+ALTER TABLE family_users_new RENAME TO app_users;
+CREATE UNIQUE INDEX idx_app_users_single_admin ON app_users(role) WHERE role='admin';
+CREATE TABLE family_children (
+  profile_id TEXT PRIMARY KEY REFERENCES profiles(id), family_id TEXT NOT NULL REFERENCES app_users(id),
+  photo TEXT
+);
+CREATE INDEX family_children_by_owner ON family_children(family_id);
+CREATE TRIGGER family_capacity BEFORE INSERT ON family_children
+WHEN (SELECT count(*) FROM family_children WHERE family_id=NEW.family_id)>=3
+BEGIN SELECT RAISE(ABORT,'family full'); END;`
+  },
+  {
+    version: 10,
+    name: "private family feedback",
+    sql: `
+CREATE TABLE family_feedback (
+  id INTEGER PRIMARY KEY,
+  family_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  request_id TEXT NOT NULL,
+  message TEXT NOT NULL CHECK(length(message) BETWEEN 1 AND 2000),
+  created_at TEXT NOT NULL,
+  UNIQUE(family_id, request_id)
+);
+`
   }
 ];
 function openDatabase(file) {
@@ -55701,14 +58286,19 @@ function comfortableLevel(m, maxLevel2) {
   return Math.max(1, Math.min(maxLevel2, Math.floor(m.theta + 1e-9)));
 }
 var CLIMB_AFTER = 3;
-function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER) {
+function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER, down = 1) {
   let level = Math.max(floor, Math.min(maxLevel2, start));
   let streak = 0;
+  let struggles = 0;
   for (const a of answers) {
     if (!a.correct || a.help !== "none") {
-      level = Math.max(floor, level - 1);
       streak = 0;
+      if (++struggles >= down) {
+        level = Math.max(floor, level - 1);
+        struggles = 0;
+      }
     } else if (a.difficulty >= level) {
+      struggles = 0;
       streak += 1;
       if (streak >= up && level < maxLevel2) {
         level += 1;
@@ -55718,8 +58308,8 @@ function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER) {
   }
   return { level, streak };
 }
-function planRound(profile, skillId, officialLevel, maxLevel2, roll, labels = {}, opts = {}) {
-  const m = profile[skillId];
+function planRound(profile, skillId3, officialLevel, maxLevel2, roll, labels = {}, opts = {}) {
+  const m = profile[skillId3];
   const name = (t) => labels[t] ?? t;
   const climbed = opts.allowExplore !== false && (opts.sessionLevel ?? 0) > officialLevel ? Math.min(maxLevel2, opts.sessionLevel) : null;
   const base2 = climbed ?? officialLevel;
@@ -55865,9 +58455,9 @@ var defaultParams = {
 var dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 var dayStart = (d, days) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).toISOString();
 var round = (n) => Math.round(n * 1e3) / 1e3;
-function initialState(skillId) {
+function initialState(skillId3) {
   return {
-    skillId,
+    skillId: skillId3,
     estimate: 0,
     level: 1,
     evidenceCount: 0,
@@ -55989,8 +58579,8 @@ function applyEvidence(prev, ev, p = defaultParams, maxLevel2 = 3) {
   s.lastChangeReason = reasons.join(" ");
   return s;
 }
-function prerequisitesOk(skill, all3, p) {
-  return skill.prerequisites.every((pre) => {
+function prerequisitesOk(skill2, all3, p) {
+  return skill2.prerequisites.every((pre) => {
     const st = all3[pre];
     if (!st || st.evidenceCount < 3) return true;
     return st.estimate >= p.prerequisiteMinEstimate;
@@ -56009,25 +58599,25 @@ function selectNext(input) {
   const stateOf = (id) => input.states[id];
   const reinforcement = pool.filter((s) => (stateOf(s.id)?.consecutiveErrors ?? 0) > 0);
   if (reinforcement.length) {
-    const skill = varied(reinforcement)[0];
-    const st2 = stateOf(skill.id);
-    return { skillId: skill.id, difficulty: st2.level, reasonCode: "reinforcement", reason: "Renforcement apr\xE8s une difficult\xE9 r\xE9cente." };
+    const skill2 = varied(reinforcement)[0];
+    const st2 = stateOf(skill2.id);
+    return { skillId: skill2.id, difficulty: st2.level, reasonCode: "reinforcement", reason: "Renforcement apr\xE8s une difficult\xE9 r\xE9cente." };
   }
   const due = pool.filter((s) => {
     const st2 = stateOf(s.id);
     return st2 && st2.nextReviewAt && new Date(st2.nextReviewAt).getTime() <= input.now.getTime();
   }).sort((a, b) => new Date(stateOf(a.id)?.nextReviewAt ?? 0).getTime() - new Date(stateOf(b.id)?.nextReviewAt ?? 0).getTime());
   if (due.length) {
-    const skill = varied(due)[0];
-    const st2 = stateOf(skill.id);
+    const skill2 = varied(due)[0];
+    const st2 = stateOf(skill2.id);
     const advancedNow = st2.lastLevelChange !== void 0 ? st2.lastLevelChange === "advanced" : /Avanço|Passage au niveau/.test(st2.lastChangeReason);
     const justAdvanced = st2.independentStreak === 0 && st2.recent.at(-1)?.correct === true && st2.recent.at(-1)?.help === "none" && advancedNow;
-    return justAdvanced ? { skillId: skill.id, difficulty: st2.level, reasonCode: "advance", reason: `Passage au niveau sup\xE9rieur apr\xE8s des r\xE9ussites autonomes (niveau ${st2.level}).` } : { skillId: skill.id, difficulty: st2.level, reasonCode: "review-due", reason: "R\xE9vision pr\xE9vue." };
+    return justAdvanced ? { skillId: skill2.id, difficulty: st2.level, reasonCode: "advance", reason: `Passage au niveau sup\xE9rieur apr\xE8s des r\xE9ussites autonomes (niveau ${st2.level}).` } : { skillId: skill2.id, difficulty: st2.level, reasonCode: "review-due", reason: "R\xE9vision pr\xE9vue." };
   }
   const fresh = pool.filter((s) => !stateOf(s.id) || stateOf(s.id)?.evidenceCount === 0);
   if (fresh.length) {
-    const skill = varied(fresh)[0];
-    return { skillId: skill.id, difficulty: 1, reasonCode: "first-contact", reason: "Premier contact avec cette comp\xE9tence (niveau d\u2019introduction)." };
+    const skill2 = varied(fresh)[0];
+    return { skillId: skill2.id, difficulty: 1, reasonCode: "first-contact", reason: "Premier contact avec cette comp\xE9tence (niveau d\u2019introduction)." };
   }
   const weakest = [...varied(pool)].sort((a, b) => {
     const sa = stateOf(a.id);
@@ -56038,9 +58628,9 @@ function selectNext(input) {
   const st = stateOf(weakest.id);
   return { skillId: weakest.id, difficulty: st.level, reasonCode: "practice", reason: `Pratique de la comp\xE9tence la moins consolid\xE9e (estimation ${st.estimate}).` };
 }
-function parentChoice(skillId, state, difficulty) {
+function parentChoice(skillId3, state, difficulty) {
   return {
-    skillId,
+    skillId: skillId3,
     difficulty: difficulty ?? state?.level ?? 1,
     reasonCode: "parent-choice",
     reason: "Choix manuel des parents."
@@ -56253,9 +58843,33 @@ function bootstrap(c) {
 }
 var AVATARS = ["\u{1F994}", "\u{1F98A}", "\u{1F43C}", "\u{1F438}", "\u{1F981}", "\u{1F430}", "\u{1F422}", "\u{1F984}", "\u{1F427}", "\u{1F419}", "\u{1F98B}", "\u{1F41D}"];
 var profileExists = (c, id) => Boolean(one(c, "SELECT id FROM profiles WHERE id = ?", id));
+function readSchoolGrade(prefsJson) {
+  const grade = json(String(prefsJson ?? "{}"), {})?.schoolGrade;
+  return typeof grade === "number" && Number.isInteger(grade) && grade >= 0 && grade <= 6 ? grade : null;
+}
+function schoolScope(c) {
+  const raw = one(c, "SELECT prefs_json FROM profiles WHERE id = ?", pid(c))?.prefs_json;
+  const firstGames = json(String(raw ?? "{}"), {}).age === 3;
+  return { firstGames, grade: firstGames ? 0 : readSchoolGrade(raw) };
+}
+function schoolGrade(c) {
+  return schoolScope(c).grade;
+}
+function cleanSchoolGrade(grade) {
+  if (grade == null) return null;
+  if (typeof grade !== "number" || !Number.isInteger(grade) || grade < 0 || grade > 6) {
+    throw new HttpError(400, "invalid-school-grade", "Choisis le pr\xE9scolaire ou une ann\xE9e du primaire.");
+  }
+  return grade;
+}
+function setSchoolGrade(c, profileId, value) {
+  if (value === void 0) return;
+  const grade = cleanSchoolGrade(value);
+  run(c, "UPDATE profiles SET grade = ?, prefs_json = json_set(prefs_json, '$.schoolGrade', ?) WHERE id = ?", grade ?? 2, grade, profileId);
+}
 function profileView(r) {
   const prefs = json(String(r.prefs_json ?? "{}"), {});
-  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? "\u{1F994}" : "\u{1F98A}"), createdAt: String(r.created_at) };
+  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? "\u{1F994}" : "\u{1F98A}"), age: Number.isInteger(prefs.age) ? prefs.age : null, grade: readSchoolGrade(r.prefs_json), createdAt: String(r.created_at) };
 }
 function listProfiles(c) {
   return all(c, "SELECT id, display_name, prefs_json, created_at FROM profiles ORDER BY created_at, id").map(profileView);
@@ -56269,14 +58883,21 @@ var cleanAvatar = (v) => {
   if (typeof v !== "string" || !AVATARS.includes(v)) throw new HttpError(400, "invalid-avatar", "Choisis un des animaux.");
   return v;
 };
+var cleanProfileAge = (v) => {
+  if (!Number.isInteger(v) || v < 3 || v > 18) throw new HttpError(400, "invalid-age", "Choisis un \xE2ge de 3 \xE0 18 ans.");
+  return v;
+};
 function createProfile(c, body) {
   const name = cleanName(body.name);
   const avatar = cleanAvatar(body.avatar ?? "\u{1F98A}");
+  const age = cleanProfileAge(body.age);
+  if (body.ageConfirmed !== true) throw new HttpError(400, "age-confirmation-required", "Un parent ou tuteur doit confirmer l\u2019\xE2ge de l\u2019enfant.");
   const n = Number(one(c, "SELECT COUNT(*) AS n FROM profiles").n);
   if (n >= 8) throw new HttpError(409, "too-many-profiles", "Maximum 8 joueurs.");
   if (listProfiles(c).some((p) => p.name.toLocaleLowerCase("fr-CA") === name.toLocaleLowerCase("fr-CA"))) throw new HttpError(409, "name-taken", "Ce pr\xE9nom existe d\xE9j\xE0.");
   const id = `p-${randomUUID()}`;
-  run(c, "INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, 2, ?, ?)", id, name, JSON.stringify({ avatar }), iso(c));
+  const grade = cleanSchoolGrade(body.grade);
+  run(c, "INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, ?, ?, ?)", id, name, grade ?? 2, JSON.stringify({ avatar, age, schoolGrade: grade }), iso(c));
   return profileView(one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id));
 }
 function updateProfile(c, id, body) {
@@ -56286,7 +58907,10 @@ function updateProfile(c, id, body) {
   if (body.avatar !== void 0) prefs.avatar = cleanAvatar(body.avatar);
   const name = body.name !== void 0 ? cleanName(body.name) : String(row.display_name);
   if (name !== row.display_name && listProfiles(c).some((p) => p.id !== id && p.name.toLocaleLowerCase("fr-CA") === name.toLocaleLowerCase("fr-CA"))) throw new HttpError(409, "name-taken", "Ce pr\xE9nom existe d\xE9j\xE0.");
-  run(c, "UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?", name, JSON.stringify(prefs), id);
+  tx(c.db, () => {
+    run(c, "UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?", name, JSON.stringify(prefs), id);
+    setSchoolGrade(c, id, body.grade);
+  });
   return profileView(one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id));
 }
 function recoverFiles(c) {
@@ -56439,8 +59063,8 @@ function learnerProfile(c, until) {
   return roundProfile(profile);
 }
 var HINT_ALARM = { last: 10, minAnswers: 5, rate: 0.3 };
-function recentHelp(c, skillId) {
-  const rows = all(c, "SELECT help FROM attempts WHERE profile_id = ? AND skill_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?", pid(c), skillId, HINT_ALARM.last);
+function recentHelp(c, skillId3) {
+  const rows = all(c, "SELECT help FROM attempts WHERE profile_id = ? AND skill_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?", pid(c), skillId3, HINT_ALARM.last);
   const helped = rows.filter((r) => r.help !== "none").length;
   return { n: rows.length, helped, rate: rows.length ? helped / rows.length : 0 };
 }
@@ -56456,17 +59080,30 @@ function englishWordEvents(c) {
     return [{ word: ex.expected.value, day: localDay(String(r.created_at)), first: r.result === "correct" && r.help === "none" }];
   });
 }
-function todayLevel(c, skillId) {
+function todayLevel(c, skillId3) {
   const now = c.now();
   const since = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  const rows = all(c, "SELECT difficulty, result, help, mastery_before_json FROM attempts WHERE profile_id = ? AND skill_id = ? AND created_at >= ? ORDER BY created_at, rowid", pid(c), skillId, since);
-  const current = getMastery(c, skillId) ?? initialState(skillId);
+  const rows = all(c, "SELECT difficulty, result, help, mastery_before_json FROM attempts WHERE profile_id = ? AND skill_id = ? AND created_at >= ? ORDER BY created_at, rowid", pid(c), skillId3, since);
+  const current = getMastery(c, skillId3) ?? initialState(skillId3);
   const before = rows.length ? json(String(rows[0]?.mastery_before_json), current) : current;
   const start = Math.max(before.level, before.pendingAdvance?.level ?? 0);
   const answers = rows.map((r) => ({ difficulty: Number(r.difficulty), correct: r.result === "correct", help: String(r.help) }));
-  return sessionLevel(answers, start, current.level, skillMax(skillId)).level;
+  return sessionLevel(answers, start, current.level, skillMax(skillId3)).level;
 }
-function applyLearner(c, decision, seed) {
+function gamePractice(c, gameId2, maximum, skillId3, preschool = false) {
+  const rows = all(c, `SELECT difficulty, result, help FROM attempts
+    WHERE profile_id = ? AND (exercise_id = ? OR skill_id = ?) AND input_mode = 'screen'
+    ORDER BY created_at, rowid`, pid(c), gameId2, skillId3 ?? null);
+  const answers = rows.map((row) => ({
+    difficulty: Number(row.difficulty),
+    correct: row.result === "correct",
+    help: row.help
+  }));
+  const practice = sessionLevel(answers, 1, 1, maximum, void 0, preschool ? 2 : 1);
+  const lastMiss = answers.findLastIndex((answer) => !answer.correct || answer.help !== "none");
+  return { level: practice.level, recovering: lastMiss >= 0 && answers.length - lastMiss <= 3 };
+}
+function applyLearner(c, decision, seed, practiceLevel = 1) {
   if (decision.reasonCode === "parent-choice") return { decision, plan: null };
   const h = recentHelp(c, decision.skillId);
   const helpAlarm = h.n >= HINT_ALARM.minAnswers && h.rate > HINT_ALARM.rate;
@@ -56488,15 +59125,15 @@ function applyLearner(c, decision, seed) {
     allowExplore: decision.reasonCode !== "reinforcement" && !helpAlarm,
     pendingLevel: getMastery(c, decision.skillId)?.pendingAdvance?.level ?? null,
     // the staircase only climbs from a round at the official level (not from a review or a parent's choice below it)
-    sessionLevel: decision.difficulty >= (getMastery(c, decision.skillId)?.level ?? 1) ? todayLevel(c, decision.skillId) : void 0
+    sessionLevel: decision.difficulty >= (getMastery(c, decision.skillId)?.level ?? 1) ? Math.max(practiceLevel, todayLevel(c, decision.skillId)) : void 0
   });
   if (plan.mode === "standard") return { decision, plan: null };
   return { decision: { ...decision, difficulty: plan.level, reasonCode: plan.reasonCode, reason: `${plan.reason} ${decision.reason}`.trim() }, plan };
 }
-function plantFlower(c, skillId, after, now) {
+function plantFlower(c, skillId3, after, now) {
   if (after.lastLevelChange !== "advanced") return;
-  const title = skills.find((s) => s.id === skillId)?.titleFr ?? skillId;
-  run(c, "INSERT OR IGNORE INTO rewards (profile_id, reward_key, label, source, created_at) VALUES (?, ?, ?, ?, ?)", pid(c), `flower.${skillId}.${after.level}`, `une fleur : ${title}, niveau ${after.level}`, `level:${skillId}:${after.level}`, now);
+  const title = skills.find((s) => s.id === skillId3)?.titleFr ?? skillId3;
+  run(c, "INSERT OR IGNORE INTO rewards (profile_id, reward_key, label, source, created_at) VALUES (?, ?, ?, ?, ?)", pid(c), `flower.${skillId3}.${after.level}`, `une fleur : ${title}, niveau ${after.level}`, `level:${skillId3}:${after.level}`, now);
 }
 function celebrateConquest(c, ex, attemptId, prev, now) {
   const nowProfile = learnerProfile(c);
@@ -56510,16 +59147,23 @@ function celebrateConquest(c, ex, attemptId, prev, now) {
     run(c, "INSERT OR IGNORE INTO rewards (profile_id, reward_key, label, source, created_at) VALUES (?, ?, ?, ?, ?)", pid(c), `flower.tag.${ex.skillId}.${t}`, `un point fort gagn\xE9 : ${label}`, `conquered:${attemptId}:${t}`, now);
   }
 }
-function skillMax(skillId) {
-  const sk = skills.find((x) => x.id === skillId);
+function skillMax(skillId3) {
+  const sk = skills.find((x) => x.id === skillId3);
   return sk ? maxLevel(sk) : 3;
+}
+function gradeLimit(grade, skillId3) {
+  return schoolSkillLimit(grade, skillId3, skillMax(skillId3));
+}
+function evidenceLimit(c, before, exercise2) {
+  const limit = gradeLimit(schoolGrade(c), exercise2.skillId);
+  return Math.max(limit ?? 1, before.level, before.pendingAdvance?.level ?? 1, exercise2.difficulty);
 }
 function engineParams(c) {
   return { ...defaultParams, reviewIntervalsDays: getSettings(c)["engine.reviewIntervalsDays"] };
 }
-function getMastery(c, skillId) {
-  const r = one(c, "SELECT state_json FROM mastery WHERE profile_id = ? AND skill_id = ?", pid(c), skillId);
-  return r ? json(String(r.state_json), initialState(skillId)) : void 0;
+function getMastery(c, skillId3) {
+  const r = one(c, "SELECT state_json FROM mastery WHERE profile_id = ? AND skill_id = ?", pid(c), skillId3);
+  return r ? json(String(r.state_json), initialState(skillId3)) : void 0;
 }
 function allMastery(c) {
   const out = {};
@@ -56539,7 +59183,7 @@ function startSession(c, body) {
       throw new HttpError(400, "unknown-mission", "Mission inconnue.");
     }
   }
-  const subject = body.subject === "french" || body.subject === "mathematics" ? body.subject : null;
+  const subject = body.subject === "french" || body.subject === "mathematics" || body.subject === "english" || body.subject === "cognitive" || body.subject === "social-studies" ? body.subject : null;
   const id = randomUUID();
   tx(c.db, () => {
     run(c, "INSERT INTO sessions (id, profile_id, mode, mission_id, subject, started_at) VALUES (?, ?, ?, ?, ?, ?)", id, pid(c), mode, missionId, subject, iso(c));
@@ -56567,7 +59211,10 @@ function missionState(c, missionId) {
 function createAssignment(c, body) {
   const session = one(c, "SELECT * FROM sessions WHERE id = ? AND profile_id = ?", String(body.sessionId ?? ""), pid(c));
   if (!session) throw new HttpError(404, "session-not-found", "S\xE9ance introuvable.");
-  let subject = (body.subject === "french" || body.subject === "mathematics" ? body.subject : session.subject) ?? "any";
+  const grade = schoolGrade(c);
+  if (grade === 0) throw new HttpError(409, "paper-not-available", "Choisis un jeu \xE0 l\u2019\xE9cran pour le pr\xE9scolaire.");
+  const paperSubject = (value) => value === "french" || value === "mathematics" ? value : null;
+  let subject = paperSubject(body.subject) ?? paperSubject(session.subject) ?? "any";
   let missionId = null;
   let missionStep = null;
   if (session.mode === "mission") {
@@ -56594,9 +59241,9 @@ function createAssignment(c, body) {
   const settings = getSettings(c);
   const states = allMastery(c);
   const lastRow = one(c, "SELECT skill_id FROM assignments WHERE profile_id = ? ORDER BY created_at DESC LIMIT 1", pid(c));
-  const candidates = skillsBySubject(subject).filter((s) => hasPaper(s.id));
-  let decision;
   const choice = settings["parent.nextChoice"];
+  const candidates = skillsBySubject(subject).filter((s) => hasPaper(s.id) && gradeLimit(grade, s.id) !== null && (!s.id.startsWith("math.workshop-") || !missionId && (grade !== null || choice?.skillId === s.id)) && (!s.id.startsWith("fr.workshop-") || !missionId));
+  let decision;
   if (choice && candidates.some((s) => s.id === choice.skillId)) {
     decision = parentChoice(choice.skillId, states[choice.skillId], choice.difficulty);
   } else {
@@ -56604,8 +59251,19 @@ function createAssignment(c, body) {
   }
   const learned = applyLearner(c, decision, seedFrom(id));
   decision = learned.decision;
+  if (decision.reasonCode !== "parent-choice") {
+    const max = gradeLimit(grade, decision.skillId) ?? 1;
+    decision = { ...decision, difficulty: Math.min(decision.difficulty, max) };
+  }
   const recentKeys = all(c, "SELECT question_key FROM assignments WHERE profile_id = ? AND skill_id = ? ORDER BY created_at DESC LIMIT 6", pid(c), decision.skillId).map((r) => String(r.question_key));
-  const ex = generateExercise(decision.skillId, decision.difficulty, seedFrom(id), recentKeys, learned.plan?.prefer);
+  const ex = generateExercise(
+    decision.skillId,
+    decision.difficulty,
+    seedFrom(id),
+    recentKeys,
+    learned.plan?.prefer,
+    grade === 2 && !missionId ? { schoolWeek: settings["french.schoolWeek"] } : void 0
+  );
   tx(c.db, () => {
     run(
       c,
@@ -56720,16 +59378,16 @@ function ensureReviewable(status) {
   if (status === "confirmed") throw new HttpError(409, "already-confirmed", "Cet exercice a d\xE9j\xE0 \xE9t\xE9 confirm\xE9.");
   if (status === "cancelled") throw new HttpError(409, "cancelled", "Cet exercice a \xE9t\xE9 annul\xE9.");
 }
-function savePhoto(c, assignmentId, data) {
+function savePhoto(c, assignmentId, data2) {
   const { row } = loadAssignment(c, assignmentId);
   ensurePaper(row);
   ensureReviewable(String(row.status));
-  if (data.length > imageLimits.maxBytes) throw new HttpError(413, "too-large", "La photo est trop volumineuse (maximum 8 Mo).");
-  const info = sniffImage(new Uint8Array(data));
+  if (data2.length > imageLimits.maxBytes) throw new HttpError(413, "too-large", "La photo est trop volumineuse (maximum 8 Mo).");
+  const info = sniffImage(new Uint8Array(data2));
   if (!info) throw new HttpError(415, "invalid-image", "Le fichier n\u2019est pas une image JPEG, PNG ou WebP valide.");
   if (info.width > imageLimits.maxSide || info.height > imageLimits.maxSide || info.width < imageLimits.minSide || info.height < imageLimits.minSide)
     throw new HttpError(422, "bad-dimensions", "R\xE9solution de l\u2019image hors des limites permises.");
-  const clean = Buffer.from(stripMetadata(new Uint8Array(data), info.mime));
+  const clean = Buffer.from(stripMetadata(new Uint8Array(data2), info.mime));
   const sha = createHash2("sha256").update(clean).digest("hex");
   const dup = one(
     c,
@@ -56779,7 +59437,11 @@ function createManualReview(c, assignmentId) {
   return { review: reviewView(loadReview(c, id)), duplicate: false };
 }
 function readPhoto(c, photoId) {
-  const p = one(c, "SELECT file_name, mime FROM photos WHERE id = ? AND deleted_at IS NULL", photoId);
+  const p = one(c, `
+    SELECT p.file_name, p.mime FROM photos p
+    JOIN assignments a ON a.id = p.assignment_id
+    WHERE p.id = ? AND p.deleted_at IS NULL AND a.profile_id = ?
+  `, photoId, pid(c));
   if (!p) throw new HttpError(404, "photo-not-found", "Photo introuvable.");
   const file = join(photosDir(c), String(p.file_name));
   if (!existsSync(file)) throw new HttpError(404, "photo-missing", "Fichier de la photo introuvable.");
@@ -56948,7 +59610,7 @@ function confirmReview(c, reviewId, body) {
   const source = review.reading_origin === "ai" ? String(review.suggested_text ?? "").trim() === text ? "ai" : "ai-corrected" : "manual";
   const evalResult = evaluate(ex, text);
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
-  const after = applyEvidence(before, { correct: evalResult.result === "correct", help, difficulty: ex.difficulty, at: new Date(doneAt) }, engineParams(c), skillMax(ex.skillId));
+  const after = applyEvidence(before, { correct: evalResult.result === "correct", help, difficulty: ex.difficulty, at: new Date(doneAt) }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c);
   const attemptId = randomUUID();
   const newRewards = [];
@@ -57195,6 +59857,7 @@ function skillCatalog() {
   return skills;
 }
 var MAX_TRIES = 3;
+var PRESCHOOL_TRIES = 2;
 function spellingAnswerFits(g, answer) {
   const ls = [...answer.normalize("NFC")];
   const { pattern, letters: letters2 } = g.final;
@@ -57202,6 +59865,19 @@ function spellingAnswerFits(g, answer) {
 }
 var starsFor = (result, help) => result === "correct" ? help === "none" ? 3 : 2 : 0;
 function listGames(c) {
+  const { grade, firstGames } = schoolScope(c);
+  const workshop = skills.filter((skill2) => skill2.id.includes(".workshop-") && gradeLimit(grade, skill2.id) !== null);
+  const states = workshop.length ? allMastery(c) : {};
+  const lastWorkshop = workshop.length ? one(c, `SELECT skill_id FROM attempts
+    WHERE profile_id = ? AND skill_id LIKE '%.workshop-%' ORDER BY created_at DESC, rowid DESC LIMIT 1`, pid(c)) : null;
+  const recommended = workshop.length ? selectNext({
+    skills: workshop,
+    states,
+    allStates: states,
+    now: c.now(),
+    lastSkillId: lastWorkshop ? String(lastWorkshop.skill_id) : null,
+    params: engineParams(c)
+  }).skillId : null;
   const stats = all(
     c,
     `SELECT a.exercise_id AS id, COUNT(*) AS rounds
@@ -57211,26 +59887,71 @@ function listGames(c) {
   );
   const flowerKeys = all(c, "SELECT reward_key FROM rewards WHERE profile_id = ? AND reward_key LIKE 'flower.%'", pid(c)).map((r) => String(r.reward_key));
   return games.map((g) => {
-    const st = stats.find((x) => x.id === g.id);
-    const levels = g.skills.map((s) => todayLevel(c, s));
-    const official = g.skills.map((s) => getMastery(c, s)?.level ?? 1);
-    const flowers = flowerKeys.filter((k) => g.skills.some((s) => k.startsWith(`flower.${s}.`) || k.startsWith(`flower.tag.${s}.`))).length;
-    return { id: g.id, title: g.title, description: g.description, skills: g.skills, roundsPerSession: g.roundsPerSession, roundsPlayed: Number(st?.rounds ?? 0), level: Math.max(...levels), officialLevel: Math.max(...official), flowers };
+    const gradeBound = g.subject === "social-studies";
+    const gameSkills = gradeBound ? g.skills.filter((skill2) => gradeLimit(grade, skill2) !== null) : g.skills;
+    const st = gradeBound ? gameSkills[0] ? one(c, `SELECT COUNT(*) AS rounds FROM attempts
+      WHERE profile_id = ? AND exercise_id = ? AND skill_id = ? AND input_mode = 'screen'`, pid(c), g.id, gameSkills[0]) : null : stats.find((x) => x.id === g.id);
+    const levels = gameSkills.map((s) => todayLevel(c, s));
+    const official = gameSkills.map((s) => getMastery(c, s)?.level ?? 1);
+    const flowers = flowerKeys.filter((k) => gameSkills.some((s) => k.startsWith(`flower.${s}.`) || k.startsWith(`flower.tag.${s}.`))).length;
+    const max = firstGames && !g.id.startsWith("game.preschool-") ? 0 : Math.max(0, ...gameSkills.map((skill2) => gradeLimit(grade, skill2) ?? 0));
+    const gameLevel = grade === null && max > 0 ? gamePractice(c, g.id, max) : null;
+    const level = max === 0 ? 1 : g.id.startsWith("game.preschool-") ? gamePractice(c, g.id, max, void 0, true).level : gameLevel ? gameLevel.recovering ? Math.max(gameLevel.level, ...official.map((level7) => level7 - 1)) : Math.max(gameLevel.level, ...g.id === "game.garden-pairs" ? official : levels) : Math.max(1, ...gameSkills.map((skill2, i) => {
+      const limit = gradeLimit(grade, skill2);
+      if (limit === null) return 1;
+      const base2 = g.id === "game.garden-pairs" ? official[i] : levels[i];
+      const practice = gamePractice(c, gradeBound ? null : g.id, skillMax(skill2), skill2);
+      return Math.min(limit, practice.recovering ? Math.max(practice.level, official[i] - 1) : Math.max(base2, practice.level));
+    }));
+    return { id: g.id, title: g.title, description: g.description, skills: gameSkills, roundsPerSession: g.roundsPerSession, roundsPlayed: Number(st?.rounds ?? 0), level, officialLevel: Math.max(1, ...official), flowers, available: max > 0, collection: g.collection, ...g.collection && recommended && gameSkills.includes(recommended) ? { recommended: true } : {} };
   });
 }
 function roundView(c, id) {
   const { row, ex } = loadAssignment(c, id);
   const attempt = one(c, "SELECT * FROM attempts WHERE assignment_id = ?", id);
+  const sessionProgress = one(c, `
+    SELECT COUNT(*) AS completed, SUM(t.result = 'correct' AND t.help = 'none') AS independent
+    FROM assignments a JOIN attempts t ON t.assignment_id = a.id
+    WHERE a.profile_id = ? AND a.session_id = ? AND a.exercise_id = ?
+      AND a.rowid < (SELECT rowid FROM assignments WHERE id = ?)
+  `, pid(c), String(row.session_id), ex.exerciseId, id);
+  const options = ex.game && "options" in ex.game ? ex.game.options : null;
   return {
     id,
     gameId: String(row.exercise_id),
     status: row.status,
     exercise: toPublic(ex),
     tries: Number(row.tries),
-    triesLeft: Math.max(0, MAX_TRIES - Number(row.tries)),
+    triesLeft: Math.max(0, (ex.game?.game === "preschool" ? PRESCHOOL_TRIES : MAX_TRIES) - Number(row.tries)),
     selectionReason: String(row.selection_reason),
+    sessionId: String(row.session_id),
+    sessionProgress: { completed: Number(sessionProgress?.completed ?? 0), independent: Number(sessionProgress?.independent ?? 0) },
+    ...attempt && ex.game?.game === "preschool" ? { practiceLevel: gamePractice(c, ex.exerciseId, skillMax(ex.skillId), void 0, true).level } : {},
+    ...options ? { wrongOptions: json(row.wrong_answers, []).filter((answer) => options.includes(answer)) } : {},
     outcome: attempt ? { ...outcomeView(c, attempt, ex), stars: starsFor(String(attempt.result), String(attempt.help)) } : null
   };
+}
+var socialSchoolGrade = "COALESCE(json_extract(a.snapshot_json, '$.game.schoolGrade'), json_extract(a.snapshot_json, '$.game.grade'))";
+function socialPractice(c, gameId2, schoolYear) {
+  const recent = all(c, `
+    SELECT json_extract(a.snapshot_json, '$.game.grade') AS grade, t.difficulty, t.result, t.help
+    FROM attempts t JOIN assignments a ON a.id = t.assignment_id
+    WHERE t.profile_id = ? AND t.exercise_id = ? AND t.input_mode = 'screen'
+      AND ${socialSchoolGrade} = ?
+    ORDER BY t.created_at DESC, t.rowid DESC LIMIT 3
+  `, pid(c), gameId2, schoolYear);
+  const current = Number(recent[0]?.grade ?? schoolYear);
+  const independent = recent.slice(0, 2);
+  if (current < schoolYear && independent.length === 2 && independent.every((round2) => round2.grade === current && round2.result === "correct" && round2.help === "none")) {
+    return { grade: current + 1, level: 1 };
+  }
+  if (recent.length === 3 && recent.every((round2) => round2.grade === current && (round2.result === "incorrect" || round2.help !== "none"))) {
+    if (current > 1 && recent.every((round2) => round2.difficulty === 1)) {
+      return { grade: current - 1, level: 1 };
+    }
+    return { grade: current, level: Math.max(1, Number(recent[0].difficulty) - 1) };
+  }
+  return { grade: current, level: current < schoolYear ? 1 : null };
 }
 function startGameRound(c, body) {
   let game;
@@ -57239,31 +59960,99 @@ function startGameRound(c, body) {
   } catch {
     throw new HttpError(404, "unknown-game", "Jeu inconnu.");
   }
-  const open = one(c, "SELECT id FROM assignments WHERE profile_id = ? AND exercise_id = ? AND input_mode = 'screen' AND status = 'presented' ORDER BY created_at DESC LIMIT 1", pid(c), game.id);
+  const { grade, firstGames } = schoolScope(c);
+  const candidates = skills.filter((s) => game.skills.includes(s.id) && gradeLimit(grade, s.id) !== null && (grade !== null || game.collection || !s.id.startsWith("math.workshop-")));
+  if (!candidates.length || firstGames && !game.id.startsWith("game.preschool-")) {
+    throw new HttpError(409, "game-not-available", "Choisis un jeu de ton ann\xE9e scolaire.");
+  }
+  const socialYear = game.subject === "social-studies" ? grade : null;
+  const open = one(c, `SELECT id FROM assignments a WHERE profile_id = ? AND exercise_id = ? AND input_mode = 'screen' AND status = 'presented'
+    AND (? IS NULL OR ${socialSchoolGrade} = ?) ORDER BY created_at DESC, rowid DESC LIMIT 1`, pid(c), game.id, socialYear, socialYear);
   if (open) return roundView(c, String(open.id));
   let sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
-  if (!sessionId || !one(c, "SELECT id FROM sessions WHERE id = ? AND profile_id = ?", sessionId, pid(c))) {
+  if (!sessionId && body.challenge !== true) {
+    const recent = one(c, `
+      SELECT session_id, COUNT(*) AS completed FROM assignments a
+      WHERE profile_id = ? AND exercise_id = ? AND input_mode = 'screen' AND status = 'confirmed'
+      AND (? IS NULL OR ${socialSchoolGrade} = ?)
+      GROUP BY session_id ORDER BY MAX(rowid) DESC LIMIT 1
+    `, pid(c), game.id, socialYear, socialYear);
+    if (recent && Number(recent.completed) < game.roundsPerSession) sessionId = String(recent.session_id);
+  }
+  if (!sessionId || !one(c, `SELECT id FROM sessions WHERE id = ? AND profile_id = ? AND (? IS NULL OR NOT EXISTS (
+    SELECT 1 FROM assignments a WHERE session_id = sessions.id AND exercise_id = ? AND ${socialSchoolGrade} <> ?
+  ))`, sessionId, pid(c), socialYear, game.id, socialYear)) {
     sessionId = startSession(c, { mode: "practice", subject: game.subject }).id;
   }
   const id = randomUUID();
   const now = c.now();
   const settings = getSettings(c);
   const states = allMastery(c);
-  const candidates = skills.filter((s) => game.skills.includes(s.id));
-  const lastRow = one(c, "SELECT skill_id FROM assignments WHERE profile_id = ? AND exercise_id = ? ORDER BY created_at DESC LIMIT 1", pid(c), game.id);
+  const lastRow = one(c, "SELECT skill_id FROM assignments WHERE profile_id = ? AND exercise_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1", pid(c), game.id);
   const choice = settings["parent.nextChoice"];
-  let decision = choice && candidates.some((s) => s.id === choice.skillId) ? parentChoice(choice.skillId, states[choice.skillId], choice.difficulty) : selectNext({ skills: candidates, states, allStates: states, now, lastSkillId: lastRow?.skill_id ?? null, params: engineParams(c) });
+  const social = socialYear === null ? null : socialPractice(c, game.id, socialYear);
+  const currentSkill = body.challenge === true && candidates.find((skill2) => skill2.id === lastRow?.skill_id);
+  let decision = social?.level != null ? {
+    skillId: `social.grade-${social.grade}`,
+    difficulty: social.level,
+    reasonCode: "learner-reinforce",
+    reason: social.grade < socialYear ? "R\xE9vision des acquis de l\u2019ann\xE9e pr\xE9c\xE9dente." : "Consolidation des acquis de ton ann\xE9e."
+  } : choice && candidates.some((s) => s.id === choice.skillId) ? parentChoice(choice.skillId, states[choice.skillId], choice.difficulty) : selectNext({ skills: currentSkill ? [currentSkill] : candidates, states, allStates: states, now, lastSkillId: lastRow?.skill_id ?? null, params: engineParams(c) });
   const english = game.subject === "english";
+  const recentRoundLimit = game.id === "game.preschool-animals" ? preschoolAnimalLevels[2].length : game.id === "game.preschool-sounds" ? Object.keys(soundSources).length * 2 : 8;
   const dayStartIso = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  const recentKeys = (english ? all(c, "SELECT question_key FROM assignments WHERE profile_id = ? AND exercise_id = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 3", pid(c), game.id, dayStartIso) : all(c, "SELECT question_key FROM assignments WHERE profile_id = ? AND exercise_id = ? ORDER BY created_at DESC LIMIT 8", pid(c), game.id)).map((r) => String(r.question_key));
-  if (body.challenge === true && decision.reasonCode !== "parent-choice") {
-    const base2 = Math.max(decision.difficulty, todayLevel(c, decision.skillId));
-    decision = { ...decision, difficulty: Math.min(skillMax(decision.skillId), base2 + 1), reasonCode: "child-choice", reason: `Choix de l\u2019enfant : un d\xE9fi un peu plus difficile (niveau ${Math.min(skillMax(decision.skillId), base2 + 1)}).` };
+  const recentKeys = (english ? all(c, "SELECT question_key FROM assignments WHERE profile_id = ? AND exercise_id = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 3", pid(c), game.id, dayStartIso) : all(c, `SELECT question_key FROM assignments WHERE profile_id = ? AND input_mode = 'screen'
+          AND (exercise_id = ? OR skill_id = ?) ORDER BY created_at DESC, rowid DESC LIMIT ?`, pid(c), game.id, decision.skillId, recentRoundLimit)).map((r) => String(r.question_key));
+  const preschool = game.id.startsWith("game.preschool-");
+  const practice = preschool ? gamePractice(c, game.id, skillMax(decision.skillId), void 0, true) : grade === null ? gamePractice(c, game.id, Math.max(...game.skills.map(skillMax))) : gamePractice(c, socialYear === null ? game.id : null, skillMax(decision.skillId), decision.skillId);
+  const practiceLevel = practice.level;
+  const practiceForSkill = Math.min(practiceLevel, skillMax(decision.skillId));
+  const schoolMax = gradeLimit(grade, decision.skillId) ?? 1;
+  let selectionMax = schoolMax;
+  if (social?.level == null && body.challenge === true && decision.reasonCode !== "parent-choice") {
+    const base2 = Math.max(practiceLevel, decision.difficulty, todayLevel(c, decision.skillId));
+    const mastery = states[decision.skillId];
+    if (grade !== null && grade > 0 && grade < 3 && mastery && mastery.level >= schoolMax && mastery.estimate >= engineParams(c).masteredEstimate) {
+      selectionMax = Math.min(schoolMax + 1, gradeLimit(grade + 1, decision.skillId) ?? schoolMax);
+    }
+    const next = Math.min(selectionMax, base2 + 1);
+    const reason = next > schoolMax ? `D\xE9fi de ${grade + 1}e ann\xE9e, apr\xE8s confirmation des acquis.` : `Choix de l\u2019enfant : d\xE9fi de niveau ${next}.`;
+    decision = { ...decision, difficulty: next, reasonCode: "child-choice", reason };
   }
-  const learned = decision.reasonCode === "child-choice" ? { decision, plan: null } : applyLearner(c, decision, seedFrom(id));
+  let learned = { decision, plan: null };
+  if (social?.level == null && decision.reasonCode !== "child-choice" && decision.reasonCode !== "parent-choice") {
+    if (preschool) {
+      const level = Math.min(practiceLevel, schoolMax);
+      learned = { decision: { ...decision, difficulty: level, reason: `Niveau de pratique ${level}, calcul\xE9 \xE0 partir des manches termin\xE9es.` }, plan: null };
+    } else if (game.id === "game.garden-pairs") {
+      const official = getMastery(c, decision.skillId)?.level ?? 1;
+      const level = Math.max(practiceLevel, official);
+      learned = { decision: { ...decision, difficulty: level, reason: `M\xE9moire visuelle : niveau de pratique ${level}, calcul\xE9 \xE0 partir des manches termin\xE9es.` }, plan: null };
+    } else {
+      learned = applyLearner(c, decision, seedFrom(id), practiceForSkill);
+      if (learned.decision.difficulty < practiceForSkill && learned.decision.reasonCode !== "learner-reinforce") {
+        learned = {
+          decision: {
+            ...decision,
+            difficulty: practiceForSkill,
+            reasonCode: "learner-explore",
+            reason: `Niveau de pratique ${practiceForSkill}, calcul\xE9 \xE0 partir des manches termin\xE9es.`
+          },
+          plan: null
+        };
+      }
+    }
+  }
   decision = learned.decision;
+  const recoveryLevel = Math.max(practiceForSkill, (states[decision.skillId]?.level ?? 1) - 1);
+  if (!preschool && social?.level == null && practice.recovering && decision.reasonCode !== "parent-choice" && decision.reasonCode !== "child-choice" && decision.difficulty > recoveryLevel) {
+    decision = decision.reasonCode === "learner-reinforce" ? { ...decision, difficulty: recoveryLevel } : { ...decision, difficulty: recoveryLevel, reasonCode: "reinforcement", reason: `On consolide les acquis au niveau ${recoveryLevel}.` };
+  }
+  if (decision.reasonCode !== "parent-choice" && decision.difficulty > selectionMax) {
+    decision = { ...decision, difficulty: selectionMax, reason: `Niveau de pratique ${selectionMax} dans le parcours scolaire.` };
+  }
   const due = decision.skillId === "en.listen-words" ? dueWords(wordSchedule(englishWordEvents(c)), localDay(now.toISOString())) : void 0;
-  const ex = generateGameRound(game.id, decision.skillId, decision.difficulty, seedFrom(id), recentKeys, { schoolWeek: settings["french.schoolWeek"], recentKeys, prefer: learned.plan?.prefer, due });
+  const ex = generateGameRound(game.id, decision.skillId, decision.difficulty, seedFrom(id), recentKeys, { schoolGrade: grade, schoolWeek: grade === null || grade === 2 ? settings["french.schoolWeek"] : null, recentKeys, prefer: learned.plan?.prefer, due });
   tx(c.db, () => {
     run(
       c,
@@ -57297,21 +60086,28 @@ function answerGameRound(c, id, body) {
   const exp = ex.expected;
   const answer = exp.type === "sequence" ? body.answer.replace(/\s+/g, "") : body.answer.trim().normalize("NFC");
   const options = ex.game && "options" in ex.game ? ex.game.options : null;
+  const memoryGrade = ex.game?.game === "memory" && exp.type === "memory" ? gradeMemoryTrace(ex.game, exp, answer) : null;
+  const alphabetRaceGrade = ex.game?.game === "alphabet-race" && exp.type === "alphabet-race" ? gradeAlphabetRaceTrace(ex.game, exp, answer) : null;
   const valid = options ? options.includes(answer) : ex.game?.game === "commands" ? (
     // «La jardinière dit»: exactly `steps` taps, each on something that is on the table
     answer.split(",").length === ex.game.steps && answer.split(",").every((t) => ex.game.items.includes(t) || ex.game.containers.includes(t))
-  ) : ex.game?.game === "hidden-words" ? spellingAnswerFits(ex.game, answer) : exp.type === "sequence" ? (
+  ) : ex.game?.game === "hidden-words" ? spellingAnswerFits(ex.game, answer) : ex.game?.game === "memory" ? memoryGrade !== null : ex.game?.game === "alphabet-race" ? alphabetRaceGrade !== null : exp.type === "sequence" ? (
     // up to 4 digits: level 6 «Défi» goes up to the thousands (1000 → 9000)
     new RegExp(`^\\d{1,4}(,\\d{1,4}){${exp.values.length - 1}}$`).test(answer)
   ) : /^\d{1,4}$/.test(answer);
   if (!valid) throw new HttpError(400, "invalid-answer", "R\xE9ponse invalide.");
-  const tries = Number(row.tries) + 1;
+  const priorWrongs = json(row.wrong_answers, []);
+  const preschool = ex.game?.game === "preschool";
+  const repeatedWrong = preschool && priorWrongs.includes(answer);
+  const tries = Number(row.tries) + (repeatedWrong ? 0 : 1);
   const ev = evaluate(ex, answer);
   const correct = ev.result === "correct";
   const now = iso(c);
-  const wrongs = correct ? null : JSON.stringify([...json(row.wrong_answers, []), answer]);
-  if (!correct && tries < MAX_TRIES) {
-    run(c, "UPDATE assignments SET tries = ?, wrong_answers = ?, updated_at = ? WHERE id = ?", tries, wrongs, now, id);
+  const wrongAnswer = ex.game?.game === "alphabet-race" ? `alphabet-race-errors:${alphabetRaceGrade?.mistakes ?? 0}` : answer;
+  const wrongs = correct ? null : JSON.stringify([...priorWrongs, wrongAnswer]);
+  if (!correct && (repeatedWrong || tries < (preschool ? PRESCHOOL_TRIES : MAX_TRIES))) {
+    const hint = ex.game?.game === "preschool" ? preschoolHint(ex.game.activity, ex.game.sample, ex.game.scene) : ex.hint;
+    if (!repeatedWrong) run(c, "UPDATE assignments SET tries = ?, wrong_answers = ?, updated_at = ? WHERE id = ?", tries, wrongs, now, id);
     return {
       state: "retry",
       duplicate: false,
@@ -57319,11 +60115,11 @@ function answerGameRound(c, id, body) {
       // 1st mistake: message for the error type (if recognized); 2nd mistake: the exercise's hint.
       feedback: {
         // feedback that EXPLAINS (research: far more effective than just "right/wrong"): the recognized error, otherwise the strategy
-        message: tries === 1 ? ev.errorMessage ?? `${ex.retryMessage ?? "Pas tout \xE0 fait."}${ex.hint ? ` Astuce : ${ex.hint}` : ""}` : (
+        message: tries === 1 ? ev.errorMessage ?? `${ex.retryMessage ?? "Pas tout \xE0 fait."}${hint ? ` Astuce : ${hint}` : ""}` : (
           // 2nd mistake in math: HOW to calculate (the plan and the first step, never the answer)
           (() => {
             const w = workedFor(ex);
-            return w ? `Voici comment faire : ${workedHint(w)}` : `Astuce : ${ex.hint ?? "Essaie encore une fois, doucement."}`;
+            return w ? `Voici comment faire : ${workedHint(w)}` : `Astuce : ${hint ?? "Essaie encore une fois, doucement."}`;
           })()
         ),
         showCounting: tries >= 2,
@@ -57332,9 +60128,9 @@ function answerGameRound(c, id, body) {
       }
     };
   }
-  const help = correct && tries === 1 ? "none" : "hint";
+  const help = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false ? "none" : "hint";
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
-  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty, at: c.now() }, engineParams(c), skillMax(ex.skillId));
+  const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty, at: c.now() }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c);
   const attemptId = randomUUID();
   const reviewId = randomUUID();
@@ -57632,22 +60428,22 @@ function parseInset(s, meta) {
   if (!Array.isArray(inset) || inset.length !== 4 || inset.some((v) => typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 0.45)) throw new HttpError(400, "invalid-meta", "Marges de la grille invalides.");
   return JSON.stringify({ inset });
 }
-function validMedia(s, data) {
+function validMedia(s, data2) {
   if (isClip(s)) {
-    const v = sniffVideo(data);
+    const v = sniffVideo(data2);
     if (!v) throw new HttpError(400, "invalid-video", "Cette fiche est un clip : utilisez une vid\xE9o MP4 ou WebM.");
-    if (data.length > videoLimits.maxBytes) throw new HttpError(400, "invalid-video", `Le clip d\xE9passe ${videoLimits.maxBytes / 1024 / 1024} Mo.`);
+    if (data2.length > videoLimits.maxBytes) throw new HttpError(400, "invalid-video", `Le clip d\xE9passe ${videoLimits.maxBytes / 1024 / 1024} Mo.`);
     return { mime: v.mime, width: 0, height: 0 };
   }
-  const info = sniffImage(data);
-  if (!info || data.length > imageLimits.maxBytes || info.width > 4096 || info.height > 4096 || info.width < 16 || info.height < 16) throw new HttpError(400, "invalid-image", "L\u2019image envoy\xE9e n\u2019est pas valide ou est trop volumineuse.");
+  const info = sniffImage(data2);
+  if (!info || data2.length > imageLimits.maxBytes || info.width > 4096 || info.height > 4096 || info.width < 16 || info.height < 16) throw new HttpError(400, "invalid-image", "L\u2019image envoy\xE9e n\u2019est pas valide ou est trop volumineuse.");
   return info;
 }
-function insertAsset(c, s, data, extra) {
-  const info = validMedia(s, data);
+function insertAsset(c, s, data2, extra) {
+  const info = validMedia(s, data2);
   const id = randomUUID2();
   const file = `${id}.${EXT[info.mime]}`;
-  writeFileSync2(join2(approvedDir(c), file), data);
+  writeFileSync2(join2(approvedDir(c), file), data2);
   tx(c.db, () => {
     const version = Number(one2(c, "SELECT COALESCE(MAX(version), 0) + 1 AS v FROM art_assets WHERE spec_id = ?", s.id)?.v ?? 1);
     run2(c, "UPDATE art_assets SET active = 0 WHERE spec_id = ?", s.id);
@@ -57756,9 +60552,9 @@ function scanArtPacks(c) {
         const video = sniffVideo(readHead(full, 64));
         info = video ? { mime: video.mime, width: 0, height: 0 } : null;
       } else {
-        const data = readFileSync2(full);
-        bytes = data.length;
-        info = sniffImage(data);
+        const data2 = readFileSync2(full);
+        bytes = data2.length;
+        info = sniffImage(data2);
       }
       if (!info) continue;
       run2(c, "INSERT INTO art_pack_files (id, pack_id, rel_path, mime, width, height, bytes) VALUES (?, ?, ?, ?, ?, ?, ?)", randomUUID2(), String(pack.id), rel, info.mime, info.width, info.height, bytes);
@@ -57899,7 +60695,7 @@ function summary(rows) {
     minutes: minutesOf(rows)
   };
 }
-var tk = (skillId, tag) => `${skillId}|${tag}`;
+var tk = (skillId3, tag) => `${skillId3}|${tag}`;
 function tagStats(rows) {
   const out = {};
   for (const r of rows) {
@@ -57948,7 +60744,7 @@ var TALK = [
   "Quelle astuce aimerais-tu apprendre \xE0 quelqu\u2019un d\u2019autre?",
   "Quand tu ne sais pas, qu\u2019est-ce que tu fais pour trouver?"
 ];
-var wOf = (p, skillId, tag) => p[skillId]?.tags[tag]?.w ?? 0;
+var wOf = (p, skillId3, tag) => p[skillId3]?.tags[tag]?.w ?? 0;
 var COMMAND_MISTAKE = {
   "en-couleur": "la bonne chose, mais pas la bonne couleur (en anglais, la couleur vient avant le nom : \xAB red book \xBB)",
   "en-nom": "la bonne couleur, mais pas le bon objet",
@@ -58069,9 +60865,9 @@ function buildReport(c, kind, offset) {
       return tk(rest.slice(0, dot), rest.slice(dot + 1));
     })
   );
-  const collect = (pick) => {
+  const collect = (pick2) => {
     const found = /* @__PURE__ */ new Map();
-    for (const [sid, m] of Object.entries(pEnd)) for (const t of pick(sid, Object.keys(m.tags))) (found.get(t) ?? found.set(t, /* @__PURE__ */ new Set()).get(t))?.add(sid);
+    for (const [sid, m] of Object.entries(pEnd)) for (const t of pick2(sid, Object.keys(m.tags))) (found.get(t) ?? found.set(t, /* @__PURE__ */ new Set()).get(t))?.add(sid);
     return [...found.entries()].map(([t, sids]) => {
       const sum = (agg) => [...sids].reduce((acc, sid) => {
         const x = agg[tk(sid, t)];
@@ -58109,7 +60905,7 @@ function buildReport(c, kind, offset) {
   const gameTitles = Object.fromEntries(games.map((g) => [g.id, g.title]));
   const byGame = {};
   for (const r of rows) byGame[r.exercise_id] = (byGame[r.exercise_id] ?? 0) + 1;
-  const activities = Object.entries(byGame).map(([id, n]) => ({ id, title: gameTitles[id] ?? (id.includes(".") && !id.startsWith("game.") ? "Activit\xE9s sur papier" : id), answers: n })).reduce((acc, x) => {
+  const activities2 = Object.entries(byGame).map(([id, n]) => ({ id, title: gameTitles[id] ?? (id.includes(".") && !id.startsWith("game.") ? "Activit\xE9s sur papier" : id), answers: n })).reduce((acc, x) => {
     const same = acc.find((y) => y.title === x.title);
     if (same) same.answers += x.answers;
     else acc.push({ ...x });
@@ -58145,7 +60941,7 @@ function buildReport(c, kind, offset) {
     days,
     skills: skillRows,
     tags: { strong: strongB.slice(0, 6), weak: weakB.slice(0, 6), improving: improvingB.slice(0, 6), declining: decliningB.slice(0, 6), almost: almostB.slice(0, 6) },
-    activities,
+    activities: activities2,
     recommendations: recs,
     lowData,
     home,
@@ -58153,6 +60949,333 @@ function buildReport(c, kind, offset) {
     goal,
     english: englishSection(c, cur.end)
   };
+}
+
+// apps/server/src/family.ts
+import { randomUUID as randomUUID3 } from "node:crypto";
+function ownsChild(c, family, child2) {
+  return !!c.db.prepare("SELECT 1 FROM family_children WHERE family_id=? AND profile_id=?").get(family, child2);
+}
+function children(c, family) {
+  const rows = c.db.prepare("SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id").all(family);
+  return rows.map((row) => {
+    const prefs = JSON.parse(String(row.prefs_json));
+    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
+  });
+}
+function attachChild(c, family, child2) {
+  if (!profileExists(c, child2)) throw new HttpError(404, "unknown-profile", "Profil introuvable.");
+  if (ownsChild(c, family, child2)) return;
+  if (c.db.prepare("SELECT 1 FROM family_children WHERE profile_id=?").get(child2)) throw new HttpError(409, "already-linked", "Ce profil est d\xE9j\xE0 associ\xE9 \xE0 une famille.");
+  if (children(c, family).length >= 3) throw new HttpError(409, "family-full", "Cette famille compte d\xE9j\xE0 trois enfants.");
+  c.db.prepare("INSERT INTO family_children(family_id,profile_id) VALUES (?,?)").run(family, child2);
+}
+function saveChild(c, family, body, existing) {
+  return tx(c.db, () => {
+    if (existing && !ownsChild(c, family, existing)) throw new HttpError(403, "profile-forbidden", "Profil inaccessible.");
+    const age = cleanProfileAge(body.age);
+    if (body.ageConfirmed !== true) throw new HttpError(400, "confirm-age", "Confirme l\u2019\xE2ge de l\u2019enfant.");
+    const name = cleanName(body.name);
+    const avatar = cleanAvatar(body.avatar);
+    const id = existing ?? randomUUID3();
+    if (!existing) {
+      c.db.prepare("INSERT INTO profiles(id,display_name,grade,prefs_json,created_at) VALUES (?,?,2,?,?)").run(id, name, JSON.stringify({ age, avatar }), c.now().toISOString());
+      attachChild(c, family, id);
+    } else {
+      c.db.prepare("UPDATE profiles SET display_name=?,prefs_json=json_set(prefs_json,'$.age',?,'$.avatar',?) WHERE id=?").run(name, age, avatar, id);
+    }
+    setSchoolGrade(c, id, body.grade);
+    if (body.photo !== void 0) {
+      const photo = body.photo;
+      if (photo !== null && (typeof photo !== "string" || photo.length > 12e4 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) throw new HttpError(400, "invalid-photo", "Choisis une photo valide.");
+      c.db.prepare("UPDATE family_children SET photo=? WHERE profile_id=?").run(photo, id);
+    }
+    return { ok: true };
+  });
+}
+function submitFeedback(c, familyId, requestId, text) {
+  const message = typeof text === "string" ? text.trim() : "";
+  if (!message || message.length > 2e3) {
+    throw new HttpError(400, "invalid-feedback", "\xC9crivez un message de 1 \xE0 2 000 caract\xE8res.");
+  }
+  if (typeof requestId !== "string" || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(requestId)) {
+    throw new HttpError(400, "invalid-feedback-id", "L\u2019envoi est invalide. Veuillez r\xE9essayer.");
+  }
+  const result = c.db.prepare(`
+    INSERT INTO family_feedback (family_id, request_id, message, created_at)
+    VALUES (?, ?, ?, ?) ON CONFLICT (family_id, request_id) DO NOTHING
+  `).run(familyId, requestId, message, c.now().toISOString());
+  if (result.changes === 0) {
+    const existing = c.db.prepare("SELECT message FROM family_feedback WHERE family_id = ? AND request_id = ?").get(familyId, requestId);
+    if (existing?.message !== message) throw new HttpError(409, "feedback-already-sent", "Un autre message a d\xE9j\xE0 \xE9t\xE9 envoy\xE9. Modifiez le texte pour r\xE9essayer.");
+  }
+}
+function listFeedback(c) {
+  return c.db.prepare(`
+    SELECT f.id, u.username, f.message, f.created_at AS createdAt
+    FROM family_feedback f JOIN app_users u ON u.id = f.family_id
+    ORDER BY f.created_at DESC, f.id DESC
+  `).all();
+}
+
+// apps/server/src/auth.ts
+import { createHash as createHash4, randomBytes, randomUUID as randomUUID4, scryptSync, timingSafeEqual } from "node:crypto";
+var SESSION_COOKIE = "melina_session";
+var SESSION_MS = 30 * 24 * 60 * 60 * 1e3;
+var PASSWORD_BYTES = 64;
+var SCRYPT = { N: 1 << 14, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+var failedByDb = /* @__PURE__ */ new WeakMap();
+function fail(status, code, message) {
+  throw new HttpError(status, code, message);
+}
+function cleanUsername(value) {
+  if (typeof value !== "string") return fail(400, "invalid-username", "Choisis un nom d\u2019utilisateur de 3 \xE0 24 caract\xE8res.");
+  const username = value.normalize("NFKC").trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)) return fail(400, "invalid-username", "Utilise 3 \xE0 24 lettres sans accent, chiffres, point, tiret ou soulign\xE9.");
+  return username;
+}
+function hashCredential(secret) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(secret, salt, PASSWORD_BYTES, SCRYPT);
+  return `scrypt$${salt.toString("base64url")}$${hash.toString("base64url")}`;
+}
+function verifyCredential(secret, stored) {
+  const [scheme, saltText, hashText] = stored.split("$");
+  if (scheme !== "scrypt" || !saltText || !hashText) return false;
+  try {
+    const expected = Buffer.from(hashText, "base64url");
+    const actual = scryptSync(secret, Buffer.from(saltText, "base64url"), expected.length, SCRYPT);
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  } catch {
+    return false;
+  }
+}
+function cleanAdminPassword(value) {
+  if (typeof value !== "string" || value.length < 12 || value.length > 128) return fail(400, "weak-password", "Le mot de passe administrateur doit contenir de 12 \xE0 128 caract\xE8res.");
+  return value;
+}
+function cleanPin(value) {
+  if (typeof value !== "string" || !/^\d{6}$/.test(value)) return fail(400, "invalid-pin", "Le NIP doit contenir 6 chiffres.");
+  return value;
+}
+function authUser(row) {
+  let prefs = {};
+  try {
+    prefs = JSON.parse(String(row.prefs_json ?? "{}"));
+  } catch {
+  }
+  return {
+    id: String(row.user_id),
+    username: String(row.username),
+    role: String(row.role),
+    profileId: row.profile_id == null ? null : String(row.profile_id),
+    name: row.display_name == null ? null : String(row.display_name),
+    avatar: row.profile_id == null ? null : prefs.avatar ?? (String(row.profile_id) === "local-profile" ? "\u{1F994}" : "\u{1F98A}"),
+    age: Number.isInteger(prefs.age) ? Number(prefs.age) : null
+  };
+}
+function userRow(c, userId) {
+  return c.db.prepare(`
+    SELECT u.id AS user_id, u.username, u.role, u.profile_id, p.display_name, p.prefs_json
+    FROM app_users u LEFT JOIN profiles p ON p.id = u.profile_id WHERE u.id = ?
+  `).get(userId);
+}
+function isSetupRequired(c) {
+  return !c.db.prepare("SELECT 1 FROM app_users WHERE role = 'admin' AND disabled_at IS NULL LIMIT 1").get();
+}
+function createInitialAdmin(c, body) {
+  if (!isSetupRequired(c)) return fail(409, "setup-complete", "Le compte administrateur est d\xE9j\xE0 cr\xE9\xE9.");
+  const username = cleanUsername(body.username);
+  const password = cleanAdminPassword(body.password);
+  if (body.passwordConfirm !== password) return fail(400, "password-mismatch", "Les mots de passe ne correspondent pas.");
+  const id = `u-${randomUUID4()}`;
+  const now = c.now().toISOString();
+  try {
+    tx(c.db, () => c.db.prepare("INSERT INTO app_users (id, username, role, credential_hash, created_at) VALUES (?, ?, 'admin', ?, ?)").run(id, username, hashCredential(password), now));
+  } catch (e) {
+    if (e.code === "SQLITE_CONSTRAINT_UNIQUE") return fail(409, "username-taken", "Ce nom d\u2019utilisateur est d\xE9j\xE0 utilis\xE9.");
+    throw e;
+  }
+  return issueSession(c, id);
+}
+function throttleStore(c) {
+  let store = failedByDb.get(c.db);
+  if (!store) {
+    store = /* @__PURE__ */ new Map();
+    failedByDb.set(c.db, store);
+  }
+  return store;
+}
+function authenticate(c, body) {
+  const username = cleanUsername(body.username);
+  if (body.role !== "admin" && body.role !== "student" && body.role !== "family") return fail(400, "invalid-role", "Choisis le type de compte.");
+  const secret = body.role === "admin" ? body.password : body.pin;
+  if (typeof secret !== "string" || secret.length > 128) return fail(401, "invalid-login", "Nom d\u2019utilisateur ou code incorrect.");
+  const now = c.now().getTime();
+  const store = throttleStore(c);
+  const previous = store.get(username);
+  if (previous?.lockedUntil && previous.lockedUntil > now) return fail(429, "login-limited", "Trop d\u2019essais. Attends 15 minutes avant de r\xE9essayer.");
+  const row = c.db.prepare("SELECT id, username, role, credential_hash, profile_id, disabled_at FROM app_users WHERE username = ? COLLATE NOCASE").get(username);
+  const matches = Boolean(row && row.role === body.role && row.disabled_at == null && verifyCredential(secret, String(row.credential_hash)));
+  if (!matches || !row) {
+    const active = previous && previous.resetAt > now ? previous : { count: 0, resetAt: now + 15 * 60 * 1e3, lockedUntil: 0 };
+    active.count++;
+    if (active.count >= 5) active.lockedUntil = now + 15 * 60 * 1e3;
+    store.set(username, active);
+    return fail(active.lockedUntil ? 429 : 401, active.lockedUntil ? "login-limited" : "invalid-login", active.lockedUntil ? "Trop d\u2019essais. Attends 15 minutes avant de r\xE9essayer." : "Nom d\u2019utilisateur ou code incorrect.");
+  }
+  store.delete(username);
+  return String(row.id);
+}
+function login(c, body) {
+  const id = authenticate(c, body);
+  c.db.prepare("UPDATE app_users SET last_login_at=? WHERE id=?").run(c.now().toISOString(), id);
+  return issueSession(c, id);
+}
+function issueSession(c, userId) {
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash4("sha256").update(token).digest("hex");
+  const now = c.now();
+  c.db.prepare("DELETE FROM auth_sessions WHERE expires_at <= ?").run(now.toISOString());
+  c.db.prepare("INSERT INTO auth_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").run(tokenHash, userId, now.toISOString(), new Date(now.getTime() + SESSION_MS).toISOString());
+  const row = userRow(c, userId);
+  if (!row) return fail(500, "auth-failed", "Impossible de d\xE9marrer la session.");
+  return { token, user: authUser(row) };
+}
+function cookieToken(header) {
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const [name, ...value] = part.trim().split("=");
+    if (name === SESSION_COOKIE) return value.join("=") || null;
+  }
+  return null;
+}
+function sessionCookie(token, secure = false) {
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_MS / 1e3}${secure ? "; Secure" : ""}`;
+}
+function clearedSessionCookie(secure = false) {
+  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure ? "; Secure" : ""}`;
+}
+function resolveSession(c, header) {
+  const token = cookieToken(header);
+  if (!token || token.length > 100) return null;
+  const tokenHash = createHash4("sha256").update(token).digest("hex");
+  const row = c.db.prepare(`
+    SELECT u.id AS user_id, u.username, u.role, u.profile_id, u.disabled_at, p.display_name, p.prefs_json, s.expires_at
+    FROM auth_sessions s JOIN app_users u ON u.id = s.user_id LEFT JOIN profiles p ON p.id = u.profile_id
+    WHERE s.token_hash = ?
+  `).get(tokenHash);
+  if (!row || row.disabled_at != null || String(row.expires_at) <= c.now().toISOString()) return null;
+  return authUser(row);
+}
+function logout(c, header) {
+  const token = cookieToken(header);
+  if (token) c.db.prepare("DELETE FROM auth_sessions WHERE token_hash = ?").run(createHash4("sha256").update(token).digest("hex"));
+}
+function listStudents(c) {
+  return c.db.prepare(`
+    SELECT p.id AS profile_id, p.display_name, p.prefs_json, u.username, u.disabled_at, owner.username AS family_name
+    FROM profiles p LEFT JOIN app_users u ON u.profile_id = p.id
+    LEFT JOIN family_children f ON f.profile_id = p.id
+    LEFT JOIN app_users owner ON owner.id = f.family_id
+    ORDER BY p.created_at, p.id
+  `).all().map((r) => {
+    let prefs = {};
+    try {
+      prefs = JSON.parse(String(r.prefs_json ?? "{}"));
+    } catch {
+    }
+    return {
+      profileId: String(r.profile_id),
+      grade: readSchoolGrade(r.prefs_json),
+      name: String(r.display_name),
+      avatar: prefs.avatar ?? (String(r.profile_id) === "local-profile" ? "\u{1F994}" : "\u{1F98A}"),
+      age: Number.isInteger(prefs.age) ? Number(prefs.age) : null,
+      familyName: r.family_name == null ? null : String(r.family_name),
+      username: r.username == null ? null : String(r.username),
+      enabled: r.username != null && r.disabled_at == null
+    };
+  });
+}
+function createStudentAccess(c, body) {
+  const username = cleanUsername(body.username);
+  const pin = cleanPin(body.pin);
+  const age = cleanProfileAge(body.age);
+  if (body.ageConfirmed !== true) return fail(400, "age-confirmation-required", "Un parent ou tuteur doit confirmer l\u2019\xE2ge de l\u2019enfant.");
+  let profileId = typeof body.profileId === "string" && body.profileId ? body.profileId : null;
+  const createdAt = c.now().toISOString();
+  try {
+    tx(c.db, () => {
+      if (profileId) {
+        if (!profileExists(c, profileId)) fail(404, "profile-not-found", "Profil introuvable.");
+        if (c.db.prepare("SELECT 1 FROM app_users WHERE profile_id = ?").get(profileId)) fail(409, "student-account-exists", "Ce profil a d\xE9j\xE0 un acc\xE8s.");
+        const profile = c.db.prepare("SELECT prefs_json FROM profiles WHERE id = ?").get(profileId);
+        let prefs = {};
+        try {
+          prefs = JSON.parse(String(profile?.prefs_json));
+        } catch {
+        }
+        prefs.age = age;
+        c.db.prepare("UPDATE profiles SET prefs_json = ? WHERE id = ?").run(JSON.stringify(prefs), profileId);
+        setSchoolGrade(c, profileId, body.grade);
+      } else {
+        const profile = createProfile(c, { name: body.name, avatar: body.avatar, age: body.age, ageConfirmed: body.ageConfirmed, grade: body.grade });
+        profileId = profile.id;
+      }
+      c.db.prepare("INSERT INTO app_users (id, username, role, credential_hash, profile_id, created_at) VALUES (?, ?, 'student', ?, ?, ?)").run(`u-${randomUUID4()}`, username, hashCredential(pin), profileId, createdAt);
+    });
+  } catch (e) {
+    if (e.code === "SQLITE_CONSTRAINT_UNIQUE") return fail(409, "username-taken", "Ce nom d\u2019utilisateur est d\xE9j\xE0 utilis\xE9.");
+    throw e;
+  }
+  return listStudents(c).find((s) => s.profileId === profileId) ?? fail(500, "student-create-failed", "Impossible de cr\xE9er l\u2019acc\xE8s.");
+}
+function resetStudentPin(c, profileId, value) {
+  const pin = cleanPin(value);
+  const row = c.db.prepare("SELECT id FROM app_users WHERE profile_id = ? AND role = 'student'").get(profileId);
+  if (!row) return fail(404, "student-account-not-found", "Cet \xE9l\xE8ve n\u2019a pas encore de compte.");
+  tx(c.db, () => {
+    c.db.prepare("UPDATE app_users SET credential_hash = ? WHERE id = ?").run(hashCredential(pin), String(row.id));
+    c.db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(String(row.id));
+  });
+  return { ok: true };
+}
+function setStudentEnabled(c, profileId, enabled) {
+  if (typeof enabled !== "boolean") return fail(400, "invalid-enabled", "Choisis si l\u2019acc\xE8s est activ\xE9.");
+  const row = c.db.prepare("SELECT id FROM app_users WHERE profile_id = ? AND role = 'student'").get(profileId);
+  if (!row) return fail(404, "student-account-not-found", "Cet \xE9l\xE8ve n\u2019a pas encore de compte.");
+  tx(c.db, () => {
+    c.db.prepare("UPDATE app_users SET disabled_at = ? WHERE id = ?").run(enabled ? null : c.now().toISOString(), String(row.id));
+    if (!enabled) c.db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(String(row.id));
+  });
+  return { ok: true, enabled };
+}
+function createFamilyAccess(c, body) {
+  const username = cleanUsername(body.username);
+  const pin = cleanPin(body.pin);
+  if (body.pinConfirm !== pin) fail(400, "pin-confirm", "Confirme le NIP du parent.");
+  const profileId = typeof body.profileId === "string" && body.profileId ? body.profileId : null;
+  const result = tx(c.db, () => {
+    const existing = c.db.prepare("SELECT id, role, profile_id, disabled_at FROM app_users WHERE username = ?").get(username);
+    const id = existing ? String(existing.id) : randomUUID4();
+    if (existing) {
+      if (!profileId || existing.role !== "student" || existing.profile_id !== profileId || existing.disabled_at) {
+        fail(409, "username-taken", "Ce nom d\u2019utilisateur est d\xE9j\xE0 utilis\xE9.");
+      }
+      c.db.prepare("UPDATE app_users SET role = 'family', profile_id = NULL, credential_hash = ? WHERE id = ?").run(hashCredential(pin), id);
+      c.db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(id);
+    } else {
+      c.db.prepare("INSERT INTO app_users(id, username, role, credential_hash, created_at) VALUES (?, ?, 'family', ?, ?)").run(id, username, hashCredential(pin), c.now().toISOString());
+    }
+    if (profileId) attachChild(c, id, profileId);
+    return { id, username };
+  });
+  throttleStore(c).delete(username);
+  return result;
+}
+function familyAdult(c, user, pin) {
+  if (user.role !== "family") fail(403, "family-required", "Compte familial requis.");
+  authenticate(c, { username: user.username, role: "family", pin });
 }
 
 // apps/server/src/app.ts
@@ -58166,47 +61289,148 @@ async function buildApp(c) {
   await app.register(import_multipart.default, { limits: { fileSize: imageLimits.maxBytes, files: 1, fields: 5 } });
   bootstrapArt(c);
   const allowedOrigins = /* @__PURE__ */ new Set([`http://127.0.0.1:${c.cfg.port}`, `http://localhost:${c.cfg.port}`, ...c.cfg.devOrigins]);
-  app.addHook("onRequest", async (req, reply) => {
+  const requestUsers = /* @__PURE__ */ new WeakMap();
+  const adminOnly = (url) => {
+    const path = url.split("?")[0] ?? url;
+    return path === "/api/profiles" || path.startsWith("/api/profiles/") || path === "/api/settings" || path.startsWith("/api/settings/") || path === "/api/progress" || path === "/api/history" || path === "/api/report" || path === "/api/reading-stats" || path.startsWith("/api/handwriting-samples") || path.startsWith("/api/reviews") || path.startsWith("/api/photos/") || /^\/api\/assignments\/[^/]+\/manual$/.test(path) || path.startsWith("/api/admin/") || path.startsWith("/api/backups") || path.startsWith("/api/art/studio") || path.startsWith("/api/art/specs") || path.startsWith("/api/art/candidates") || path.startsWith("/api/art/assets/") || path.startsWith("/api/art/packs") || path.startsWith("/api/art/pack-files");
+  };
+  app.addHook("onRequest", async (req, reply2) => {
     const host = String(req.headers.host ?? "");
     const hostname = host.startsWith("[") ? host.slice(0, host.indexOf("]") + 1) : host.split(":")[0] ?? "";
     if (!LOCAL_HOSTNAMES.has(hostname)) {
-      return reply.code(421).send({ error: { code: "host-not-allowed", message: "Acc\xE8s permis seulement \xE0 partir de cet ordinateur." } });
+      return reply2.code(421).send({ error: { code: "host-not-allowed", message: "Acc\xE8s permis seulement \xE0 partir de cet ordinateur." } });
     }
-    if (!req.url.startsWith("/api/")) return;
+    const route = req.routeOptions.url ?? req.url;
+    if (!route.startsWith("/api/")) return;
+    reply2.header("cache-control", "no-store");
     const mutating = req.method !== "GET" && req.method !== "HEAD";
-    const sensitiveGet = req.url.startsWith("/api/photos/");
+    const sensitiveGet = route.startsWith("/api/photos/");
     if (mutating || sensitiveGet) {
       if (req.headers["x-melina-client"] !== "1") {
-        return reply.code(403).send({ error: { code: "forbidden", message: "Requ\xEAte refus\xE9e." } });
+        return reply2.code(403).send({ error: { code: "forbidden", message: "Requ\xEAte refus\xE9e." } });
       }
       const origin = req.headers.origin;
       if (origin && !allowedOrigins.has(origin)) {
-        return reply.code(403).send({ error: { code: "origin-not-allowed", message: "Origine non autoris\xE9e." } });
+        return reply2.code(403).send({ error: { code: "origin-not-allowed", message: "Origine non autoris\xE9e." } });
       }
     }
+    const publicAuthRoute = req.method === "GET" && req.url === "/api/auth/status" || req.method === "POST" && ["/api/auth/setup", "/api/auth/login", "/api/auth/logout"].includes(req.url);
+    if (publicAuthRoute) return;
+    const user = resolveSession(c, req.headers.cookie);
+    if (!user) return reply2.code(401).header("cache-control", "no-store").send({ error: { code: "authentication-required", message: "Connecte-toi pour continuer." } });
+    requestUsers.set(req, user);
+    if (user.role !== "admin" && adminOnly(route)) {
+      return reply2.code(403).send({ error: { code: "admin-required", message: "Cette section est r\xE9serv\xE9e au compte administrateur." } });
+    }
   });
-  app.setErrorHandler((err, _req, reply) => {
-    if (err instanceof HttpError) return reply.code(err.status).send({ error: { code: err.code, message: err.message } });
+  app.setErrorHandler((err, _req, reply2) => {
+    if (err instanceof HttpError) return reply2.code(err.status).send({ error: { code: err.code, message: err.message } });
     const e = err;
-    if (e.code === "FST_REQ_FILE_TOO_LARGE") return reply.code(413).send({ error: { code: "too-large", message: "La photo est trop volumineuse (maximum 8 Mo)." } });
-    if (e.code === "FST_INVALID_MULTIPART_CONTENT_TYPE") return reply.code(400).send({ error: { code: "no-file", message: "Envoyez la photo sous forme de fichier." } });
-    if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ error: { code: e.code ?? "bad-request", message: "Requ\xEAte invalide." } });
+    if (e.code === "FST_REQ_FILE_TOO_LARGE") return reply2.code(413).send({ error: { code: "too-large", message: "La photo est trop volumineuse (maximum 8 Mo)." } });
+    if (e.code === "FST_INVALID_MULTIPART_CONTENT_TYPE") return reply2.code(400).send({ error: { code: "no-file", message: "Envoyez la photo sous forme de fichier." } });
+    if (e.statusCode && e.statusCode < 500) return reply2.code(e.statusCode).send({ error: { code: e.code ?? "bad-request", message: "Requ\xEAte invalide." } });
     console.error("[erreur interne]", e.code ?? "", (e.message ?? "").slice(0, 200));
-    return reply.code(500).send({ error: { code: "internal", message: "Erreur interne. Les donn\xE9es n\u2019ont pas \xE9t\xE9 modifi\xE9es." } });
+    return reply2.code(500).send({ error: { code: "internal", message: "Erreur interne. Les donn\xE9es n\u2019ont pas \xE9t\xE9 modifi\xE9es." } });
   });
   const cx = (req) => {
+    const user = requestUsers.get(req);
+    if (!user) throw new HttpError(401, "authentication-required", "Connecte-toi pour continuer.");
     const h = req.headers["x-melina-profile"];
-    const profileId = typeof h === "string" && h ? h : PROFILE_ID;
+    const requestedProfile = typeof h === "string" && h ? h : null;
+    if (user.role === "family") {
+      if (!requestedProfile || !ownsChild(c, user.id, requestedProfile)) throw new HttpError(403, "profile-forbidden", "Choisis un enfant de ta famille.");
+      return { ...c, profileId: requestedProfile };
+    }
+    if (user.role === "student" && requestedProfile && requestedProfile !== user.profileId) throw new HttpError(403, "profile-forbidden", "Ce profil appartient \xE0 un autre joueur.");
+    const profileId = user.role === "student" ? user.profileId : requestedProfile ?? PROFILE_ID;
+    if (!profileId) throw new HttpError(403, "profile-forbidden", "Aucun profil \xE9tudiant n\u2019est associ\xE9 \xE0 ce compte.");
     if (profileId !== PROFILE_ID && !profileExists(c, profileId)) throw new HttpError(400, "unknown-profile", "Joueur inconnu.");
     return { ...c, profileId };
   };
   const id = (req) => String(req.params.id ?? "");
   const body = (req) => req.body && typeof req.body === "object" ? req.body : {};
+  app.get("/api/auth/status", async () => ({ app: "melina", setupRequired: isSetupRequired(c) }));
+  app.post("/api/auth/setup", async (req, reply2) => {
+    const result = createInitialAdmin(c, body(req));
+    reply2.header("set-cookie", sessionCookie(result.token, process.env.COOKIE_SECURE === "1")).header("cache-control", "no-store");
+    return result.user;
+  });
+  const familyUser = (req) => {
+    const user = requestUsers.get(req);
+    if (user?.role !== "family") throw new HttpError(403, "family-required", "Compte familial requis.");
+    return user;
+  };
+  app.get("/api/family/children", async (req) => children(c, familyUser(req).id));
+  app.get("/api/player/level-celebration", async (req, reply2) => {
+    const { profileId } = cx(req);
+    if (!profileId || !/^[a-z0-9-]+$/i.test(profileId)) return reply2.code(204).send();
+    const file = join4(c.cfg.dataDir, "level-celebrations", `${profileId}.webp`);
+    if (!statSync3(file, { throwIfNoEntry: false })?.isFile()) return reply2.code(204).send();
+    return reply2.type("image/webp").send(createReadStream(file));
+  });
+  app.get("/api/player/praise/:id", async (req, reply2) => {
+    const { profileId } = cx(req);
+    const take = id(req);
+    if (!profileId || !/^[a-z0-9-]+$/i.test(profileId) || !/^[012]$/.test(take)) return reply2.code(204).send();
+    const file = join4(c.cfg.dataDir, "player-praise", `${profileId}-${take}.wav`);
+    if (!statSync3(file, { throwIfNoEntry: false })?.isFile()) return reply2.code(204).send();
+    return reply2.type("audio/wav").send(createReadStream(file));
+  });
+  app.post("/api/family/children", async (req) => {
+    const user = familyUser(req);
+    familyAdult(c, user, body(req).pin);
+    return saveChild(c, user.id, body(req));
+  });
+  app.patch("/api/family/children/:id", async (req) => {
+    const user = familyUser(req);
+    familyAdult(c, user, body(req).pin);
+    return saveChild(c, user.id, body(req), id(req));
+  });
+  app.post("/api/family/children/:id/progress", async (req) => {
+    const user = familyUser(req);
+    familyAdult(c, user, body(req).pin);
+    if (!ownsChild(c, user.id, id(req))) throw new HttpError(403, "profile-forbidden", "Profil inaccessible.");
+    return listGames({ ...c, profileId: id(req) }).filter((game) => game.roundsPlayed);
+  });
+  app.post("/api/family/feedback", async (req, reply2) => {
+    const user = familyUser(req);
+    const { pin, message, requestId } = body(req);
+    familyAdult(c, user, pin);
+    submitFeedback(c, user.id, requestId, message);
+    return reply2.code(201).send({ ok: true });
+  });
+  app.get("/api/admin/feedback", async () => listFeedback(c));
+  app.get("/api/admin/families", async () => c.db.prepare("SELECT id,username FROM app_users WHERE role='family' ORDER BY username").all());
+  app.post("/api/admin/families", async (req, reply2) => reply2.code(201).send(createFamilyAccess(c, body(req))));
+  app.post("/api/admin/families/:id/link", async (req) => {
+    if (!c.db.prepare("SELECT id FROM app_users WHERE role='family' AND id=?").get(id(req))) throw new HttpError(404, "unknown-family", "Famille introuvable.");
+    attachChild(c, id(req), String(body(req).profileId));
+    return { ok: true };
+  });
+  app.post("/api/auth/login", async (req, reply2) => {
+    const result = login(c, body(req));
+    reply2.header("set-cookie", sessionCookie(result.token, process.env.COOKIE_SECURE === "1")).header("cache-control", "no-store");
+    return result.user;
+  });
+  app.get("/api/auth/me", async (req) => requestUsers.get(req));
+  app.post("/api/auth/logout", async (req, reply2) => {
+    const current = resolveSession(c, req.headers.cookie);
+    if (current?.role === "family") familyAdult(c, current, body(req).pin);
+    logout(c, req.headers.cookie);
+    reply2.header("set-cookie", clearedSessionCookie(process.env.COOKIE_SECURE === "1")).header("cache-control", "no-store");
+    return { ok: true };
+  });
+  app.get("/api/admin/students", async () => listStudents(c));
+  app.post("/api/admin/students", async (req) => createStudentAccess(c, body(req)));
+  app.post("/api/admin/students/:id/pin", async (req) => resetStudentPin(c, id(req), body(req).pin));
+  app.patch("/api/admin/students/:id/enabled", async (req) => setStudentEnabled(c, id(req), body(req).enabled));
   app.get("/api/health", async (req) => {
-    const s = getSettings(cx(req));
+    const profile = cx(req);
+    const s = getSettings(profile);
     return {
       ok: true,
       app: "melina",
+      schoolGrade: schoolGrade(profile),
       version: "0.1.0",
       database: { pendingMigrations: pendingMigrations(c.db) },
       ai: { keyConfigured: Boolean(c.cfg.apiKey), enabled: s["ai.enabled"], consent: Boolean(s["ai.consentAt"]), model: c.cfg.model }
@@ -58239,10 +61463,10 @@ async function buildApp(c) {
   app.post("/api/reviews/:id/analyze", async (req) => analyzeReview(cx(req), id(req)));
   app.patch("/api/reviews/:id/transcription", async (req) => updateTranscription(cx(req), id(req), body(req).text));
   app.post("/api/reviews/:id/confirm", async (req) => confirmReview(cx(req), id(req), body(req)));
-  app.get("/api/photos/:id", async (req, reply) => {
+  app.get("/api/photos/:id", async (req, reply2) => {
     const p = readPhoto(cx(req), id(req));
-    reply.header("cache-control", "no-store").header("x-content-type-options", "nosniff").type(p.mime);
-    return reply.send(p.data);
+    reply2.header("cache-control", "no-store").header("x-content-type-options", "nosniff").type(p.mime);
+    return reply2.send(p.data);
   });
   app.get("/api/progress", async (req) => progress(cx(req)));
   app.get("/api/history", async (req) => history(cx(req)));
@@ -58280,23 +61504,23 @@ async function buildApp(c) {
     }
     return { file, fields };
   };
-  const sendImage = (reply, p, cache) => {
-    reply.header("cache-control", cache).header("x-content-type-options", "nosniff").type(p.mime);
-    return reply.send(p.data);
+  const sendImage = (reply2, p, cache) => {
+    reply2.header("cache-control", cache).header("x-content-type-options", "nosniff").type(p.mime);
+    return reply2.send(p.data);
   };
-  const sendFile = (req, reply, p, cache) => {
+  const sendFile = (req, reply2, p, cache) => {
     const size = statSync3(p.path).size;
-    reply.header("cache-control", cache).header("x-content-type-options", "nosniff").header("accept-ranges", "bytes").type(p.mime);
+    reply2.header("cache-control", cache).header("x-content-type-options", "nosniff").header("accept-ranges", "bytes").type(p.mime);
     const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? "").trim());
     if (m && (m[1] || m[2])) {
       const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
       const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
-      if (start >= size || start > end) return reply.code(416).header("content-range", `bytes */${size}`).send();
-      reply.code(206).header("content-range", `bytes ${start}-${end}/${size}`).header("content-length", end - start + 1);
-      return reply.send(createReadStream(p.path, { start, end }));
+      if (start >= size || start > end) return reply2.code(416).header("content-range", `bytes */${size}`).send();
+      reply2.code(206).header("content-range", `bytes ${start}-${end}/${size}`).header("content-length", end - start + 1);
+      return reply2.send(createReadStream(p.path, { start, end }));
     }
-    reply.header("content-length", size);
-    return reply.send(createReadStream(p.path));
+    reply2.header("content-length", size);
+    return reply2.send(createReadStream(p.path));
   };
   app.get("/api/art/catalog", async () => artCatalog(c));
   app.get("/api/art/studio", async () => artStudio(c));
@@ -58304,7 +61528,7 @@ async function buildApp(c) {
   app.post("/api/art/specs/:id/prompt/draft", async (req) => draftArtPrompt(c, id(req)));
   app.post("/api/art/specs/:id/generate", async (req) => startArtGeneration(c, id(req), body(req)));
   app.post("/api/art/specs/:id/activate", async (req) => activateArt(c, id(req), body(req).assetId));
-  app.get("/api/art/candidates/:id/image", async (req, reply) => sendImage(reply, readCandidateImage(c, id(req)), "no-store"));
+  app.get("/api/art/candidates/:id/image", async (req, reply2) => sendImage(reply2, readCandidateImage(c, id(req)), "no-store"));
   app.post("/api/art/candidates/:id/review", async (req) => reviewArtCandidate(c, id(req)));
   app.post("/api/art/candidates/:id/approve", async (req) => {
     const u = await upload(req);
@@ -58313,12 +61537,12 @@ async function buildApp(c) {
   app.post("/api/art/candidates/:id/reject", async (req) => rejectArtCandidate(c, id(req), body(req).reason));
   app.patch("/api/art/assets/:id/grid", async (req) => setArtGrid(c, id(req), body(req)));
   app.post("/api/art/packs/scan", async () => scanArtPacks(c));
-  app.get("/api/art/pack-files/:id/image", async (req, reply) => sendFile(req, reply, packFileInfo(c, id(req)), "no-store"));
+  app.get("/api/art/pack-files/:id/image", async (req, reply2) => sendFile(req, reply2, packFileInfo(c, id(req)), "no-store"));
   app.post("/api/art/pack-files/:id/use", async (req) => {
     const u = await upload(req);
     return usePackFile(c, id(req), u.fields.specId, u.file, u.fields.meta);
   });
-  app.get("/art-files/:file", async (req, reply) => sendFile(req, reply, approvedFileInfo(c, String(req.params.file ?? "")), "public, max-age=31536000, immutable"));
+  app.get("/art-files/:file", async (req, reply2) => sendFile(req, reply2, approvedFileInfo(c, String(req.params.file ?? "")), "public, max-age=31536000, immutable"));
   app.get("/api/backups", async () => listBackups(c));
   app.post("/api/backups", async () => createBackup(c, "manual"));
   if (c.cfg.staticDir) {
@@ -58330,12 +61554,12 @@ async function buildApp(c) {
       cacheControl: false,
       setHeaders: (res) => res.header("cache-control", "no-cache")
     });
-    app.setNotFoundHandler((req, reply) => {
-      if (req.method === "GET" && !req.url.startsWith("/api/")) return reply.sendFile("index.html");
-      return reply.code(404).send({ error: { code: "not-found", message: "Adresse introuvable." } });
+    app.setNotFoundHandler((req, reply2) => {
+      if (req.method === "GET" && !req.url.startsWith("/api/")) return reply2.sendFile("index.html");
+      return reply2.code(404).send({ error: { code: "not-found", message: "Adresse introuvable." } });
     });
   } else {
-    app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: { code: "not-found", message: "Adresse introuvable." } }));
+    app.setNotFoundHandler((_req, reply2) => reply2.code(404).send({ error: { code: "not-found", message: "Adresse introuvable." } }));
   }
   return app;
 }
@@ -58381,7 +61605,7 @@ function findEdge() {
   if (process.platform !== "win32" || (process.env.MELINA_BROWSER ?? "").toLowerCase() === "default") return null;
   const roots = [process.env["ProgramFiles(x86)"], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter((r) => Boolean(r));
   for (const r of roots) {
-    const exe = join4(r, "Microsoft", "Edge", "Application", "msedge.exe");
+    const exe = join5(r, "Microsoft", "Edge", "Application", "msedge.exe");
     if (existsSync5(exe)) return exe;
   }
   return null;
@@ -58390,33 +61614,33 @@ function openBrowser(url) {
   if (process.env.MELINA_OPEN_BROWSER !== "1") return;
   const openDefault = () => {
     try {
-      const child = process.platform === "win32" ? spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore", windowsHide: true }) : spawn(process.platform === "darwin" ? "open" : "xdg-open", [url], { detached: true, stdio: "ignore" });
-      child.on("error", () => void 0);
-      child.unref();
+      const child2 = process.platform === "win32" ? spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore", windowsHide: true }) : spawn(process.platform === "darwin" ? "open" : "xdg-open", [url], { detached: true, stdio: "ignore" });
+      child2.on("error", () => void 0);
+      child2.unref();
     } catch {
     }
   };
   const edge = findEdge();
   if (!edge) return openDefault();
   try {
-    const child = spawn(edge, [`--app=${url}`, "--start-maximized"], { detached: true, stdio: "ignore" });
-    child.on("error", openDefault);
-    child.unref();
+    const child2 = spawn(edge, [`--app=${url}`, "--start-maximized"], { detached: true, stdio: "ignore" });
+    child2.on("error", openDefault);
+    child2.unref();
   } catch {
     openDefault();
   }
 }
 async function alreadyRunning(url) {
   try {
-    const res = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(2e3) });
+    const res = await fetch(`${url}/api/auth/status`, { signal: AbortSignal.timeout(2e3) });
     const body = await res.json();
-    return body.app === "melina";
+    return res.ok && body.app === "melina" && typeof body.setupRequired === "boolean";
   } catch {
     return false;
   }
 }
 function acquireLock(dataDir) {
-  const file = join4(dataDir, "melina.lock");
+  const file = join5(dataDir, "melina.lock");
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const fd = openSync2(file, "wx");
@@ -58493,10 +61717,10 @@ async function main() {
       }
       await new Promise((r) => setTimeout(r, 500));
     }
-    console.error(`Une autre fen\xEAtre du jeu est en train de d\xE9marrer. Attendez une minute et rouvrez l\u2019application (au besoin, supprimez le fichier ${join4(cfg.dataDir, "melina.lock")}).`);
+    console.error(`Une autre fen\xEAtre du jeu est en train de d\xE9marrer. Attendez une minute et rouvrez l\u2019application (au besoin, supprimez le fichier ${join5(cfg.dataDir, "melina.lock")}).`);
     process.exit(1);
   }
-  const dbFile = join4(cfg.dataDir, "melina.db");
+  const dbFile = join5(cfg.dataDir, "melina.db");
   if (existsSync5(dbFile)) {
     const probe = new DatabaseSync2(dbFile);
     let pending = 0;
@@ -58536,7 +61760,7 @@ async function main() {
     throw e;
   }
   console.log("");
-  console.log("  Le jardin de Melina est en marche.");
+  console.log(`  ${i18n_exports.child.appTitle} est en marche.`);
   console.log(`  Ouvrez dans le navigateur : ${url}`);
   console.log(`  Donn\xE9es dans : ${cfg.dataDir}`);
   console.log(`  IA (Claude) : ${cfg.apiKey ? "cl\xE9 configur\xE9e" : "aucune cl\xE9 \u2014 transcription manuelle"}`);

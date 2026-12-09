@@ -1,9 +1,9 @@
 @echo off
-rem Le jardin de Melina - starts the app (Windows). Window messages are in French (no accents, for console safety).
+rem Le Jardin du Savoir - starts the app (Windows). Window messages are in French (no accents, for console safety).
 rem Needs only Node.js 22.13+ (installed on Windows OR portable inside the "runtime" folder).
 chcp 65001 >nul
 cd /d "%~dp0"
-title Le jardin de Melina
+title Le Jardin du Savoir
 
 set "NODE_EXE="
 if exist "%~dp0runtime\node.exe" set "NODE_EXE=%~dp0runtime\node.exe"
@@ -19,7 +19,7 @@ if errorlevel 1 goto node_antigo
 if not exist "apps\server\dist\server.mjs" goto sem_app
 if not exist "apps\game\dist\index.html" goto sem_app
 
-echo Ouverture de Le jardin de Melina...
+echo Ouverture du Jardin du Savoir...
 set "MELINA_OPEN_BROWSER=1"
 "%NODE_EXE%" --disable-warning=ExperimentalWarning "apps\server\dist\server.mjs"
 if errorlevel 1 goto erro

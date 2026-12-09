@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { NumberPathSpec, Rect } from '@melina/shared';
 import scene from '../../../../content/scenes/number-path.json';
 import { sfx } from '../audio';
@@ -6,6 +6,7 @@ import { approvedArt, art, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, ResultPanel, focusedControl, repeated, useRounds } from './shell';
 import { playerName } from '../player';
+import { useRoundDraft } from './roundDraft';
 
 /**
  * « Le chemin des nombres » — fill in the empty stones of a number path.
@@ -51,19 +52,10 @@ export function NumberPath({ onExit }: { onExit: () => void }) {
   const spec = round?.exercise.game as NumberPathSpec | undefined;
   const outcome = round?.outcome ?? null;
   const holes = spec ? spec.cells.map((c, i) => (c.value === null ? i : -1)).filter((i) => i >= 0) : [];
-  const [vals, setVals] = useState<string[]>([]);
-  const [locked, setLocked] = useState<boolean[]>([]);
-  const [sel, setSel] = useState(0);
-  const [help, setHelp] = useState(false);
-
-  // new round: everything empty, first empty stone selected
-  useEffect(() => {
-    setVals(holes.map(() => ''));
-    setLocked(holes.map(() => false));
-    setSel(0);
-    setHelp(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round?.id]);
+  const [vals, setVals] = useRoundDraft(round, 'values', holes.map(() => ''));
+  const [locked, setLocked] = useRoundDraft(round, 'locked', holes.map(() => false));
+  const [sel, setSel] = useRoundDraft(round, 'selection', 0);
+  const help = (round?.tries ?? 0) >= 2;
 
   const move = useCallback(
     (dir: 1 | -1) => {
@@ -75,7 +67,7 @@ export function NumberPath({ onExit }: { onExit: () => void }) {
       }
       setSel(k);
     },
-    [sel, holes.length, locked],
+    [sel, holes.length, locked, setSel],
   );
 
   const press = useCallback(
@@ -95,7 +87,6 @@ export function NumberPath({ onExit }: { onExit: () => void }) {
           setVals((v) => v.map((x, k) => (ok[k] ? x : '')));
           const first = ok.findIndex((x) => !x);
           setSel(first >= 0 ? first : 0);
-          if (r.feedback.showCounting) setHelp(true);
         });
         return;
       }
@@ -109,7 +100,7 @@ export function NumberPath({ onExit }: { onExit: () => void }) {
         }),
       );
     },
-    [busy, status, holes, vals, locked, sel, submit, rounds],
+    [busy, status, holes, vals, locked, sel, submit, rounds, setLocked, setVals, setSel],
   );
 
   useEffect(() => {

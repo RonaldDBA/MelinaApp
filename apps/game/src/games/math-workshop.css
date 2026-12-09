@@ -1,0 +1,51 @@
+.workshop-sheet {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  overflow: auto;
+  padding: 32px 58px;
+  border: 3px solid #d4e0ce;
+  border-radius: 38px;
+  background: #fffdf4;
+  box-shadow: 0 17px 45px #17322354;
+  text-align: center;
+}
+.workshop-sheet h2 { max-width: 1190px; margin: 0; color: #233a31; font-size: 43px; font-weight: 600; line-height: 1.15; }
+.workshop-sheet .visual-svg, .workshop-sheet .math-diagram { max-height: 235px; }
+.workshop-sheet .math-pattern { font-size: 34px; }
+.workshop-sheet .math-calendar, .workshop-sheet .math-data { width: min(100%, 630px); font-size: 23px; }
+.workshop-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 1000px); gap: 12px; }
+.workshop-options button {
+  min-height: 73px;
+  padding: 10px 20px;
+  border: 2px solid #bed3bf;
+  border-radius: 18px;
+  background: #edf7e9;
+  color: #254936;
+  font-size: 32px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.workshop-options button:enabled:hover { border-color: #447c60; background: #d9efdc; }
+.workshop-options button.workshop-wrong { background: #f5e7dd; border-color: #d7baab; color: #714333; text-decoration: line-through; }
+.workshop-options.workshop-clock-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+.workshop-clock-choices .math-diagram { max-width: 195px; width: 100%; height: auto; }
+.workshop-choice { display: flex; align-items: stretch; gap: 7px; min-width: 0; }
+.workshop-choice button[data-option] { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.workshop-choice .workshop-preview { padding: 8px; border-radius: 14px; }
+.workshop-preview img, .workshop-listen img { width: 41px; height: 41px; object-fit: contain; }
+.workshop-listen { display: inline-flex; align-items: center; gap: 10px; border: 2px solid #99b4d5; border-radius: 18px; background: #ecf6ff; color: #183e68; padding: 10px 22px; font: 600 29px Fredoka, sans-serif; cursor: pointer; }
+.language-workshop .workshop-sheet { background: #fffdf7; gap: 14px; }
+.language-workshop .workshop-options button[data-option] { font-size: 29px; }
+.language-workshop .reading-text { width: min(100%, 1050px); text-align: start; font-size: 32px; line-height: 1.3; }
+.workshop-explanation { max-width: 980px; margin: 6px auto; color: #31533e; font-size: 29px; }
+.workshop-calculator { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 18px; background: #d7e9e3; border-radius: 20px; }
+.workshop-calculator label { display: grid; gap: 5px; font-size: 23px; text-align: left; }
+.workshop-calculator input, .workshop-calculator button, .workshop-calculator output { min-height: 54px; border-radius: 9px; font-size: 27px; }
+.workshop-calculator input { width: 230px; padding: 5px 12px; border: 2px solid #739d8e; }
+.workshop-calculator button { min-width: 58px; border: 0; background: #235d46; color: white; cursor: pointer; }
+.workshop-calculator output { display: grid; align-items: center; padding: 4px 14px; background: #fffdf4; min-width: 69px; }
+.workshop-calculator-keys { display: grid; grid-template-columns: repeat(5, minmax(48px, 1fr)); gap: 4px; }
+.workshop-calculator-keys button { min-width: 48px; min-height: 44px; background: #fffdf4; color: #214738; }

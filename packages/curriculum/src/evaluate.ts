@@ -7,6 +7,8 @@ import {
   type EvaluationResult,
   type ExerciseInstance,
 } from '@melina/shared';
+import { gradeMemoryTrace } from './memory';
+import { gradeAlphabetRaceTrace } from './alphabet-race';
 
 /**
  * Grades the TRANSCRIPTION CONFIRMED by the parents. It never receives the image.
@@ -41,6 +43,12 @@ export function evaluate(instance: ExerciseInstance, confirmedText: string): Eva
       break;
     }
     case 'word': {
+      if (instance.questionKey?.startsWith('language:')) {
+        normalized = raw.trim().normalize('NFC');
+        correct = normalized === exp.value.normalize('NFC');
+        display = exp.value;
+        break;
+      }
       const ans = basicNormalize(raw).replace(/[.!?]+$/, '');
       const base = [exp.value, ...(exp.alternatives ?? [])].map((t) => basicNormalize(t));
       // reformed spelling (1990, accepted in Québec): no circumflex on î and û («traineau», «boite»),
@@ -67,6 +75,22 @@ export function evaluate(instance: ExerciseInstance, confirmedText: string): Eva
         }),
       );
       display = exp.display;
+      break;
+    }
+    case 'memory': {
+      const spec = instance.game?.game === 'memory' ? instance.game : null;
+      const grade = spec ? gradeMemoryTrace(spec, exp, raw) : null;
+      normalized = grade ? `memory-errors:${grade.mistakes}` : 'memory-invalid';
+      correct = grade !== null;
+      display = 'Toutes les paires trouvées';
+      break;
+    }
+    case 'alphabet-race': {
+      const spec = instance.game?.game === 'alphabet-race' ? instance.game : null;
+      const grade = spec ? gradeAlphabetRaceTrace(spec, exp, raw) : null;
+      normalized = grade ? `alphabet-race-errors:${grade.mistakes}` : 'alphabet-race-invalid';
+      correct = grade?.correct ?? false;
+      display = exp.sequence.join(' → ');
       break;
     }
   }

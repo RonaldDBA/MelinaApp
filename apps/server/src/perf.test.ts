@@ -48,6 +48,9 @@ describe('performance with a large history', () => {
     bootstrap(ctx);
     close = () => ctx.db.close();
     const app = await buildApp(ctx);
+    const admin = await app.inject({ method: 'POST', url: '/api/auth/setup', headers: H, payload: { username: 'test-admin', password: 'test-admin-password-123', passwordConfirm: 'test-admin-password-123' } });
+    if (admin.statusCode !== 200) throw new Error(`Test admin setup failed: ${admin.statusCode}`);
+    Object.assign(H, { cookie: String(admin.headers['set-cookie']).split(';')[0] });
     const play = async () => {
       const r = (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.frog-jump' } })).json();
       const exp = JSON.parse((ctx.db.prepare('SELECT snapshot_json FROM assignments WHERE id = ?').get(r.id) as { snapshot_json: string }).snapshot_json).expected;

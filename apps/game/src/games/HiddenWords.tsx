@@ -8,6 +8,7 @@ import { approvedArt, art, icon, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, ResultPanel, focusedControl, repeated, useLater, useRounds } from './shell';
 import { playerName } from '../player';
+import { useRoundDraft } from './roundDraft';
 
 /**
  * « Les mots cachés » — word search.
@@ -29,39 +30,32 @@ export function HiddenWords({ onExit }: { onExit: () => void }) {
   const { round, status, busy, submit } = rounds;
   const spec = round?.exercise.game as HiddenWordsSpec | undefined;
   const outcome = round?.outcome ?? null;
-  const [phase, setPhase] = useState<'search' | 'spell'>('search');
-  const [found, setFound] = useState<number[]>([]);
-  const [lines, setLines] = useState<Line[]>([]);
-  const [start, setStart] = useState<Cell | null>(null);
+  const [phase, setPhase] = useRoundDraft<'search' | 'spell'>(round, 'phase', 'search');
+  const [found, setFound] = useRoundDraft<number[]>(round, 'words', []);
+  const [lines, setLines] = useRoundDraft<Line[]>(round, 'lines', []);
+  const [start, setStart] = useRoundDraft<Cell | null>(round, 'start', null);
   const [miss, setMiss] = useState(false);
   const [glow, setGlow] = useState<Cell | null>(null);
   const later = useLater(); // timers cancelled when leaving the game
   // hint: one per word, and only after ~20 s of searching (finding a word restarts the count)
-  const [hinted, setHinted] = useState<number[]>([]);
+  const [hinted, setHinted] = useRoundDraft<number[]>(round, 'hints', []);
   const [helpReady, setHelpReady] = useState(false);
   const armHelp = useCallback(() => {
     setHelpReady(false);
     later(() => setHelpReady(true), hintDelayMs(), 'help-ready');
   }, [later]);
-  const [fill, setFill] = useState<string[]>([]);
-  const [sel, setSel] = useState(0);
-
   const n = spec?.grid.length ?? 6;
   const cell = (SHEET.size - 2 * SHEET.padding) / n;
   const holes = useMemo(() => (spec ? spec.final.pattern.map((p, i) => (p === null ? i : -1)).filter((i) => i >= 0) : []), [spec]);
+  const [fill, setFill] = useRoundDraft(round, 'letters', holes.map(() => ''));
+  const [sel, setSel] = useRoundDraft(round, 'selection', 0);
 
   useEffect(() => {
-    setPhase('search');
-    setFound([]);
-    setLines([]);
-    setStart(null);
     setGlow(null);
-    setSel(0);
-    setHinted([]);
+    if (spec && found.length === spec.words.length) setPhase('spell');
     armHelp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id]);
-  useEffect(() => setFill(holes.map(() => '')), [holes]);
 
   // ---------------------------------------------------------------- search (not assessed)
   const tap = (r: number, c: number) => {
@@ -150,7 +144,7 @@ export function HiddenWords({ onExit }: { onExit: () => void }) {
       setFill((f) => f.map((v, i) => (i === sel ? key : v)));
       setSel((s) => Math.min(holes.length - 1, s + 1));
     },
-    [spec, phase, busy, status, fill, holes, sel, submit, rounds],
+    [spec, phase, busy, status, fill, holes, sel, submit, rounds, setFill, setSel],
   );
 
   useEffect(() => {

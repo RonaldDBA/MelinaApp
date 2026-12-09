@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ListenPickSpec, Rect } from '@melina/shared';
 import scene from '../../../../content/scenes/listen-garden.json';
 import words from '../../../../content/english/words.json';
@@ -21,6 +21,10 @@ const cards = scene.cards as Record<string, Rect[]>;
 const WORD = new Map(words.words.map((w) => [w.id, w]));
 
 export function ListenGarden({ onExit }: { onExit: () => void }) {
+  return <EnglishVoiceGate onExit={onExit}><ListenRounds onExit={onExit} /></EnglishVoiceGate>;
+}
+
+export function EnglishVoiceGate({ children, onExit }: { children: ReactNode; onExit: () => void }) {
   const [voice, setVoice] = useState<'checking' | 'ok' | 'missing'>(englishVoiceInfo().available ? 'ok' : 'checking');
   useEffect(() => {
     if (voice !== 'checking') return;
@@ -30,7 +34,7 @@ export function ListenGarden({ onExit }: { onExit: () => void }) {
       alive = false;
     };
   }, [voice]);
-  if (voice === 'ok') return <ListenRounds onExit={onExit} />;
+  if (voice === 'ok') return children;
   return (
     <Stage background={art(scene.background)} className="game listen-game" data-phase={voice === 'missing' ? 'no-voice' : 'loading'}>
       {voice === 'missing' ? (

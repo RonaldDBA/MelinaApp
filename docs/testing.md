@@ -1,5 +1,15 @@
 # Tests run
 
+## Local administrator and student sign-in (18/11/2026)
+
+- First run creates one administrator account; subsequent setup attempts are rejected.
+- Credentials are stored as salted scrypt hashes. Student login uses username + six-digit PIN; failed attempts are rate-limited.
+- The administrator can link an age-confirmed login to Melina's existing profile/history, create a new student profile, reset PINs, and suspend/reactivate access.
+- Student sessions are bound to their own profile; attempts to select another profile or use parent/admin routes (including artwork changes) are denied. Resetting a PIN and suspending access revoke the student's current session.
+- `auth.test.ts` covers setup, student login, authorization boundaries and session revocation. The performance test fixture was updated to authenticate as an admin.
+- **Validation in this session:** 252 automated tests passed; TypeScript check passed; client and bundled-server production builds passed; Python E2E scripts compile. The browser test `garden_pairs.py` could not reach its temporary server on `127.0.0.1` in this environment, so the UI flow remains to be checked on the family computer.
+- The production server remains loopback-only. This local login implementation is not yet a public-web account service.
+
 Date: 17/11/2026. First in the development environment (Linux, Node 22.23, headless Chrome via Playwright);
 then **on the family's Windows** (Windows 11, section [Validation on Windows](#validation-on-windows-17112026-stage-1)).
 
@@ -436,7 +446,7 @@ a few sprites and tweens).
 - **1st mistake:** the mistake recognized; if it is not recognized, «Astuce : » with the strategy.
 - **2nd mistake:** the strategy.
 - **Correct:** a sentence naming what she did right («Tu as trouvé la règle de la suite»). After a mistake and then a correct answer, the praise goes to persistence.
-- The voice never says the child's name.
+- In Les couleurs du jardin and Les bruits du jardin, a local French voice can say the child's name after a correct answer. An online voice says « Bravo ! » and, in Les bruits du jardin, names the sound source.
 
 **Tests**
 - ✅ `pnpm typecheck` and `pnpm build`.
@@ -618,7 +628,7 @@ and falling confetti. All sounds are synthesized in the app itself (Web Audio), 
 
 - Word found in Les mots cachés: the short arpeggio stays, without applause.
 - Compressor on the output, so that fanfare and applause together do not clip.
-- The voice **never says the child's name**: Edge's natural voice may be online (rule 4).
+- Named praise in Les couleurs du jardin and Les bruits du jardin uses only a French voice marked local by the browser. Online voices receive praise without the child's name.
 - With «prefers-reduced-motion», the confetti does not appear.
 
 **Tests**
@@ -983,3 +993,19 @@ Screenshots in `docs/evidence/` (19 to 23).
 - **API key**: it is in `.env` and it expires; when it expires, create another one in the Console and replace it.
 - **Real photos of Melina's work**: to measure the reading accuracy with her handwriting.
 - **The family's Windows**: at the next launch via `iniciar.bat`, check whether Edge opens in its own window and whether sound and voice work (migration 3 runs at that time, with an automatic backup).
+# Memory game (`Les paires du jardin`) — 18/11/2026
+
+- Added isolated curriculum tests for all six board sizes (2, 3, 4, 5, 6 and 8 pairs), deterministic pair grading, thresholds and public/private exercise data.
+- Added server API tests for cognitive sessions, hidden scoring data, malformed move traces, retry after too many mismatches and successful completion. Test data uses temporary databases.
+- Full automated suite: 248 tests passed. Direct TypeScript check passed. The `pnpm typecheck` wrapper could not run because pnpm was denied permission to create its store symlink; the local TypeScript compiler completed the same check successfully.
+- Production game build and bundled server build completed.
+- Browser flow script: `tests/e2e/garden_pairs.py` covers the home layout, a mismatch, cards turning down, pair matching and the result screen, with muted audio and a temporary database. It could not run in this session because the execution environment blocks connections to the local server (`127.0.0.1`), before the browser can open the app. Run it on the family Windows machine or another environment that permits local loopback.
+- New profiles require a parent or guardian to select and confirm an age (3–18; 18 represents 18+). The age is stored locally and does not control the adaptive game level. Server tests reject missing confirmation and out-of-range ages; the full browser flow also checks the disabled-until-confirmed form and displayed age.
+
+# Alphabet race (`La course des lettres`) — 19/11/2026
+
+- Curriculum coverage checks 60 deterministic routes per level (1–6), verifies each wave has one next-letter target, checks route grading and confirms the private answer key is absent from the public round.
+- The server API test uses a temporary database. It rejects an impossible trace, sends a three-hit crash through the retry path, then accepts a server-checked replacement route.
+- Current full suite after road alignment: 257 tests passed. TypeScript `--noEmit` and the production Vite build passed. A focused road test checks both down-screen travel direction and that projected letter/car lane centers follow the canvas road geometry.
+- Visual revision after review: restored the original sample's garden scenery (arc, bridge, treehouse, cottage and waterfall), removed the still asphalt from its background, and replaced vector cars with seven high-resolution transparent renders. One frame-rendered perspective asphalt track now occupies the grassy corridor. Curbs, lane dashes and pavement texture move down-screen toward the car. The browser check samples the road canvas across frames to confirm movement; a unit test checks its direction. Motion respects reduced-motion settings and pauses on the result screen.
+- `tests/e2e/alphabet_race.py` covers the 12-card home layout, all seven cars, the six-colour picker and fixed Benny livery, three-hit repair and a successful route. It is muted and uses a temporary database. It could not reach the local health endpoint in this session (`127.0.0.1` loopback is blocked in the execution environment), so visual interaction in a real browser remains to be checked on the family PC or another environment that permits loopback.

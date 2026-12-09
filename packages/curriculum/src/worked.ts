@@ -173,14 +173,24 @@ function dominoWorked(g: DominoSpec): Worked {
 
 /** The worked explanation of a math exercise (paper or game), or null when there is none for it. */
 export function workedFor(ex: ExerciseInstance): Worked | null {
+  if (ex.skillId.startsWith('math.workshop-') && (ex.expected.type === 'number' || ex.expected.type === 'word')) {
+    return { plan: ex.hint ?? 'Relis la question.', steps: [ex.explanation], answer: `Réponse : ${ex.expected.value}.` };
+  }
   const g = ex.game as unknown as Record<string, unknown> | undefined;
   const exp = ex.expected;
   if (g?.game === 'frog-jump') {
     const f = g as unknown as FrogJumpSpec;
     return addSubWorked(f.start, f.jump, f.op === '+');
   }
-  if (g?.game === 'number-train' && exp.type === 'number') return sequenceWorked((g as unknown as NumberTrainSpec).terms, [exp.value]);
-  if (g?.game === 'apple-crates' && exp.type === 'number') return cratesWorked(g as unknown as AppleCratesSpec, exp.value, ex.statement);
+  if (g?.game === 'number-train' && exp.type === 'number') {
+    const train = g as unknown as NumberTrainSpec;
+    if ('terms' in train) return sequenceWorked(train.terms, [exp.value]);
+  }
+  if (g?.game === 'apple-crates' && exp.type === 'number') {
+    const crates = g as unknown as AppleCratesSpec;
+    if (crates.pallets) return { plan: ex.hint ?? '', steps: [ex.explanation], answer: String(exp.value) };
+    return cratesWorked(crates, exp.value, ex.statement);
+  }
   if (g?.game === 'number-path' && exp.type === 'sequence') return pathWorked(g as unknown as NumberPathSpec, exp.values);
   if (g?.game === 'dominoes') return dominoWorked(g as unknown as DominoSpec);
   if (g) return null;

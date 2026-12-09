@@ -1,0 +1,179 @@
+.preschool-play {
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 1.8vh, 16px);
+  width: min(100%, 610px);
+  --play-ink: #234639;
+  --play-edge: #abcab2;
+}
+.preschool-play[data-play=sounds] { --play-edge: #a3bed5; --play-ink: #233f62; }
+.preschool-play[data-play=dance] { --play-edge: #bfadd4; --play-ink: #483062; }
+.preschool-play[data-play=market] { --play-edge: #d2ba87; --play-ink: #583d22; }
+.preschool-play[data-play=sizes] { --play-edge: #c6b4d2; --play-ink: #493052; }
+.play-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 9px;
+  width: min(100%, 460px);
+  min-height: clamp(112px, 24dvh, 220px);
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--play-edge);
+  border-radius: clamp(14px, 4vw, 25px);
+  background: radial-gradient(circle at 50% 8%, #fffdf2, #e5f1e5);
+  color: var(--play-ink);
+  box-shadow: 0 4px 0 var(--play-edge);
+}
+.play-scene p { margin: 0; font-size: clamp(16px, 3.3vw, 25px); }
+.play-listening { background: radial-gradient(ellipse at 50% 13%, #f9fafe, #dceaf4); }
+.play-dance-scene { background: radial-gradient(ellipse at 50% 0%, #fff9e9, #ebdff4); }
+.play-market-scene {
+  background: linear-gradient(#fff8dcac, #fff7dfc9), url('/art/lila-hide-garden.webp') center 56% / cover;
+}
+.play-team-scene {
+  background: linear-gradient(#e1f2d560, #f2f2d0c0), url('/art/lila-hide-garden.webp') center 57% / cover;
+}
+.play-primary, .play-secondary {
+  min-height: 46px;
+  padding: 5px 13px;
+  border: 1px solid var(--play-edge);
+  border-radius: 12px;
+  cursor: pointer;
+  font: 600 clamp(14px, 3.6vw, 22px)/1.13 Fredoka, sans-serif;
+}
+.play-primary { color: #fffdf1; background: #215b45; box-shadow: 0 3px 0 #184836; }
+.play-secondary { color: var(--play-ink); background: #fffbec; }
+.play-primary:disabled { opacity: .55; cursor: default; }
+.play-choices {
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 2vw, 15px);
+  width: 100%;
+}
+.play-card {
+  flex: 1 1 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 72px;
+  max-width: 150px;
+  padding: clamp(4px, 1.4vw, 10px);
+  border: 1px solid var(--play-edge);
+  border-radius: clamp(12px, 3vw, 21px);
+  color: var(--play-ink);
+  background: #fdf8ee;
+  box-shadow: 0 4px 0 var(--play-edge);
+  cursor: pointer;
+  font: 600 clamp(13px, 3vw, 19px)/1.1 Fredoka, sans-serif;
+  text-align: center;
+}
+.play-card:enabled:hover { border-color: var(--play-ink); background-color: #fffdf5; }
+.play-card:disabled { opacity: .58; cursor: default; }
+.play-prop {
+  display: block;
+  width: min(100%, 132px);
+  aspect-ratio: 1;
+  border-radius: 13px;
+  background: url('/art/lila-play-props.webp') no-repeat;
+  background-size: 400% 400%;
+  mix-blend-mode: multiply;
+}
+.play-prop-image { object-fit: contain; background: transparent; }
+.play-prop-animal { background-image: url('/art/preschool-animals.webp'); }
+.play-prop-steps { background: url('/art/lila-story-choice-atlas.webp') 0 100% / 300% 300% no-repeat; }
+.play-prop.play-toy {
+  background-image: url('/art/lila-size-toys.webp');
+  background-size: 200% 200%;
+  mix-blend-mode: normal;
+}
+.play-card .play-prop { width: min(100%, 98px); }
+.play-scene .play-prop { width: clamp(70px, 18vmin, 126px); }
+.play-sizes .play-card { min-height: clamp(105px, 24vw, 176px); }
+.play-sizes .play-prop { width: min(100%, 121px); transform-origin: 50% 82%; }
+.play-prop[data-size=petit] { transform: scale(.51); }
+.play-prop[data-size=moyen] { transform: scale(.71); }
+.play-prop[data-size=grand] { transform: scale(.97); }
+.play-sizes .play-prop[data-size=petit] { transform: scale(.49) translateY(3%); }
+.preschool-play[data-level='3'] .play-sizes .play-prop[data-size=petit] { transform: scale(.55); }
+.play-size-result { background: radial-gradient(ellipse at 50% 13%, #fff8e8, #eee5f3); }
+.play-readout-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.play-sound-waves { display: flex; align-items: center; gap: 6px; height: clamp(35px, 7vmin, 62px); }
+.play-sound-waves i {
+  width: 5px;
+  height: 17%;
+  border-radius: 12px;
+  background: #5a85a9;
+  transition: height .2s ease;
+}
+.play-sound-waves i:nth-child(even) { height: 48%; }
+.play-sound-waves i:nth-child(3) { height: 70%; }
+.play-sound-waves[data-playing=true] i { animation: play-sound-wave .62s ease-in-out infinite alternate; }
+.play-sound-waves[data-playing=true] i:nth-child(even) { animation-delay: -.4s; }
+.play-sound-waves[data-playing=true] i:nth-child(3) { animation-delay: -.18s; }
+.play-move { display: grid; justify-items: center; align-items: center; gap: 5px; }
+.play-dancer {
+  display: block;
+  width: clamp(54px, 14vmin, 108px);
+  aspect-ratio: 1;
+  background: url('/art/lila-hide-scenes.webp') 0 100% / 200% 200% no-repeat;
+}
+.play-card .play-dancer { width: clamp(44px, 12vmin, 73px); }
+.play-move[data-move=statue] .play-dancer { background-position: 100% 100%; }
+.play-move[data-move=bouger] .play-dancer { animation: play-dance .71s ease-in-out infinite alternate; }
+.play-move[data-move=lent] .play-dancer { animation: play-dance 1.18s ease-in-out infinite alternate; }
+.play-move[data-move=vite] .play-dancer { animation: play-dance .34s ease-in-out infinite alternate; }
+.play-move-choice .play-dancer { animation-iteration-count: 2; }
+.play-garden-stage { position: relative; display: grid; place-items: center; padding: 4px 10px; border-radius: 18px; background: #fff9e6d6; }
+.play-garden-stage[data-prepared=false] { opacity: .67; }
+.play-garden-stage[data-action] { animation: play-arrive .53s ease-out; }
+.play-team-scene[data-water=true] .play-garden-stage::after {
+  content: '';
+  position: absolute;
+  inset: -7% 24% auto;
+  height: 46%;
+  border-radius: 4px;
+  background: repeating-linear-gradient(105deg, transparent 0 7px, #65bdeba6 8px 10px, transparent 11px);
+  animation: play-water .7s ease-out both;
+}
+.play-garden-progress { display: flex; gap: 7px; }
+.play-garden-progress i { width: 15px; height: 10px; border-radius: 60% 40% 60% 40%; rotate: -20deg; background: #fffbed; border: 1px solid #76a27e; }
+.play-garden-progress i[data-step=true] { background: #9fc68c; }
+.play-garden-progress i[data-grown=true] { background: #4a9a61; }
+.play-market-scene > .play-prop { width: clamp(82px, 20vmin, 130px); }
+.play-market-scene[data-delivered=true] > .play-prop { animation: play-arrive .6s ease-out; }
+.play-basket-contents {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  width: min(100%, 280px);
+  margin-top: -32px;
+  z-index: 1;
+}
+.play-basket-item, .play-basket-contents > span {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 12vw, 62px);
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 1px solid #d4bc82;
+  border-radius: 12px;
+  background: #fff9ea;
+}
+.play-basket-item { cursor: pointer; }
+.play-basket-contents .play-prop { width: 100%; }
+.play-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.little-board:has(.preschool-play) .little-task,
+.little-board:has(.preschool-play) .little-result { gap: clamp(7px, 1.8vh, 16px); }
+@keyframes play-sound-wave { to { transform: scaleY(.48); } }
+@keyframes play-arrive { from { opacity: .48; transform: translateY(8%) scale(.87); } to { opacity: 1; transform: none; } }
+@keyframes play-dance { from { transform: translateY(-6%) rotate(-9deg); } to { transform: translateY(1%) rotate(8deg); } }
+@keyframes play-water { 0% { opacity: 0; transform: translateY(-20%); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(70%); } }
+@media (prefers-reduced-motion: reduce) {
+  .play-sound-waves[data-playing=true] i, .play-move[data-move] .play-dancer, .play-market-scene[data-delivered=true] > .play-prop,
+  .play-garden-stage[data-action], .play-team-scene[data-water=true] .play-garden-stage::after { animation: none; }
+}

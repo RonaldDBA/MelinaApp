@@ -1,6 +1,9 @@
 // Contracts shared by the server, the teaching engine and the interface.
 
-export type Subject = 'french' | 'mathematics' | 'english';
+import type { PreschoolPlayActivity } from './preschool-play';
+import type { PreschoolNumberActivity } from './preschool-numbers';
+
+export type Subject = 'french' | 'mathematics' | 'english' | 'cognitive' | 'social-studies';
 /** Levels 1 to 5; each skill says how far it goes (keys of `levels`, see `maxLevel`). */
 export type Difficulty = 1 | 2 | 3 | 4 | 5 | 6; // 6 = « Défi », au-delà de la 2e année
 export type ResponseType = 'number' | 'word' | 'sequence' | 'short-text';
@@ -35,23 +38,66 @@ export type ExerciseVisual =
   | { kind: 'tens-units'; tens: number; units: number; hundreds?: number }
   | { kind: 'groups'; total: number; perGroup: number; item: string }
   | { kind: 'emoji'; emoji: string; label?: string }
-  | { kind: 'text'; title: string; paragraphs: string[] };
+  | { kind: 'text'; title: string; paragraphs: string[] }
+  | MathDiagram;
+
+export type MathDiagram =
+  | { kind: 'math-number-line'; values: Array<number | null> }
+  | { kind: 'math-pattern'; objects: string[] }
+  | { kind: 'math-fraction'; parts: number; shaded: number; representation?: 'band' | 'circle' | 'collection' }
+  | { kind: 'math-model'; model: 'ligne droite' | 'ligne courbe' | 'ligne brisée' | 'ligne mixte' | 'ouvert' | 'fermé' | 'triangle' | 'carré' | 'rectangle' | 'losange' | 'cercle' | 'cube' | 'prisme' | 'pyramide' | 'cylindre' | 'cône' | 'boule' | 'filet A' | 'filet C' | 'filet D' }
+  | { kind: 'math-map'; start: [number, number]; landmarks: Array<{ x: number; y: number; label: string }> }
+  | { kind: 'math-ruler'; segments: Array<{ label: string; from: number; to: number }> }
+  | { kind: 'math-clock'; hour: number; minute: number }
+  | { kind: 'math-thermometer'; degrees: number }
+  | { kind: 'math-calendar'; month: string; firstWeekday: number; days: number; mark: number }
+  | { kind: 'math-data'; title: string; rows: Array<{ label: string; quantity: number }>; display: 'bars' | 'table' | 'pictogram' | 'tallies'; perSymbol: number };
+
+export interface MathWorkshopSpec {
+  game: 'math-workshop';
+  options: string[];
+  calculator?: boolean;
+  clockChoices?: boolean;
+}
+
+export interface LanguageWorkshopSpec {
+  game: 'language-workshop';
+  options: string[];
+  say?: string;
+  sayChoices?: boolean;
+}
+
+export interface SocialStudiesSpec {
+  game: 'social-studies';
+  grade: 1 | 2 | 3 | 4 | 5 | 6;
+  schoolGrade?: number;
+  guidance?: string;
+  chapter: string;
+  options: string[];
+  board?:
+    | { kind: 'neighbourhood'; start: number; places: Array<{ cell: number; name: string; icon: string }> }
+    | { kind: 'world-map'; markers: Array<{ label: string; longitude: number; latitude: number }> }
+    | { kind: 'timeline' };
+}
 
 /** Parameters of one round of the « Les caisses de pommes » mini-game. */
 export interface AppleCratesSpec {
   game: 'apple-crates';
   loose: number; // loose fruits to pack
   packed: number; // crates already full at the start
-  perCrate: number; // always 10
-  question: 'total' | 'crates';
+  pallets?: number; // each pallet contains ten crates
+  exchange?: boolean; // combine ten crates before answering
+  perCrate: number;
+  share?: boolean;
+  question: 'total' | 'crates' | 'per-crate';
   fruit: 'red_apple' | 'green_apple' | 'pear';
   fruitLabel: string; // « pommes », « poires »
 }
 /** « Le train des nombres »: a sequence with one wagon missing its number. */
-export interface NumberTrainSpec {
-  game: 'number-train';
-  terms: Array<number | null>; // null = wagon to fill in
-}
+export type NumberTrainSpec = { game: 'number-train' } & (
+  | { terms: Array<number | null> }
+  | { pattern: string[]; options: string[]; symbols: Record<string, string> }
+);
 /** « Saute-grenouille »: the frog starts on a number and makes one jump; the child picks the landing lily pad. */
 export interface FrogJumpSpec {
   game: 'frog-jump';
@@ -59,6 +105,8 @@ export interface FrogJumpSpec {
   jump: number;
   op: '+' | '-';
   options: string[];
+  line?: boolean;
+  findJump?: boolean;
 }
 /** French choice games: fish the right plural or pick the answer to a story. */
 export interface ChoiceSpec {
@@ -133,7 +181,33 @@ export interface CommandsSpec {
   containers: string[];
   pics: Record<string, string>;
 }
-export type GameSpec = AppleCratesSpec | NumberTrainSpec | FrogJumpSpec | ChoiceSpec | NumberPathSpec | HiddenWordsSpec | DominoSpec | ListenPickSpec | CommandsSpec;
+/** « Les paires du jardin »: face content is visible only after a card is turned over. */
+export interface MemorySpec {
+  game: 'memory';
+  cards: Array<{ id: string; face: string; label: string }>;
+  pairCount: number;
+}
+/** «La course des lettres»: each target has several fresh traffic waves so a missed letter can be retried. */
+export interface AlphabetRaceSpec {
+  game: 'alphabet-race';
+  previousLetter: string;
+  targetCount: number;
+  maxDamage: number;
+  lanes: number;
+  targets: Array<{
+    waves: Array<Array<{ id: string; letter: string; lane: number }>>;
+  }>;
+}
+export interface PreschoolSpec {
+  game: 'preschool';
+  activity: 'shapes' | 'baskets' | 'animals' | 'colors' | 'hide' | 'stories' | 'feelings' | PreschoolPlayActivity | PreschoolNumberActivity;
+  sample: string;
+  options: string[];
+  scene?: string;
+  variation?: number;
+}
+
+export type GameSpec = AppleCratesSpec | NumberTrainSpec | FrogJumpSpec | ChoiceSpec | NumberPathSpec | HiddenWordsSpec | DominoSpec | ListenPickSpec | CommandsSpec | MemorySpec | AlphabetRaceSpec | MathWorkshopSpec | LanguageWorkshopSpec | SocialStudiesSpec | PreschoolSpec;
 
 /** Part of the exercise that may be shown to the child before confirmation. */
 export interface PublicExercise {
@@ -170,7 +244,9 @@ export type ExpectedAnswer =
   | { type: 'number'; value: number }
   | { type: 'sequence'; values: number[] }
   | { type: 'word'; value: string; accentsMatter: boolean; alternatives?: string[] }
-  | { type: 'short-text'; variants: string[][]; display: string };
+  | { type: 'short-text'; variants: string[][]; display: string }
+  | { type: 'memory'; pairs: Array<[string, string]>; maxMistakes: number }
+  | { type: 'alphabet-race'; sequence: string[]; correctIds: string[][]; maxMistakes: number; crashAt: number };
 
 export interface EvaluationResult {
   result: AttemptResult;

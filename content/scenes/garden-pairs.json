@@ -1,0 +1,12 @@
+{
+  "id": "garden-pairs",
+  "stage": { "width": 1920, "height": 1080 },
+  "background": "garden.bg",
+  "zones": {
+    "board": { "x": 150, "y": 160, "w": 1620, "h": 660 },
+    "panel": { "x": 440, "y": 160, "w": 1040, "h": 680 },
+    "endPanel": { "x": 450, "y": 165, "w": 1020, "h": 690 },
+    "error": { "x": 460, "y": 300, "w": 1000, "h": 400 }
+  },
+  "columnsByLevel": { "1": 2, "2": 3, "3": 4, "4": 5, "5": 4, "6": 4 }
+}

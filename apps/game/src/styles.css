@@ -225,6 +225,8 @@ code { background: #eef3ea; padding: 0 4px; border-radius: 4px; }
 .rp-skill.fr .rp-skill-icon { background: #fff2f7; }
 .rp-skill.en { border-color: #e2f5e6; }
 .rp-skill.en .rp-skill-icon { background: #effaf1; }
+.rp-skill.so { border-color: #cce7df; }
+.rp-skill.so .rp-skill-icon { background: #e3f2ec; }
 .rp-english { background: #f4fbf6; border: 3px solid #e2f5e6; border-radius: 20px; padding: 10px 16px; break-inside: avoid; }
 .rp-english p { margin: 6px 0; }
 .rp-soft { color: var(--rp-soft); font-size: 0.85rem; }

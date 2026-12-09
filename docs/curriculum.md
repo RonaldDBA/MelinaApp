@@ -93,6 +93,9 @@ It was the first game because it tackles the difficulty seen in the test "La ré
 | Les mots cachés (`game.hidden-words`) | `fr.spelling` | 1: 6×6 grid, 3 words, horizontal and vertical; check with 1 or 2 missing letters · 2: 8×8 grid, 4 words, horizontal and vertical; check with the difficult grapheme (ai, eau, oi, eil…) · 3: 10×10 grid, 5 words, also diagonal; check with more missing letters |
 
 | Les dominos des nombres (`game.dominoes`) | `math.representations` | 1: dots ↔ digit · 2: sum ↔ result up to 20 · 3: tens and ones ↔ number up to 99. Always 4 tiles, only one with the same number, in a different representation from the end on the table |
+| La course des lettres (`game.alphabet-race`) | `fr.alphabet-order` | 1–6: drive to the next letter after the shown letter; 2 lanes at level 1, then 3; 3 to 10 targets per round. Distractors come in fresh waves after a miss; three misses crash the car and restart that route. No speed score. |
+
+The alphabet race has six original vector car models and six selectable paint colours. The special Benny & Co. car uses a simplified, original red/black/yellow rooster livery, based on publicly shown Quebec promotional vehicle wrapping; it is not a copied vehicle photo. Car preference is saved per local student profile.
 
 **Les dominos des nombres**: one round is one match. The wrong tiles are chosen to reveal the mistake: neighbours (±1, ±2) at level 1, a result with one ten more or less and near-results at level 2, **tens/ones reversal** (47 ↔ 74) and one rod or cube more or less at level 3. Each one has its own message. The same skill has a paper exercise (`representations.number`: write the number from the dots, the sum or the rods and cubes).
 
@@ -131,25 +134,62 @@ It was the first game because it tackles the difficulty seen in the test "La ré
 - The assigned exercise is **frozen** in `assignments.snapshot_json`, with id, version, question, answer, explanation and common mistakes. Future changes to the catalogue do not alter the history.
 - All reading texts and exercises are **original**. Nothing was copied from Melina's books or tests (see `docs/references.md`). The only exception is the school word list (`content/french/school-words.json`): the parents transcribed it for home use, and it must not be redistributed.
 
-## Alignment with the school's 2e année aide-mémoire (17/11/2026)
+## Français and English, 2e année du Québec
 
-The parent sent photos of the 2e année aide-mémoire from Melina's school (© TC Média Livres). Only the **topics** are kept here: the
-app does not copy explanations, examples or illustrations from the book. New exercises on these topics will be original.
+The French workshops use the topics recorded from the school's aide-mémoire and original exercises checked against the [Québec French progression](https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/progressions-apprentissages/PFEQ-progression-apprentissages-francais-langue-enseignement-primaire.pdf). This crosswalk covers the topics documented in the project. A complete scan of the French book and the class's English materials are still pending.
 
-| School topic | In the app today | Missing |
+| School topic | Activity |
+|---|---|
+| Words of the week | **Les mots cachés**, **La pêche aux mots** (nouns and noun groups), and paper spelling when the current week has illustrated entries |
+| Plural in -s, -au/-eau/-eu, -ou, final s/x/z, and noun-group agreement | **La pêche aux mots**, levels 1–5 for the second year |
+| Determiners, gender, number, feminine forms including *favorite*, *longue* and *blanche* | **Les mots qui s’accordent** |
+| Frequent present forms of *aimer*, *aller*, *avoir*, *dire*, *être*, *faire*, pronouns and finding the verb between *ne* and *pas* | **Les verbes d’aujourd’hui** |
+| Soft and hard g and c, cedilla, s/ss, accents, diaeresis, hyphen and apostrophe | **Les sons et leurs lettres** |
+| Word families, silent final letters, common and proper nouns | **Les familles de mots** |
+| Sentence order, negation, initial capital and full stop | **Les phrases en ordre** |
+| Beginning, middle and end, rereading a passage and choosing a title | **Le fil de l’histoire** and **L’histoire mystère** share the same skill history for story structure |
+
+The six French workshops also generate numbered paper choices for free practice. The written choice is scored and the child can give their reasoning aloud. The two English workshops follow the [Québec first-cycle English as a second language program](https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/programmes/PFEQ-anglais-langue-seconde-1er-cycle-primaire.pdf). **Les petites histoires en anglais** checks understanding of original audio scenes. **À toi de parler anglais** lets the child listen to a short exchange and each reply, choose a reply, and practise saying it. The app grades the selected reply. Oral production remains practice.
+
+## Ateliers de mathématique, 2e année du Québec
+
+The workshop uses original activities aligned with the topics in *1·2·3 avec Nougat, aide-mémoire, 2e édition*. Page numbers refer to the printed book. The PDFs and scans are reference material stored outside the application.
+
+| Pages | Topics | Activities |
 |---|---|---|
-| Mots à savoir écrire (themes 1 to 7) | ✅ Les mots cachés, with the week chosen by the parents | the paper spelling exercise still uses its own list |
-| Plural: general rule (s) | ✅ `fr.plural` levels 1–2 | — |
-| Plural, special cases: -au/-eau/-eu → x (exceptions bleu, pneu, émeu → s); -ou → s, with exceptions → x (bijou, caillou, chou, genou, hibou, joujou, pou); words ending in s, x, z do not change | partial: x for -eau/-eu and invariables (nez, souris) | exceptions for -ou and -eu. **Misalignment:** level 3 asks for -al → -aux (cheval, journal, animal), which this book does not cover in 2e année |
-| Determiner; gender and number; determiner + noun agreement and agreement within the noun group (with adjective) | partial: only the number of the noun | gender (un/le × une/la), adjective agreement |
-| Feminine, special cases (favori → favorite, long → longue, blanc → blanche) | — | everything |
-| Verb (ne… pas test); present tense of aimer, aller, avoir, dire, être, faire; pronouns | only forms of aller, faire and dire in the Les mots cachés grid | conjugation game |
-| Sounds and spellings: soft/hard g (ge, gu), soft/hard c and ç, s/ss between vowels; accents, diaeresis, hyphen; apostrophe | partial: accents in `fr.spelling` | sound and spelling rules, apostrophe |
-| Silent letter; words from the same family | — | everything |
-| Common noun × proper noun (capital letter) | — | everything |
-| Sentence (word order); positive and negative sentence (ne… pas) | — | everything |
-| Text: beginning, middle and end of a story | partial: `fr.comprehension` only covers explicit information | parts of the story |
-| Reading and writing strategies | — | could become hints from Lila (« Regarde les images », « Relis la phrase ») |
+| 3, 23 | Understand the question, select useful information, show the reasoning, answer and check | **Résoudre un problème** and paper practice. Children can write or draw their reasoning. The app grades the answer selected or entered. |
+| 4–9, 15–19, 22 | Number strips, number lines, counting in groups of 2, 5 and 10, parity, comparison, estimation, place value through 1,000 | **Explorer les nombres**, **Estimer et arrondir**, apple crates, the number path and dominoes |
+| 9–15, 19–21, 24–25, 27–30 | Equivalent expressions, addition and subtraction, estimation, missing terms, exchanges up through three digits, calculator | **Comprendre les opérations**, **Estimer et arrondir**, **Vérifier à la calculatrice** and frog jumps |
+| 17, 26, 31–32 | Object and number patterns, familiar fractions, repetitive groups and both meanings of division | **Les suites d’objets**, the number train, **Les parts égales** and **Multiplier et partager** |
+| 33–35 | Zero, jumps and facts, complements of ten, tens, compensation with nine, doubles and near-doubles | **Calculer de tête** |
+| 36–40 | Spatial vocabulary, lines and plane figures, solids and nets, faces of prisms and pyramids with different bases, position and movement on a map | **Les lignes et les figures**, **Les solides et leurs faces** and **Se déplacer sur un plan** |
+| 41–46 | Length, dimensions, metres, decimetres, centimetres, time of day, temperature, calendars | **Longueurs et mesures**, **Lire l’heure**, **Lire un thermomètre** and **Se repérer dans le calendrier** |
+| 47–49 | Counts, surveys, tables, bar charts, pictograms, likelihood and combinations | **Lire les tableaux et les graphiques** and **Prévoir et combiner** |
+
+Each workshop topic has its own mastery history and a paper generator. The suggested activity uses the existing learner model to select practice or a review. The game can increase the level after independent successes, and records confirmed advancement on a later day. Workshop explanations use diagrams and step-by-step strategies inspired by the [IES elementary mathematics practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/26).
+
+The home catalogue presents the workshops alongside the other games. It marks one suggested activity for eligible profiles. **Les caisses de pommes** includes hundreds and exchanges of ten crates as well as equal-group and sharing rounds. **Le train des nombres** includes fruit motifs and forward and backward sequences up to 1,000. **Saute-grenouille** adds a number line and mental-math rounds. The fruit motifs, sharing and mental-math rounds use the same skill history in their core game, the workshop and on paper.
+
+## Explore ton quartier, Univers social
+
+One game in the home catalogue starts with the configured primary school year. The [Québec learning progression for Univers social](https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/progressions-apprentissages/PFEQ-progression-apprentissages-univers-social-primaire.pdf) marks many outcomes for supported learning in the first year of each cycle and independent use by the end of the second. The chapters cover selected outcomes. Some topics recur within a cycle, with different tasks and expectations.
+
+| Year | Game activities |
+|---|---|
+| 1 | With guidance, read a neighbourhood plan, follow routes, order seasonal events and identify roles in small groups. |
+| 2 | Independently choose places by function, follow cardinal directions, and compare places and ways of living across time. |
+| 3 | With guidance, read evidence about Iroquoian societies around 1500, the St. Lawrence, housing and activities. Start comparing societies and placing events in time. |
+| 4 | Independently compare Iroquoian, Algonquian and Inca societies around 1500, New France around 1645 and 1745, and New France and Anglo-American colonies. |
+| 5 | With guidance, explore Canada around 1820 and Québec around 1905, then read introductory evidence of changes in Québec through about 1980. |
+| 6 | Independently compare economic activities in the Prairies and Québec, changes in Québec between 1905 and 1980, and selected evidence about Inuit and Mi’kmaq communities. |
+
+Three consecutive completed rounds with mistakes reduce task difficulty. Three such rounds at level 1 move to the previous year, up to a floor of year 1. Two consecutive first-try successes in review move back up one year. The review is labelled, resumes when the learner returns, and awards mastery to the year practised. The enrolled year stays fixed.
+
+The geography rounds add comparisons of familiar and unfamiliar landscapes and weather patterns in year 2, followed by regional climate and landform comparisons. At in-game difficulty 2 and above, years 3–4 locate selected countries and the Pacific, Atlantic and Arctic oceans. Years 5–6 add more countries and the Indian and Southern oceans. Country missions use present-day locations and extend the map-reading skills in the programme. Volcano missions in years 5–6 are enrichment activities on natural phenomena, based on the [Québec science progression](https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/progressions-apprentissages/PFEQ-progression-apprentissages-science-technologie-primaire.pdf) and the [USGS volcano guide](https://www.usgs.gov/faqs/how-do-volcanoes-erupt).
+
+The offline world map uses public-domain Natural Earth data for [land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) and [national boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-boundary-lines/). The oceans around Canada follow [Discover Canada](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadas-regions.html), and the world missions use the five names described by [NOAA](https://oceanservice.noaa.gov/facts/howmanyoceans.html).
+
+The neighbourhood is fictitious. Historical dossiers are original educational summaries. Additional date checks include the [siege of Louisbourg](https://parcs.canada.ca/lhn-nhs/ns/louisbourg/decouvrir-discover/histoire-history), the [St. Lawrence Seaway](https://tc.canada.ca/fr/services-generaux/consultations/examen-voie-maritime-saint-laurent) and [Québec agricultural land protection](https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/agriculture-pecheries-alimentation/consultation-publique/RA_mandat-LPTAA-mecanismes-juridiques-innovants_MAPAQ.pdf).
 
 ## Grading
 

@@ -1,4 +1,5 @@
 import { createReadStream, statSync } from 'node:fs';
+import { join } from 'node:path';
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import multipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
@@ -10,6 +11,9 @@ import { pendingMigrations } from './db';
 import { buildReport } from './report';
 import * as svc from './service';
 import { HttpError, type Ctx } from './service';
+import * as family from './family';
+import * as auth from './auth';
+import type { AuthUser } from './auth';
 
 const LOCAL_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
@@ -24,6 +28,18 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
   art.bootstrapArt(c);
 
   const allowedOrigins = new Set([`http://127.0.0.1:${c.cfg.port}`, `http://localhost:${c.cfg.port}`, ...c.cfg.devOrigins]);
+  const requestUsers = new WeakMap<FastifyRequest, AuthUser>();
+
+  const adminOnly = (url: string) => {
+    const path = url.split('?')[0] ?? url;
+    return path === '/api/profiles' || path.startsWith('/api/profiles/') || path === '/api/settings' || path.startsWith('/api/settings/') ||
+      path === '/api/progress' || path === '/api/history' || path === '/api/report' || path === '/api/reading-stats' ||
+      path.startsWith('/api/handwriting-samples') || path.startsWith('/api/reviews') || path.startsWith('/api/photos/') ||
+      /^\/api\/assignments\/[^/]+\/manual$/.test(path) ||
+      path.startsWith('/api/admin/') ||
+      path.startsWith('/api/backups') || path.startsWith('/api/art/studio') || path.startsWith('/api/art/specs') ||
+      path.startsWith('/api/art/candidates') || path.startsWith('/api/art/assets/') || path.startsWith('/api/art/packs') || path.startsWith('/api/art/pack-files');
+  };
 
   // Protections: local host names only (against DNS rebinding) and own header + origin on mutations (against CSRF).
   app.addHook('onRequest', async (req, reply) => {
@@ -32,9 +48,11 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
     if (!LOCAL_HOSTNAMES.has(hostname)) {
       return reply.code(421).send({ error: { code: 'host-not-allowed', message: 'Accès permis seulement à partir de cet ordinateur.' } });
     }
-    if (!req.url.startsWith('/api/')) return;
+    const route = req.routeOptions.url ?? req.url;
+    if (!route.startsWith('/api/')) return;
+    reply.header('cache-control', 'no-store');
     const mutating = req.method !== 'GET' && req.method !== 'HEAD';
-    const sensitiveGet = req.url.startsWith('/api/photos/');
+    const sensitiveGet = route.startsWith('/api/photos/');
     if (mutating || sensitiveGet) {
       if (req.headers['x-melina-client'] !== '1') {
         return reply.code(403).send({ error: { code: 'forbidden', message: 'Requête refusée.' } });
@@ -43,6 +61,16 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
       if (origin && !allowedOrigins.has(origin)) {
         return reply.code(403).send({ error: { code: 'origin-not-allowed', message: 'Origine non autorisée.' } });
       }
+    }
+
+    const publicAuthRoute = (req.method === 'GET' && req.url === '/api/auth/status') ||
+      (req.method === 'POST' && ['/api/auth/setup', '/api/auth/login', '/api/auth/logout'].includes(req.url));
+    if (publicAuthRoute) return;
+    const user = auth.resolveSession(c, req.headers.cookie);
+    if (!user) return reply.code(401).header('cache-control', 'no-store').send({ error: { code: 'authentication-required', message: 'Connecte-toi pour continuer.' } });
+    requestUsers.set(req, user);
+    if (user.role !== 'admin' && adminOnly(route)) {
+      return reply.code(403).send({ error: { code: 'admin-required', message: 'Cette section est réservée au compte administrateur.' } });
     }
   });
 
@@ -62,19 +90,106 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
    * original profile (older clients, tests). An unknown player is refused: data is never written to the wrong child.
    */
   const cx = (req: FastifyRequest): Ctx => {
+    const user = requestUsers.get(req);
+    if (!user) throw new HttpError(401, 'authentication-required', 'Connecte-toi pour continuer.');
     const h = req.headers['x-melina-profile'];
-    const profileId = typeof h === 'string' && h ? h : svc.PROFILE_ID;
+    const requestedProfile = typeof h === 'string' && h ? h : null;
+    if (user.role === 'family') {
+      if (!requestedProfile || !family.ownsChild(c,user.id,requestedProfile)) throw new HttpError(403,'profile-forbidden','Choisis un enfant de ta famille.');
+      return { ...c, profileId: requestedProfile };
+    }
+    if (user.role === 'student' && requestedProfile && requestedProfile !== user.profileId) throw new HttpError(403, 'profile-forbidden', 'Ce profil appartient à un autre joueur.');
+    const profileId = user.role === 'student' ? user.profileId : requestedProfile ?? svc.PROFILE_ID;
+    if (!profileId) throw new HttpError(403, 'profile-forbidden', 'Aucun profil étudiant n’est associé à ce compte.');
     if (profileId !== svc.PROFILE_ID && !svc.profileExists(c, profileId)) throw new HttpError(400, 'unknown-profile', 'Joueur inconnu.');
     return { ...c, profileId };
   };
   const id = (req: FastifyRequest) => String((req.params as { id?: string }).id ?? '');
   const body = (req: FastifyRequest) => (req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {});
 
+  app.get('/api/auth/status', async () => ({ app: 'melina', setupRequired: auth.isSetupRequired(c) }));
+  app.post('/api/auth/setup', async (req, reply) => {
+    const result = auth.createInitialAdmin(c, body(req));
+    reply.header('set-cookie', auth.sessionCookie(result.token, process.env.COOKIE_SECURE === '1')).header('cache-control', 'no-store');
+    return result.user;
+  });
+  const familyUser = (req: FastifyRequest) => {
+    const user = requestUsers.get(req);
+    if (user?.role !== 'family') throw new HttpError(403,'family-required','Compte familial requis.');
+    return user;
+  };
+  app.get('/api/family/children',async req => family.children(c,familyUser(req).id));
+  app.get('/api/player/level-celebration', async (req, reply) => {
+    const { profileId } = cx(req);
+    if (!profileId || !/^[a-z0-9-]+$/i.test(profileId)) return reply.code(204).send();
+    const file = join(c.cfg.dataDir, 'level-celebrations', `${profileId}.webp`);
+    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return reply.code(204).send();
+    return reply.type('image/webp').send(createReadStream(file));
+  });
+  app.get('/api/player/praise/:id', async (req, reply) => {
+    const { profileId } = cx(req);
+    const take = id(req);
+    if (!profileId || !/^[a-z0-9-]+$/i.test(profileId) || !/^[012]$/.test(take)) return reply.code(204).send();
+    const file = join(c.cfg.dataDir, 'player-praise', `${profileId}-${take}.wav`);
+    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return reply.code(204).send();
+    return reply.type('audio/wav').send(createReadStream(file));
+  });
+  app.post('/api/family/children',async req => {
+    const user = familyUser(req);
+    auth.familyAdult(c,user,body(req).pin);
+    return family.saveChild(c,user.id,body(req));
+  });
+  app.patch('/api/family/children/:id',async req => {
+    const user = familyUser(req);
+    auth.familyAdult(c,user,body(req).pin);
+    return family.saveChild(c,user.id,body(req),id(req));
+  });
+  app.post('/api/family/children/:id/progress',async req => {
+    const user = familyUser(req);
+    auth.familyAdult(c,user,body(req).pin);
+    if (!family.ownsChild(c,user.id,id(req))) throw new HttpError(403,'profile-forbidden','Profil inaccessible.');
+    return svc.listGames({...c,profileId:id(req)}).filter(game => game.roundsPlayed);
+  });
+  app.post('/api/family/feedback', async (req, reply) => {
+    const user = familyUser(req);
+    const { pin, message, requestId } = body(req);
+    auth.familyAdult(c, user, pin);
+    family.submitFeedback(c, user.id, requestId, message);
+    return reply.code(201).send({ ok: true });
+  });
+  app.get('/api/admin/feedback', async () => family.listFeedback(c));
+  app.get('/api/admin/families',async () => c.db.prepare("SELECT id,username FROM app_users WHERE role='family' ORDER BY username").all());
+  app.post('/api/admin/families', async (req, reply) => reply.code(201).send(auth.createFamilyAccess(c, body(req))));
+  app.post('/api/admin/families/:id/link',async req => {
+    if (!c.db.prepare("SELECT id FROM app_users WHERE role='family' AND id=?").get(id(req))) throw new HttpError(404,'unknown-family','Famille introuvable.');
+    family.attachChild(c,id(req),String(body(req).profileId));
+    return {ok:true};
+  });
+  app.post('/api/auth/login', async (req, reply) => {
+    const result = auth.login(c, body(req));
+    reply.header('set-cookie', auth.sessionCookie(result.token, process.env.COOKIE_SECURE === '1')).header('cache-control', 'no-store');
+    return result.user;
+  });
+  app.get('/api/auth/me', async (req) => requestUsers.get(req));
+  app.post('/api/auth/logout', async (req, reply) => {
+    const current = auth.resolveSession(c,req.headers.cookie);
+    if (current?.role === 'family') auth.familyAdult(c,current,body(req).pin);
+    auth.logout(c, req.headers.cookie);
+    reply.header('set-cookie', auth.clearedSessionCookie(process.env.COOKIE_SECURE === '1')).header('cache-control', 'no-store');
+    return { ok: true };
+  });
+  app.get('/api/admin/students', async () => auth.listStudents(c));
+  app.post('/api/admin/students', async (req) => auth.createStudentAccess(c, body(req)));
+  app.post('/api/admin/students/:id/pin', async (req) => auth.resetStudentPin(c, id(req), body(req).pin));
+  app.patch('/api/admin/students/:id/enabled', async (req) => auth.setStudentEnabled(c, id(req), body(req).enabled));
+
   app.get('/api/health', async (req) => {
-    const s = svc.getSettings(cx(req));
+    const profile = cx(req);
+    const s = svc.getSettings(profile);
     return {
       ok: true,
       app: 'melina',
+      schoolGrade: svc.schoolGrade(profile),
       version: '0.1.0',
       database: { pendingMigrations: pendingMigrations(c.db) },
       ai: { keyConfigured: Boolean(c.cfg.apiKey), enabled: s['ai.enabled'], consent: Boolean(s['ai.consentAt']), model: c.cfg.model },

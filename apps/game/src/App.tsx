@@ -6,8 +6,12 @@ import { PhaserGame } from './game/PhaserGame';
 import { waitingAt, waitingPoints } from './game/waiting';
 import { Dialog, ExerciseCard, FeedbackCard, WaitingCard, type DialogAction } from './screens/ChildOverlays';
 import { ParentArea } from './screens/ParentArea';
-import { Home } from './screens/Home';
+import { Home, type HomePosition } from './screens/Home';
 import { gameScreens } from './games';
+import { SchoolWorkshop } from './games/SchoolWorkshop';
+import { PlayerLevelDance } from './components/PlayerLevelDance';
+import { preloadPlayerPraise } from './audio';
+import { currentPlayer } from './player';
 
 const t = i18n.child;
 const MISSION_ID = 'garden-seeds';
@@ -24,17 +28,22 @@ type MissionInfo = MissionDefinition & { state: { status: string; nextStep: numb
 
 const pointSubject: Record<Exclude<PointId, 'lila'>, Subject | undefined> = { shed: 'mathematics', well: 'french', bed: undefined };
 
-export function App() {
+export function App({ role, onAccountAction }: { role: 'admin' | 'student' | 'family'; onAccountAction: () => void }) {
   const [view, setView] = useState<'home' | 'world' | 'game'>('home');
   const [gameId, setGameId] = useState('game.apple-crates');
+  const profileId = currentPlayer()?.id;
+  useEffect(() => profileId ? preloadPlayerPraise(profileId) : undefined, [profileId]);
+  const [workshopTitle, setWorkshopTitle] = useState('');
+  const homePosition = useRef<HomePosition>({ scrollTop: 0, gameId: null });
   const GameScreen = gameScreens[gameId];
+  const isWorkshop = /^game\.(math|language)-workshop-/.test(gameId);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [parent, setParent] = useState<{ assignmentId?: string } | null>(null);
   const [mission, setMission] = useState<MissionInfo | null>(null);
   const [progress, setProgress] = useState<GameProgress | null>(null);
   // paper sheets still open (a waiting sheet is shown on its station, never as a pop-up on entering)
   const [pending, setPending] = useState<Assignment[]>([]);
-  const [health, setHealth] = useState<{ ok: boolean; ai: { keyConfigured: boolean; enabled: boolean } } | null>(null);
+  const [health, setHealth] = useState<Awaited<ReturnType<typeof api.health>> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const sessions = useRef<{ mission?: string; practice: Partial<Record<Subject | 'any', string>> }>({ practice: {} });
   const bridge = useMemo(() => new GameBridge(), []);
@@ -273,9 +282,11 @@ export function App() {
       {view === 'home' && (
         <Home
           health={health}
-          onGame={(id) => {
-            if (!gameScreens[id]) return;
-            setGameId(id);
+          position={homePosition}
+          onGame={game => {
+            if (!gameScreens[game.id] && !/^game\.(math|language)-workshop-/.test(game.id)) return;
+            setGameId(game.id);
+            setWorkshopTitle(game.title);
             setView('game');
           }}
           onWorld={() => setView('world')}
@@ -284,10 +295,16 @@ export function App() {
             void startPractice(subject);
           }}
           onParents={() => setParent({})}
+          role={role}
+          onAccountAction={onAccountAction}
         />
       )}
 
       {view === 'game' && GameScreen && <GameScreen onExit={() => setView('home')} />}
+      <PlayerLevelDance scope={view === 'game' ? gameId : view} />
+      {view === 'game' && isWorkshop && (
+        <SchoolWorkshop gameId={gameId} title={workshopTitle} onExit={() => setView('home')} />
+      )}
 
       {view === 'world' && (
         <div className="world">
@@ -299,9 +316,9 @@ export function App() {
             <span className="seeds">
               {t.seedsFound}: {progress?.rewards.filter((r) => r.key.startsWith('seed.')).length ?? 0}/3
             </span>
-            <button className="btn small" onClick={() => setParent({})}>
-              👨‍👩‍👧 {t.parentsArea}
-            </button>
+          {role === 'admin' && <button className="btn small" onClick={() => setParent({})}>
+            👨‍👩‍👧 {t.parentsArea}
+          </button>}
           </div>
           <PhaserGame bridge={bridge} />
         </div>
@@ -333,6 +350,7 @@ export function App() {
         <WaitingCard
           assignment={overlay.assignment}
           illegibleNote={overlay.illegible}
+          canAccessParents={role === 'admin'}
           onClose={() => setOverlay(null)}
           onParents={() => setParent({ assignmentId: overlay.assignment.id })}
           onMore={overlay.assignment.missionId ? undefined : () => void startPractice(overlay.assignment.exercise.subject)}

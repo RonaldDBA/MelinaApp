@@ -1,0 +1,111 @@
+.garden-pairs .memory-progress {
+  position: absolute;
+  top: 132px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #174b38;
+  font-size: 32px;
+  font-weight: 700;
+  z-index: 2;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+
+.garden-pairs .memory-board {
+  display: grid;
+  gap: 18px;
+  align-content: center;
+  z-index: 3;
+}
+
+.garden-pairs .memory-card {
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: 8px solid #fff;
+  border-radius: 34px;
+  background: linear-gradient(155deg, #fffaf0, #ffe8b2);
+  box-shadow: 0 9px 0 #d79e45, 0 16px 22px rgba(31, 45, 71, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.garden-pairs .memory-card:hover:not(:disabled) {
+  transform: translateY(-5px) scale(1.015);
+}
+
+.garden-pairs .memory-card:disabled {
+  cursor: default;
+}
+
+.garden-pairs .memory-card.face-down {
+  background: repeating-linear-gradient(135deg, #70c58a 0 22px, #58ad74 22px 44px);
+  box-shadow: 0 9px 0 #328457, 0 16px 22px rgba(31, 45, 71, 0.2);
+}
+
+.garden-pairs .memory-back {
+  width: 74px;
+  height: 74px;
+  border: 5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 24px;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgba(31, 45, 71, 0.15);
+}
+
+.garden-pairs .memory-card.revealed {
+  background: linear-gradient(155deg, #fff, #e5f5ff);
+  box-shadow: 0 9px 0 #62a8cb, 0 16px 22px rgba(31, 45, 71, 0.2);
+}
+
+.garden-pairs .memory-card.matched {
+  background: linear-gradient(155deg, #f0fff2, #bfe9bf);
+  box-shadow: 0 9px 0 #59a966, 0 16px 22px rgba(31, 45, 71, 0.16);
+  animation: memory-found 300ms cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+
+.garden-pairs .memory-face {
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
+  font-size: 100px;
+  line-height: 1;
+}
+
+.garden-pairs .memory-label {
+  color: #33465b;
+  font-family: 'Andika', 'Fredoka', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.garden-pairs .memory-board[data-pairs='6'] .memory-face { font-size: 78px; }
+.garden-pairs .memory-board[data-pairs='6'] .memory-label { font-size: 25px; }
+.garden-pairs .memory-board[data-pairs='8'] .memory-face { font-size: 64px; }
+.garden-pairs .memory-board[data-pairs='8'] .memory-label { font-size: 22px; }
+
+.garden-pairs .memory-result {
+  margin: 0;
+  font-family: 'Andika', 'Fredoka', sans-serif;
+  font-size: 38px;
+  line-height: 1.25;
+}
+
+@keyframes memory-found {
+  50% { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-pairs .memory-card,
+  .garden-pairs .memory-card.matched {
+    animation: none;
+    transition: none;
+  }
+}

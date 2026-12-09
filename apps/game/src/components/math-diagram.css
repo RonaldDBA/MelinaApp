@@ -1,0 +1,13 @@
+.math-diagram { display: block; width: min(100%, 560px); max-height: 250px; margin: 0 auto; color: #234357; font-family: Andika, sans-serif; }
+.math-pattern { display: flex; gap: .36em; flex-wrap: wrap; justify-content: center; }
+.math-pattern span { padding: .25em .38em; min-width: 1.8em; border: 1px solid #a9c3c6; border-radius: .42em; background: #edf8f5; text-align: center; }
+.math-calendar, .math-data { margin: 0 auto; border-collapse: collapse; font-family: Andika, sans-serif; min-width: min(100%, 290px); }
+.math-calendar caption, .math-data caption { font-weight: 700; color: #234357; padding-bottom: .25em; }
+.math-calendar th, .math-calendar td, .math-data th, .math-data td { border: 1px solid #bed1d5; padding: .12em .42em; text-align: center; }
+.math-calendar thead, .math-data thead { background: #dceceb; }
+.math-calendar strong { border-radius: 50%; background: #ffd46f; padding: 0 .33em; }
+.math-data th[scope="row"] { text-align: left; }
+.math-tally { display: inline-flex; align-items: center; gap: .5em; color: #1b4b55; }
+.math-tally > span { position: relative; display: inline-flex; padding: 0 .12em; gap: .21em; align-items: center; }
+.math-tally i { display: block; width: .095em; height: .8em; border-radius: .08em; background: currentColor; }
+.math-tally .five::after { position: absolute; left: 0; right: 0; top: 44%; height: .095em; border-radius: .08em; background: currentColor; transform: rotate(-25deg); content: ''; }

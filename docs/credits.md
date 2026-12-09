@@ -6,6 +6,11 @@ The app is for family, non-commercial use. Everything that comes from third part
 |---|---|---|---|
 | Illustrations (fruits, Lila, trees, sun, stars, icons) | Microsoft Fluent Emoji, 3D style — github.com/microsoft/fluentui-emoji | MIT (© Microsoft Corporation) | `apps/game/public/art/` |
 | Orchard scenery, tablecloth and wooden box | drawn for this project (SVG) | own | `apps/game/public/art/scene/` |
+| Alphabet-race garage scenery | generated edit of the original sample scene for this project | original generated image; sample composition preserved | `apps/game/public/art/race/track.png` |
+| Orchard circuit scenery | built-in ImageGen, generated for this project | original generated image | `apps/game/public/art/race/orchard-circuit.png` |
+| Roadside apple tree | built-in ImageGen, generated for this project | original generated image with transparency | `apps/game/public/art/race/roadside-apple-tree.png` |
+| Alphabet-race car renders | generated for this project | original generated images; no source vehicle photos used | `apps/game/public/art/race/car-*.png` |
+| Benny & Co. car livery reference | TrimPlus portfolio, a Quebec vehicle-wrap project showing a red hybrid with a yellow rooster: https://www.trimplus.ca/portfolio.html | reference only; no source vehicle photo copied into the app | original generated render in `apps/game/public/art/race/car-benny.png` |
 | Generated art or art from packs | recorded by the art studio, with provider, model or pack licence | according to the origin | `data/art/approved/` (see the «Art du jeu» tab) |
 | Fredoka font (titles and buttons) | package `@fontsource/fredoka` | SIL Open Font License 1.1 | embedded in the interface |
 | Andika font (questions; designed for literacy) | package `@fontsource/andika` | SIL Open Font License 1.1 | embedded in the interface |
@@ -13,7 +18,35 @@ The app is for family, non-commercial use. Everything that comes from third part
 | Voice | the browser's speech synthesis (Microsoft Edge / Windows) | system feature | — |
 | Portable Node.js | see `runtime\LEIA-ME.txt` | MIT and others | `runtime\` |
 
+### Les bruits du jardin
+
+The game uses short excerpts from CC0 recordings. The excerpts were trimmed, faded, and level-matched for the game.
+
+| Sound | Recording |
+| --- | --- |
+| Wooden knocks | [altfuture](https://freesound.org/people/altfuture/sounds/174635/) and [Mrguff](https://freesound.org/people/Mrguff/sounds/369710/) |
+| Keys | [moodyfingers](https://freesound.org/people/moodyfingers/sounds/731046/) |
+| Hand bell | [SoundsExciting](https://freesound.org/people/SoundsExciting/sounds/204360/) |
+| Rain | [conleec](https://freesound.org/people/conleec/sounds/149237/) |
+| Running tap | [mhtaylor67](https://freesound.org/people/mhtaylor67/sounds/126040/) |
+| Paper | [Robert_Strauss](https://freesound.org/people/Robert_Strauss/sounds/502043/) |
+| Footsteps | [Fission9](https://freesound.org/people/Fission9/sounds/521588/) |
+| Dog | [fennelliott](https://freesound.org/people/fennelliott/sounds/347364/) and [kwahmah_02](https://freesound.org/people/kwahmah_02/sounds/277058/) |
+| Frog | [clif_creates](https://freesound.org/people/clif_creates/sounds/802737/) |
+
+### Personalized praise
+
+The private French praise clips are synthesized locally with [Piper](https://github.com/OHF-Voice/piper1-gpl) and the [SIWIS medium voice](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD). The model card credits the University of Edinburgh’s SIWIS dataset under CC BY 4.0. The clips are trimmed and level-matched and are stored with local profile data.
+
 The licence texts are in `apps/game/public/licenses/`.
 
 Texts, exercises, characters (Lila) and the screen design are original to this project.
 The art of "Jardin de Lila" (paper adventure) is still provisional, drawn by code.
+
+## Orchard circuit image prompt
+
+> Stylized-concept, 16:9 landscape background for an original polished children's arcade racing game. View facing forward from a low camera across a sunny rural Québec apple orchard. A clear distant horizon at 30 percent from the top, soft blue sky, mountain silhouettes and small warm clouds. Scenic red barn and orchard along the far left, bright meadow, mature trees and wildflowers on the right. Lower half is continuous empty gently sloped grass with low detail in the middle, providing room for an independently rendered track. There must be no road, no path, no asphalt or markings anywhere. No car, no people, no text, no typography, no UI. High-end stylized game environment, lively but restrained color, clear silhouettes, golden afternoon.
+
+## Roadside apple tree image prompt
+
+> Stylized-concept original game sprite, transparent background. A single isolated mature Québec apple orchard tree, compact rounded asymmetrical crown with clusters of tiny red apples, textured deep-brown trunk and a small neat natural cluster of grass and pale flowers at its very base. Camera low frontal view, vertical straight trunk to match a roadside arcade racing camera; clear silhouette, dense painterly 3D game foliage, warm afternoon light from upper right, rich olive and fresh yellow-green leaves. Whole tree visible including trunk base, one asset centered filling frame, clean readable silhouette at small size, crisp natural contours. No sky, no rectangle, no vignette, no ground plane, no text, no people, no vehicle, no other trees. Genuine transparent alpha surrounding the entire tree.

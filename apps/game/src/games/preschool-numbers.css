@@ -1,0 +1,65 @@
+.little-sample.little-number-sample {
+  min-width: min(100%, 12rem);
+  background: linear-gradient(145deg, #fcf7e7, #f0efda);
+}
+
+.little-sample.little-flowers {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.7vmin, 14px);
+}
+
+.little-flower {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(44px, 12vmin, 83px);
+  height: clamp(58px, 19dvh, 119px);
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+}
+
+button.little-flower { cursor: pointer; }
+button.little-flower:hover, .little-flower[aria-pressed=true] { border-color: #9ebc99; background: #e8f3de; }
+.little-flower img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.little-flower span {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #286248;
+  color: #fffdf3;
+  font: 600 1rem/1 Fredoka, sans-serif;
+}
+.little-flowers[data-staggered=true] .little-flower:nth-child(even) { transform: translateY(5%); }
+
+.little-number-choice { display: grid; justify-items: center; gap: 5px; color: #244b39; }
+.little-number-choice b { font: 600 clamp(34px, 11vmin, 62px)/1 Fredoka, sans-serif; }
+.little-number-choice span { display: flex; gap: 5px; }
+.little-number-choice i { width: 9px; aspect-ratio: 1; border-radius: 50%; background: #30775c; }
+
+.little-butterflies {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 15rem;
+}
+.little-butterfly {
+  display: block;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  background: url('/art/preschool-animals.webp') 33.3333% 100% / 400% 400% no-repeat;
+  mix-blend-mode: multiply;
+}
+.little-butterflies .little-butterfly { width: clamp(21px, 7.5vmin, 55px); }
+.little-butterflies[data-staggered=true] { display: grid; grid-template-columns: repeat(2, auto); }
+.little-butterflies[data-staggered=true] .little-butterfly:nth-child(even) { transform: translateY(9%); }
+.little-choices .little-butterflies[data-staggered=false] .little-butterfly { width: min(33.333%, clamp(21px, 8vmin, 55px)); }

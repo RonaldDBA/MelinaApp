@@ -68,6 +68,28 @@
       "curriculumRef": "PFEQ Français, 1er cycle — Écrire : orthographe d'usage (mots fréquents). Valider la liste avec la Liste orthographique du MEQ et l’école.",
       "reviewStatus": "to-validate",
       "inspiredBy": "Fiche Jour 1 (dictée et mots à compléter); réponse d’opinion dans Le temps des pommes"
+    },
+    {
+      "id": "fr.alphabet-order",
+      "version": 1,
+      "subject": "french",
+      "cycle": 1,
+      "grade": 1,
+      "title": "Ordre alphabétique",
+      "titleFr": "Je trouve la lettre suivante",
+      "description": "Repère quelle lettre vient après une autre dans l’alphabet; le niveau dépend des réussites dans ce jeu uniquement.",
+      "prerequisites": [],
+      "exerciseTypes": ["alphabet-race"],
+      "levels": {
+        "1": "Après A, trouve les trois lettres suivantes, une à la fois, parmi deux choix.",
+        "2": "Après A, trouve quatre lettres de suite, une à la fois, parmi trois choix.",
+        "3": "Trouve cinq lettres consécutives dans le début de l’alphabet, parmi trois choix.",
+        "4": "Trouve six lettres consécutives dans l’alphabet, parmi trois choix.",
+        "5": "Trouve huit lettres consécutives avec des distracteurs variés.",
+        "6": "Défi : trouve dix lettres consécutives dans différentes parties de l’alphabet."
+      },
+      "curriculumRef": "Reconnaissance des lettres et ordre alphabétique; jeu de pratique original, sans prétention à mesurer la lecture ou le décodage.",
+      "reviewStatus": "to-validate"
     }
   ]
 }

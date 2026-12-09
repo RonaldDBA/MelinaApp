@@ -6,7 +6,7 @@ describe('catalog', () => {
   it('has at least six skills, all with a generator (paper or game); the English skills are screen-only', () => {
     expect(skills.length).toBeGreaterThanOrEqual(6);
     for (const s of skills) expect(templates.some((t) => t.skillId === s.id) || games.some((g) => g.skills.includes(s.id)), s.id).toBe(true);
-    expect(new Set(skills.filter((s) => !hasPaper(s.id)).map((s) => s.subject))).toEqual(new Set(['english']));
+    expect(new Set(skills.filter((s) => !hasPaper(s.id)).map((s) => s.subject))).toEqual(new Set(['english', 'cognitive', 'french', 'social-studies']));
   });
 
   it('generates valid exercises for every level with real variation', () => {
@@ -22,10 +22,10 @@ describe('catalog', () => {
           // the expected answer must be graded as correct
           const exp = ex.expected;
           const answer =
-            exp.type === 'number' ? String(exp.value) : exp.type === 'sequence' ? exp.values.join(', ') : exp.type === 'word' ? exp.value : exp.display;
+            exp.type === 'number' ? String(exp.value) : exp.type === 'sequence' ? exp.values.join(', ') : exp.type === 'word' ? exp.value : exp.type === 'memory' ? exp.pairs.flat().join(',') : exp.type === 'alphabet-race' ? exp.correctIds.map((ids) => ids[0]).join(',') : exp.display;
           expect(evaluate(ex, answer).result, `${ex.questionKey} -> ${answer}`).toBe('correct');
         }
-        expect(keys.size, `${s.id} level ${d}`).toBeGreaterThan(3);
+        expect(keys.size, `${s.id} level ${d}`).toBeGreaterThan(s.id.startsWith('math.workshop-') ? 1 : 3);
       }
     }
   });

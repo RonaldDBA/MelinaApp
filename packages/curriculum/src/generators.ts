@@ -7,6 +7,10 @@ import { pluralRule, splitArticle } from './plural';
 import { pickPreferred } from './pick';
 import { blanksFor, letters as wordLetters, soundHint, type WordEntry } from './hiddenwords';
 import { schoolPool } from './schoolwords';
+import { workshopTemplates } from './math-workshop';
+import { languageTemplates } from './language-workshop';
+
+interface PaperOptions { schoolWeek?: string | null }
 
 /** Versioned exercise template. The version goes into each attempt's history. */
 export interface ExerciseTemplate {
@@ -15,7 +19,7 @@ export interface ExerciseTemplate {
   skillId: string;
   responseType: ExerciseInstance['responseType'];
   description: string;
-  generate(rng: Rng, difficulty: Difficulty, seed: number): ExerciseInstance;
+  generate(rng: Rng, difficulty: Difficulty, seed: number, options?: PaperOptions): ExerciseInstance;
 }
 
 const ADJ_FIRST = /^(beaux|belles|nouveaux|nouvelles|gros|grosses|petits|petites|grands|grandes|bons|bonnes|jolis|jolies|vieux|vieilles|longs|longues) /;
@@ -594,7 +598,7 @@ const spelling: ExerciseTemplate = {
   skillId: 'fr.spelling',
   responseType: 'word',
   description: 'Compléter et écrire des mots familiers.',
-  generate(rng, difficulty, seed) {
+  generate(rng, difficulty, seed, options) {
     const b = base(this, 'french', difficulty, seed);
     // the list has words for levels 1 to 3; from 4 to 6, the hardest words and MORE hidden letters
     // (before, a level-6 item could be «lune» with one missing letter and count as level-6 evidence)
@@ -608,10 +612,16 @@ const spelling: ExerciseTemplate = {
     const chosenPool = difficulty >= 6 ? (lvl4.length >= 10 ? lvl4 : lvl3) : lvl3.length >= 10 ? lvl3 : hard;
     const pick4 = chosenPool.map((e) => ({ word: e.word, emoji: e.emoji as string, blanks: [] as number[][], level: e.level }));
     const lvl = words.spelling.filter((w) => w.level === Math.min(difficulty, 3));
-    const w = difficulty >= 4 && pick4.length ? rng.pick(pick4) : rng.pick(lvl.length ? lvl : words.spelling);
+    const week = options?.schoolWeek ? schoolPool(options.schoolWeek) : null;
+    const illustrated = week?.pool.filter(entry => entry.emoji && week.focus.has(entry.word)) ?? [];
+    const difference = Math.min(...illustrated.map(entry => Math.abs(entry.level - difficulty)));
+    const close = illustrated.filter(entry => Math.abs(entry.level - difficulty) === difference);
+    const inClass = close.length ? rng.pick(close) : null;
+    const w = inClass ? { ...inClass, blanks: [] as number[][] } : difficulty >= 4 && pick4.length ? rng.pick(pick4) : rng.pick(lvl.length ? lvl : words.spelling);
     const letters = wordLetters(w.word);
     const hidden = new Set<number>();
-    if (difficulty >= 4) for (const i of blanksFor({ word: w.word, level: 3 }, difficulty === 4 ? 3 : 4)) hidden.add(i);
+    if (inClass) for (const i of blanksFor(inClass, difficulty > 4 ? 4 : difficulty)) hidden.add(i);
+    else if (difficulty >= 4) for (const i of blanksFor({ word: w.word, level: 3 }, difficulty === 4 ? 3 : 4)) hidden.add(i);
     else
       for (const [from, to] of w.blanks as number[][]) {
         for (let i = from ?? 0; i <= (to ?? from ?? 0); i++) hidden.add(i);
@@ -623,7 +633,7 @@ const spelling: ExerciseTemplate = {
       questionKey: difficulty >= 4 ? `sp${difficulty}-${w.word}` : `sp-${w.word}`,
       instruction: 'Regarde l’image. Écris le mot en entier sur ta feuille.',
       statement: `Complète le mot : ${masked}`,
-      visual: { kind: 'emoji', emoji: w.emoji },
+      visual: { kind: 'emoji', emoji: w.emoji! },
       hint: gh ?? 'Dis le mot lentement et écoute chaque son.',
       answerFormat: 'un mot',
       readingHint: 'un mot en français, manuscrit par un enfant',
@@ -692,7 +702,7 @@ const representations: ExerciseTemplate = {
   },
 };
 
-export const templates: ExerciseTemplate[] = [placeValue, groupingTens, addSub, sequences, countingPath, representations, comprehension, plural, spelling];
+export const templates: ExerciseTemplate[] = [placeValue, groupingTens, addSub, sequences, countingPath, representations, comprehension, plural, spelling, ...workshopTemplates, ...languageTemplates];
 
 /** Skills that have a PAPER activity (the English listening skills are screen-only: no paper, no reading). */
 export const hasPaper = (skillId: string) => templates.some((t) => t.skillId === skillId);
@@ -704,14 +714,14 @@ export function templatesForSkill(skillId: string): ExerciseTemplate[] {
 /**
  * Generates an exercise avoiding recent keys (no immediate repetition of the same question).
  */
-export function generateExercise(skillId: string, difficulty: Difficulty, seed: number, avoidKeys: string[] = [], prefer?: (tags: string[]) => number): ExerciseInstance {
+export function generateExercise(skillId: string, difficulty: Difficulty, seed: number, avoidKeys: string[] = [], prefer?: (tags: string[]) => number, options?: PaperOptions): ExerciseInstance {
   const list = templatesForSkill(skillId);
   if (list.length === 0) throw new Error(`No generator for ${skillId}`);
   return pickPreferred(
     (s) => {
       const rng = createRng(s);
       const tpl = list[Math.floor(rng.next() * list.length)] as ExerciseTemplate;
-      return tpl.generate(rng, difficulty, s);
+      return tpl.generate(rng, difficulty, s, options);
     },
     seed,
     avoidKeys,

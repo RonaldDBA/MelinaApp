@@ -172,15 +172,20 @@ export const CLIMB_AFTER = 3;
  * PLAY, which no longer waits for tomorrow when she gets everything right today.
  * `start` = where today begins (the official level, or the level already proven and waiting for confirmation).
  */
-export function sessionLevel(answers: DayAnswer[], start: number, floor: number, maxLevel: number, up = CLIMB_AFTER): { level: number; streak: number } {
+export function sessionLevel(answers: DayAnswer[], start: number, floor: number, maxLevel: number, up = CLIMB_AFTER, down = 1): { level: number; streak: number } {
   let level = Math.max(floor, Math.min(maxLevel, start));
   let streak = 0;
+  let struggles = 0;
   for (const a of answers) {
     if (!a.correct || a.help !== 'none') {
       // not found on the first try (an error, or right only after a retry/hint): one step down
-      level = Math.max(floor, level - 1);
       streak = 0;
+      if (++struggles >= down) {
+        level = Math.max(floor, level - 1);
+        struggles = 0;
+      }
     } else if (a.difficulty >= level) {
+      struggles = 0;
       streak += 1;
       if (streak >= up && level < maxLevel) {
         level += 1;

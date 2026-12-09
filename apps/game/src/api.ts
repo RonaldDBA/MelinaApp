@@ -18,7 +18,7 @@ const headers = (): Record<string, string> => {
   return p ? { 'x-melina-client': '1', 'x-melina-profile': p.id } : { 'x-melina-client': '1' };
 };
 
-async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
+export async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url, {
@@ -38,10 +38,33 @@ async function req<T>(method: string, url: string, body?: unknown): Promise<T> {
 }
 
 export interface PlayerInfo {
+  grade: number | null;
   id: string;
   name: string;
   avatar: string;
+  age: number | null;
   createdAt: string;
+}
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  role: 'admin' | 'student' | 'family';
+  profileId: string | null;
+  name: string | null;
+  avatar: string | null;
+  age: number | null;
+}
+
+export interface ManagedStudent {
+  grade: number | null;
+  familyName: string | null;
+  profileId: string;
+  name: string;
+  avatar: string;
+  age: number | null;
+  username: string | null;
+  enabled: boolean;
 }
 
 export interface Review {
@@ -210,9 +233,15 @@ export interface GameRound {
   selectionReason: string;
   outcome: (Outcome & { stars: number }) | null;
   sessionId?: string;
+  sessionProgress?: { completed: number; independent: number };
+  practiceLevel?: number;
+  wrongOptions?: string[];
 }
 
 export interface GameInfo {
+  available?: boolean;
+  collection?: string;
+  recommended?: boolean;
   id: string;
   title: string;
   description: string;
@@ -331,11 +360,20 @@ export const artApi = {
 };
 
 export const api = {
+  authStatus: () => req<{ app: string; setupRequired: boolean }>('GET', '/api/auth/status'),
+  authMe: () => req<AuthUser>('GET', '/api/auth/me'),
+  setupAdmin: (b: { username: string; password: string; passwordConfirm: string }) => req<AuthUser>('POST', '/api/auth/setup', b),
+  login: (b: { username: string; role: 'admin' | 'student' | 'family'; password?: string; pin?: string }) => req<AuthUser>('POST', '/api/auth/login', b),
+  logout: () => req<{ ok: boolean }>('POST', '/api/auth/logout', {}),
+  adminStudents: () => req<ManagedStudent[]>('GET', '/api/admin/students'),
+  createStudentAccess: (b: { profileId?: string; name?: string; avatar?: string; age: number; ageConfirmed: boolean; grade?: number | null; username: string; pin: string }) => req<ManagedStudent>('POST', '/api/admin/students', b),
+  resetStudentPin: (profileId: string, pin: string) => req<{ ok: boolean }>('POST', `/api/admin/students/${profileId}/pin`, { pin }),
+  setStudentEnabled: (profileId: string, enabled: boolean) => req<{ ok: boolean; enabled: boolean }>('PATCH', `/api/admin/students/${profileId}/enabled`, { enabled }),
   games: () => req<GameInfo[]>('GET', '/api/games'),
   startRound: (gameId: string, sessionId?: string, challenge = false) => req<GameRound>('POST', '/api/game-rounds', { gameId, sessionId, ...(challenge ? { challenge: true } : {}) }),
   answerRound: (id: string, answer: string) =>
     req<{ state: 'retry' | 'done'; duplicate: boolean; round: GameRound; feedback: { message: string; showCounting: boolean; slots?: boolean[] } | null }>('POST', `/api/game-rounds/${id}/answer`, { answer }),
-  health: () => req<{ ok: boolean; ai: { keyConfigured: boolean; enabled: boolean; consent: boolean; model: string } }>('GET', '/api/health'),
+  health: () => req<{ ok: boolean; schoolGrade: number | null; ai: { keyConfigured: boolean; enabled: boolean; consent: boolean; model: string } }>('GET', '/api/health'),
   settings: () => req<Settings>('GET', '/api/settings'),
   patchSettings: (b: Record<string, unknown>) => req<Settings>('PATCH', '/api/settings', b),
   startSession: (b: { mode: 'mission' | 'practice'; missionId?: string; subject?: string }) =>
@@ -373,7 +411,7 @@ export const api = {
     return URL.createObjectURL(await res.blob());
   },
   profiles: () => req<PlayerInfo[]>('GET', '/api/profiles'),
-  createProfile: (b: { name: string; avatar: string }) => req<PlayerInfo>('POST', '/api/profiles', b),
+  createProfile: (b: { name: string; avatar: string; age: number; ageConfirmed: boolean }) => req<PlayerInfo>('POST', '/api/profiles', b),
   updateProfile: (id: string, b: { name?: string; avatar?: string }) => req<PlayerInfo>('PATCH', `/api/profiles/${id}`, b),
   report: (kind: 'week' | 'month', offset: number) => req<ProgressReport>('GET', `/api/report?kind=${kind}&offset=${offset}`),
   progress: () => req<{ skills: SkillProgress[]; totals: Record<string, number>; learned: LearnedSkill[] }>('GET', '/api/progress'),

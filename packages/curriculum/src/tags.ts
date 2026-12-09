@@ -3,6 +3,41 @@ import words from '../../../content/french/words.json';
 import school from '../../../content/french/school-words.json';
 import { ENGLISH_TAG_LABELS, listenTags } from './english';
 import { COMMAND_TAG_LABELS, commandTags } from './commands';
+import { schoolPluralRule } from './school-plurals';
+
+const workshopLabels = {
+  'wk-line': 'lire une droite numérique', 'wk-band': 'compléter une bande de nombres',
+  'wk-compare': 'comparer et ordonner', 'wk-parity': 'pair et impair', 'wk-groups': 'dénombrer par groupements',
+  'wk-decompose': 'décomposer les nombres', 'wk-round': 'arrondir', 'wk-quantity': 'estimer une collection',
+  'wk-sum': 'estimer une somme', 'wk-difference': 'estimer une différence', 'wk-operation': 'choisir une opération',
+  'wk-missing-add': 'terme manquant dans une addition', 'wk-missing-sub': 'terme manquant dans une soustraction',
+  'wk-equal': 'expressions équivalentes', 'wk-compare-expressions': 'comparer des expressions',
+  'wk-three-digits-direct': 'calcul à trois chiffres sans échange', 'wk-three-digits-exchange': 'calcul à trois chiffres avec échange',
+  'wk-two-digits-direct': 'calcul à deux chiffres sans échange', 'wk-two-digits-exchange': 'calcul à deux chiffres avec échange',
+  'wk-object-pattern': 'motifs qui se répètent', 'wk-fraction-shaded': 'lire la partie colorée',
+  'wk-fraction-remaining': 'lire la partie restante', 'wk-fraction-name': 'moitié, tiers et quart', 'wk-multiply': 'groupements égaux',
+  'wk-share': 'partage équitable', 'wk-make-groups': 'former des groupes',
+  'wk-goal': 'repérer ce qu’on cherche', 'wk-data': 'choisir les données utiles',
+  'wk-plan': 'choisir une démarche', 'wk-check': 'vérifier par l’opération inverse', 'wk-solve': 'résoudre un problème',
+  'wk-double': 'doubles', 'wk-near-double': 'presque doubles', 'wk-make-ten': 'compléter la dizaine',
+  'wk-small-move': 'effet de zéro et bonds de un ou deux', 'wk-ten-pair': 'les compléments à dix',
+  'wk-jump': 'calcul par bonds', 'wk-compensate': 'compensation avec neuf', 'wk-ten-plus': 'ajouter dix', 'wk-ten-minus': 'reculer sur la droite',
+  'wk-calculator-check': 'vérifier avec la calculatrice', 'wk-calculator-groups': 'vérifier les groupements avec la calculatrice',
+  'wk-line-types': 'distinguer les types de lignes', 'wk-open': 'lignes ouvertes et fermées', 'wk-figure': 'reconnaître les figures planes', 'wk-sides': 'compter les côtés',
+  'wk-solid': 'reconnaître les solides', 'wk-net': 'plier un développement',
+  'wk-position': 'repérer sur le plan', 'wk-position-vocabulary': 'vocabulaire de position',
+  'wk-route': 'suivre un trajet', 'wk-coordinates': 'lire une case sur le plan',
+  'wk-measure': 'lire une règle', 'wk-unit': 'choisir une unité', 'wk-dimensions': 'décrire les dimensions', 'wk-convert': 'changer d’unité',
+  'wk-clock-face': 'lire les aiguilles', 'wk-day-period': 'distinguer matin et après-midi',
+  'wk-thermometer': 'lire le thermomètre', 'wk-temperature-rise': 'comparer des températures',
+  'wk-calendar-count': 'compter des jours', 'wk-calendar-day': 'repérer le jour de la semaine',
+  'wk-data-table': 'lire un tableau', 'wk-data-bars': 'lire un diagramme à bandes',
+  'wk-data-tallies': 'lire les marques de dénombrement', 'wk-data-pictogram': 'lire un pictogramme et sa légende',
+  'wk-data-difference': 'calculer un écart', 'wk-data-compare': 'comparer les données',
+  'wk-combinations': 'compter les combinaisons', 'wk-certain': 'reconnaître un événement certain',
+  'wk-possible': 'reconnaître un événement possible', 'wk-impossible': 'reconnaître un événement impossible',
+  'wk-more-likely': 'comparer les chances',
+};
 
 /**
  * Tags of each exercise: WHAT it requires (retenue, passage de centaine, son « eau », noms en -ou…).
@@ -12,6 +47,22 @@ import { COMMAND_TAG_LABELS, commandTags } from './commands';
  */
 
 export const TAG_LABELS: Record<string, string> = {
+  ...workshopLabels,
+  'social-local-map': 'repères sur un plan', 'social-services': 'rôle des lieux du quartier',
+  'social-local-route': 'suivre un trajet', 'social-cardinal-directions': 'points cardinaux', 'social-local-community': 'milieux, rôles et changements',
+  'social-chronology': 'situer un événement dans le temps', 'social-historical-evidence': 'interpréter des indices du passé',
+  'social-countries': 'situer des pays sur une carte', 'social-oceans': 'situer les océans',
+  'social-climate': 'comparer les climats', 'social-landforms': 'reconnaître le relief', 'social-volcanoes': 'comprendre les éruptions volcaniques',
+  'lang-determinant': 'genre du déterminant', 'lang-feminine': 'féminin du nom et de l’adjectif', 'lang-group-agreement': 'accords du groupe du nom',
+  'lang-present-aimer': 'aimer au présent', 'lang-present-aller': 'aller au présent', 'lang-present-avoir': 'avoir au présent',
+  'lang-present-dire': 'dire au présent', 'lang-present-être': 'être au présent', 'lang-present-faire': 'faire au présent', 'lang-find-verb': 'repérer un verbe',
+  'lang-soft-g': 'g doux', 'lang-hard-g': 'g dur', 'lang-soft-c': 'c doux et cédille', 'lang-hard-c': 'c dur',
+  'lang-double-s': 'deux s entre voyelles', 'lang-single-s': 'un s entre voyelles', 'lang-accent': 'accents', 'lang-diaeresis': 'tréma',
+  'lang-hyphen': 'trait d’union', 'lang-apostrophe': 'apostrophe', 'lang-proper-name': 'majuscule des noms propres',
+  'lang-silent-letter': 'lettre finale muette', 'lang-word-family': 'familles de mots', 'lang-word-order': 'ordre de la phrase',
+  'lang-negative-sentence': 'phrase négative', 'lang-story-order': 'organisation du récit',
+  'lang-sentence-revision': 'majuscule et point', 'lang-reading-clues': 'indices pour choisir un titre',
+  'lang-listen-details': 'détails d’un récit entendu', 'lang-everyday-reply': 'réponses dans une situation familière',
   addition: 'addition',
   soustraction: 'soustraction',
   retenue: 'retenue (10 unités = 1 dizaine)',
@@ -85,6 +136,15 @@ export const TAG_LABELS: Record<string, string> = {
   'texte-long': 'textes longs',
   ...ENGLISH_TAG_LABELS,
   ...COMMAND_TAG_LABELS,
+  'memory-pairs-2': 'mémoire visuelle : 2 paires',
+  'memory-pairs-3': 'mémoire visuelle : 3 paires',
+  'memory-pairs-4': 'mémoire visuelle : 4 paires',
+  'memory-pairs-5': 'mémoire visuelle : 5 paires',
+  'memory-pairs-6': 'mémoire visuelle : 6 paires',
+  'memory-pairs-8': 'mémoire visuelle : 8 paires',
+  'alphabet-first-letters': 'suite de l’alphabet : début',
+  'alphabet-whole-sequence': 'suite de l’alphabet : lettres variées',
+  'alphabet-long-sequence': 'suite de l’alphabet : longue séquence',
 };
 
 const nums = (s: string) => (s.match(/\d+/g) ?? []).map(Number);
@@ -170,8 +230,19 @@ export function spellingTags(word: string): string[] {
 /** Tags of an exercise (paper or game). Empty list if there is nothing to learn from it. */
 export function tagsOf(ex: ExerciseInstance): string[] {
   const k = ex.questionKey;
+  if (k.startsWith('social:')) return [`social-${k.split(':', 2)[1]}`];
+  if (k.startsWith('language:')) return [`lang-${k.split(':', 2)[1]}`];
+  if (k.startsWith('workshop:')) {
+    const form = k.split(':', 2)[1];
+    const tag = ex.skillId.endsWith('-shapes') && form === 'line' ? 'wk-line-types' : `wk-${form}`;
+    return [tag];
+  }
   const g = ex.game as Record<string, unknown> | undefined;
   switch (ex.skillId) {
+    case 'cognitive.visual-memory':
+      return g?.game === 'memory' ? [`memory-pairs-${Number(g.pairCount)}`] : [];
+    case 'fr.alphabet-order':
+      return ex.difficulty <= 2 ? ['alphabet-first-letters'] : ex.difficulty >= 5 ? ['alphabet-long-sequence'] : ['alphabet-whole-sequence'];
     case 'math.add-sub': {
       if (g && g.game === 'frog-jump') {
         const start = g.start as number;
@@ -213,6 +284,7 @@ export function tagsOf(ex: ExerciseInstance): string[] {
       return t;
     }
     case 'math.place-value': {
+      if (k.startsWith('ac-pallet-')) return ['centaines', 'composer-nombre', ...(g?.exchange ? ['echange-dizaines'] : [])];
       if (k.startsWith('ac-')) return ['materiel-dizaines', ...((g?.packed as number) > 0 ? ['caisses-fermees'] : [])];
       const n = nums(k)[1] ?? nums(k)[0] ?? 0;
       if (k.startsWith('pv1')) return ['materiel-dizaines'];
@@ -258,7 +330,8 @@ export function tagsOf(ex: ExerciseInstance): string[] {
     case 'fr.plural': {
       const sing = k.replace(/^(wf|pl)-/, '').replace(/_/g, ' ');
       const entry = words.plural.find((w) => w.singular.slice(w.singular.indexOf(' ') + 1) === sing);
-      return entry ? [`pluriel-${entry.rule}`] : [];
+      const rule = entry?.rule ?? schoolPluralRule.get(sing);
+      return rule ? [`pluriel-${rule}`] : [];
     }
     case 'fr.spelling':
       return ex.expected.type === 'word' ? spellingTags(ex.expected.value) : [];

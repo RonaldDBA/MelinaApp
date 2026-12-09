@@ -14,7 +14,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (this.state.failed) {
       return (
         <div className="home" lang="fr-CA">
-          <h1>🌻 Le jardin de Melina</h1>
+          <h1>🌻 {i18n.child.appTitle}</h1>
           <p className="big-text">Oups! Un petit problème. On recommence?</p>
           <p className="muted">{i18n.child.progressSaved}</p>
           <button className="btn primary huge" onClick={() => window.location.reload()}>

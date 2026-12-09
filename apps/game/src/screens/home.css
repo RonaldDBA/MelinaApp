@@ -1,0 +1,304 @@
+.garden-home {
+  --home-ink: #192f27;
+  --home-pine: #1a4234;
+  --home-muted: #4a6156;
+  --home-paper: #f8f6ed;
+  --home-line: #d8e0d3;
+  --home-radius: 19px;
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  color: var(--home-ink);
+  background: radial-gradient(ellipse 90% 550px at 50% -70px, #d8e7d7, transparent), var(--home-paper);
+  font-family: Andika, 'Segoe UI', sans-serif;
+}
+
+.home-content { width: min(100%, 1536px); margin-inline: auto; padding: 0 clamp(13px, 3.4vw, 50px) 28px; }
+.home-tools, .home-account, .home-paper-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.home-tools { min-height: 67px; padding-block: 10px; }
+.home-account { margin-inline-start: auto; justify-content: flex-end; }
+
+.home-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid #bdcfc1;
+  border-radius: 10px;
+  background: #f9fbf4;
+  color: var(--home-pine);
+  font: 600 .88rem/1.2 Fredoka, 'Segoe UI', sans-serif;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.home-action:hover { background: #e8f0e2; border-color: #8aa995; }
+.home-action img { width: 22px; height: 22px; object-fit: contain; }
+.home-action.player-switch { background: var(--home-pine); color: #fff9ed; border-color: var(--home-pine); }
+.home-action.player-switch:hover { background: #285a47; }
+
+.garden-home .home-title {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(218px, 20.6vw, 306px);
+  overflow: hidden;
+  padding: clamp(21px, 3.6vw, 55px);
+  border: 1px solid #2e5140;
+  border-radius: clamp(20px, 2.6vw, 32px);
+  background: #183c31;
+  box-shadow: 0 18px 40px #173b2827;
+}
+.home-scenery {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 52%;
+}
+.home-title::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #102c25f5 0%, #102e25dc 32%, #12382b68 58%, #0e2c2310 79%);
+}
+.home-title-copy { max-width: min(64%, 775px); min-width: 0; }
+.home-grade {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 9px 5px;
+  border: 1px solid #e4d5a067;
+  border-radius: 7px;
+  background: #203c2cc4;
+  color: #f5d894;
+  font: 600 .85rem/1 Fredoka, 'Segoe UI', sans-serif;
+}
+.garden-home .home-title h1 {
+  margin: 0;
+  color: #fffaf0;
+  font: 600 clamp(2.15rem, 5.25vw, 4.65rem)/.99 Fredoka, 'Segoe UI', sans-serif;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  text-shadow: 0 2px 18px #081b15e0;
+}
+.garden-home .home-title p {
+  margin: 13px 0 0;
+  color: #e7f2e3;
+  font: 400 clamp(.96rem, 1.75vw, 1.25rem)/1.2 Andika, 'Segoe UI', sans-serif;
+  text-shadow: 0 1px 8px #0e261c;
+}
+
+.home-catalog { margin-top: clamp(25px, 3vw, 39px); }
+.home-catalog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px 12px; border-bottom: 1px solid var(--home-line); }
+.home-catalog-head h2, .garden-home .paper h2 { margin: 0; font: 600 clamp(1.4rem, 2.75vw, 2rem)/1.09 Fredoka, 'Segoe UI', sans-serif; letter-spacing: -.018em; }
+.home-catalog-head > span { color: var(--home-muted); font-size: .79rem; white-space: nowrap; }
+
+.garden-game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr));
+  gap: clamp(12px, 1.5vw, 20px);
+  margin-top: 15px;
+}
+.garden-home .card-game {
+  --card-wash: #e7efdc;
+  --card-glow: #c4d5af;
+  --card-accent: #355a42;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: #fffcf5;
+  color: var(--home-ink);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #193b2520, 0 8px 16px #193b250a;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.garden-home .card-game:hover { transform: translateY(-3px); border-color: var(--card-accent); box-shadow: 0 12px 26px #203e2926; }
+.garden-home .card-game:active { transform: translateY(1px); box-shadow: 0 2px 4px #203e2926; }
+.garden-home :is(.card-game, .home-action):focus-visible { outline: 3px solid #876329; outline-offset: 3px; }
+.card-game.tone-rose { --card-wash: #f4e3d9; --card-glow: #e1b9ac; --card-accent: #823f37; }
+.card-game.tone-sky { --card-wash: #e1ebeb; --card-glow: #bfd3d9; --card-accent: #30566b; }
+.card-game.tone-leaf { --card-wash: #e5eddb; --card-glow: #c3d6ad; --card-accent: #35583b; }
+.card-game.tone-aqua { --card-wash: #e1ede7; --card-glow: #b6d3c7; --card-accent: #275b4f; }
+.card-game.tone-plum { --card-wash: #eee7eb; --card-glow: #d9c7db; --card-accent: #644560; }
+.card-game.tone-peach { --card-wash: #f5e5d6; --card-glow: #e9c8a9; --card-accent: #744530; }
+.card-game.tone-honey { --card-wash: #f4ead3; --card-glow: #e3cfa2; --card-accent: #6b501d; }
+
+.card-picture {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(95px, 9.45vw, 138px);
+  overflow: hidden;
+  border-radius: calc(var(--home-radius) - 5px);
+  background: radial-gradient(ellipse at 50% 35%, #fff9e8a3, transparent 72%), linear-gradient(160deg, var(--card-wash) 43%, var(--card-glow));
+}
+.garden-home .card-art { display: block; width: auto; max-width: 75%; height: clamp(60px, 7.8vw, 100px); object-fit: contain; }
+.garden-home .card-art-lila { width: clamp(60px, 7.8vw, 100px); }
+.garden-home .card-art-lila-story {
+  width: clamp(102px, 13.8vw, 178px);
+  border-radius: 10px;
+  background: url('/art/lila-story-action-atlas.webp') 0 0 / 300% 300% no-repeat;
+}
+.garden-home .card-art-lila-hide {
+  width: clamp(60px, 7.8vw, 100px);
+  background: url('/art/lila-hide-scenes.webp') 100% 0 / 200% 200% no-repeat;
+}
+.garden-home .card-art-symbol { display: grid; place-items: center; font: clamp(2.2rem, 4.2vw, 3.5rem)/1 'Segoe UI Emoji', sans-serif; }
+.garden-home .card-art-diorama {
+  width: clamp(90px, 10.5vw, 145px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: url('/art/home-game-dioramas.webp') no-repeat;
+  background-size: 400% 300%;
+  mix-blend-mode: multiply;
+}
+.garden-home .card-art-diorama[data-sheet='workshops'] { background-image: url('/art/home-workshop-dioramas.webp'); background-size: 400% 400%; }
+.garden-home .card-art-diorama[data-sheet='distinct'] { background-image: url('/art/home-distinct-dioramas.webp'); }
+.garden-home [data-game='game.explore-quartier'] .card-art {
+  width: min(84%, 182px);
+  height: auto;
+  border: 3px solid #f9fbf0;
+  border-radius: 8px;
+  box-shadow: 0 6px 13px #173b3937;
+}
+
+.card-copy { display: grid; align-content: start; gap: 5px; padding: 12px 9px 13px; }
+.card-subject { color: var(--card-accent); font: 600 .69rem/1.08 Fredoka, 'Segoe UI', sans-serif; letter-spacing: .015em; }
+.garden-home .card-title {
+  color: var(--home-ink);
+  font: 600 clamp(1rem, 1.68vw, 1.32rem)/1.07 Fredoka, 'Segoe UI', sans-serif;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.garden-home .card-sub { color: var(--home-muted); font: 400 clamp(.77rem, 1.13vw, .92rem)/1.29 Andika, 'Segoe UI', sans-serif; overflow-wrap: anywhere; }
+
+.card-bottom { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: auto 8px 0; padding: 7px 0 3px; border-top: 1px solid #e5e6da; }
+.garden-home .card-badge, .card-suggested {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: var(--card-wash);
+  color: var(--card-accent);
+  font: 600 .7rem/1 Fredoka, 'Segoe UI', sans-serif;
+}
+.card-badge img { width: 14px; height: 14px; }
+.card-suggested { background: #f6e8be; color: #63491b; }
+.card-arrow { margin-inline-start: auto; color: var(--card-accent); font: 600 1.06rem/1 Andika, sans-serif; }
+
+.garden-home .paper {
+  margin-top: 26px;
+  padding: clamp(16px, 2.4vw, 29px);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: #edf2e8;
+  scroll-margin-block: 12px;
+}
+.garden-home .paper h2 { margin-bottom: 12px; font-size: 1.38rem; }
+.garden-home .home-foot { padding: 15px 2px 0; }
+.garden-home .home-foot .status { color: var(--home-muted); font-size: .76rem; }
+.home-loading { margin: 22px 0; }
+.garden-home .home-offline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid #e3cc99; border-radius: 13px; background: #fff2d7; color: #694517; }
+
+@media (min-width: 900px) {
+  .garden-home {
+    --home-banner-height: clamp(101px, 17dvh, 156px);
+    --catalog-gap: clamp(8px, 1.4dvh, 16px);
+    --catalog-card-height: max(114px, calc((100dvh - var(--home-banner-height) - 138px - 2 * var(--catalog-gap)) / 3));
+  }
+  .home-content { padding-inline: clamp(18px, 2.5vw, 40px); }
+  .home-tools { min-height: 56px; padding-block: 6px; }
+  .garden-home .home-title {
+    min-height: var(--home-banner-height);
+    padding: 12px clamp(24px, 3.2vw, 45px);
+    border-radius: 22px;
+  }
+  .home-scenery { object-position: 68% 51%; }
+  .home-grade { margin-bottom: 6px; font-size: .76rem; }
+  .garden-home .home-title h1 { font-size: clamp(1.8rem, 4.25dvh, 3.3rem); }
+  .garden-home .home-title p { margin-top: 6px; font-size: .89rem; }
+  .home-catalog { margin-top: 17px; }
+  .home-catalog-head { padding-bottom: 8px; }
+  .home-catalog-head h2 { font-size: 1.48rem; }
+  .garden-game-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(var(--catalog-card-height), auto);
+    gap: var(--catalog-gap);
+    margin-top: 10px;
+  }
+  .garden-home .card-game {
+    --home-radius: 15px;
+    display: grid;
+    grid-template-columns: minmax(78px, 31%) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(8px, 1vw, 15px);
+  }
+  .card-picture { grid-row: 1 / -1; min-height: 0; }
+  .garden-home .card-art-diorama {
+    width: min(100%, clamp(81px, 15.3dvh, 172px));
+    clip-path: inset(1.5%);
+  }
+  .garden-home [data-game='game.explore-quartier'] .card-art { width: 88%; }
+  .card-copy { align-content: center; gap: 4px; min-width: 0; padding: 5px 4px 4px 0; }
+  .garden-home .card-title { font-size: clamp(.99rem, 1.54vw, 1.37rem); }
+  .garden-home .card-sub { font-size: clamp(.75rem, 1.03vw, .91rem); }
+  .card-bottom { margin: 0 4px 0 0; padding: 5px 2px 2px 0; }
+}
+
+@media (min-width: 900px) and (max-height: 700px) {
+  .garden-home { --home-banner-height: clamp(94px, 15dvh, 110px); }
+  .home-tools { min-height: 48px; padding-block: 2px; }
+  .garden-home .home-title { padding-block: 6px; }
+  .garden-home .home-title p { display: none; }
+  .home-catalog { margin-top: 12px; }
+  .home-catalog-head { padding-bottom: 5px; }
+  .garden-game-grid { margin-top: 7px; }
+  .card-copy { gap: 3px; }
+  .garden-home .card-sub { font-size: .74rem; }
+  .garden-home .card-badge, .card-suggested { padding: 4px 6px; }
+}
+
+@media (max-width: 640px) {
+  .home-tools { min-height: 55px; }
+  .home-tools .home-action { font-size: .78rem; padding-inline: 8px; }
+  .garden-home .home-title { min-height: 188px; padding: 19px 15px; }
+  .home-title-copy { max-width: 68%; }
+  .home-title::before { background: linear-gradient(90deg, #112d25ed 1%, #112e26b9 44%, #112e260f 94%); }
+  .home-scenery { object-position: 68% 52%; }
+  .home-grade { margin-bottom: 8px; font-size: .73rem; }
+  .garden-home .home-title h1 { font-size: clamp(1.55rem, 6.9vw, 2.75rem); }
+  .garden-home .home-title p { margin-top: 9px; }
+  .home-catalog-head { padding-bottom: 9px; }
+  .garden-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 11px; }
+  .garden-home .card-game { --home-radius: 14px; }
+  .card-copy { padding: 9px 3px; }
+  .card-bottom { margin-inline: 3px; }
+  .card-arrow { display: none; }
+  .home-paper-actions .home-action { flex: 1 1 210px; }
+}
+@media (max-width: 360px) {
+  .home-action img { width: 19px; height: 19px; }
+  .home-tools, .home-account { gap: 5px; }
+  .garden-home .card-badge, .card-suggested { padding: 4px 6px; font-size: .64rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-home :is(.card-game, .home-action) { transition: none; }
+  .garden-home .card-game:is(:hover, :active) { transform: none; }
+}

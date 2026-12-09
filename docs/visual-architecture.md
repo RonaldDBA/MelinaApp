@@ -46,6 +46,7 @@ Local data             SQLite + files in data/art, all on the PC
   the top and three card layouts (3, 4 and 6 pictures). The pictures are system emoji (Segoe UI Emoji on Windows) or
   numerals, so no download was needed. The 6-picture layout has two rows that stay above Lila's bubble.
 - **La jardinière dit** (`content/scenes/garden-says.json`): the same speaker, and five layouts by number of objects (4, 5, 6, and 4 or 6 with the basket and the box on the right). Each tap shows a number badge; an object put in a container fades and shows inside it.
+- **La course des lettres** (`content/scenes/alphabet-race.json`): the orchard circuit has a perspective track drawn over an illustrated landscape. The distant landscape pans gently as the car steers and the road curves. Roadside trees, grass and markers grow and pass toward the foreground. The scenery, track, car and letter gates share a frame clock, so pausing freezes the approach. At the contact line, the game records the collision in the car's current lane. Arrow keys and touch controls steer. The server checks the letter sequence and records each round.
 - **Home screen with 9 or more games:** the cards go to 5 per row (class `lots`); with 10 games, two full rows still fit above «Sur papier».
 
 - `content/scenes/<game>.json`: background, zones (`pile`, `crates`, `panel`…) and sizes, all in stage points. There is one per game.
@@ -132,9 +133,11 @@ To just try out the screen, at no cost: `IMAGE_PROVIDER=mock` generates test sha
 - Cards with `"drawnByCode": true` are pieces the game draws in CSS. The game only switches to the photo when there is an **approved** version (`approvedArt()` in `apps/game/src/stage/art.ts`); the `fallback` of these cards (`/art/scene/pond.svg`, `lilypad.svg`, `wagon.svg`) only illustrates the card in the studio.
 - With a photo, the piece becomes a background image and the numbers (lily pad, wagon) get a legible white badge.
 
-Stage 3 added `path.stone` (path stone, drawn by code without a photo) and `path.basket` (finish basket; built-in: `/art/basket.png`), used by *Le chemin des nombres*. The prompts for generating outside the app are in [art-prompts.md](art-prompts.md). With more than 5 games, the home screen shows 4 compact cards per row (`.cards.many`). *Les dominos des nombres* added `domino.table` (game scenery: wooden table; built-in: the orchard) and `domino.tile` (blank tile, drawn by code without a photo; dots, numbers, sums and rods are always drawn by the app on top). *Les mots cachés* added `hidden.sheet` (grid sheet, drawn by code without a photo) and `hidden.loupe` (magnifying glass; built-in: `/art/scene/loupe.svg`).
+Stage 3 added `path.stone` (path stone, drawn by code without a photo) and `path.basket` (finish basket; built-in: `/art/basket.png`), used by *Le chemin des nombres*. The prompts for generating outside the app are in [art-prompts.md](art-prompts.md). *Les dominos des nombres* added `domino.table` (game scenery: wooden table; built-in: the orchard) and `domino.tile` (blank tile, drawn by code without a photo; dots, numbers, sums and rods are always drawn by the app on top). *Les mots cachés* added `hidden.sheet` (grid sheet, drawn by code without a photo) and `hidden.loupe` (magnifying glass; built-in: `/art/scene/loupe.svg`).
 
 ### 10.5 Visual memory game (18/11/2026)
+
+*Les paires du jardin* uses the same fixed 1920×1080 stage, HUD, guide, result panels and adaptive round flow as the other games. Its board has 2–8 image pairs based on the adaptive level, no timer, one pair of cards revealed at a time, and a brief mismatch reveal before cards turn down. Finding all the pairs finishes the board. Mismatches are recorded for the adaptive difficulty. The home catalogue uses a responsive grid with all available games and workshops, and restores the scroll position and card focus when the child returns from a game. See `content/scenes/garden-pairs.json` and `apps/game/src/games/garden-pairs.css`.
 
 
 **Jardin de Lila (Phaser, `GardenScene.ts`):** scenery, remise, puits, potager, pousse, tournesol and Lila come from the cards
@@ -190,7 +193,7 @@ Redesign of 18/11/2026 (the guardian found the world «horrible», with flat rec
   - **Test:** the delay is shortened by the key `melina.hintDelayMs` (`apps/game/src/hints.ts`).
   - **Report:** «💡 Indice utilisé dans X % des réponses» per skill, highlighted above 30 %.
 - **Home-screen cards:** badge «Niveau N · 🌻 N» (`.card-badge`) instead of the star total.
-- **Server down:** the home screen shows a notice with «Réessayer» (`.home-offline`). When the server comes back, the page reloads so that the images that failed come back. The footer shows «Connexion…», not «Jeu prêt». On her screen, the voice appears only as «française (Canada)»; the technical name stays in the parent area («IA et données»).
+- **Server down:** the home screen shows a notice with «Réessayer» (`.home-offline`). Retrying reloads the catalogue and its illustrations while keeping the child's session. The footer reports the connection and shows only the voice's language and region; the technical name stays in the parent area («IA et données»).
 - **Answer box** (`.answer-box`): `line-height: 1`. Before, the text line (104 px) was taller than the box (86 px). 4 digits fit (level 6).
 - **Enter:** validates or continues, even with focus on a key, stone or option tapped with the mouse. It only respects a navigation button (little house, sound, «Accueil», «Un défi») when focus arrived via the keyboard (`:focus-visible`). A held (repeating) key does not count.
 - **Report:** low-data notice (`.rp-lowdata`), «🌱 Presque gagné» box instead of «À garder à l’œil», section «🏡 À la maison» (`.rp-home`, with the notice in `.rp-warning`). The numbers at the top have no change pill.

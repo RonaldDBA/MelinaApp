@@ -1,0 +1,25 @@
+{
+  "id": "alphabet-race",
+  "stage": { "width": 1920, "height": 1080 },
+  "background": "/art/race/track.png",
+  "circuitBackground": "/art/race/orchard-circuit.png",
+  "roadsideTree": "/art/race/roadside-apple-tree.png",
+  "road": { "horizonY": 387, "topWidth": 92, "widthGrowth": 2030, "widthExponent": 1.06, "curveAmplitude": 146 },
+  "zones": {
+    "chooserPanel": { "x": 72, "y": 140, "w": 1776, "h": 850 },
+    "chooserPreview": { "x": 120, "y": 280, "w": 620, "h": 470 },
+    "chooserModels": { "x": 790, "y": 265, "w": 1020, "h": 560 },
+    "raceInfo": { "x": 300, "y": 130, "w": 1320, "h": 170 },
+    "letters": { "x": 260, "y": 320, "w": 1400, "h": 410 },
+    "car": { "x": 790, "y": 770, "w": 340, "h": 260 },
+    "result": { "x": 430, "y": 185, "w": 1060, "h": 690 }
+  },
+  "levels": {
+    "1": { "letterCount": 3, "lanes": 2 },
+    "2": { "letterCount": 4, "lanes": 3 },
+    "3": { "letterCount": 5, "lanes": 3 },
+    "4": { "letterCount": 6, "lanes": 3 },
+    "5": { "letterCount": 8, "lanes": 3 },
+    "6": { "letterCount": 10, "lanes": 3 }
+  }
+}
