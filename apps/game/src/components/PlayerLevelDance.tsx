@@ -4,14 +4,24 @@ import './player-level-dance.css';
 
 const levelUpEvent = 'melina:player-level-up';
 
+/** The dance shows a short title: «Niveau N !» on a level-up, «Champion du jeu !» at the top level. */
+function celebrate(title: string) {
+  window.dispatchEvent(new CustomEvent<string>(levelUpEvent, { detail: title }));
+}
+
 export function celebratePlayerLevel(level: number) {
-  window.dispatchEvent(new CustomEvent<number>(levelUpEvent, { detail: level }));
+  celebrate(`Niveau ${level} !`);
+}
+
+/** A perfect session at the game's top level: no level is left to climb, so the dance crowns the player instead. */
+export function celebratePlayerChampion() {
+  celebrate('Champion du jeu !');
 }
 
 export function PlayerLevelDance({ scope }: { scope: string }) {
   const playerId = currentPlayer()?.id;
   const [sprite, setSprite] = useState<string>();
-  const [promotion, setPromotion] = useState<{ level: number; sequence: number }>();
+  const [promotion, setPromotion] = useState<{ title: string; sequence: number }>();
   const sequence = useRef(0);
 
   useEffect(() => {
@@ -32,7 +42,7 @@ export function PlayerLevelDance({ scope }: { scope: string }) {
     }).catch(() => { /* The game's regular celebration remains available. */ });
 
     const show = (event: Event) => {
-      setPromotion({ level: (event as CustomEvent<number>).detail, sequence: ++sequence.current });
+      setPromotion({ title: (event as CustomEvent<string>).detail, sequence: ++sequence.current });
     };
     window.addEventListener(levelUpEvent, show);
     return () => {
@@ -51,7 +61,7 @@ export function PlayerLevelDance({ scope }: { scope: string }) {
 
   if (!sprite || !promotion) return null;
   return <div className="player-level-dance" aria-hidden="true" key={promotion.sequence}>
-    <div className="player-level-dance-title">Niveau {promotion.level} !</div>
+    <div className="player-level-dance-title" data-testid="player-dance-title">{promotion.title}</div>
     <div className="player-level-dance-sprite" style={{ backgroundImage: `url(${sprite})` }} />
   </div>;
 }

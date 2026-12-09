@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { i18n, playPropArt, preschoolGardenCards, preschoolNumberCards, preschoolPlayCards, type PreschoolPlayActivity, type Subject } from '@melina/shared';
 import { api, type GameInfo } from '../api';
-import { sfx, voiceInfo } from '../audio';
+import { sfx, speak, voiceInfo } from '../audio';
 import { approvedArt, art, icon, loadArtCatalog, useArtCatalog } from '../stage/art';
 import { currentPlayer, playerGardenTitle } from '../player';
 import './home.css';
@@ -91,6 +91,71 @@ const subjectLabels: Record<string, string> = {
   math: 'Mathématiques', fr: 'Français', en: 'Anglais', cognitive: 'Mémoire', social: 'Univers social',
 };
 
+const subjectOf = (game: GameInfo) => game.skills[0]?.split('.')[0] ?? '';
+const pathSubjects = ['fr', 'math', 'en', 'cognitive', 'social'];
+
+/**
+ * «Ton chemin d’aujourd’hui»: one game for each of the first three subjects the player has. A game played today stays
+ * on the path as done; otherwise the engine's suggestion, else the game of that subject she has played the least.
+ */
+function dailyPath(games: GameInfo[]) {
+  const steps: GameInfo[] = [];
+  for (const subject of pathSubjects) {
+    if (steps.length === 3) break;
+    const pool = games.filter(game => subjectOf(game) === subject);
+    if (!pool.length) continue;
+    steps.push(pool.find(game => game.playedToday) ?? pool.find(game => game.recommended)
+      ?? pool.reduce((least, game) => game.roundsPlayed < least.roundsPlayed ? game : least));
+  }
+  return steps;
+}
+
+/** The level as segments up to the game's top level: how far she has come, not a score. */
+function LevelBar({ level, max }: { level: number; max: number }) {
+  return <span className="card-level-bar" aria-hidden="true">
+    {Array.from({ length: max }, (_, index) => <i key={index} data-on={index < level} />)}
+  </span>;
+}
+
+/** The little ones' level as stars (one per level reached, up to the top). */
+function LevelStars({ level, max }: { level: number; max: number }) {
+  return <span className="little-tile-stars" aria-hidden="true">
+    {Array.from({ length: max }, (_, index) => <svg key={index} viewBox="0 0 24 24" data-on={index < level}>
+      <path d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8-5.2-4.6 6.9-.7Z" />
+    </svg>)}
+  </span>;
+}
+
+/**
+ * On the little ones' home the way out must be held for a moment: a 3-year-old's stray tap stays in the garden. A
+ * keyboard press (an adult) works at once.
+ */
+function HoldButton({ label, testId, onOpen, children }: { label: string; testId: string; onOpen: () => void; children: React.ReactNode }) {
+  const [holding, setHolding] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const stop = () => {
+    window.clearTimeout(timer.current);
+    setHolding(false);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return <button type="button" className="home-action home-hold" data-holding={holding} data-testid={testId} aria-label={label}
+    title="Garder appuyé pour sortir"
+    onPointerDown={() => {
+      stop();
+      setHolding(true);
+      timer.current = window.setTimeout(() => {
+        setHolding(false);
+        onOpen();
+      }, 1200);
+    }}
+    onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={event => event.preventDefault()}
+    onClick={event => {
+      if (event.detail === 0) onOpen();
+    }}>
+    {children}
+  </button>;
+}
+
 function CardArt({ gameId, illustration }: { gameId: string; illustration: string }) {
   if (gameId === 'game.preschool-match-butterflies') return <span className="card-art little-butterfly" />;
   if (gameId === 'game.preschool-feelings') {
@@ -179,9 +244,23 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
   const paperAvailable = grade !== 0;
   const gradeLabel = grade == null ? null : grade === 0 ? 'Préscolaire' : grade === 1 ? '1re année' : `${grade}e année`;
   const visibleGames = games?.filter(game => game.available !== false) ?? [];
+  // the little ones' home, for players who do not read yet: the first games (3 years old) or the préscolaire year —
+  // big pictures, sound on each card, no reading needed
+  const little = visibleGames.length > 0 && (grade === 0 || visibleGames.every(game => game.id.startsWith('game.preschool-')));
+  const path = little ? [] : dailyPath(visibleGames);
+  const nextStep = path.find(game => !game.playedToday);
+  const flowers = visibleGames.reduce((sum, game) => sum + game.flowers, 0);
+  const openGame = (game: GameInfo) => {
+    position.current = { scrollTop: home.current?.scrollTop ?? 0, gameId: game.id };
+    sfx.tap();
+    onGame(game);
+  };
+  const accountContent = <>
+    <span aria-hidden="true">{role === 'admin' ? currentPlayer()?.avatar ?? '🦔' : '👤'}</span> {accountLabel}
+  </>;
 
   return (
-    <main className="garden-home" ref={home} onScroll={event => {
+    <main className={`garden-home${little ? ' garden-home-little' : ''}`} ref={home} onScroll={event => {
       if (games) position.current.scrollTop = event.currentTarget.scrollTop;
     }}>
       <div className="home-content" key={artRevision}>
@@ -194,9 +273,13 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
           }}><img src={icon('pencil')} alt="" /> Sur papier</a>}
           <div className="home-account">
             {role === 'admin' && <button type="button" className="home-action" onClick={onParents}><img src={icon('gear')} alt="" /> {t.parentsArea}</button>}
-            <button type="button" className="home-action player-switch" data-testid={role === 'admin' ? 'switch-player' : 'logout'} onClick={onAccountAction}>
-              <span aria-hidden="true">{role === 'admin' ? currentPlayer()?.avatar ?? '🦔' : '👤'}</span> {accountLabel}
-            </button>
+            {little && role !== 'admin'
+              ? <HoldButton label={accountLabel} testId="logout" onOpen={onAccountAction}>
+                {accountContent}<span className="home-hold-hint" aria-hidden="true">garder appuyé</span>
+              </HoldButton>
+              : <button type="button" className="home-action player-switch" data-testid={role === 'admin' ? 'switch-player' : 'logout'} onClick={onAccountAction}>
+                {accountContent}
+              </button>}
           </div>
         </nav>
 
@@ -205,7 +288,14 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
           <div className="home-title-copy">
             {gradeLabel && <span className="home-grade">{gradeLabel}</span>}
             <h1>{playerGardenTitle()}</h1>
-            <p>Choisis ton jeu!</p>
+            {little
+              ? <p className="home-little-call">
+                <button type="button" className="home-listen" aria-label="Écouter Lila" onClick={() => speak('Choisis un jeu ! Touche une image.')}>
+                  <img src={icon('speaker_high_volume')} alt="" />
+                </button>
+                Choisis un jeu !
+              </p>
+              : <p>Choisis ton jeu!</p>}
           </div>
         </header>
 
@@ -216,23 +306,43 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
         {!games && !loadFailed && <p className="home-loading" role="status">Chargement des jeux…</p>}
         {games && visibleGames.length === 0 && <p className="home-loading">Aucun jeu pour l’instant.</p>}
 
+        {path.length >= 2 && <section className="home-today" aria-label="Aujourd’hui">
+          <div className="home-path">
+            <h2>Ton chemin d’aujourd’hui</h2>
+            <ol className="home-path-steps">
+              {path.map(game => {
+                const state = game.playedToday ? 'done' : game === nextStep ? 'next' : 'later';
+                return <li key={game.id}>
+                  <button type="button" className="path-step" data-state={state} data-path-game={game.id} onClick={() => openGame(game)}>
+                    <span className="path-state">{state === 'done' ? 'Fait' : state === 'next' ? 'À toi !' : 'Ensuite'}</span>
+                    <span className="path-title">{game.title}</span>
+                    <span className="path-meta">{subjectLabels[subjectOf(game)]} · Niveau {game.level}</span>
+                  </button>
+                </li>;
+              })}
+            </ol>
+          </div>
+          <aside className="home-garden-card" aria-labelledby="home-garden-title">
+            <h2 id="home-garden-title">Mon jardin</h2>
+            <p className="home-garden-count"><img src={art('garden.sunflower')} alt="" /><strong>{flowers}</strong> {flowers === 1 ? 'fleur' : 'fleurs'}</p>
+            <p>Chaque fleur gagnée reste dans ton jardin. Elle ne fane jamais.</p>
+          </aside>
+        </section>}
+
         {visibleGames.length > 0 && <section className="home-catalog" aria-labelledby="home-games-title">
           <header className="home-catalog-head">
             <h2 id="home-games-title">Jeux</h2>
             <span>{visibleGames.length} {visibleGames.length === 1 ? 'jeu' : 'jeux'}</span>
           </header>
-          <div className="garden-game-grid">
+          <div className={`garden-game-grid${little ? ' little-game-grid' : ''}`}>
             {visibleGames.map(game => {
               const [description, illustration, color] = catalogCards[game.id] ?? [game.description, 'sparkles', 'leaf'];
               const subtitle = (grade === 2 && gradeTwoDescriptions[game.id]) || description;
               const subject = game.id.startsWith('game.preschool-') ? 'Préscolaire' : subjectLabels[game.skills[0]?.split('.')[0] ?? ''];
-              return <button type="button" key={game.id} className={`card-game tone-${color}`} data-game={game.id}
+              const max = Math.max(game.level, game.maxLevel ?? (little ? 3 : game.level));
+              const card = <button type="button" key={game.id} className={`card-game tone-${color}`} data-game={game.id}
                 aria-labelledby={`${game.id}-title`} aria-describedby={`${game.id}-description ${game.id}-progress`}
-                onClick={() => {
-                  position.current = { scrollTop: home.current?.scrollTop ?? 0, gameId: game.id };
-                  sfx.tap();
-                  onGame(game);
-                }}>
+                onClick={() => openGame(game)}>
                 <span className="card-picture" aria-hidden="true"><CardArt gameId={game.id} illustration={illustration} /></span>
                 <span className="card-copy">
                   {subject && <span className="card-subject">{subject}</span>}
@@ -240,11 +350,22 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
                   <span className="card-sub" id={`${game.id}-description`}>{subtitle}</span>
                 </span>
                 <span className="card-bottom" id={`${game.id}-progress`}>
+                  {little && <LevelStars level={game.level} max={max} />}
                   <span className="card-badge" data-testid="card-badge">Niveau {game.level}{game.flowers > 0 && <><span aria-hidden="true"> · </span><img src={art('garden.sunflower')} alt="fleurs" /> {game.flowers}</>}</span>
+                  {!little && <LevelBar level={game.level} max={max} />}
                   {game.recommended && <span className="card-suggested">Conseillé</span>}
                   <span className="card-arrow" aria-hidden="true">→</span>
                 </span>
               </button>;
+              if (!little) return card;
+              // a separate speaker per card (a button cannot sit inside the card's button): Lila reads the game aloud
+              return <div className="little-tile" key={game.id}>
+                {card}
+                <button type="button" className="little-tile-listen" aria-label={`Écouter : ${game.title}`}
+                  onClick={() => speak(`${game.title}. ${description}.`)}>
+                  <img src={icon('speaker_high_volume')} alt="" />
+                </button>
+              </div>;
             })}
           </div>
         </section>}

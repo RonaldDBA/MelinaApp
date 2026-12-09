@@ -579,7 +579,10 @@ def exercise(base, database):
                       return home.scrollWidth === home.clientWidth && [...text].every(label => label.scrollWidth <= label.clientWidth + 1);
                     }"""), f"Catalogue text overflows at {width}px"
                     if width >= 900:
-                        page.locator(".garden-home").evaluate("home => home.scrollTop = 0")
+                        # «Ton chemin d’aujourd’hui» sits above the catalogue: once the catalogue's heading reaches the
+                        # top, its first three rows still fit in one screen
+                        page.locator(".garden-home").evaluate("""home => { home.scrollTop = 0;
+                          home.scrollTop = home.querySelector('.home-catalog').getBoundingClientRect().top - home.getBoundingClientRect().top; }""")
                         bounds = games.locator(".card-game").evaluate_all("""cards => cards.slice(0, 9).map(card => {
                             const {left, top, bottom} = card.getBoundingClientRect();
                             return [Math.round(left), Math.round(top), Math.round(bottom)];
@@ -670,7 +673,17 @@ def exercise(base, database):
                 button("Retour à l’accueil").click()
                 page.get_by_role("link", name="Sur papier").click()
                 expect(page.get_by_role("region", name="Sur papier")).to_be_in_viewport()
-            button("Changer de joueur").click()
+            switch = button("Changer de joueur")
+            if name == "Léo":
+                # the little ones' home: a quick tap stays in the garden, a parent holds the button to leave
+                switch.click()
+                expect(page.get_by_role("heading", name="Le jardin de Léo")).to_be_visible()
+                switch.hover()
+                page.mouse.down()
+                page.wait_for_timeout(1500)
+                page.mouse.up()
+            else:
+                switch.click()
         page.reload()
         expect(page.get_by_test_id("login-form")).to_be_visible()
         expect(button("Léo")).to_have_count(0)

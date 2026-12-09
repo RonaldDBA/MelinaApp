@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { req, type GameInfo, type ManagedStudent } from '../api';
+import { speak } from '../audio';
 import { icon } from '../stage/art';
 import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
 import { feedbackTitle, ParentFeedback } from './Feedback';
@@ -7,6 +8,13 @@ import { feedbackTitle, ParentFeedback } from './Feedback';
 type Child = {id:string; name:string; avatar:string; age:number|null; grade:number|null; photo:string|null};
 type Action = 'add' | 'edit' | 'report' | 'logout' | 'feedback';
 const avatars = ['🦔','🦊','🐼','🐸','🦁','🐰','🐢','🦄','🐧','🐙','🦋','🐝'];
+
+/** «3 ans · Petits jeux» (the first-games path) or the age and school year: read by the parent, shown as a tag. */
+function playerTag(child: Child) {
+  if (child.age === 3) return '3 ans · Petits jeux';
+  const age = child.age == null ? null : child.age === 18 ? '18 ans et plus' : `${child.age} ans`;
+  return [age, child.grade != null ? schoolGradeLabel(child.grade) : 'Grands jeux'].filter(Boolean).join(' · ');
+}
 
 async function portrait(file: File) {
   if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8*1024*1024) throw Error('Choisis un fichier JPG, PNG ou WebP de moins de 8 Mo.');
@@ -57,26 +65,35 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   return <main className="garden-entry family-entry"><section className="family-panel" data-editing={!!action}>
     <header className="family-heading">
       <img src={icon('hedgehog')} alt="" />
-      <h1>{!action?'Qui joue aujourd’hui ?':action==='add'?'Ajouter un enfant':action==='edit'?'Modifier le profil':action==='report'?'Progrès de '+name:action==='feedback'?feedbackTitle:'Changer de compte'}</h1>
+      <div className="family-title-row"><h1>{!action?'Qui joue aujourd’hui ?':action==='add'?'Ajouter un enfant':action==='edit'?'Modifier le profil':action==='report'?'Progrès de '+name:action==='feedback'?feedbackTitle:'Changer de compte'}</h1>
+        {!action&&<button type="button" className="family-listen" aria-label="Écouter la question" onClick={()=>speak('Qui joue aujourd’hui ? Touche ton animal.')}><img src={icon('speaker_high_volume')} alt=""/></button>}
+      </div>
+      {!action&&<p className="family-lead">Touche ton animal pour entrer dans ton jardin.</p>}
     </header>
     {error&&<p className="garden-error" role="alert">{error}</p>}
     {!action&&<>
       {!ready&&<button className="garden-button garden-button-outline" onClick={()=>void load().catch(e=>setError(e.message))}>Charger les profils</button>}
       {ready&&!kids.length&&<p>Ajoute le premier enfant pour ouvrir son jardin.</p>}
-      <div className="family-cards">{kids.map(k=><article key={k.id}>
+      <div className="family-cards">{kids.map((k,index)=><article key={k.id} data-tone={index%3}>
         <button className="family-player" onClick={()=>onPlay(k)}>
           {k.photo?<img src={k.photo} alt=""/>:<span className="family-avatar" aria-hidden="true">{k.avatar}</span>}
           <strong>{k.name}</strong>
-          {k.grade != null && <span className="family-school-grade" aria-hidden="true">{schoolGradeLabel(k.grade)}</span>}
-          <span className="family-play-arrow" aria-hidden="true">→</span>
+          <span className="family-age-tag" data-little={k.age === 3} aria-hidden="true">{playerTag(k)}</span>
         </button>
         <div className="family-card-tools">
           <button className="garden-button garden-button-quiet" onClick={()=>open('edit',k)}>Modifier</button>
           <button className="garden-button garden-button-quiet" onClick={()=>open('report',k)}>Progrès</button>
         </div>
-      </article>)}</div>
+      </article>)}
+        {ready&&kids.length<3&&<article className="family-new">
+          <button type="button" aria-label="Ajouter un enfant" onClick={()=>open('add')}>
+            <span className="family-new-plus" aria-hidden="true">+</span>
+            <strong aria-hidden="true">Ajouter un enfant</strong>
+            <span aria-hidden="true">Un parent l’ajoute avec son NIP</span>
+          </button>
+        </article>}
+      </div>
       <footer className="family-actions">
-        {ready&&kids.length<3&&<button className="garden-button garden-button-primary" onClick={()=>open('add')}><span aria-hidden="true">+</span> Ajouter un enfant</button>}
         <button className="garden-button garden-button-quiet" onClick={()=>open('feedback')}>{feedbackTitle}</button>
         <button className="garden-button garden-button-outline" onClick={()=>open('logout')}>Changer de compte</button>
       </footer>

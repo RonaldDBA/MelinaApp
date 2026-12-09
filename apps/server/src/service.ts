@@ -1375,6 +1375,11 @@ export function listGames(c: Ctx) {
     pid(c),
   );
   const flowerKeys = all(c, "SELECT reward_key FROM rewards WHERE profile_id = ? AND reward_key LIKE 'flower.%'", pid(c)).map((r) => String(r.reward_key));
+  // games with a round finished today (local day, as todayLevel): the home's «chemin du jour» marks them as done
+  const now = c.now();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+  const playedToday = new Set(all(c, `SELECT DISTINCT a.exercise_id AS id FROM attempts t JOIN assignments a ON a.id = t.assignment_id
+    WHERE t.profile_id = ? AND t.input_mode = 'screen' AND t.created_at >= ?`, pid(c), dayStart).map((r) => String(r.id)));
   return games.map((g) => {
     const gradeBound = g.subject === 'social-studies';
     const gameSkills = gradeBound ? g.skills.filter(skill => gradeLimit(grade, skill) !== null) : g.skills;
@@ -1397,7 +1402,7 @@ export function listGames(c: Ctx) {
           const practice = gamePractice(c, gradeBound ? null : g.id, skillMax(skill), skill);
           return Math.min(limit, practice.recovering ? Math.max(practice.level, official[i]! - 1) : Math.max(base, practice.level));
         }));
-    return { id: g.id, title: g.title, description: g.description, skills: gameSkills, roundsPerSession: g.roundsPerSession, roundsPlayed: Number(st?.rounds ?? 0), level, officialLevel: Math.max(1, ...official), flowers, available: max > 0, collection: g.collection, ...(g.collection && recommended && gameSkills.includes(recommended) ? { recommended: true } : {}) };
+    return { id: g.id, title: g.title, description: g.description, skills: gameSkills, roundsPerSession: g.roundsPerSession, roundsPlayed: Number(st?.rounds ?? 0), playedToday: playedToday.has(g.id), level, maxLevel: Math.max(1, max), officialLevel: Math.max(1, ...official), flowers, available: max > 0, collection: g.collection, ...(g.collection && recommended && gameSkills.includes(recommended) ? { recommended: true } : {}) };
   });
 }
 
@@ -1419,6 +1424,8 @@ function roundView(c: Ctx, id: string) {
     tries: Number(row.tries),
     triesLeft: Math.max(0, (ex.game?.game === 'preschool' ? PRESCHOOL_TRIES : MAX_TRIES) - Number(row.tries)),
     selectionReason: String(row.selection_reason),
+    // the top of this skill for her school year: at the top there is no level-up left, so the end screen crowns her instead
+    maxLevel: gradeLimit(schoolScope(c).grade, ex.skillId) ?? skillMax(ex.skillId),
     sessionId: String(row.session_id),
     sessionProgress: { completed: Number(sessionProgress?.completed ?? 0), independent: Number(sessionProgress?.independent ?? 0) },
     ...(attempt && ex.game?.game === 'preschool'

@@ -160,6 +160,27 @@
 .little-guidance button img { width: 24px; }
 .little-result button { min-height: 58px; border: 0; border-radius: 14px; padding: 8px 21px; background: #287257; color: white; font-size: clamp(20px, 3vw, 27px); cursor: pointer; }
 
+/* End of a little game: the player's name, a star per round right the first time, and the crown at the top level. */
+.little-end h2 { font-size: clamp(26px, 5.5vmin, 52px); font-weight: 700; }
+.little-end-line { margin: 0; font-size: clamp(18px, 3.2vmin, 28px); color: #34445c; }
+.little-end-stars { display: flex; gap: clamp(6px, 1.4vmin, 14px); margin: 0; }
+.little-end-star { width: clamp(38px, 8vmin, 64px); height: auto; fill: #e3e8dc; stroke: #c4cdbb; stroke-width: 1; }
+.little-end-star[data-earned=true] { fill: #f5b70a; stroke: #c98d00; animation: little-end-star .5s ease-out both; }
+.little-end-star[data-earned=true]:nth-child(2) { animation-delay: .25s; }
+.little-end-star[data-earned=true]:nth-child(3) { animation-delay: .5s; }
+@keyframes little-end-star { from { transform: scale(.2) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.little-champion {
+  display: flex; align-items: center; gap: 14px; margin: 0; padding: 10px 20px 10px 10px;
+  border: 3px solid #f5c56b; border-radius: 22px; background: #fff1d6; color: #5a4210; font-size: clamp(16px, 2.6vmin, 20px);
+}
+.little-champion svg {
+  flex-shrink: 0; width: clamp(40px, 7vmin, 56px); height: auto; padding: 8px; border-radius: 50%; background: #f5b70a;
+  fill: none; stroke: white; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; box-sizing: border-box;
+}
+.little-champion span { display: grid; gap: 2px; text-align: left; }
+.little-champion strong { font-family: 'Fredoka', sans-serif; font-size: clamp(20px, 3.6vmin, 28px); color: #6b4a00; }
+@media (prefers-reduced-motion: reduce) { .little-end-star[data-earned=true] { animation: none; } }
+
 /* Fit the recognition cards and their feedback in the window, including on short displays. */
 .stage.little-game-fit {
   --little-fit-gap: clamp(6px, 1.65dvh, 16px);

@@ -140,6 +140,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the column is the box's width, so a picture's max-width % is the box's */
   place-items: center;
   min-height: clamp(95px, 9.45vw, 138px);
   overflow: hidden;
@@ -157,6 +158,9 @@
   width: clamp(60px, 7.8vw, 100px);
   background: url('/art/lila-hide-scenes.webp') 100% 0 / 200% 200% no-repeat;
 }
+/* sprite pictures never get wider than their box and keep their own proportions (square sheets, the wide story) */
+.garden-home :is(.card-art-lila, .card-art-lila-hide, .little-butterfly) { max-width: 88%; height: auto; aspect-ratio: 1; }
+.garden-home .card-art-lila-story { max-width: 92%; height: auto; aspect-ratio: 1672 / 941; }
 .garden-home .card-art-symbol { display: grid; place-items: center; font: clamp(2.2rem, 4.2vw, 3.5rem)/1 'Segoe UI Emoji', sans-serif; }
 .garden-home .card-art-diorama {
   width: clamp(90px, 10.5vw, 145px);
@@ -298,7 +302,93 @@
   .home-tools, .home-account { gap: 5px; }
   .garden-home .card-badge, .card-suggested { padding: 4px 6px; font-size: .64rem; }
 }
+/* Level as segments up to the game's top level (older players' cards). */
+.card-level-bar { display: inline-flex; gap: 3px; }
+.card-level-bar i { width: 11px; height: 6px; border-radius: 3px; background: #e2e6dc; }
+.card-level-bar i[data-on=true] { background: var(--card-accent); }
+
+/* «Ton chemin d’aujourd’hui» and «Mon jardin». */
+.home-today { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(220px, 1fr); gap: clamp(12px, 1.5vw, 20px); margin-top: clamp(20px, 2.4vw, 30px); }
+.home-today h2 { margin: 0 0 12px; font: 600 clamp(1.2rem, 2.2vw, 1.6rem)/1.1 Fredoka, 'Segoe UI', sans-serif; }
+.home-path-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 16px); margin: 0; padding: 0; list-style: none; }
+.path-step {
+  width: 100%; min-height: 128px; display: grid; align-content: space-between; justify-items: start; gap: 8px;
+  padding: 14px 16px; border: 2px dashed #c9d8c0; border-radius: var(--home-radius); background: #fbfdf8;
+  color: var(--home-ink); text-align: start; font: inherit; cursor: pointer; transition: transform 160ms ease;
+}
+.path-step:hover { transform: translateY(-2px); }
+.path-step[data-state=next] { border: 3px solid #2f7d4f; background: #fffcf5; box-shadow: 0 6px 0 #2f7d4f; }
+.path-step[data-state=done] { border: 2px solid #bcdca5; background: #e6f2dd; }
+.path-state { padding: 3px 10px; border-radius: 999px; background: #eef1e8; color: #3d5a4b; font: 600 .8rem/1.2 Fredoka, sans-serif; }
+.path-step[data-state=next] .path-state { background: #ffcf4a; color: #4f3a08; }
+.path-step[data-state=done] .path-state { background: #2f7d4f; color: white; }
+.path-step[data-state=done] .path-state::before { content: '✓ '; }
+.path-title { font: 600 clamp(1rem, 1.6vw, 1.2rem)/1.15 Fredoka, 'Segoe UI', sans-serif; }
+.path-meta { color: var(--home-muted); font-size: .85rem; }
+.home-garden-card { display: grid; align-content: start; gap: 8px; padding: 16px 18px; border: 1px solid #f0dfb8; border-radius: var(--home-radius); background: #fff8ea; }
+.home-garden-card h2 { margin: 0; }
+.home-garden-card p { margin: 0; color: #4a5a50; font-size: .9rem; line-height: 1.4; }
+.home-garden-card .home-garden-count { display: flex; align-items: center; gap: 8px; color: var(--home-ink); font-size: 1rem; }
+.home-garden-count img { width: 34px; height: 34px; }
+.home-garden-count strong { font: 700 2rem/1 Fredoka, sans-serif; }
+
+/* The little ones' home: big picture cards, a speaker on each, stars for the level, a way out to hold. */
+.garden-home-little .home-little-call { display: flex; align-items: center; gap: 12px; font: 600 clamp(1.3rem, 2.6vw, 1.9rem)/1.1 Fredoka, sans-serif; }
+.home-listen, .little-tile-listen {
+  display: grid; place-items: center; flex-shrink: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: #5b63c4; box-shadow: 0 4px 0 #2c3378;
+}
+.home-listen { width: 56px; height: 56px; }
+.home-listen img, .little-tile-listen img { width: 55%; filter: brightness(0) invert(1); }
+.home-listen:active, .little-tile-listen:active { transform: translateY(3px); box-shadow: 0 1px 0 #2c3378; }
+/* Each tile is a column: the whole picture on top (never cropped), the title below, stars and level at the bottom.
+   The speaker sits on the picture's corner, never over the title. */
+.garden-home .little-game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; gap: clamp(14px, 1.6vw, 24px); }
+.little-tile { position: relative; display: grid; }
+.garden-home-little .card-game {
+  --tile-art: clamp(104px, 8.6vw, 150px);
+  display: flex; flex-direction: column; height: 100%;
+  padding: 8px; border: 3px solid var(--card-glow); border-radius: 26px; box-shadow: 0 7px 0 var(--card-glow);
+}
+.garden-home-little .card-picture { flex: none; height: calc(var(--tile-art) + 34px); min-height: 0; grid-row: auto; border-radius: 19px; }
+.garden-home-little .card-art { height: var(--tile-art); max-width: 88%; }
+/* sprite pictures keep their own proportions: square ones, and the wide story scene */
+.garden-home-little :is(.card-art-lila, .card-art-lila-hide, .little-butterfly) {
+  width: min(var(--tile-art), 88%) !important; height: auto; aspect-ratio: 1;
+}
+.garden-home-little .card-art-symbol { width: var(--tile-art); font-size: calc(var(--tile-art) * .78); }
+.garden-home-little .card-art-lila-story { width: min(calc(var(--tile-art) * 1.78), 92%); height: auto; aspect-ratio: 1672 / 941; }
+.garden-home-little .card-copy { flex: 1; align-content: start; padding: 10px 8px 4px; }
+.garden-home-little .card-subject, .garden-home-little .card-sub, .garden-home-little .card-arrow { display: none; }
+.garden-home-little .card-title { font-size: clamp(1.1rem, 1.45vw, 1.4rem); line-height: 1.15; }
+.garden-home-little .card-bottom { margin: auto 6px 0; padding: 8px 0 2px; justify-content: space-between; }
+.little-tile-listen { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; }
+@media (max-width: 1100px) { .garden-home .little-game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.little-tile-stars { display: inline-flex; gap: 4px; }
+.little-tile-stars svg { width: 26px; height: 26px; fill: #e5e8ef; stroke: #c9cfdb; stroke-width: 1; }
+.little-tile-stars svg[data-on=true] { fill: #f5b70a; stroke: #c98d00; }
+.home-hold { position: relative; overflow: hidden; }
+.home-hold::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 4px; background: #2f7d4f;
+  transform: scaleX(0); transform-origin: left;
+}
+.home-hold[data-holding=true]::after { transform: scaleX(1); transition: transform 1.2s linear; }
+.home-hold-hint { color: var(--home-muted); font-size: .75rem; font-weight: 400; }
+@media (max-width: 760px) {
+  .home-today { grid-template-columns: 1fr; }
+  .home-path-steps { grid-template-columns: 1fr; }
+  .path-step { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .garden-home .little-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garden-home-little .card-game { --tile-art: min(96px, 24vw); }
+  .little-tile-listen { top: 13px; right: 13px; width: 44px; height: 44px; }
+  .little-tile-stars svg { width: 20px; height: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .garden-home :is(.card-game, .home-action) { transition: none; }
   .garden-home .card-game:is(:hover, :active) { transform: none; }
+  .path-step { transition: none; }
+  .home-hold[data-holding=true]::after { transition: none; }
 }

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, preschoolNumberWords, preschoolQuantity, preschoolShapes, soundSources, type PreschoolSpec } from '@melina/shared';
-import { isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
+import { APPLAUSE_MS, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
+import { celebratePlayerChampion } from '../components/PlayerLevelDance';
 import { currentPlayer } from '../player';
 import { icon } from '../stage/art';
 import { GardenHintArt, PreschoolGarden } from './PreschoolGarden';
@@ -11,7 +12,14 @@ import './preschool.css';
 
 const appleCounts = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes'];
 const end = 'Tu as fini! On rejoue?';
-const endFeedback = { celebrate: false };
+// the end screen speaks for itself: «Bravo» with the player's name (recorded voice or local voice), then the end line
+const endFeedback = { celebrate: false, quiet: true };
+
+function EndStar({ earned }: { earned: boolean }) {
+  return <svg className="little-end-star" data-earned={earned} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8-5.2-4.6 6.9-.7Z" />
+  </svg>;
+}
 
 function Picture({ activity, value, sample = false, level = 1 }: { activity: PreschoolSpec['activity']; value: string; sample?: boolean; level?: number }) {
   if (activity === 'shapes') return <span aria-hidden="true" className="little-shape" data-shape={value} />;
@@ -60,6 +68,12 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
   const praiseRoundIndex = animalGame && roundIndex + 1 === total ? 0 : roundIndex;
   const perfectRound = firstTries === total;
   const firstName = currentPlayer()?.name.trim() ?? '';
+  // at the game's top level no level-up is left: a perfect session there crowns the player (same dance, own title)
+  const maxLevel = round?.maxLevel ?? 3;
+  const champion = status === 'end' && perfectRound && level >= maxLevel;
+  const endedRound = useRef<string | null>(null);
+  const endTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(endTimer.current), []);
   const soundLabel = spec?.game === 'preschool' && spec.activity === 'sounds' ? soundSources[spec.sample] : undefined;
   const spokenAnswer = soundLabel ? soundLabel.charAt(0).toLocaleUpperCase('fr-CA') + soundLabel.slice(1) : undefined;
   const shapeName = spec?.game === 'preschool' && spec.activity === 'shapes' ? spec.sample : undefined;
@@ -82,7 +96,7 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
     const advance = () => {
       if (!active || !minimumElapsed || !speechFinished) return;
       active = false;
-      next(end, { celebrate: perfectRound });
+      next(end, { celebrate: perfectRound, quiet: true });
     };
     const onSpeechDone = () => {
       speechFinished = true;
@@ -101,6 +115,21 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
       window.clearTimeout(advanceTimer);
     };
   }, [celebrating, next, firstName, spokenAnswer, answerFeedback, praiseRoundIndex, perfectRound]);
+
+  // the ending, once per session: applause when every round was right the first time, then «Bravo <name>» and the end line;
+  // at the top level that perfect session is a «Champion du jeu» with the player's dance
+  useEffect(() => {
+    if (status !== 'end' || !round || endedRound.current === round.id) return;
+    endedRound.current = round.id;
+    const line = champion ? 'Tu es champion du jeu ! On rejoue ?' : 'Tu as fini ! On rejoue ?';
+    if (champion) celebratePlayerChampion();
+    if (!perfectRound) {
+      speakBravo(firstName, { answer: line, roundIndex: 0 });
+      return;
+    }
+    sfx.win();
+    endTimer.current = window.setTimeout(() => speakBravo(firstName, { answer: line, roundIndex: 1 }), APPLAUSE_MS.win);
+  }, [status, round, champion, perfectRound, firstName]);
 
   return <main className={`stage game little-game${animalGame || shapeGame || numberActivity ? ' little-game-fit' : ''}`} data-game={gameId} data-phase={isChoice ? 'question' : status} data-celebrating={celebrating}>
     {celebrating && <PreschoolCelebration milestone={bigCelebration} roundIndex={roundIndex} />}
@@ -171,11 +200,19 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
         {!correct && <>{spec.activity !== 'hide' && <p className="little-hint">{round?.outcome?.explanation}</p>}
           <button type="button" onClick={() => next(end, endFeedback)}>Continuer <span aria-hidden="true">→</span></button></>}
       </div>}
-      {status === 'end' && <div className="little-result">
+      {status === 'end' && <div className="little-result little-end" data-testid="little-end" data-champion={champion}>
         {spec?.game === 'preschool' && spec.activity === 'feelings'
           ? <span className="garden-lila-portrait garden-feelings-finale" data-feeling="joie" aria-hidden="true" />
           : <img className="little-animal" src={icon('hedgehog')} alt="" />}
-        <h2>{end}</h2>
+        <h2 data-testid="little-end-title">{firstName ? `Bravo, ${firstName} !` : 'Bravo !'}</h2>
+        <p className="little-end-line">Tu as fini les {total} manches.</p>
+        <p className="little-end-stars" role="img" aria-label={`${firstTries} sur ${total} du premier coup`}>
+          {Array.from({ length: total }, (_, index) => <EndStar key={index} earned={index < firstTries} />)}
+        </p>
+        {champion && <p className="little-champion" data-testid="little-champion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z" /><path d="M17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4" /></svg>
+          <span><strong>Champion du jeu !</strong> Tu as réussi le plus haut niveau.</span>
+        </p>}
         <button type="button" onClick={() => {
           stopSpeaking();
           sfx.hush();

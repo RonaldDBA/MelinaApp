@@ -229,10 +229,15 @@ export function useRounds(gameId: string, total: number, intro: (r: GameRound) =
   );
 
   const next = useCallback(
-    (endMessage: string, { celebrate = true } = {}) => {
+    (endMessage: string, { celebrate = true, quiet = false } = {}) => {
       if (roundIndex + 1 >= total) {
         setStatus('end');
         setMilestone(null); // the end confetti is the activity's, it does not inherit the size of the last round
+        if (quiet) {
+          // the game speaks its own ending (the little ones' end says the player's name through speakBravo)
+          setMessage(endMessage);
+          return;
+        }
         if (!celebrate) {
           say(endMessage);
           return;

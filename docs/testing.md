@@ -1,5 +1,40 @@
 # Tests run
 
+## Redesigned picker, homes and preschool end screen (08/12/2026)
+
+**Tested (seen):**
+- `apps/server/src/home.test.ts`: every game in `/api/games` has `maxLevel ≥ level`; after one finished round only that
+  game is `playedToday`, and the mark is gone the next day; a round carries the same `maxLevel` as its game card.
+- `tests/e2e/redesign.py` (temporary database, fictional children, headless and muted):
+  - «Qui joue ?»: the speaker says the question; age tags `3 ans · Petits jeux` and `7 ans · 2e année`; the add card.
+  - Older home: 3 path steps (`next`, `later`, `later`), «Mon jardin» with 0 flowers, a level bar on all 39 cards.
+  - Little home: 14 big cards, each with its own speaker that says the game's title; a quick tap on «Changer de joueur»
+    stays, holding it leaves.
+  - «Grand ou petit ?» end: «Bravo, Ana !» and 3 earned stars; after reaching the top level, a perfect session shows
+    «Champion du jeu !», the dance shows that title, and the spoken line has the name.
+  - Little home at 5 window sizes (1734×940, 1280×800, 1024×768, 768×1024, 390×844): each picture is whole inside its
+    box (not cropped, longest side ≥ 70 px), the speaker never covers the title, and every card shows 3 stars. A first
+    version (picture in a narrow side column, speaker over the title) cropped the pictures; this check was added then.
+  - **Every kind of player** (the screens depend only on the player's data, so new players get them too): players made by
+    the administrator at 3 (marked 2e année, like a real profile), 5 (préscolaire), 6 (1re année) and 9 (4e année), and an
+    old profile with no age and no school year (like the first profiles). At 1734×940 and 390×844: 3 years and
+    préscolaire get the little ones' home (stars and a speaker on every card, no path); the others get the path (2–3
+    steps) and a level bar on every card; no picture cropped, no title cut, no sideways scroll. This check found the story
+    picture cropped on a 5-year-old's home (the picture column grew with its content); fixed.
+- `family.py` now holds the little one's «Changer de joueur» button to leave, and its «3 rows of cards fit» check
+  starts from the catalogue's heading (the path section now sits above the catalogue).
+- Whole suite after the change: `tsc` clean, vitest 405/405, `run_e2e.py` 178/178, `family.py`, `garden_pairs.py`,
+  `alphabet_race.py` and `redesign.py` pass. `redesign.py` failed once with «no new round» while the whole suite ran at
+  the same time, then passed on the rerun: possibly timing under load.
+
+**Already failing before this change:** `layout_check.py` («few crates» stage: after a window resize the stage keeps the
+previous scale for some sizes). It fails the same way on the committed build of e06a9fc (48 of 17 000 checks), so it is
+not caused by the redesign; it still needs its own fix.
+
+**Could not be tested here:** `smoke_copy.py` needs the family's app running on a copy of the database.
+
+**Not tested:** the real voice and sound on the family computer (tests are muted); the look on a real tablet.
+
 ## Local administrator and student sign-in (18/11/2026)
 
 - First run creates one administrator account; subsequent setup attempts are rejected.

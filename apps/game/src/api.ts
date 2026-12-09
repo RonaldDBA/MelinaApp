@@ -235,6 +235,8 @@ export interface GameRound {
   sessionId?: string;
   sessionProgress?: { completed: number; independent: number };
   practiceLevel?: number;
+  /** The top level of this skill for the player's school year (no level-up exists above it). */
+  maxLevel?: number;
   wrongOptions?: string[];
 }
 
@@ -250,6 +252,10 @@ export interface GameInfo {
   roundsPlayed: number;
   /** Current level (the highest among the game's skills) and flowers earned: competence, not currency. */
   level: number;
+  /** The game's top level for this player: at the top, the home shows a full bar and the end screen crowns her. */
+  maxLevel?: number;
+  /** A round of this game was finished today (local day). */
+  playedToday?: boolean;
   flowers: number;
 }
 

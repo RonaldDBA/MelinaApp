@@ -460,6 +460,40 @@
 .feedback-limit { justify-self: end; margin-top: -12px; }
 .feedback-confirmation { padding: 14px 16px; border: 1px solid #cadfcb; border-radius: 12px; background: #e9f4e9; color: #214e39; }
 
+/* «Qui joue ?»: big animal cards a child can pick without reading (heard question, tone per child, age tag for the
+   parent) and a dashed card to add a child, which still asks for the parent's PIN. */
+.family-title-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.family-listen {
+  display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%;
+  background: var(--garden-green); box-shadow: 0 5px 0 #143c2b; cursor: pointer;
+}
+.family-listen img { width: 30px; filter: brightness(0) invert(1); }
+.family-listen:active { transform: translateY(3px); box-shadow: 0 2px 0 #143c2b; }
+.family-lead { margin: 0; color: #3d5a4b; font-size: 1.15rem; }
+.family-cards { gap: 22px; }
+.family-cards article { flex-basis: 250px; border: 3px solid var(--tone-edge, #a9cf9a); border-radius: 30px; box-shadow: 0 8px 0 var(--tone-edge, #a9cf9a); }
+.family-cards article[data-tone="0"] { --tone-edge: #f2b28a; --portrait-bg: #fff1e6; }
+.family-cards article[data-tone="1"] { --tone-edge: #a9b8f0; --portrait-bg: #eef1ff; }
+.family-cards article[data-tone="2"] { --tone-edge: #a9cf9a; --portrait-bg: #eaf5e3; }
+.family-player { gap: 12px; padding: 26px 14px 22px; }
+.family-player img, .family-avatar { width: 128px; font-size: 70px; border-width: 4px; }
+.family-player strong { font-size: 1.7rem; }
+.family-age-tag { padding: 5px 14px; border-radius: 999px; background: white; color: #3b4a3f; font-size: .95rem; font-weight: 700; }
+.family-age-tag[data-little=true] { color: #36408a; }
+.family-card-tools { background: white; border-top: 1px solid var(--garden-line); }
+.family-cards .family-new { border: 3px dashed #9fb89a; box-shadow: none; background: #ffffff8c; }
+.family-new button {
+  width: 100%; height: 100%; min-height: 250px; display: grid; place-content: center; justify-items: center; gap: 10px;
+  border: 0; background: transparent; color: #2f5a3a; font: inherit; cursor: pointer;
+}
+.family-new-plus {
+  display: grid; place-items: center; width: 96px; aspect-ratio: 1; border-radius: 50%; background: #e6f2dd;
+  font-family: Fredoka, sans-serif; font-size: 58px; line-height: 1;
+}
+.family-new strong { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.35rem; }
+.family-new span:last-child { color: #4b5a4e; font-size: .95rem; }
+.family-new button:hover { background: #eef6e8; }
+
 @media (max-width: 650px) {
   .garden-login { grid-template-columns: 1fr; }
   .garden-login-art { min-height: 0; padding: 20px; gap: 4px; font-size: 2rem; }

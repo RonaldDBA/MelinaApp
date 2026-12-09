@@ -47,6 +47,25 @@ Local data             SQLite + files in data/art, all on the PC
   numerals, so no download was needed. The 6-picture layout has two rows that stay above Lila's bubble.
 - **La jardinière dit** (`content/scenes/garden-says.json`): the same speaker, and five layouts by number of objects (4, 5, 6, and 4 or 6 with the basket and the box on the right). Each tap shows a number badge; an object put in a container fades and shows inside it.
 - **La course des lettres** (`content/scenes/alphabet-race.json`): the orchard circuit has a perspective track drawn over an illustrated landscape. The distant landscape pans gently as the car steers and the road curves. Roadside trees, grass and markers grow and pass toward the foreground. The scenery, track, car and letter gates share a frame clock, so pausing freezes the approach. At the contact line, the game records the collision in the car's current lane. Arrow keys and touch controls steer. The server checks the letter sequence and records each round.
+- **Redesigned screens (08/12/2026):**
+  - **«Qui joue ?»** (`screens/Family.tsx`): a speaker reads the question aloud, each card has a soft tone and an age tag
+    («3 ans · Petits jeux», «7 ans · 2e année»), and «Ajouter un enfant» is a dashed card inside the grid.
+  - **Older players' home** (`screens/Home.tsx`): «Ton chemin d’aujourd’hui» shows one game for each of the first three
+    subjects (French, math, English or cognitive): a game played today stays as «Fait», the first one not played is
+    «À toi !», the rest «Ensuite». Next to it, «Mon jardin» shows the total of flowers. Every catalogue card has a level bar
+    up to the game's top level (`maxLevel` from `/api/games`). The path uses `.path-step[data-path-game]`, never
+    `.card-game`, so the catalogue counts stay the same.
+  - **Little ones' home**, for players who do not read yet: every game is a first game (3 years old) or the school year
+    is préscolaire. Each card is a column (the whole picture on top, the title below, stars and level at the bottom),
+    4 per row on wide screens, 3 under 1100 px, 2 under 640 px; a speaker sits on the picture's corner («Écouter :
+    <jeu>»), never on the title; one star per level up to the top level; no subject or description text. The way out («Changer de joueur») must be held 1.2 s; a keyboard press works at
+    once (an adult).
+  - **Pictures on every home:** `.card-picture` has one column as wide as the box, and the sprite pictures (Lila,
+    hiding places, butterflies, the story scene) keep their sheet's proportions with a max-width, so no picture is cropped
+    at any width.
+  - **End of a preschool session** (`games/Preschool.tsx`): «Bravo, <prénom> !», «Tu as fini les N manches.», one star per
+    round won on the first try. A perfect session at the game's top level (`round.maxLevel`) adds «Champion du jeu !» and
+    plays the player's dance with that title, then Lila says the name (recorded clip or local voice only).
 - **Home screen with 9 or more games:** the cards go to 5 per row (class `lots`); with 10 games, two full rows still fit above «Sur papier».
 
 - `content/scenes/<game>.json`: background, zones (`pile`, `crates`, `panel`…) and sizes, all in stage points. There is one per game.
