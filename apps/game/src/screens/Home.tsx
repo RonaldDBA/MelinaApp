@@ -193,7 +193,7 @@ const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.logic-detective': ['woodland', 5], // owl
   'game.preschool-baskets': ['props', 9], // basket
   'game.motor-drag': ['props', 8], // flower pot
-  'game.motor-rhythm': ['props', 1], // bell
+  'game.motor-rhythm': ['props', 5], // wooden sticks (the bell is the sound game's card)
   'game.logic-sorting': ['props', 12], // carrot
   'game.preschool-colors': ['props', 13], // blue balloon
   'game.preschool-shapes': ['toys', 3], // wooden block
