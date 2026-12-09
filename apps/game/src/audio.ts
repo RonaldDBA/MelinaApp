@@ -10,6 +10,7 @@
 
 import { preschoolBurstCount, preschoolBursts, preschoolCelebration } from './preschoolCelebration';
 import { currentPlayer } from './player';
+import { spokenFirstName } from './spokenName';
 
 const KEY = 'melina.muted';
 let muted = false;
@@ -600,7 +601,11 @@ export function preloadPlayerPraise(profileId: string) {
 export function speakBravo(name: string, { answer, onDone = () => {}, roundIndex }: { answer?: string; onDone?: () => void; roundIndex: number }) {
   if (muted) return onDone();
   const take = roundIndex % 3;
-  const clip = praiseRecording?.profileId === currentPlayer()?.id ? praiseRecording?.takes.get(take) : undefined;
+  // a name said another way than it is written (Ethan → «Étan»): the recorded clip says the written name, so the local
+  // voice says the right one instead
+  const player = currentPlayer();
+  const spoken = name ? spokenFirstName(name, player?.id && player.name.trim() === name ? player.spoken : null) : '';
+  const clip = spoken === name && praiseRecording?.profileId === player?.id ? praiseRecording?.takes.get(take) : undefined;
   const followUp = answer ? `${answer}${/[.!?…]$/.test(answer) ? '' : ' !'}` : '';
   if (clip && playPraiseClip(clip, () => {
     if (followUp) speak(followUp, { onDone, completionTimeoutMs: 4500 });
@@ -615,7 +620,7 @@ export function speakBravo(name: string, { answer, onDone = () => {}, roundIndex
     { text: 'Super', rate: 1.03, pitch: 1.13 },
   ] as const;
   const { text, rate, pitch } = phrases[take] ?? phrases[0];
-  const praise = localOnly ? `${text} ${name} !` : 'Bravo !';
+  const praise = localOnly ? `${text} ${spoken} !` : 'Bravo !';
   speak(followUp ? `${praise} ${followUp}` : praise, { localOnly, onDone, rate, pitch, completionTimeoutMs: 5200 });
 }
 

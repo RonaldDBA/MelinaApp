@@ -446,6 +446,10 @@
 .family-new strong { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.35rem; }
 .family-new span:last-child { color: #4b5a4e; font-size: .95rem; }
 .family-new button:hover { background: #eef6e8; }
+.family-spoken { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 10px; text-align: left; }
+.family-spoken .garden-button { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
+.family-spoken .garden-button img { width: 22px; height: 22px; }
+.family-spoken small { grid-column: 1 / -1; color: #4b5a4e; font-size: .88rem; }
 
 @media (max-width: 650px) {
   .family-cards article { flex-basis: 100%; }

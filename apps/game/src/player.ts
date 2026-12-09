@@ -8,6 +8,8 @@ export interface Player {
   id: string;
   name: string;
   avatar: string;
+  /** How the voice says the name, written by the parents (see spokenName.ts); empty = the default. */
+  spoken?: string | null;
 }
 
 const KEY = 'melina.player';

@@ -92,6 +92,11 @@ Local data             SQLite + files in data/art, all on the PC
     (320 ms, `little-sky-out`), then the next round rises in (`little-task-in`); the title bar and the board change colour
     with a 300 ms transition instead of a cut. The sentence under the answer («C’est un triangle ! Comme un fanion de
     fête.») is light on the night sky. Reduced motion turns all of it off.
+  - **How the voice says a name** (`spokenName.ts`, 09/12/2026): the parents can write the first name as it sounds
+    («Prononciation (facultatif)» in the profile form, with an «Écouter» button; stored as `prefs.spoken`). Ethan is
+    said «Étan» by default (à la française, guardian's choice). When the spoken name differs from the written one, the
+    recorded praise clip (which says the written name) is skipped and the local French voice says it. The screen still
+    writes the real name; only the local voice ever says a name.
   - **The player's dance** (`components/PlayerLevelDance.tsx`, `DANCE_MS`) lasts 2.93 s (1.95 s before, +50 % at the
     guardian's request); a preschool round that levels up waits for the dance to end before the next round.
 - **Home screen with 9 or more games:** the cards go to 5 per row (class `lots`); with 10 games, two full rows still fit above «Sur papier».

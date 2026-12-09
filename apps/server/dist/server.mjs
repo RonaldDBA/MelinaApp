@@ -63385,7 +63385,7 @@ function children(c, family) {
   const rows = c.db.prepare("SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id").all(family);
   return rows.map((row) => {
     const prefs = JSON.parse(String(row.prefs_json));
-    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, birth: prefs.birth ?? null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
+    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, birth: prefs.birth ?? null, spoken: typeof prefs.spoken === "string" ? prefs.spoken : null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
   });
 }
 function attachChild(c, family, child2) {
@@ -63411,6 +63411,7 @@ function saveChild(c, family, body, existing) {
     }
     setSchoolGrade(c, id, body.grade);
     setBirth(c, id, body.birth);
+    setSpoken(c, id, body.spoken);
     if (body.photo !== void 0) {
       const photo = body.photo;
       if (photo !== null && (typeof photo !== "string" || photo.length > 12e4 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) throw new HttpError(400, "invalid-photo", "Choisis une photo valide.");
@@ -63418,6 +63419,13 @@ function saveChild(c, family, body, existing) {
     }
     return { ok: true };
   });
+}
+function setSpoken(c, id, value) {
+  if (value === void 0) return;
+  const spoken = typeof value === "string" ? value.trim() : "";
+  if (spoken && (spoken.length > 30 || !/^[\p{L}][\p{L}\p{M} '’-]*$/u.test(spoken))) throw new HttpError(400, "invalid-spoken-name", "\xC9cris la prononciation avec des lettres seulement (30 au plus).");
+  if (spoken) c.db.prepare("UPDATE profiles SET prefs_json=json_set(prefs_json,'$.spoken',?) WHERE id=?").run(spoken, id);
+  else c.db.prepare("UPDATE profiles SET prefs_json=json_remove(prefs_json,'$.spoken') WHERE id=?").run(id);
 }
 function submitFeedback(c, familyId, requestId, text) {
   const message = typeof text === "string" ? text.trim() : "";

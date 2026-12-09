@@ -10,7 +10,7 @@ export function children(c: Ctx, family: string) {
   const rows = c.db.prepare('SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id').all(family);
   return rows.map(row => {
     const prefs = JSON.parse(String(row.prefs_json));
-    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? '🦔', age: prefs.age ?? null, birth: prefs.birth ?? null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
+    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? '🦔', age: prefs.age ?? null, birth: prefs.birth ?? null, spoken: typeof prefs.spoken === 'string' ? prefs.spoken : null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
   });
 }
 
@@ -38,6 +38,7 @@ export function saveChild(c: Ctx, family: string, body: Record<string,unknown>, 
     }
     setSchoolGrade(c, id, body.grade);
     setBirth(c, id, body.birth);
+    setSpoken(c, id, body.spoken);
     if (body.photo !== undefined) {
       const photo = body.photo;
       if (photo !== null && (typeof photo !== 'string' || photo.length>120000 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) throw new HttpError(400,'invalid-photo','Choisis une photo valide.');
@@ -45,6 +46,15 @@ export function saveChild(c: Ctx, family: string, body: Record<string,unknown>, 
     }
     return {ok:true};
   });
+}
+
+/** How the voice says the first name (parents' spelling, e.g. «Étan»): letters, spaces, hyphens and apostrophes. */
+function setSpoken(c: Ctx, id: string, value: unknown) {
+  if (value === undefined) return;
+  const spoken = typeof value === 'string' ? value.trim() : '';
+  if (spoken && (spoken.length > 30 || !/^[\p{L}][\p{L}\p{M} '’-]*$/u.test(spoken))) throw new HttpError(400, 'invalid-spoken-name', 'Écris la prononciation avec des lettres seulement (30 au plus).');
+  if (spoken) c.db.prepare("UPDATE profiles SET prefs_json=json_set(prefs_json,'$.spoken',?) WHERE id=?").run(spoken, id);
+  else c.db.prepare("UPDATE profiles SET prefs_json=json_remove(prefs_json,'$.spoken') WHERE id=?").run(id);
 }
 
 export function submitFeedback(c: Ctx, familyId: string, requestId: unknown, text: unknown) {

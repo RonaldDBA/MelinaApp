@@ -6,8 +6,9 @@ import { speak } from '../audio';
 import { art, icon } from '../stage/art';
 import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
 import { feedbackTitle, ParentFeedback } from './Feedback';
+import { defaultSpokenName, spokenFirstName } from '../spokenName';
 
-type Child = {id:string; name:string; avatar:string; age:number|null; birth?:string|null; grade:number|null; photo:string|null};
+type Child = {id:string; name:string; avatar:string; age:number|null; birth?:string|null; spoken?:string|null; grade:number|null; photo:string|null};
 type Action = 'add' | 'edit' | 'report' | 'logout' | 'feedback';
 const avatars = ['🦔','🦊','🐼','🐸','🦁','🐰','🐢','🦄','🐧','🐙','🦋','🐝'];
 
@@ -39,6 +40,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const [avatar,setAvatar]=useState('🦊');
   const [age,setAge]=useState('');
   const [birth,setBirth]=useState('');
+  const [spoken,setSpoken]=useState('');
   const [grade,setGrade]=useState('');
   const [confirmed,setConfirmed]=useState(false);
   const [photo,setPhoto]=useState<string|null>(null);
@@ -50,7 +52,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const load=async()=>{setKids(await req<Child[]>('GET','/api/family/children'));setReady(true);};
   useEffect(()=>{void load().catch(e=>setError(e.message));},[]);
   function open(next:Action|null, child?:Child) {
-    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));setBirth(child?.birth??'');
+    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));setBirth(child?.birth??'');setSpoken(child?.spoken??'');
     setGrade(child ? String(child.grade ?? 'unspecified') : '');
     setAvatar(child?.avatar??'🦊');setPhoto(child?.photo??null);setConfirmed(false);setPin('');setError('');setReport(null);setSkills(null);
   }
@@ -64,7 +66,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
         const [games,lines]=await Promise.all([req<GameInfo[]>('POST','/api/family/children/'+id+'/progress',{pin}),req<SkillReport>('POST','/api/family/children/'+id+'/skill-report',{pin})]);
         setReport(games);setSkills(lines);setPin('');return;
       }
-      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),birth,grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
+      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),birth,spoken,grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
       await load();open(null);
     } catch(e){setError((e as Error).message);} finally{setBusy(false);}
   }
@@ -109,6 +111,14 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
     {action&&action!=='feedback'&&<form onSubmit={submit} className="family-form">
       {editing&&<>
         <label>Prénom <input required maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
+        {/* how Lila's voice says the name (Ethan → «Étan»); empty = the usual way, or the app's suggestion */}
+        <div className="family-spoken">
+          <label>Prononciation (facultatif) <input maxLength={30} value={spoken} placeholder={defaultSpokenName(name) ?? 'Comme il s’écrit'} onChange={e=>setSpoken(e.target.value)}/></label>
+          <button type="button" className="garden-button garden-button-outline" disabled={!name.trim()} onClick={()=>speak(`Bravo ${spokenFirstName(name, spoken)} !`, {localOnly:true})}>
+            <img src={icon('speaker_high_volume')} alt=""/> Écouter
+          </button>
+          <small>Écris le prénom comme il se dit, par exemple « Étan » pour Ethan.</small>
+        </div>
         <label>Âge <select aria-label="Âge" required value={age} onChange={e=>{setAge(e.target.value);setConfirmed(false);}}><option value="">Choisir</option>{Array.from({length:16},(_,i)=><option key={i} value={i+3}>{i===15?'18 ans ou plus':(i+3)+' ans'}</option>)}</select></label>
         <BirthMonth value={birth} onChange={value => { setBirth(value); setConfirmed(false); }} />
         <SchoolGradeSelect value={grade} onChange={value => { setGrade(value); setConfirmed(false); }} />

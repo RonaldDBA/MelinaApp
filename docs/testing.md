@@ -1,5 +1,19 @@
 # Tests run
 
+## Ethan's name said à la française (09/12/2026)
+
+**Tested (seen):**
+- vitest **561/561**: `spokenName.test.ts` (Ethan → «Étan» by default, the parents' spelling wins, other names as
+  written) and `auth.test.ts` (the pronunciation is saved with the profile, cleared when empty, refused with tags or over
+  30 letters, unchanged when not sent).
+- Scratch browser probe (temporary database, headless, a fake voice): a 3-year-old named Ethan plays «Les formes du
+  jardin» and the voice says «Bravo Étan !», «Bien joué Étan !», «Super Étan !»; the screen still writes «Ethan».
+- `family.py` and `redesign.py` PASS. The new field is labelled «Prononciation (facultatif)»: a first label
+  «Prononciation du prénom» made «Prénom» match two fields (tests and screen readers), so it was renamed.
+
+**Not tested:** how Edge's local voice actually sounds on the family PC. Samples were written to files with the
+Windows «Caroline» French (Canada) voice; the guardian listens and decides.
+
 ## Levels kept from before the longer runs; preschool transition; longer dance; hold to change player; title screen (09/12/2026)
 
 **Tested (seen):**

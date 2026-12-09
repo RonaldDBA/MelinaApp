@@ -106,7 +106,18 @@ it('keeps play and history with each child and limits each family to three profi
   expect(otherChildren.json()).toEqual([expect.objectContaining({ name: 'Zoé', photo: null })]);
   const foreign = { ...headers(other), 'x-melina-profile': leo };
   expect((await app.inject({ method: 'PATCH', url: path + '/' + leo, headers: foreign, payload: { pin, name: 'Autre nom', age: 3, ageConfirmed: true, photo: null } })).statusCode).toBe(403);
-  expect((await list()).json()[0]).toMatchObject({ name: 'Léo', photo: portrait });
+  expect((await list()).json()[0]).toMatchObject({ name: 'Léo', photo: portrait, spoken: null });
+  // how the voice says the name: saved with the profile, cleared when empty, letters only
+  const edit = (extra: object) => app.inject({ method: 'PATCH', url: path + '/' + leo, headers: headers(account), payload: { pin, name: 'Léo', age: 3, avatar: '🐼', ageConfirmed: true, ...extra } });
+  expect((await edit({ spoken: ' Léyo ' })).statusCode).toBe(200);
+  expect((await list()).json()[0]).toMatchObject({ name: 'Léo', spoken: 'Léyo', photo: portrait });
+  expect((await edit({ spoken: '<b>Léo</b>' })).statusCode).toBe(400);
+  expect((await edit({ spoken: 'x'.repeat(31) })).statusCode).toBe(400);
+  expect((await list()).json()[0].spoken).toBe('Léyo');
+  expect((await edit({})).statusCode).toBe(200); // not sent: unchanged
+  expect((await list()).json()[0].spoken).toBe('Léyo');
+  expect((await edit({ spoken: '' })).statusCode).toBe(200);
+  expect((await list()).json()[0].spoken).toBeNull();
   const round = await app.inject({ method: 'POST', url: '/api/game-rounds', headers: headers(admin), payload: { gameId: 'game.apple-crates' } });
   const assignment = round.json().id;
   const snapshot = ctx.db.prepare('SELECT snapshot_json FROM assignments WHERE id=?').get(assignment);
