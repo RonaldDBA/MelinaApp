@@ -190,9 +190,12 @@ def exercise(base: str, folder: Path):
         expect(page.locator('.home-garden-count')).to_contain_text('0 fleurs')
         cards, bars = page.locator('.card-game').count(), page.locator('.card-game .card-level-bar').count()
         assert cards > 5 and bars == cards, (cards, bars)
+        # the same 5 segments on every card, whatever the game's number of levels
+        segments = page.evaluate("() => [...document.querySelectorAll('.card-game .card-level-bar')].map(bar => bar.children.length)")
+        assert set(segments) == {5}, sorted(set(segments))
         assert page.locator('.little-tile-listen').count() == 0
         page.screenshot(path=str(OUT / 'redesign-02-home-older.png'), full_page=True)
-        print(f'  ✔ older home: path {states}, «Mon jardin», a level bar on all {cards} cards')
+        print(f'  ✔ older home: path {states}, «Mon jardin», a 5-segment level bar on all {cards} cards')
         button('Changer de joueur').click()
 
         # 3. Little child's home: big cards, a speaker on each, stars for the level, a way out that must be held
@@ -219,11 +222,11 @@ def exercise(base: str, folder: Path):
                 cropped: art.left < box.left - 1 || art.right > box.right + 1 || art.top < box.top - 1 || art.bottom > box.bottom + 1,
                 small: Math.max(art.width, art.height) < 70, overlap, titleOut: title.right > card.right + 1,
                 stars: tile.querySelectorAll('.little-tile-stars svg').length }; })""")
-            bad = [t for t in layout if t['cropped'] or t['small'] or t['overlap'] or t['titleOut'] or t['stars'] < 3]
+            bad = [t for t in layout if t['cropped'] or t['small'] or t['overlap'] or t['titleOut'] or t['stars'] != 5]
             assert not bad, (width, bad)
             page.screenshot(path=str(OUT / f'redesign-03-home-little-{width}.png'))
         page.set_viewport_size({'width': 1280, 'height': 800})
-        print('  ✔ little home at 5 widths (1734 to 390 px): every picture whole, no speaker over a title, 3+ stars per card')
+        print('  ✔ little home at 5 widths (1734 to 390 px): every picture whole, no speaker over a title, 5 stars on every card')
         switch = button('Changer de joueur')
         switch.click()
         page.wait_for_timeout(400)

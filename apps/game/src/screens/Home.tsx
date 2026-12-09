@@ -5,6 +5,7 @@ import { sfx, speak, voiceInfo } from '../audio';
 import { approvedArt, art, icon, loadArtCatalog, useArtCatalog } from '../stage/art';
 import { currentPlayer, playerGardenTitle } from '../player';
 import './home.css';
+import { LEVEL_MARKS, marksOn } from './levelMarks';
 
 const t = i18n.child;
 
@@ -130,17 +131,19 @@ function dailyPath(games: GameInfo[]) {
   return steps;
 }
 
-/** The level as segments up to the game's top level: how far she has come, not a score. */
+/** The level as segments toward the game's top level: how far she has come, not a score (same 5 on every card). */
 function LevelBar({ level, max }: { level: number; max: number }) {
+  const on = marksOn(level, max);
   return <span className="card-level-bar" aria-hidden="true">
-    {Array.from({ length: max }, (_, index) => <i key={index} data-on={index < level} />)}
+    {Array.from({ length: LEVEL_MARKS }, (_, index) => <i key={index} data-on={index < on} />)}
   </span>;
 }
 
-/** The little ones' level as stars (one per level reached, up to the top). */
+/** The little ones' level as stars toward the game's top level (same 5 on every card). */
 function LevelStars({ level, max }: { level: number; max: number }) {
+  const on = marksOn(level, max);
   return <span className="little-tile-stars" aria-hidden="true">
-    {Array.from({ length: max }, (_, index) => <svg key={index} viewBox="0 0 24 24" data-on={index < level}>
+    {Array.from({ length: LEVEL_MARKS }, (_, index) => <svg key={index} viewBox="0 0 24 24" data-on={index < on}>
       <path d="M12 2.5l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.4l-6.1 3.5 1.5-6.8-5.2-4.6 6.9-.7Z" />
     </svg>)}
   </span>;

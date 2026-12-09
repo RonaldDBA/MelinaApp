@@ -1,5 +1,17 @@
 # Tests run
 
+## Same account button and the same 5 level marks on every card (09/12/2026)
+
+**Tested (seen):**
+- `tsc` clean; `levelMarks.test.ts` 2/2 (every game 5 marks, 1 at level 1, all 5 only at the top level; 3, 5 and 8-level
+  games checked); the game build.
+- `redesign.py` PASS: 5 segments on all 55 older cards, 5 stars on every little card at 5 widths; the screenshots show
+  1 star on every «Niveau 1» card and the light «Changer de joueur» button for the little and older players.
+- One `redesign.py` run stopped in the little ones' session («no new round»), a part these changes do not touch; the
+  next 2 runs passed. Noted as intermittent.
+
+**Not tested:** the other browser tests (only the home cards and their style changed).
+
 ## Against guessing; older games checked again; 3D Lila; English stages (08/12/2026)
 
 **Tested (seen):**

@@ -65,8 +65,12 @@ Local data             SQLite + files in data/art, all on the PC
   - **Little ones' home**, for players who do not read yet: every game is a first game (3 years old) or the school year
     is préscolaire. Each card is a column (the whole picture on top, the title below, stars and level at the bottom),
     4 per row on wide screens, 3 under 1100 px, 2 under 640 px; a speaker sits on the picture's corner («Écouter :
-    <jeu>»), never on the title; one star per level up to the top level; no subject or description text. The way out («Changer de joueur») must be held 1.2 s; a keyboard press works at
+    <jeu>»), never on the title; 5 stars on every card (see «Level marks» below); no subject or description text. The way out («Changer de joueur») must be held 1.2 s; a keyboard press works at
     once (an adult).
+  - **Level marks on every card** (`screens/levelMarks.ts`): the same 5 marks on every game, stars for the little ones
+    and segments for the older players, whatever the game's number of levels (3 to 8). Level 1 is always 1 mark, the
+    game's top level always 5, the levels between share the rest; a 5-level game shows exactly its level. «Niveau N»
+    stays written beside them.
   - **Account button on every home** («Changer de joueur», «Retour à l’administration», «Déconnexion»): the same light
     garden button for every player (`.home-action`, the picture in `.account-glyph`), as on the little ones' home; only
     the little ones must hold it.
