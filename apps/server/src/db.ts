@@ -442,6 +442,19 @@ CREATE TABLE family_feedback (
 );
 `,
   },
+  {
+    version: 11,
+    name: 'answers played before the longer runs',
+    // The longer runs against guessing (commit 277fdc7) must not take back levels earned before them: the practice
+    // level is replayed from every answer, so answers up to this moment keep the old run of 3. A new database has none.
+    sql: `
+CREATE TABLE rule_marks (
+  name TEXT PRIMARY KEY,
+  last_answer_at TEXT
+);
+INSERT INTO rule_marks (name, last_answer_at) VALUES ('longer-runs', (SELECT MAX(created_at) FROM attempts));
+`,
+  },
 ];
 
 export function openDatabase(file: string): DB {

@@ -25,9 +25,9 @@ const shootingStars = Array.from({ length: 12 }, (_, index) => ({
   '--star-tone': fireworkColors[index % fireworkColors.length],
 }));
 
-export function PreschoolCelebration({ milestone, roundIndex }: { milestone: boolean; roundIndex: number }) {
+export function PreschoolCelebration({ milestone, roundIndex, leaving = false }: { milestone: boolean; roundIndex: number; leaving?: boolean }) {
   const mode = preschoolCelebration(roundIndex, milestone);
-  return <div className="little-celebration" data-effect={mode} aria-hidden="true">
+  return <div className="little-celebration" data-effect={mode} data-leaving={leaving} aria-hidden="true">
     {skyStars.map((style, index) => <i className="little-sky-star" key={index} style={style} />)}
     {mode === 'fireworks' ? <div className="little-fireworks">
       {preschoolBursts.slice(0, preschoolBurstCount(milestone)).map(({ x, y, at, size }, burst) =>

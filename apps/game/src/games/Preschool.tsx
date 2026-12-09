@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, preschoolNumberWords, preschoolQuantity, preschoolShapes, soundSources, type PreschoolSpec } from '@melina/shared';
 import { APPLAUSE_MS, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
-import { celebratePlayerChampion } from '../components/PlayerLevelDance';
+import { celebratePlayerChampion, DANCE_MS } from '../components/PlayerLevelDance';
 import { currentPlayer } from '../player';
 import { art, icon } from '../stage/art';
 import { GardenHintArt, PreschoolGarden } from './PreschoolGarden';
@@ -14,6 +14,8 @@ const appleCounts = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes',
 const end = 'Tu as fini! On rejoue?';
 // the end screen speaks for itself: «Bravo» with the player's name (recorded voice or local voice), then the end line
 const endFeedback = { celebrate: false, quiet: true };
+/** How long the night sky and the result take to fade out before the next round (preschool.css, little-sky-out). */
+const LEAVE_MS = 320;
 
 function EndStar({ earned }: { earned: boolean }) {
   return <svg className="little-end-star" data-earned={earned} viewBox="0 0 24 24" aria-hidden="true">
@@ -73,7 +75,13 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
   const champion = status === 'end' && perfectRound && level >= maxLevel;
   const endedRound = useRef<string | null>(null);
   const endTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(endTimer.current), []);
+  // the night sky fades out before the next round fades in (before: it vanished at once, and the round popped in)
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => {
+    window.clearTimeout(endTimer.current);
+    window.clearTimeout(leaveTimer.current);
+  }, []);
   const soundLabel = spec?.game === 'preschool' && spec.activity === 'sounds' ? soundSources[spec.sample] : undefined;
   const spokenAnswer = soundLabel ? soundLabel.charAt(0).toLocaleUpperCase('fr-CA') + soundLabel.slice(1) : undefined;
   const shapeName = spec?.game === 'preschool' && spec.activity === 'shapes' ? spec.sample : undefined;
@@ -96,7 +104,11 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
     const advance = () => {
       if (!active || !minimumElapsed || !speechFinished) return;
       active = false;
-      next(end, { celebrate: perfectRound, quiet: true });
+      setLeaving(true);
+      leaveTimer.current = window.setTimeout(() => {
+        setLeaving(false);
+        next(end, { celebrate: perfectRound, quiet: true });
+      }, LEAVE_MS);
     };
     const onSpeechDone = () => {
       speechFinished = true;
@@ -105,16 +117,17 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
     const praiseTimer = window.setTimeout(() => {
       speakBravo(firstName, { answer: answerFeedback ?? spokenAnswer, roundIndex: praiseRoundIndex, onDone: onSpeechDone });
     }, 260);
+    // a level-up shows the player's dance: the next round waits until it is over
     const advanceTimer = window.setTimeout(() => {
       minimumElapsed = true;
       advance();
-    }, 2050);
+    }, bigCelebration ? Math.max(2050, DANCE_MS) : 2050);
     return () => {
       active = false;
       window.clearTimeout(praiseTimer);
       window.clearTimeout(advanceTimer);
     };
-  }, [celebrating, next, firstName, spokenAnswer, answerFeedback, praiseRoundIndex, perfectRound]);
+  }, [celebrating, next, firstName, spokenAnswer, answerFeedback, praiseRoundIndex, perfectRound, bigCelebration]);
 
   // the ending, once per session: applause when every round was right the first time, then «Bravo <name>» and the end line;
   // at the top level that perfect session is a «Champion du jeu» with the player's dance
@@ -132,9 +145,10 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
   }, [status, round, champion, perfectRound, firstName]);
 
   return <main className={`stage game little-game${animalGame || shapeGame || numberActivity ? ' little-game-fit' : ''}`} data-game={gameId} data-phase={isChoice ? 'question' : status} data-celebrating={celebrating}>
-    {celebrating && <PreschoolCelebration milestone={bigCelebration} roundIndex={roundIndex} />}
+    {celebrating && <PreschoolCelebration milestone={bigCelebration} roundIndex={roundIndex} leaving={leaving} />}
     <header className="little-bar">
       <button type="button" className="little-control" aria-label="Retour à l’accueil" onClick={() => {
+        window.clearTimeout(endTimer.current);
         if (celebrating || status === 'end') {
           stopSpeaking();
           sfx.hush();
@@ -159,7 +173,7 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
         if (muted && isChoice && !playSoundAfterIntro) speak(statement);
       }}><img src={icon(muted ? 'muted_speaker' : 'speaker_high_volume')} alt="" /> {muted ? 'Activer le son' : 'Couper le son'}</button>
     </div>
-    <section className="little-board" aria-label={title} data-celebrating={celebrating}>
+    <section className="little-board" aria-label={title} data-celebrating={celebrating} data-leaving={celebrating && leaving}>
       {isChoice && <div className="little-task" data-activity={spec.activity} data-level={level} data-guided={wrong.length > 0}>
         <h2>{statement}</h2>
         {numberActivity && <NumberSample key={round?.id} activity={numberActivity} count={Number(spec.sample)} level={level} />}
@@ -214,6 +228,8 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
           <span><strong>Champion du jeu !</strong> Tu as réussi le plus haut niveau.</span>
         </p>}
         <button type="button" onClick={() => {
+          // the end line waits for the applause: a quick «Rejouer» must not hear it over the new session
+          window.clearTimeout(endTimer.current);
           stopSpeaking();
           sfx.hush();
           rounds.replay();

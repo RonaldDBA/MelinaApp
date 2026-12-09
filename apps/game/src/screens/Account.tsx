@@ -140,15 +140,16 @@ function LoginScreen({ role, notice, onLogin }: { role: AuthUser['role']; notice
   const [secret, setSecret] = useState('');
   const [error, setError] = useState<string | null>(notice);
   const [busy, setBusy] = useState(false);
+  // the game's title screen: the orchard painting full-bleed, the name as the game's logo, a quiet sign-in panel
+  const [titleTop, titleBottom] = i18n.child.appTitle.split(/ (?=du )/);
   return (
-    <main className="garden-entry">
-      <div className="garden-login">
-        <div className="garden-login-art">
-          <img className="garden-login-landscape" src={art('orchard.bg')} alt="" />
-          <img className="garden-login-mascot" src={art('lila.happy')} alt="" />
-          <span>{i18n.child.appTitle}</span>
-        </div>
-        <form className="garden-login-form" data-testid="login-form" onSubmit={(e) => {
+    <main className="title-screen" data-role={role}>
+      <img className="title-scene" src="/art/home-orchard.webp" alt="" fetchPriority="high" />
+      <div className="title-column">
+        <h1 className="title-logo">
+          <span>{titleTop}</span>{titleBottom && <> <span>{titleBottom}</span></>}
+        </h1>
+        <form className="title-panel" data-testid="login-form" onSubmit={(e) => {
           e.preventDefault();
           setBusy(true);
           setError(null);
@@ -156,17 +157,18 @@ function LoginScreen({ role, notice, onLogin }: { role: AuthUser['role']; notice
             .catch((x) => setError(x instanceof ApiError ? x.message : 'Nom d’utilisateur ou accès incorrect.'))
             .finally(() => setBusy(false));
         }}>
-          <h1>{role === 'admin' ? 'Espace administrateur' : 'Connexion'}</h1>
-          {role === 'family' && <p>Connecte-toi pour choisir un profil.</p>}
+          <h2>{role === 'admin' ? 'Espace administrateur' : 'Entrer dans le jardin'}</h2>
+          <p>{role === 'admin' ? 'Gestion des profils et des accès.' : 'Un adulte se connecte, puis chaque enfant choisit son profil.'}</p>
           <label>Nom d’utilisateur<input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required /></label>
           <label>{role === 'admin' ? 'Mot de passe' : 'NIP à 6 chiffres'}
             <input type="password" autoComplete={role === 'admin' ? 'current-password' : 'off'} inputMode={role !== 'admin' ? 'numeric' : undefined} pattern={role !== 'admin' ? '[0-9]{6}' : undefined} maxLength={role !== 'admin' ? 6 : 128} value={secret} onChange={(e) => setSecret(e.target.value)} required />
           </label>
-          {(error || notice) && <p className="error" role="alert">{error ?? notice}</p>}
-          <button type="submit" className="garden-button garden-button-primary" disabled={busy || !username.trim() || !secret}>
-            {busy ? 'Connexion…' : 'Entrer'} <span aria-hidden="true">→</span>
+          {(error || notice) && <p className="title-error" role="alert">{error ?? notice}</p>}
+          <button type="submit" className="title-enter" disabled={busy || !username.trim() || !secret}>
+            {busy ? 'Connexion…' : 'Entrer'}
           </button>
         </form>
+        <p className="title-credit">Un jeu fait au Québec, pour la famille.</p>
       </div>
     </main>
   );

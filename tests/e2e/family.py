@@ -76,7 +76,7 @@ def exercise(base, database):
         expect(page.get_by_test_id("admin-dashboard")).to_be_visible()
         page.goto(base)
         expect(button("Entrer")).to_be_visible()
-        expect(page.locator(".garden-login-art")).to_contain_text("Le Jardin du Savoir")
+        expect(page.locator(".title-logo")).to_contain_text("Le Jardin du Savoir")
         expect(page.get_by_text("Créer un compte familial", exact=True)).to_have_count(0)
         expect(page.get_by_test_id("admin-dashboard")).to_have_count(0)
         page.goto(base + "/admin")
@@ -693,16 +693,13 @@ def exercise(base, database):
                 page.get_by_role("link", name="Sur papier").click()
                 expect(page.get_by_role("region", name="Sur papier")).to_be_in_viewport()
             switch = button("Changer de joueur")
-            if name == "Léo":
-                # the little ones' home: a quick tap stays in the garden, a parent holds the button to leave
-                switch.click()
-                expect(page.get_by_role("heading", name="Le jardin de Léo")).to_be_visible()
-                switch.hover()
-                page.mouse.down()
-                page.wait_for_timeout(1500)
-                page.mouse.up()
-            else:
-                switch.click()
+            # every child's home: a quick tap stays in the garden, a parent holds the button to leave
+            switch.click()
+            expect(page.get_by_role("heading", name=f"Le jardin de {name}")).to_be_visible()
+            switch.hover()
+            page.mouse.down()
+            page.wait_for_timeout(1500)
+            page.mouse.up()
         page.reload()
         expect(page.get_by_test_id("login-form")).to_be_visible()
         expect(button("Léo")).to_have_count(0)

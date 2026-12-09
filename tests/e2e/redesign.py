@@ -195,8 +195,14 @@ def exercise(base: str, folder: Path):
         assert set(segments) == {5}, sorted(set(segments))
         assert page.locator('.little-tile-listen').count() == 0
         page.screenshot(path=str(OUT / 'redesign-02-home-older.png'), full_page=True)
-        print(f'  ✔ older home: path {states}, «Mon jardin», a 5-segment level bar on all {cards} cards')
+        # every child holds the button to change player (the same as the little ones): a quick tap stays
         button('Changer de joueur').click()
+        expect(page.locator('.card-game').first).to_be_visible()
+        button('Changer de joueur').hover()
+        page.mouse.down()
+        page.wait_for_timeout(1500)
+        page.mouse.up()
+        print(f'  ✔ older home: path {states}, «Mon jardin», a 5-segment level bar on all {cards} cards; a quick tap stays, holding leaves')
 
         # 3. Little child's home: big cards, a speaker on each, stars for the level, a way out that must be held
         button('Ana').click()
@@ -253,15 +259,15 @@ def exercise(base: str, folder: Path):
         page.mouse.up()
         button('Ana').click()
         page.locator('[data-game="game.preschool-sizes"]').wait_for()
-        # the dance title only stays ~2 s: record every title that appears
+        # the dance title only stays ~3 s: record every title that appears
         page.evaluate("""() => { window.__danceTitles = [];
           new MutationObserver(() => document.querySelectorAll('[data-testid=player-dance-title]').forEach(t => window.__danceTitles.push(t.textContent)))
             .observe(document.body, { childList: true, subtree: true }); }""")
         if button('Activer le son').count():
             button('Activer le son').click()
 
-        def play_session():
-            seen = len(rounds)
+        def play_session(seen):
+            # `seen` is counted BEFORE the tap that starts the session: a fast server can answer before this runs
             for _ in range(3):
                 deadline = time.time() + 40  # the next round comes after the praise; slower when the PC is busy
                 while len(rounds) <= seen and time.time() < deadline:
@@ -273,10 +279,11 @@ def exercise(base: str, folder: Path):
                 page.locator('.little-result[data-correct=true]').wait_for()
             page.get_by_test_id('little-end').wait_for(timeout=15000)
 
+        before = len(rounds)
         page.locator('[data-game="game.preschool-sizes"]').click()
         if button('Activer le son').count():
             button('Activer le son').click()
-        play_session()
+        play_session(before)
         expect(page.get_by_test_id('little-end-title')).to_have_text('Bravo, Ana !')
         expect(page.locator('.little-end-star[data-earned=true]')).to_have_count(3)
         first_end = page.get_by_test_id('little-end').get_attribute('data-champion')
@@ -288,8 +295,9 @@ def exercise(base: str, folder: Path):
         for _ in range(4):
             if champion:
                 break
+            before = len(rounds)
             button('Rejouer').click()
-            play_session()
+            play_session(before)
             champion = page.get_by_test_id('little-end').get_attribute('data-champion') == 'true'
         assert champion, 'no champion after reaching the top level with perfect sessions'
         expect(page.get_by_test_id('little-champion')).to_contain_text('Champion du jeu !')

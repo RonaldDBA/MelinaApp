@@ -72,14 +72,28 @@ Local data             SQLite + files in data/art, all on the PC
     game's top level always 5, the levels between share the rest; a 5-level game shows exactly its level. «Niveau N»
     stays written beside them.
   - **Account button on every home** («Changer de joueur», «Retour à l’administration», «Déconnexion»): the same light
-    garden button for every player (`.home-action`, the picture in `.account-glyph`), as on the little ones' home; only
-    the little ones must hold it.
+    garden button for every player (`.home-action`, the picture in `.account-glyph`). Every child holds it 1.2 s to leave
+    («garder appuyé», as on the little ones' home since 09/12/2026); a quick tap stays, a keyboard press works at once
+    (an adult). Only the administrator's «Retour à l’administration» is a plain tap.
+  - **Title screen (sign-in, `LoginScreen` in `screens/Account.tsx`, `.title-*` in `account.css`, 09/12/2026):** the
+    orchard painting (`/art/home-orchard.webp`, Lila on her path) fills the window; the dark ferns on the left carry the
+    game's name as a layered logo (Fredoka, cream face, honey edge) and a translucent pine sign-in panel with a honey
+    «Entrer» button. Under 720 px or in tall windows the painting becomes a band on top and the panel sits below it.
+    One opening motion (the scene settles, the column rises), off with reduced motion. The administrator's sign-in is the
+    same screen with «Espace administrateur».
   - **Pictures on every home:** `.card-picture` has one column as wide as the box, and the sprite pictures (Lila,
     hiding places, butterflies, the story scene) keep their sheet's proportions with a max-width, so no picture is cropped
     at any width.
   - **End of a preschool session** (`games/Preschool.tsx`): «Bravo, <prénom> !», «Tu as fini les N manches.», one star per
     round won on the first try. A perfect session at the game's top level (`round.maxLevel`) adds «Champion du jeu !» and
-    plays the player's dance with that title, then Lila says the name (recorded clip or local voice only).
+    plays the player's dance with that title, then Lila says the name (recorded clip or local voice only). A quick
+    «Rejouer» or «Accueil» cancels the end line still waiting for the applause, so it is never said over the next session.
+  - **Round to round in the preschool games** (09/12/2026): after a correct answer the night sky and the award fade out
+    (320 ms, `little-sky-out`), then the next round rises in (`little-task-in`); the title bar and the board change colour
+    with a 300 ms transition instead of a cut. The sentence under the answer («C’est un triangle ! Comme un fanion de
+    fête.») is light on the night sky. Reduced motion turns all of it off.
+  - **The player's dance** (`components/PlayerLevelDance.tsx`, `DANCE_MS`) lasts 2.93 s (1.95 s before, +50 % at the
+    guardian's request); a preschool round that levels up waits for the dance to end before the next round.
 - **Home screen with 9 or more games:** the cards go to 5 per row (class `lots`); with 10 games, two full rows still fit above «Sur papier».
 
 - `content/scenes/<game>.json`: background, zones (`pile`, `crates`, `panel`…) and sizes, all in stage points. There is one per game.

@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { currentPlayer } from '../player';
 import './player-level-dance.css';
 
+/** How long the player's dance stays (2.93 s, 50 % longer than the first 1.95 s: guardian's request, 09/12/2026).
+ * player-level-dance.css uses the same length for the fade in and out. */
+export const DANCE_MS = 2925;
+
 const levelUpEvent = 'melina:player-level-up';
 
 /** The dance shows a short title: «Niveau N !» on a level-up, «Champion du jeu !» at the top level. */
@@ -55,7 +59,7 @@ export function PlayerLevelDance({ scope }: { scope: string }) {
   useEffect(() => setPromotion(undefined), [scope]);
   useEffect(() => {
     if (!sprite || !promotion) return;
-    const timeout = window.setTimeout(() => setPromotion(undefined), 1950);
+    const timeout = window.setTimeout(() => setPromotion(undefined), DANCE_MS);
     return () => window.clearTimeout(timeout);
   }, [sprite, promotion]);
 

@@ -1,5 +1,26 @@
 # Tests run
 
+## Levels kept from before the longer runs; preschool transition; longer dance; hold to change player; title screen (09/12/2026)
+
+**Tested (seen):**
+- `tsc` clean; vitest **559/559**. New server test: 3 first-try answers on a 2-picture game stay at level 1 in a new
+  database, and reach level 2 once they are marked as played before the longer runs (migration 11, `rule_marks`).
+- A scratch browser probe of «Les formes du jardin» (temporary database, headless, a fake voice that takes 60 ms per
+  letter): the night sky fades from 1 to 0 in about 300 ms before the next round, the sentence under the shape is light
+  (rgb 245, 242, 255) on the sky, and a «Rejouer» half a second after the end no longer hears «Tu as fini ! On rejoue ?»
+  over the new session (before: it was said 1.9 s later, during the next round).
+- `redesign.py` and `family.py` PASS after the change.
+- `redesign.py` «no new round» (seen 3 times): a test race, not the game. The test counted the rounds it had received
+  only after tapping the game, so a fast server could answer first and the test waited for a round that never came. It
+  now counts before the tap («Rejouer» too); 3 runs in a row PASS.
+- Full browser run after all of today's changes: `family.py` PASS, `run_e2e.py` 180/180, `layout_check.py` 16650/16650.
+- New title screen: screenshots at 1920×1080, 1280×800, 1024×768, 390×844 and the administrator's sign-in (scratch probe,
+  temporary database): logo on its lines, panel inside the window, painting band on the phone. `family.py` now finds the
+  name in `.title-logo`, and holds «Changer de joueur» for every child (`redesign.py` too: a quick tap stays).
+
+**Not tested:** the migration on the family's real database (it runs at the next start of the app, after its own
+backup); the dance length was not timed in a browser (a constant and the CSS length changed together).
+
 ## Same account button and the same 5 level marks on every card (09/12/2026)
 
 **Tested (seen):**
@@ -7,8 +28,8 @@
   games checked); the game build.
 - `redesign.py` PASS: 5 segments on all 55 older cards, 5 stars on every little card at 5 widths; the screenshots show
   1 star on every «Niveau 1» card and the light «Changer de joueur» button for the little and older players.
-- One `redesign.py` run stopped in the little ones' session («no new round»), a part these changes do not touch; the
-  next 2 runs passed. Noted as intermittent.
+- One `redesign.py` run stopped in the little ones' session («no new round»); explained and fixed later the same day
+  (see below).
 
 **Not tested:** the other browser tests (only the home cards and their style changed).
 

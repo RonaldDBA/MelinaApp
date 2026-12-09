@@ -311,7 +311,7 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
           }}><img src={icon('pencil')} alt="" /> Sur papier</a>}
           <div className="home-account">
             {role === 'admin' && <button type="button" className="home-action" onClick={onParents}><img src={icon('gear')} alt="" /> {t.parentsArea}</button>}
-            {little && role !== 'admin'
+            {role !== 'admin'
               ? <HoldButton label={accountLabel} testId="logout" onOpen={onAccountAction}>
                 {accountContent}<span className="home-hold-hint" aria-hidden="true">garder appuyé</span>
               </HoldButton>

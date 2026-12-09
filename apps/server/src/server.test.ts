@@ -1625,3 +1625,27 @@ it('counts the days in the garden: it only grows, with no streak to lose', async
   expect(await days()).toBe(2);
   await app.close();
 });
+
+it('levels earned before the longer runs are kept (answers played before them keep the run of 3)', async () => {
+  // a little one's game whose level 1 shows few pictures: the new rule needs more than 3 in a row there
+  const game = games.find(g => g.id.startsWith('game.preschool-') && climbAfter(choicesFor(g.id, g.skills[0]!, 1)) > 3)!;
+  expect(game).toBeTruthy();
+  const app = await makeApp();
+  const profile = (await app.inject({ method: 'POST', url: '/api/profiles', headers: H,
+    payload: { name: 'Lou', age: 3, ageConfirmed: true } })).json();
+  const headers = { ...H, 'x-melina-profile': profile.id };
+  const play = async () => {
+    const round = (await app.inject({ method: 'POST', url: '/api/game-rounds', headers, payload: { gameId: game.id } })).json();
+    expect(round.exercise.difficulty).toBe(1);
+    const res = await app.inject({ method: 'POST', url: `/api/game-rounds/${round.id}/answer`, headers, payload: { answer: expectedOf(round.id) } });
+    return res.json().round.practiceLevel as number;
+  };
+  const homeLevel = async () => ((await app.inject({ method: 'GET', url: '/api/games', headers })).json() as Array<{ id: string; level: number }>)
+    .find(g => g.id === game.id)!.level;
+  for (let i = 0; i < 3; i++) expect(await play()).toBe(1); // a new database: 3 in a row is not enough any more
+  expect(await homeLevel()).toBe(1);
+  // the same 3 answers, as if they had been played before the update (what migration 11 records in the family's database)
+  ctx.db.prepare("UPDATE rule_marks SET last_answer_at = (SELECT MAX(created_at) FROM attempts) WHERE name = 'longer-runs'").run();
+  expect(await homeLevel()).toBe(2);
+  await app.close();
+});

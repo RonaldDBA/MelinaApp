@@ -60478,6 +60478,19 @@ CREATE TABLE family_feedback (
   UNIQUE(family_id, request_id)
 );
 `
+  },
+  {
+    version: 11,
+    name: "answers played before the longer runs",
+    // The longer runs against guessing (commit 277fdc7) must not take back levels earned before them: the practice
+    // level is replayed from every answer, so answers up to this moment keep the old run of 3. A new database has none.
+    sql: `
+CREATE TABLE rule_marks (
+  name TEXT PRIMARY KEY,
+  last_answer_at TEXT
+);
+INSERT INTO rule_marks (name, last_answer_at) VALUES ('longer-runs', (SELECT MAX(created_at) FROM attempts));
+`
   }
 ];
 function openDatabase(file) {
@@ -60628,7 +60641,7 @@ function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER, down =
   let level = Math.max(floor, Math.min(maxLevel2, start));
   let streak = 0;
   let struggles = 0;
-  for (const a of answers) {
+  for (const [index2, a] of answers.entries()) {
     if (!a.correct || a.help !== "none") {
       streak = 0;
       if (++struggles >= down) {
@@ -60638,7 +60651,7 @@ function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER, down =
     } else if (a.difficulty >= level) {
       struggles = 0;
       streak += 1;
-      if (streak >= needed(level) && level < maxLevel2) {
+      if (streak >= needed(level, index2) && level < maxLevel2) {
         level += 1;
         streak = 0;
       }
@@ -61446,20 +61459,25 @@ function englishWordEvents(c) {
 function todayLevel(c, skillId3) {
   const now = c.now();
   const since = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  const rows = all(c, "SELECT difficulty, result, help, mastery_before_json FROM attempts WHERE profile_id = ? AND skill_id = ? AND created_at >= ? ORDER BY created_at, rowid", pid(c), skillId3, since);
+  const rows = all(c, "SELECT difficulty, result, help, mastery_before_json, created_at FROM attempts WHERE profile_id = ? AND skill_id = ? AND created_at >= ? ORDER BY created_at, rowid", pid(c), skillId3, since);
   const current = getMastery(c, skillId3) ?? initialState(skillId3);
   const before = rows.length ? json(String(rows[0]?.mastery_before_json), current) : current;
   const start = Math.max(before.level, before.pendingAdvance?.level ?? 0);
   const answers = rows.map((r) => ({ difficulty: Number(r.difficulty), correct: r.result === "correct", help: String(r.help) }));
-  return sessionLevel(answers, start, current.level, skillMax(skillId3), climbRule(gameForSkill(skillId3), skillId3)).level;
+  return sessionLevel(answers, start, current.level, skillMax(skillId3), climbRule(c, gameForSkill(skillId3), skillId3, rows.map((r) => String(r.created_at)))).level;
 }
-function climbRule(gameId2, skillId3) {
+function longerRunsAfter(c) {
+  const row = one(c, "SELECT last_answer_at FROM rule_marks WHERE name = 'longer-runs'");
+  return row?.last_answer_at == null ? null : String(row.last_answer_at);
+}
+function climbRule(c, gameId2, skillId3, playedAt) {
   if (!gameId2) return void 0;
   const skill2 = skillId3 ?? getGame(gameId2).skills[0];
-  return (level) => climbAfter(choicesFor(gameId2, skill2, level));
+  const before = longerRunsAfter(c);
+  return (level, index2) => before !== null && playedAt[index2] <= before ? CLIMB_AFTER : climbAfter(choicesFor(gameId2, skill2, level));
 }
 function gamePractice(c, gameId2, maximum, skillId3, preschool = false) {
-  const rows = all(c, `SELECT difficulty, result, help FROM attempts
+  const rows = all(c, `SELECT difficulty, result, help, created_at FROM attempts
     WHERE profile_id = ? AND (exercise_id = ? OR skill_id = ?) AND input_mode = 'screen'
     ORDER BY created_at, rowid`, pid(c), gameId2, skillId3 ?? null);
   const answers = rows.map((row) => ({
@@ -61468,7 +61486,7 @@ function gamePractice(c, gameId2, maximum, skillId3, preschool = false) {
     help: row.help
   }));
   const start = gameId2 && isPlayGame(gameId2) ? playStartLevel(schoolScope(c).grade) : 1;
-  const up = climbRule(gameId2 ?? (skillId3 ? gameForSkill(skillId3) : null), skillId3);
+  const up = climbRule(c, gameId2 ?? (skillId3 ? gameForSkill(skillId3) : null), skillId3, rows.map((row) => String(row.created_at)));
   const practice = sessionLevel(answers, start, 1, maximum, up, preschool ? 2 : 1);
   const previous = sessionLevel(answers.slice(0, -1), start, 1, maximum, up, preschool ? 2 : 1).level;
   const lastMiss = answers.findLastIndex((answer) => !answer.correct || answer.help !== "none");

@@ -275,7 +275,6 @@
 }
 
 .garden-entry h1,
-.garden-login-art,
 .garden-button,
 .family-player strong {
   font-family: Fredoka, sans-serif;
@@ -288,57 +287,11 @@
   line-height: 1;
 }
 
-.garden-login {
-  width: min(100%, 960px);
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  border: 1px solid var(--garden-line);
-  border-radius: 30px;
-  overflow: clip;
-  background: var(--garden-paper);
-  box-shadow: 0 20px 50px #29473429;
-}
 
-.garden-login-art {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  min-height: 400px;
-  padding: 32px;
-  background: #437947;
-  color: white;
-  text-align: center;
-  font-size: clamp(2.6rem, 6vw, 4.1rem);
-  line-height: 1;
-  text-shadow: 0 3px 16px #142f26;
-}
 
-.garden-login-landscape,
-.garden-login-art::before {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 
-.garden-login-landscape {
-  z-index: -2;
-  object-fit: cover;
-}
 
-.garden-login-art::before {
-  content: '';
-  z-index: -1;
-  background: linear-gradient(180deg, transparent, #152f2799 72%, #152f27bf);
-}
 
-.garden-login-mascot {
-  width: clamp(92px, 15vw, 178px);
-  filter: drop-shadow(0 12px 14px #19382d55);
-}
 
 .garden-login-form {
   display: grid;
@@ -495,8 +448,137 @@
 .family-new button:hover { background: #eef6e8; }
 
 @media (max-width: 650px) {
-  .garden-login { grid-template-columns: 1fr; }
-  .garden-login-art { min-height: 0; padding: 20px; gap: 4px; font-size: 2rem; }
-  .garden-login-mascot { width: 80px; }
   .family-cards article { flex-basis: 100%; }
+}
+
+/* ── The game's title screen (sign-in), 09/12/2026 ─────────────────────────────────────────────────────────────────
+   The orchard painting full-bleed (Lila on her path at the right), the dark ferns on the left carry the game's name as
+   its logo and a quiet sign-in panel. One moment of motion: the scene settles as it opens. */
+.title-screen {
+  --title-night: #0f2a1f;
+  --title-pine: #17402f;
+  --title-cream: #fff4dc;
+  --title-honey: #f4c24f;
+  --title-honey-deep: #b9851f;
+  --title-leaf: #bfd6b8;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(20px, 3.5vh, 48px) clamp(20px, 5vw, 88px);
+  color: var(--title-cream);
+  background: var(--title-night);
+  font-family: Andika, sans-serif;
+}
+.title-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 74% 50%;
+  animation: title-scene-settle 1.8s cubic-bezier(.2, .7, .2, 1) both;
+}
+/* the ferns side darkens so the name and the panel read; the right keeps the painting */
+.title-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #0b2219f2 0%, #0b2219d9 30%, #0b221980 48%, transparent 66%),
+    linear-gradient(0deg, #0b2219b3, transparent 34%);
+}
+.title-column {
+  width: min(100%, 410px);
+  display: grid;
+  gap: clamp(14px, 2.6vh, 26px);
+  animation: title-column-in 700ms 350ms ease-out both;
+}
+.title-logo {
+  display: grid;
+  margin: 0;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+  line-height: .9;
+  letter-spacing: -.01em;
+  color: var(--title-cream);
+  /* a carved, layered logo: cream face, honey edge, deep shadow under it */
+  text-shadow: 0 2px 0 var(--title-honey-deep), 0 4px 0 #7a5513, 0 10px 22px #04120ccc;
+}
+.title-logo span { white-space: nowrap; }
+.title-logo span:first-child { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 600; }
+.title-logo span:last-child { font-size: clamp(3.2rem, min(6.4vw, 11vh), 5.4rem); }
+.title-panel {
+  display: grid;
+  gap: clamp(10px, 1.6vh, 14px);
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid #fff4dc2e;
+  border-radius: 20px;
+  background: #0f2a1fb8;
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 24px 60px #020a0699;
+}
+.title-panel h2 { margin: 0; font: 600 1.55rem/1.1 Fredoka, sans-serif; }
+.title-panel > p { margin: -6px 0 2px; color: var(--title-leaf); font-size: .98rem; line-height: 1.4; }
+.title-panel label { display: grid; gap: 6px; font-weight: 700; font-size: .95rem; }
+.title-panel input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 14px;
+  border: 1.5px solid #fff4dc40;
+  border-radius: 12px;
+  color: var(--title-cream);
+  background: #06170fa6;
+  font: inherit;
+  font-size: 1.05rem;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.title-panel input:focus { outline: none; border-color: var(--title-honey); background: #06170f; }
+.title-panel input:focus-visible { box-shadow: 0 0 0 3px #f4c24f59; }
+.title-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f9eae3;
+  color: #882b24;
+  font-size: .92rem;
+}
+.title-enter {
+  min-height: 52px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--title-honey);
+  color: #2a1d05;
+  box-shadow: 0 4px 0 var(--title-honey-deep);
+  font: 600 1.2rem/1 Fredoka, sans-serif;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+}
+.title-enter:enabled:hover { background: #f8cf69; }
+.title-enter:enabled:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--title-honey-deep); }
+.title-enter:focus-visible { outline: 3px solid var(--title-cream); outline-offset: 3px; }
+.title-enter:disabled { background: #fff4dc1a; color: #fff4dc8c; cursor: default; box-shadow: inset 0 0 0 1px #fff4dc29; }
+.title-credit { margin: 0; color: #bfd6b8b3; font-size: .85rem; }
+
+@keyframes title-scene-settle { from { transform: scale(1.06); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes title-column-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* phones and tall windows: the painting becomes a band on top (Lila in view), the logo sits on its lower edge */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .title-screen { align-items: start; padding: 0 0 24px; }
+  .title-scene { height: 46svh; object-position: 72% 50%; }
+  .title-screen::before { background: linear-gradient(180deg, transparent 24svh, #0f2a1f 46svh); }
+  .title-column { width: 100%; padding: calc(46svh - 5.6rem) 18px 0; }
+  .title-logo span:first-child { font-size: 1.9rem; }
+  .title-logo span:last-child { font-size: 3.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-scene, .title-column { animation: none; }
+  .title-enter, .title-panel input { transition: none; }
 }

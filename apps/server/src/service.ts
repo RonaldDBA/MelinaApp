@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, climbAfter, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
+import { almostTags, applyEvidence, comfortableLevel, conqueredTags, defaultParams, dueWords, initialState, isKnown, learnInto, retention, wordSchedule, type WordEvent, learnProfile, roundProfile, parentChoice, planRound, selectNext, sessionLevel, climbAfter, CLIMB_AFTER, strongTags, weakTags, type EngineParams, type LearnEvent, type LearnerProfile, type RoundPlan } from '@melina/adaptive-engine';
 import { ageInMonths, buildSkillLines, firstGamesPlay, gradePlay, isPlayGame, playStartLevel, preschoolHint, schoolSkillLimit, type ReportAttempt } from '@melina/curriculum';
 import { readHandwriting, ReadingError } from '@melina/ai';
 import { choicesFor, roundChoices, evaluate, gameForSkill, games, generateExercise, generateGameRound, getGame, getMission, gradeAlphabetRaceTrace, gradeMemoryTrace, hasPaper, workedFor, workedHint, isSchoolWeek, missions, schoolWeeks, skills, skillsBySubject, strategyPraise, tagsOf, TAG_LABELS, templates, toPublic } from '@melina/curriculum';
@@ -443,24 +443,36 @@ export function englishWordEvents(c: Ctx): WordEvent[] {
 export function todayLevel(c: Ctx, skillId: string): number {
   const now = c.now();
   const since = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  const rows = all(c, 'SELECT difficulty, result, help, mastery_before_json FROM attempts WHERE profile_id = ? AND skill_id = ? AND created_at >= ? ORDER BY created_at, rowid', pid(c), skillId, since);
+  const rows = all(c, 'SELECT difficulty, result, help, mastery_before_json, created_at FROM attempts WHERE profile_id = ? AND skill_id = ? AND created_at >= ? ORDER BY created_at, rowid', pid(c), skillId, since);
   const current = getMastery(c, skillId) ?? initialState(skillId);
   const before = rows.length ? json<MasteryState>(String(rows[0]?.mastery_before_json), current) : current;
   const start = Math.max(before.level, before.pendingAdvance?.level ?? 0);
   const answers = rows.map((r) => ({ difficulty: Number(r.difficulty), correct: r.result === 'correct', help: String(r.help) as 'none' | 'hint' | 'adult' }));
-  return sessionLevel(answers, start, current.level, skillMax(skillId), climbRule(gameForSkill(skillId), skillId)).level;
+  return sessionLevel(answers, start, current.level, skillMax(skillId), climbRule(c, gameForSkill(skillId), skillId, rows.map((r) => String(r.created_at)))).level;
+}
+
+/**
+ * The last answer played before the longer runs (migration 11). The practice level is replayed from every answer ever
+ * given: answers up to this one keep the rule they were played under (3 in a row), or the new rule would take back
+ * levels already earned (the little ones' games fell back to level 1 on 09/12/2026). Null in a new database.
+ */
+function longerRunsAfter(c: Ctx): string | null {
+  const row = one(c, "SELECT last_answer_at FROM rule_marks WHERE name = 'longer-runs'");
+  return row?.last_answer_at == null ? null : String(row.last_answer_at);
 }
 
 /** Longer runs of first-try successes where a level shows only 2 or 3 choices (against tapping at random). */
-function climbRule(gameId: string | null, skillId?: string) {
+function climbRule(c: Ctx, gameId: string | null, skillId: string | undefined, playedAt: string[]) {
   if (!gameId) return undefined;
   const skill = skillId ?? getGame(gameId).skills[0]!;
-  return (level: number) => climbAfter(choicesFor(gameId, skill, level));
+  const before = longerRunsAfter(c);
+  return (level: number, index: number) => before !== null && playedAt[index]! <= before
+    ? CLIMB_AFTER : climbAfter(choicesFor(gameId, skill, level));
 }
 
 // A game can alternate skills and share skills with the workshops. Mastery stays per skill.
 function gamePractice(c: Ctx, gameId: string | null, maximum: Difficulty, skillId?: string, preschool = false) {
-  const rows = all(c, `SELECT difficulty, result, help FROM attempts
+  const rows = all(c, `SELECT difficulty, result, help, created_at FROM attempts
     WHERE profile_id = ? AND (exercise_id = ? OR skill_id = ?) AND input_mode = 'screen'
     ORDER BY created_at, rowid`, pid(c), gameId, skillId ?? null);
   const answers = rows.map(row => ({
@@ -470,7 +482,7 @@ function gamePractice(c: Ctx, gameId: string | null, maximum: Difficulty, skillI
   }));
   // reasoning and motor games start a little below the grade's usual level (playStartLevel), the others at 1
   const start = gameId && isPlayGame(gameId) ? playStartLevel(schoolScope(c).grade) : 1;
-  const up = climbRule(gameId ?? (skillId ? gameForSkill(skillId) : null), skillId);
+  const up = climbRule(c, gameId ?? (skillId ? gameForSkill(skillId) : null), skillId, rows.map(row => String(row.created_at)));
   const practice = sessionLevel(answers, start, 1, maximum, up, preschool ? 2 : 1);
   // the level before the last answer: a level-up is celebrated only when that answer raised it (not when a parent
   // chose an easier round below the practice level)

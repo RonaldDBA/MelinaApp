@@ -41,6 +41,9 @@ Code in `packages/adaptive-engine/src/index.ts`. These are **deterministic** rul
       level down. Simulated guesser over 30 rounds (unit test): with 2 pictures 91 % → 37 % ever touch level 2 for a
       moment, with 3 pictures 55 % → 21 %, and fewer than 2 % ever reach level 3. The official level still needs a
       second day, and the parents' report uses the same choice count (`choicesAt`: 8 of 10 with 2 choices).
+      The practice level is replayed from every answer ever given, so the longer runs only apply to answers played after
+      them: migration 11 stores the time of the last answer before them (`rule_marks`, «longer-runs»), and answers up to
+      it keep the run of 3. Without that, the little ones' games fell back to level 1 after the update (09/12/2026).
     - `planRound` uses the staircase level as its base. Exploration above it only happens when it is still too easy
       (predicted ≥ 85 %), and the old «avant-goût» is off, because the staircase already starts at the proven level.
       The help alarm, the engine's reinforcement after errors and the parents' choice switch the staircase off.
