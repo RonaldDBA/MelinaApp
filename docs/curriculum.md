@@ -256,8 +256,10 @@ already there and what changed:
   draws from its own stage and reviews the one before. 23 scenes and 18 dialogues (12 and 12 before), all original.
 - **Little ones:** a picture on every grown-up button (listen, start/stop the dance, free dance, play with Lila or a
   parent, free painting, try again) and 64 px targets.
-- **Not changed, to decide:** English levels 3–6 of *Le potager qui écoute* and *La jardinière dit* are open from 1re
-  année, although Cycle One ESL is oral and the research note aligns only levels 1–2 with school.
+- **English levels stay open (guardian's decision, 09/12/2026):** levels 3–6 of *Le potager qui écoute* and *La
+  jardinière dit* stay open from 1re année, as a challenge beyond school. Cycle One ESL is oral and the research note
+  aligns only levels 1–2 with school, but the guardian wants English to go further. The child still climbs only by
+  first-try successes (see «Against guessing» above), and the parents' report shows the level she reached.
 
 ## 2e cycle workshops: 3e and 4e année (08/12/2026)
 
