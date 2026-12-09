@@ -581,14 +581,15 @@ def exercise(base, database):
                     const {backgroundImage, backgroundPosition} = getComputedStyle(tile);
                     return backgroundImage + backgroundPosition;
                 })).size === tiles.length"""), "Each game should have a distinct illustration"
-                # the logic and coordination cards use tiles of the clay atlases (no flat emoji), each one different
+                # the logic, coordination and 2e cycle cards use tiles of the clay atlases (no flat emoji), each one different
                 tiles = games.locator(".card-art-tile")
-                expect(tiles).to_have_count(8)
+                expect(tiles).to_have_count(17)
+                expect(games.locator(".card-art-symbol")).to_have_count(0)
                 assert tiles.evaluate_all("""tiles => new Set(tiles.map(tile => {
                     const {backgroundImage, backgroundPosition} = getComputedStyle(tile);
                     return backgroundImage + backgroundPosition;
                 })).size === tiles.length""")
-                for game_id in ("game.motor-stop-go", "game.logic-coding", "game.explore-quartier"):
+                for game_id in ("game.motor-stop-go", "game.logic-coding", "game.explore-quartier", "game.math-workshop-equivalent-fractions"):
                     expect(games.locator(f'[data-game="{game_id}"] .card-art-tile')).to_have_count(1)
                 for sheet in ("games", "workshops", "distinct"):
                     assert games.locator(f'.card-art-diorama[data-sheet="{sheet}"]').first.evaluate("""async tile => {

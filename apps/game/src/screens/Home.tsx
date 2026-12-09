@@ -183,7 +183,7 @@ function HoldButton({ label, testId, onOpen, children }: { label: string; testId
  * Cards drawn with a tile of the clay atlases the games already use (09/12/2026: the flat emoji and icon pictures did
  * not match the rest of the home). [sheet, tile]; tiles are counted left to right, top to bottom.
  */
-const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2] } as const;
+const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2], clay: [4, 3] } as const;
 type AtlasSheet = keyof typeof atlasSheets;
 const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.preschool-animals': ['animals', 11], // hedgehog
@@ -198,6 +198,17 @@ const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.preschool-colors': ['props', 13], // blue balloon
   'game.preschool-shapes': ['toys', 3], // wooden block
   'game.explore-quartier': ['quartier', 2], // the park
+  // home-clay-extras.webp, made for these cards on 09/12/2026 (tiles 10 and 11, a sunflower and dice, are spares)
+  'game.logic-patterns': ['clay', 0], // bead necklace
+  'game.logic-matrix': ['clay', 1], // 3 × 3 tray with one empty slot
+  'game.logic-rotate': ['clay', 2], // L block and a quarter-turn arrow
+  'game.math-workshop-multiply': ['clay', 3], // 3 rows of 4 apples
+  'game.math-workshop-divide': ['clay', 4], // strawberries shared in 3 bowls
+  'game.math-workshop-big-numbers': ['clay', 5], // a thousand cube
+  'game.math-workshop-decimals': ['clay', 6], // coins
+  'game.math-workshop-equivalent-fractions': ['clay', 7], // 1/2 and 2/4 of a pie
+  'game.language-workshop-tenses': ['clay', 8], // hourglass
+  'game.preschool-count-flowers': ['clay', 9], // three tulips
 };
 
 export function atlasTileStyle(sheet: AtlasSheet, tile: number) {

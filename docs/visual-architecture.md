@@ -95,8 +95,12 @@ Local data             SQLite + files in data/art, all on the PC
   - **Card pictures from the clay atlases** (09/12/2026): 12 cards that showed a flat emoji or icon now show one tile of
     an atlas the games already use (`atlasCards` in `Home.tsx`, `.card-art-tile`): hedgehog, frog (animals); snail,
     ladybug, owl (woodland); basket, flower pot, wooden sticks, carrot, balloon (props); wooden block (toys); the park (quartier).
-    White-ground sheets blend with `multiply`, cream-ground ones with `darken`. The frog in «Les bruits du jardin» is the clay one too. Still flat: 9 cards with no matching clay picture (patterns, matrix, rotation, multiplication,
-    division, big numbers, decimals, equivalent fractions, verb tenses) and the sunflower of «Les fleurs à compter».
+    White-ground sheets blend with `multiply`, cream-ground ones with `darken`. The frog in «Les bruits du jardin» is the clay one too. The other 10 cards (patterns, matrix, rotation, multiplication,
+    division, big numbers, decimals, equivalent fractions, verb tenses, counting flowers) use
+    `home-clay-extras.webp` (4 × 3), generated for them on 09/12/2026 with the app's OpenAI image settings and the props
+    sheet as a style reference (the prompt held only object descriptions). The fraction tile was retouched to show 1/2
+    and 2/4, and every object was re-centred in its own cell. Tiles 10 and 11 (a sunflower, two dice) are spares. No card
+    shows an emoji any more.
   - **How the voice says a name** (`spokenName.ts`, 09/12/2026): the parents can write the first name as it sounds
     («Prononciation (facultatif)» in the profile form, with an «Écouter» button; stored as `prefs.spoken`). Ethan is
     said «Étan» by default (à la française, guardian's choice). When the spoken name differs from the written one, the

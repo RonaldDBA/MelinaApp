@@ -7,6 +7,10 @@ how each card draws its picture; screenshots of the 12 changed cards were checke
 cream-ground tiles after switching them to `darken`). vitest 561/561; `family.py` PASS (new: 8 atlas tiles on the
 2e-année home, all different, and the stop-go, coding and quartier cards use one); `redesign.py` PASS.
 
+Second pass (same day): the 10 remaining emoji cards use the new `home-clay-extras.webp`. Screenshots checked by eye
+(a first sheet let the hourglass and sunflower leak into the cells above; it was re-packed). `family.py` now expects 17
+atlas tiles and no emoji card on the 2e-année home: PASS; `redesign.py` PASS; vitest 561/561.
+
 **Not tested:** `run_e2e.py` and `layout_check.py` were not rerun for this change.
 
 ## Ethan's name said à la française (09/12/2026)
