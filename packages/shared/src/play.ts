@@ -151,4 +151,37 @@ export interface SeekSpec {
 export const SEEK_COLUMNS = 8;
 export const SEEK_ROWS = 6;
 
-export type PlaySpec = CodingSpec | StopGoSpec | TraceSpec | DragSpec | RhythmSpec | PuzzleSpec | SeekSpec;
+/** One friend in a «Qu’est-ce qui a changé?» picture: feet at x, y on the 1000 × 600 board, size = height. */
+export interface ChangeItem { id: string; sprite: number; x: number; y: number; size: number; flip?: boolean }
+
+/**
+ * «Qu’est-ce qui a changé?» (09/12/2026): look at a few friends, Lila closes her eyes, one thing changes, find it.
+ * swap = a friend became another animal; add = a new friend came; remove = a friend left (choose who among `choices`);
+ * move = two friends traded places (touch either); flip = a friend turned around.
+ */
+export interface ChangeSpec {
+  game: 'change';
+  prompt: string;
+  place: 'garden' | 'beach' | 'snow';
+  kind: 'swap' | 'add' | 'remove' | 'move' | 'flip';
+  before: ChangeItem[];
+  after: ChangeItem[];
+  /** remove only: the pictures to choose from (sprites of /art/seek/sprites.webp), one of them left */
+  choices?: number[];
+}
+
+/** The ids (or «c<sprite>» choices for remove) that count as finding the change. */
+export function changeTargets(spec: ChangeSpec): string[] {
+  if (spec.kind === 'remove') {
+    const left = new Set(spec.after.map((item) => item.id));
+    const gone = spec.before.find((item) => !left.has(item.id))!;
+    return [`c${gone.sprite}`];
+  }
+  const before = new Map(spec.before.map((item) => [item.id, item]));
+  return spec.after.filter((item) => {
+    const old = before.get(item.id);
+    return !old || old.sprite !== item.sprite || old.x !== item.x || old.y !== item.y || Boolean(old.flip) !== Boolean(item.flip);
+  }).map((item) => item.id);
+}
+
+export type PlaySpec = CodingSpec | StopGoSpec | TraceSpec | DragSpec | RhythmSpec | PuzzleSpec | SeekSpec | ChangeSpec;

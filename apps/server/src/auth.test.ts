@@ -118,6 +118,17 @@ it('keeps play and history with each child and limits each family to three profi
   expect((await list()).json()[0].spoken).toBe('Léyo');
   expect((await edit({ spoken: '' })).statusCode).toBe(200);
   expect((await list()).json()[0].spoken).toBeNull();
+  // the visual timer: 5 minutes by default on the first games (3 years old), the parents' choice otherwise
+  const health = async () => (await app.inject({ method: 'GET', url: '/api/health', headers: { ...headers(account), 'x-melina-profile': leo } })).json();
+  expect((await list()).json()[0].focus).toBeNull();
+  expect((await health()).focusMinutes).toBe(5);
+  expect((await edit({ focus: 10 })).statusCode).toBe(200);
+  expect((await list()).json()[0].focus).toBe(10);
+  expect((await health()).focusMinutes).toBe(10);
+  expect((await edit({ focus: 7 })).statusCode).toBe(400);
+  expect((await edit({ focus: '10' })).statusCode).toBe(400);
+  expect((await edit({ focus: 0 })).statusCode).toBe(200);
+  expect((await health()).focusMinutes).toBe(0);
   const round = await app.inject({ method: 'POST', url: '/api/game-rounds', headers: headers(admin), payload: { gameId: 'game.apple-crates' } });
   const assignment = round.json().id;
   const snapshot = ctx.db.prepare('SELECT snapshot_json FROM assignments WHERE id=?').get(assignment);

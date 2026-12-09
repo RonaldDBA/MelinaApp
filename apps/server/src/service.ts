@@ -149,8 +149,8 @@ export function setSchoolGrade(c: Ctx, profileId: string, value: unknown) {
 }
 
 function profileView(r: Record<string, unknown>) {
-  const prefs = json<{ avatar?: string; age?: number }>(String(r.prefs_json ?? '{}'), {});
-  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? '🦔' : '🦊'), age: Number.isInteger(prefs.age) ? prefs.age : null, grade: readSchoolGrade(r.prefs_json), createdAt: String(r.created_at) };
+  const prefs = json<{ avatar?: string; age?: number; focus?: number }>(String(r.prefs_json ?? '{}'), {});
+  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? '🦔' : '🦊'), age: Number.isInteger(prefs.age) ? prefs.age : null, grade: readSchoolGrade(r.prefs_json), focus: typeof prefs.focus === 'number' ? prefs.focus : null, createdAt: String(r.created_at) };
 }
 
 /** Players, oldest first (Melina's original profile is always the first one). */
@@ -206,7 +206,24 @@ export function setBirth(c: Ctx, profileId: string, value: unknown) {
     ...(birth ? [birth, profileId] : [profileId]));
 }
 
-export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar?: unknown; grade?: unknown; birth?: unknown }) {
+/** Minutes of the visual timer (a sun that empties) shown while the child plays; 0 = no timer. */
+export const FOCUS_CHOICES = [0, 5, 8, 10, 12, 15, 20] as const;
+
+export function setFocus(c: Ctx, profileId: string, value: unknown) {
+  if (value === undefined) return;
+  if (!FOCUS_CHOICES.includes(value as (typeof FOCUS_CHOICES)[number])) throw new HttpError(400, 'invalid-focus', 'Choisissez une durée de minuterie proposée.');
+  run(c, "UPDATE profiles SET prefs_json = json_set(prefs_json, '$.focus', ?) WHERE id = ?", value as number, profileId);
+}
+
+/** The timer's minutes: the parents' choice, else 5 on the first games (3 years old, as at the daycare), else none. */
+export function focusMinutes(c: Ctx): number {
+  const raw = one(c, 'SELECT prefs_json FROM profiles WHERE id = ?', pid(c))?.prefs_json;
+  const focus = json<{ focus?: number }>(String(raw ?? '{}'), {}).focus;
+  if (FOCUS_CHOICES.includes(focus as (typeof FOCUS_CHOICES)[number])) return focus as number;
+  return schoolScope(c).firstGames ? 5 : 0;
+}
+
+export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar?: unknown; grade?: unknown; birth?: unknown; focus?: unknown }) {
   const row = one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id);
   if (!row) throw new HttpError(404, 'unknown-profile', 'Joueur inconnu.');
   const prefs = json<Record<string, unknown>>(String(row.prefs_json ?? '{}'), {});
@@ -217,6 +234,7 @@ export function updateProfile(c: Ctx, id: string, body: { name?: unknown; avatar
     run(c, 'UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?', name, JSON.stringify(prefs), id);
     setSchoolGrade(c, id, body.grade);
     setBirth(c, id, body.birth);
+    setFocus(c, id, body.focus);
   });
   return profileView(one(c, 'SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?', id) as Record<string, unknown>);
 }
@@ -1690,7 +1708,7 @@ export function startGameRound(c: Ctx, body: { gameId?: unknown; sessionId?: unk
  * - 3 mistakes: incorrect answer, with a demonstration.
  */
 /** Rounds of the coding and motor games, graded from their own spec (`gradePlay`). */
-const PLAY_SPECS = new Set(['coding', 'stop-go', 'trace', 'drag', 'rhythm', 'puzzle', 'seek']);
+const PLAY_SPECS = new Set(['coding', 'stop-go', 'trace', 'drag', 'rhythm', 'puzzle', 'seek', 'change']);
 
 export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) {
   const { row, ex } = loadAssignment(c, id);

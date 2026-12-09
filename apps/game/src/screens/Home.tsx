@@ -3,7 +3,7 @@ import { i18n, playPropArt, preschoolGardenCards, preschoolNumberCards, preschoo
 import { api, type GameInfo } from '../api';
 import { sfx, speak, voiceInfo } from '../audio';
 import { approvedArt, art, icon, loadArtCatalog, useArtCatalog } from '../stage/art';
-import { currentPlayer, playerGardenTitle } from '../player';
+import { currentPlayer, playerGardenTitle, setLittlePlayer } from '../player';
 import './home.css';
 import { LEVEL_MARKS, marksOn } from './levelMarks';
 
@@ -35,6 +35,7 @@ const catalogCards: Record<string, [description: string, illustration: string, c
   'game.motor-rhythm': ['Tape le rythme avec la grenouille', '🥁', 'honey'],
   'game.logic-puzzle': ['Remets les pièces de l’image à leur place', '🧩', 'sky'],
   'game.logic-seek': ['Trouve Lila et ses amis dans la foule', '🔍', 'leaf'],
+  'game.logic-change': ['Lila ferme les yeux : trouve ce qui a changé', '👀', 'honey'],
   'game.preschool-shapes': ['Retrouve la même forme', '🔷', 'aqua'],
   'game.preschool-baskets': ['Écoute et trouve le bon panier', 'basket', 'honey'],
   'game.preschool-animals': ['Écoute et retrouve un animal', 'hedgehog', 'leaf'],
@@ -185,7 +186,7 @@ function HoldButton({ label, testId, onOpen, children }: { label: string; testId
  * Cards drawn with a tile of the clay atlases the games already use (09/12/2026: the flat emoji and icon pictures did
  * not match the rest of the home). [sheet, tile]; tiles are counted left to right, top to bottom.
  */
-const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2], clay: [4, 3], find: [2, 1] } as const;
+const atlasSheets = { animals: [4, 4], woodland: [4, 3], props: [4, 4], toys: [2, 2], quartier: [4, 2], clay: [4, 3], find: [3, 1] } as const;
 type AtlasSheet = keyof typeof atlasSheets;
 const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.preschool-animals': ['animals', 11], // hedgehog
@@ -213,6 +214,7 @@ const atlasCards: Record<string, [AtlasSheet, number]> = {
   'game.preschool-count-flowers': ['clay', 9], // three tulips
   'game.logic-puzzle': ['find', 0], // a clay jigsaw puzzle
   'game.logic-seek': ['find', 1], // a magnifying glass over little animals
+  'game.logic-change': ['find', 2], // Lila peeking between her paws at three friends
 };
 
 export function atlasTileStyle(sheet: AtlasSheet, tile: number) {
@@ -328,6 +330,10 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
   // the little ones' home, for players who do not read yet: the first games (3 years old) or the préscolaire year —
   // big pictures, sound on each card, no reading needed
   const little = visibleGames.length > 0 && (grade === 0 || visibleGames.every(game => game.id.startsWith('game.preschool-')));
+  // instructions get pictograms for a player who does not read yet (see pictograms.ts)
+  setLittlePlayer(little);
+  // «Stop ou go!» first on the little ones' home: holding back a gesture is the thing to practise at 3–4 years old
+  const shownGames = little ? [...visibleGames].sort((a, b) => Number(b.id === 'game.motor-stop-go') - Number(a.id === 'game.motor-stop-go')) : visibleGames;
   const path = little ? [] : dailyPath(visibleGames);
   const nextStep = path.find(game => !game.playedToday);
   const flowers = visibleGames.reduce((sum, game) => sum + game.flowers, 0);
@@ -424,7 +430,7 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
               onClick={openMoveBreak}>🤸 Pause-mouvement</button>
           </header>
           <div className={`garden-game-grid${little ? ' little-game-grid' : ''}`}>
-            {visibleGames.map(game => {
+            {shownGames.map(game => {
               const [description, illustration, color] = catalogCards[game.id] ?? [game.description, 'sparkles', 'leaf'];
               const subtitle = (grade === 2 && gradeTwoDescriptions[game.id]) || description;
               const baseSubject = game.id.startsWith('game.preschool-') ? 'Préscolaire' : subjectLabels[game.skills[0]?.split('.')[0] ?? ''];

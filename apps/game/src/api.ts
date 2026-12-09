@@ -43,6 +43,7 @@ export interface PlayerInfo {
   name: string;
   avatar: string;
   age: number | null;
+  focus?: number | null;
   createdAt: string;
 }
 
@@ -394,7 +395,7 @@ export const api = {
   startRound: (gameId: string, sessionId?: string, challenge = false) => req<GameRound>('POST', '/api/game-rounds', { gameId, sessionId, ...(challenge ? { challenge: true } : {}) }),
   answerRound: (id: string, answer: string) =>
     req<{ state: 'retry' | 'done'; duplicate: boolean; round: GameRound; feedback: { message: string; showCounting: boolean; slots?: boolean[] } | null }>('POST', `/api/game-rounds/${id}/answer`, { answer }),
-  health: () => req<{ ok: boolean; schoolGrade: number | null; ai: { keyConfigured: boolean; enabled: boolean; consent: boolean; model: string } }>('GET', '/api/health'),
+  health: () => req<{ ok: boolean; schoolGrade: number | null; focusMinutes?: number; ai: { keyConfigured: boolean; enabled: boolean; consent: boolean; model: string } }>('GET', '/api/health'),
   settings: () => req<Settings>('GET', '/api/settings'),
   patchSettings: (b: Record<string, unknown>) => req<Settings>('PATCH', '/api/settings', b),
   startSession: (b: { mode: 'mission' | 'practice'; missionId?: string; subject?: string }) =>
@@ -433,7 +434,7 @@ export const api = {
   },
   profiles: () => req<PlayerInfo[]>('GET', '/api/profiles'),
   createProfile: (b: { name: string; avatar: string; age: number; ageConfirmed: boolean }) => req<PlayerInfo>('POST', '/api/profiles', b),
-  updateProfile: (id: string, b: { name?: string; avatar?: string }) => req<PlayerInfo>('PATCH', `/api/profiles/${id}`, b),
+  updateProfile: (id: string, b: { name?: string; avatar?: string; focus?: number }) => req<PlayerInfo>('PATCH', `/api/profiles/${id}`, b),
   report: (kind: 'week' | 'month', offset: number) => req<ProgressReport>('GET', `/api/report?kind=${kind}&offset=${offset}`),
   skillReport: () => req<SkillReport>('GET', '/api/skill-report'),
   familySkillReport: (profileId: string, pin: string) => req<SkillReport>('POST', `/api/family/children/${profileId}/skill-report`, { pin }),

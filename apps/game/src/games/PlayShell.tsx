@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Rect } from '@melina/shared';
 import scene from '../../../../content/scenes/play.json';
-import { playerName } from '../player';
+import { isLittlePlayer, playerName } from '../player';
+import { Pictograms } from '../components/Pictograms';
 import { art, icon, useArtCatalog } from '../stage/art';
 import { Stage, at } from '../stage/Stage';
 import { Confetti, EndPanel, ErrorPanel, GameHud, Guide, ResultPanel, type Rounds } from './shell';
@@ -30,7 +31,7 @@ export function PlayFrame({ title, rounds, onExit, prompt, endTitle, endText, ki
       {status === 'loading' && <p className="scene-note">…</p>}
       {status === 'error' && <ErrorPanel rect={playZones.panel} rounds={rounds} />}
       {status === 'playing' && prompt && (
-        <div className={`question-card play-prompt ${rounds.shake ? 'shake' : ''}`} style={at(playZones.prompt)}>{prompt}</div>
+        <div className={`question-card play-prompt ${rounds.shake ? 'shake' : ''}`} style={at(playZones.prompt)}>{isLittlePlayer() && <Pictograms text={prompt} />}{prompt}</div>
       )}
       {status === 'playing' && children}
       {status === 'result' && outcome && (

@@ -1,6 +1,7 @@
 import type { CodingSpec, Difficulty, Direction, DragSpec, PlaySpec, RhythmSpec, Rng, StopGoSpec, TraceSpec } from '@melina/shared';
 
 import { gradePuzzle, gradeSeek, puzzleRound, seekRound, solvePuzzle } from './play-find';
+import { changeRound, changeTargets, gradeChange } from './play-change';
 
 /**
  * Coding and motor games (08/12/2026): «La coccinelle programmée», «Stop ou go!», «Le sentier de l’escargot»,
@@ -549,8 +550,8 @@ function gradeRhythm(spec: RhythmSpec, answer: string): PlayGrade | null {
 
 // ───────────────────────── shared ─────────────────────────
 
-export const playBuilders: Record<'coding' | 'stop-go' | 'trace' | 'drag' | 'rhythm' | 'puzzle' | 'seek', (level: Difficulty, rng: Rng) => PlayRound> = {
-  coding: codingRound, 'stop-go': stopGoRound, trace: traceRound, drag: dragRound, rhythm: rhythmRound, puzzle: puzzleRound, seek: seekRound,
+export const playBuilders: Record<'coding' | 'stop-go' | 'trace' | 'drag' | 'rhythm' | 'puzzle' | 'seek' | 'change', (level: Difficulty, rng: Rng) => PlayRound> = {
+  coding: codingRound, 'stop-go': stopGoRound, trace: traceRound, drag: dragRound, rhythm: rhythmRound, puzzle: puzzleRound, seek: seekRound, change: changeRound,
 };
 
 /** Grades an answer from the public spec; null when the answer is not well formed. */
@@ -567,6 +568,7 @@ export function gradePlay(spec: PlaySpec, answer: string): PlayGrade | null {
     case 'rhythm': return gradeRhythm(spec, answer);
     case 'puzzle': return gradePuzzle(spec, answer);
     case 'seek': return gradeSeek(spec, answer);
+    case 'change': return gradeChange(spec, answer);
   }
 }
 
@@ -580,6 +582,7 @@ export function solvePlay(spec: PlaySpec): string {
     case 'rhythm': return spec.beats.join(',');
     case 'puzzle': return solvePuzzle(spec);
     case 'seek': return spec.targets.map((t) => t.id).join(',');
+    case 'change': return changeTargets(spec)[0]!;
   }
 }
 
@@ -592,6 +595,7 @@ export function playDisplay(spec: PlaySpec): string {
     case 'drag': return 'Chaque graine dans le pot de sa couleur.';
     case 'rhythm': return 'Taper en même temps que le tambour.';
     case 'puzzle': return 'Chaque pièce à sa place dans le cadre.';
+    case 'change': return spec.kind === 'remove' ? 'Un ami était parti.' : 'Regarde l’ami qui a changé.';
     case 'seek': return spec.targets.length === 1 ? 'Lila était dans la foule.' : `À trouver : ${spec.targets.map((t) => t.name).join(', ')}.`;
   }
 }

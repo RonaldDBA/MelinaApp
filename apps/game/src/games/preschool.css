@@ -394,3 +394,30 @@
   .little-bar, .little-board { transition: none; }
   .little-result[data-correct=true], .little-cheering-lila { animation: none; }
 }
+
+/* the word of a right answer by syllables (said slowly by the voice): «é · lé · phant» */
+.little-syllables {
+  display: flex;
+  justify-content: center;
+  gap: .45em;
+  margin: .4rem 0 0;
+  font-size: clamp(1.6rem, 4.6vmin, 2.6rem);
+  font-weight: 700;
+  color: #4a2f72;
+}
+
+.little-syllables span {
+  padding: .05em .45em;
+  border-radius: .6em;
+  background: #fff3c4;
+  box-shadow: 0 .08em 0 #e5c76b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .little-syllables span { animation: syllable-pop .45s ease-out both; }
+}
+
+@keyframes syllable-pop {
+  0% { transform: scale(.6); opacity: 0; }
+  70% { transform: scale(1.12); opacity: 1; }
+}

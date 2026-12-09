@@ -2158,3 +2158,18 @@
   border: 2px dashed #f0c08a;
   color: #4b3a26;
 }
+
+/* pictograms before a little one's instruction (pictograms.ts): listen, look, touch, wait */
+.pictograms {
+  display: inline-flex;
+  gap: .15em;
+  margin-right: .35em;
+  vertical-align: middle;
+}
+
+.pictograms img {
+  width: 1.45em;
+  height: 1.45em;
+  object-fit: contain;
+  filter: drop-shadow(0 .06em .08em #5a3a1a40);
+}

@@ -6,6 +6,7 @@ import {
   type LogicRound,
 } from './logic';
 import { puzzleAges, puzzleLevels, seekAges, seekLevels } from './play-find';
+import { changeAges, changeLevels } from './play-change';
 import {
   codingAges, codingLevels, dragAges, dragLevels, playBuilders, rhythmAges, rhythmLevels, stopGoAges, stopGoLevels, traceAges, traceLevels,
 } from './play';
@@ -85,7 +86,7 @@ export const isPlayGame = (gameId: string) => /^game\.(logic|motor)-/.test(gameI
  * The ones whose first level suits a 3-year-old (first level from 30–42 months): the only non-preschool games on the
  * first-games home. The others wait until the préscolaire year.
  */
-export const firstGamesPlay = new Set<string>(['game.logic-patterns', 'game.logic-sorting', 'game.logic-rotate', 'game.motor-stop-go', 'game.motor-trace', 'game.motor-drag', 'game.motor-rhythm', 'game.logic-puzzle', 'game.logic-seek']);
+export const firstGamesPlay = new Set<string>(['game.logic-patterns', 'game.logic-sorting', 'game.logic-rotate', 'game.motor-stop-go', 'game.motor-trace', 'game.motor-drag', 'game.motor-rhythm', 'game.logic-puzzle', 'game.logic-seek', 'game.logic-change']);
 
 /**
  * First level of a play game for a player who has not played it yet: a little below what the grade usually manages
@@ -135,13 +136,18 @@ export const playGames: PlayGame[] = [
     skillTitle: 'Chercher et trouver', skillDescription: 'Cherche des animaux précis dans une foule de plus en plus grande, sans se laisser tromper par ceux qui se ressemblent.',
     levels: seekLevels, ages: seekAges, instruction: 'Regarde bien la foule et touche les animaux demandés.',
   },
+  {
+    id: 'game.logic-change', skill: 'logic.change', kind: 'change', title: 'Qu’est-ce qui a changé?', description: 'Lila ferme les yeux : trouve ce qui a changé',
+    skillTitle: 'Remarquer un changement', skillDescription: 'Regarde une image, la garde en tête, puis trouve ce qui a changé : un ami remplacé, arrivé, parti, déplacé ou retourné.',
+    levels: changeLevels, ages: changeAges, instruction: 'Regarde bien, puis trouve ce qui a changé.',
+  },
 ];
 
 export const playSkills: SkillDefinition[] = playGames.map((g) => ({
   id: g.skill, version: 1, subject: 'cognitive', cycle: 1, grade: 0, title: g.skillTitle, titleFr: g.title, description: g.skillDescription,
   prerequisites: [], exerciseTypes: ['play'], levels: g.levels as SkillDefinition['levels'],
   curriculumRef: g.kind === 'coding' ? REF
-    : g.kind === 'puzzle' || g.kind === 'seek' ? 'Perception visuelle et organisation spatiale pratiquées dans le jeu; aucune limite de temps. Les âges sont des repères approximatifs à ajuster.'
+    : g.kind === 'puzzle' || g.kind === 'seek' || g.kind === 'change' ? 'Perception visuelle et organisation spatiale pratiquées dans le jeu; aucune limite de temps. Les âges sont des repères approximatifs à ajuster.'
     : 'Coordination pratiquée dans le jeu; précision et contrôle seulement, jamais la vitesse. Les réglages sont des estimations à ajuster.',
   reviewStatus: 'to-validate',
 }));
@@ -149,7 +155,7 @@ export const playSkills: SkillDefinition[] = playGames.map((g) => ({
 for (const g of playGames) logicAgeBands[g.skill] = g.ages;
 
 export const playGameDefinitions: GameDefinition[] = playGames.map((g): GameDefinition => ({
-  id: g.id, version: 1, title: g.title, description: g.description, collection: ['coding', 'puzzle', 'seek'].includes(g.kind) ? 'Logique' : 'Coordination', skills: [g.skill],
+  id: g.id, version: 1, title: g.title, description: g.description, collection: ['coding', 'puzzle', 'seek', 'change'].includes(g.kind) ? 'Logique' : 'Coordination', skills: [g.skill],
   subject: 'cognitive', responseType: 'short-text', roundsPerSession: g.kind === 'stop-go' || g.kind === 'puzzle' ? 2 : 3,
   generate(skillId, difficulty, rng, seed, opts): ExerciseInstance {
     let round = playBuilders[g.kind](difficulty, rng);
@@ -159,7 +165,7 @@ export const playGameDefinitions: GameDefinition[] = playGames.map((g): GameDefi
       questionKey: round.key, instruction: g.instruction, statement: round.spec.prompt, hint: round.hint,
       answerFormat: 'un geste', readingHint: 'un geste à l’écran', game: round.spec,
       expected: { type: 'play', pass: round.pass },
-      explanation: round.explanation, commonErrors: [], origin: g.kind === 'seek' ? 'Original — jeu de cherche-et-trouve écrit pour l’application.' : g.kind === 'puzzle' ? 'Original — casse-tête écrit pour l’application.' : 'Original — jeu de coordination écrit pour l’application.',
+      explanation: round.explanation, commonErrors: [], origin: g.kind === 'change' ? 'Original — jeu d’observation écrit pour l’application.' : g.kind === 'seek' ? 'Original — jeu de cherche-et-trouve écrit pour l’application.' : g.kind === 'puzzle' ? 'Original — casse-tête écrit pour l’application.' : 'Original — jeu de coordination écrit pour l’application.',
       retryMessage: 'On réessaie? Prends ton temps.',
     };
   },

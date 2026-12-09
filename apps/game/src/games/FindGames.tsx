@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PUZZLE_FRAME, SEEK_COLUMNS, SEEK_ROWS, type PuzzleSpec, type SeekSpec } from '@melina/shared';
-import { sfx } from '../audio';
+import { PUZZLE_FRAME, SEEK_COLUMNS, SEEK_ROWS, changeTargets, type ChangeItem, type ChangeSpec, type PuzzleSpec, type SeekSpec } from '@melina/shared';
+import { sfx, speak } from '../audio';
+import { art } from '../stage/art';
+import { seekNameOf } from './seekNames';
 import { at } from '../stage/Stage';
 import { PlayFrame, boardPoint, playZones } from './PlayShell';
 import { useRounds } from './shell';
@@ -238,6 +240,100 @@ export function Seek({ onExit }: { onExit: () => void }) {
   return (
     <PlayFrame title="Cherche et trouve" rounds={rounds} onExit={onExit} prompt={spec?.prompt} kind="seek" endTitle="Tout le monde est trouvé!" endText="Tu as l’œil d’un vrai détective.">
       {spec && <SeekBoard key={`${rounds.round?.id}-${rounds.round?.tries}`} spec={spec} onSubmit={(a) => void rounds.submit(a)} />}
+    </PlayFrame>
+  );
+}
+
+// ───────────────────────── Qu’est-ce qui a changé? ─────────────────────────
+
+type ChangePhase = 'look' | 'hide' | 'find';
+const HIDE_MS = 2200;
+const LOOK = 'Regarde bien les amis, puis touche « Prêt! ».';
+
+const itemStyle = (it: ChangeItem) => ({
+  left: `${(it.x - it.size / 2) / 10}%`, top: `${(it.y - it.size) / 6}%`, width: `${it.size / 10}%`, height: `${it.size / 6}%`,
+  transform: it.flip ? 'scaleX(-1)' : undefined, ...spriteStyle(it.sprite),
+});
+
+function ChangeBoard({ spec, onSubmit, onPhase, onSay }: { spec: ChangeSpec; onSubmit: (answer: string) => void; onPhase: (phase: ChangePhase) => void; onSay: (text: string) => void }) {
+  const [phase, setPhase] = useState<ChangePhase>('look');
+  const [found, setFound] = useState<string | null>(null);
+  const [miss, setMiss] = useState<string | null>(null);
+  const taps = useRef<string[]>([]);
+  const right = useMemo(() => new Set(changeTargets(spec)), [spec]);
+  useEffect(() => onPhase(phase), [phase, onPhase]);
+  useEffect(() => {
+    if (phase !== 'hide') return;
+    speak('Je ferme les yeux… Un, deux, trois!');
+    const timer = window.setTimeout(() => {
+      setPhase('find');
+      onSay(spec.prompt); // the bubble and the voice now ask the question
+    }, HIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, spec.prompt, onSay]);
+
+  const choose = (id: string) => {
+    if (phase !== 'find' || found) return;
+    taps.current.push(id);
+    if (right.has(id)) {
+      sfx.found();
+      setFound(id);
+      window.setTimeout(() => onSubmit(taps.current.join(',')), 1100);
+    } else {
+      sfx.tap();
+      setMiss(id);
+    }
+  };
+  // the change happens only once the curtain is fully closed: the picture switches when the finding starts
+  const shown = phase === 'find' ? spec.after : spec.before;
+  return (
+    <>
+      <aside className="change-side" style={at({ x: 40, y: playZones.board.y, w: 390, h: playZones.board.h })} data-testid="change-side" data-phase={phase}>
+        {phase === 'look' && <>
+          <img className="change-lila" src={art('lila.happy')} alt="" />
+          <p>Regarde bien chaque ami.</p>
+          <button type="button" className="change-ready" data-testid="change-ready" onClick={() => { sfx.tap(); setPhase('hide'); }}>Prêt!</button>
+        </>}
+        {phase === 'hide' && <img className="change-lila" src="/art/change/lila-eyes-closed.webp" alt="Lila ferme les yeux" />}
+        {phase === 'find' && spec.kind === 'remove' && <>
+          <h3>Qui est parti?</h3>
+          <div className="change-choices" role="group" aria-label="Qui est parti?">
+            {(spec.choices ?? []).map((sprite) => {
+              const id = `c${sprite}`;
+              return <button type="button" key={id} className="change-choice" data-choice={id} data-found={found === id} data-miss={miss === id}
+                aria-label={seekNameOf(sprite)} onClick={() => choose(id)} onAnimationEnd={() => setMiss(null)}>
+                <span className="seek-thumb" style={spriteStyle(sprite)} aria-hidden="true" />
+              </button>;
+            })}
+          </div>
+        </>}
+        {phase === 'find' && spec.kind !== 'remove' && <>
+          <img className="change-lila" src={art('lila.happy')} alt="" />
+          <p>Touche ce qui a changé.</p>
+        </>}
+      </aside>
+      <div className="seek-board change-board" style={{ ...at(playZones.board), backgroundImage: `url(${PLACES[spec.place]})` }}
+        data-testid="change-board" data-phase={phase} data-kind={spec.kind}>
+        {shown.map((it) => (
+          <button type="button" key={`${phase === 'find' ? 'a' : 'b'}-${it.id}`} className="change-item" data-item={it.id} data-sprite={it.sprite}
+            data-found={found === it.id} data-miss={miss === it.id} aria-label={seekNameOf(it.sprite)} disabled={phase !== 'find' || spec.kind === 'remove'}
+            onClick={() => choose(it.id)} onAnimationEnd={() => setMiss(null)} style={itemStyle(it)} />
+        ))}
+        {phase !== 'look' && <div className="change-curtain" data-phase={phase} aria-hidden="true" />}
+      </div>
+    </>
+  );
+}
+
+export function Change({ onExit }: { onExit: () => void }) {
+  // the voice first says to look (the question comes only once Lila has closed her eyes)
+  const rounds = useRounds('game.logic-change', 3, () => LOOK);
+  const spec = rounds.round?.exercise.game as ChangeSpec | undefined;
+  const [phase, setPhase] = useState<ChangePhase>('look');
+  const prompt = !spec ? undefined : phase === 'find' ? spec.prompt : phase === 'hide' ? 'Lila ferme les yeux…' : LOOK;
+  return (
+    <PlayFrame title="Qu’est-ce qui a changé?" rounds={rounds} onExit={onExit} prompt={prompt} kind="change" endTitle="Rien ne t’échappe!" endText="Tu remarques tout, comme un vrai détective.">
+      {spec && <ChangeBoard key={`${rounds.round?.id}-${rounds.round?.tries}`} spec={spec} onPhase={setPhase} onSay={rounds.say} onSubmit={(a) => void rounds.submit(a)} />}
     </PlayFrame>
   );
 }

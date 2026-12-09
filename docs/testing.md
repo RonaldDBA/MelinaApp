@@ -1,5 +1,28 @@
 # Tests run
 
+## The little ones after the daycare's portrait (09/12/2026)
+
+**Tested (seen):** tsc clean; vitest with `play-change.test.ts` (4 tests: the 10 levels and the kinds of change per level,
+exactly one change and no overlap before or after over 300 rounds, Lila never among the friends, server grading right
+first time, after a wrong tap, wrong only and malformed), `syllables.test.ts` (every animal, shape and sound has spoken
+syllables that keep the word's letters), `pictograms.test.ts`, and the timer's minutes on the server (`auth.test.ts`:
+5 by default for a 3-year-old, the parents' choice, refused values). New browser test `tests/e2e/little_daycare.py`
+(port 3018) on a 3-year-old's home: «Stop ou go!» first; the sun timer at 5 minutes, never taking a tap; once empty its
+card on top of the home, «Bouger» opening the movement break; pictograms «touch wait» on Stop ou go! level 2 and «touch»
+on the animals; the word of a right answer by syllables; «Qu’est-ce qui a changé?» at levels 1, 3, 6 and 10 played to a
+right answer graded by the server after one wrong tap (both the «touch the change» and «who left?» forms seen); the
+parents' area showing 5 minutes and the five «À la maison» cards, a change to 10 minutes reaching the server and the
+sun. Screenshots looked at: the timer card, the syllables, the look and find phases. `family.py` now expects 24 cards on
+a 3-year-old's home, 58 cards and 20 clay tiles on a 2e année home; `run_e2e.py` 48 cards on a home with no school year.
+
+On the final build: vitest **612/612**, `little_daycare.py`, `find_games.py`, `redesign.py`, `skill_report.py`,
+`reasoning_games.py` PASS, `layout_check.py` **23210/23210**, `run_e2e.py` **180/180**, `family.py` PASS (6 of 7 runs
+before two fixes to the test itself: «Touche la même forme.» was read as a shape asked by its name, and the article
+step of «Les mots qui s’accordent» knew only some feminine nouns; both depended on the random round).
+
+**Not tested:** the spoken sentences (speech is off in the tests: the slow syllables were not heard); whether the
+syllables help a real child's pronunciation, and whether 5 minutes is the right start: to watch on his own play.
+
 ## Puzzle and seek-and-find games (09/12/2026)
 
 **Tested (seen):** tsc clean; vitest, with `play-find.test.ts` (8 tests: the 10 levels of each game, knobs and start

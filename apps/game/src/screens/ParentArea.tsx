@@ -8,6 +8,8 @@ import { api, ApiError, type SkillReport, type Assignment, type ConfirmResponse,
 import { Visual } from '../components/Visual';
 import { ceQue, SkillReportView } from '../components/SkillReport';
 import { currentPlayer, playerName } from '../player';
+import { FocusSelect, HomeActivities } from '../components/HomeActivities';
+import { resetFocusTimer } from '../components/FocusTimer';
 
 const p = i18n.parent;
 type Tab = 'review' | 'dashboard' | 'report' | 'history' | 'samples' | 'art' | 'settings';
@@ -617,7 +619,42 @@ function Dashboard() {
       </div>
       </div>
       {settings && <SchoolWords settings={settings} reload={reload} />}
+      <FocusPanel />
     </section>
+  );
+}
+
+/** The visual timer's minutes for the player in use, and the off-screen ideas for the little ones. */
+function FocusPanel() {
+  const player = currentPlayer();
+  const [minutes, setMinutes] = useState<number | null>(null);
+  const [little, setLittle] = useState(false);
+  useEffect(() => {
+    api.health().then((h) => setMinutes(h.focusMinutes ?? 0)).catch(() => setMinutes(0));
+    Promise.all([api.profiles(), api.health()]).then(([profiles, h]) => {
+      const age = profiles.find((x) => x.id === player?.id)?.age ?? null;
+      setLittle(h.schoolGrade === 0 || (age !== null && age <= 5));
+    }).catch(() => undefined);
+  }, [player?.id]);
+  if (!player || minutes === null) return null;
+  return (
+    <>
+      <div className="pa-panel sky">
+        <h3 className="rp-h">⏳ Minuterie visuelle</h3>
+        <p className="pa-note">
+          Un soleil dans le coin de l’écran se vide pendant que {playerName()} joue, comme une minuterie visuelle. Quand il est vide, le jeu propose de bouger (sans
+          rien bloquer). Commencez petit, puis allongez peu à peu. Une nouvelle durée redémarre le soleil.
+        </p>
+        <div className="actions left">
+          <FocusSelect value={minutes} onChange={async (value) => {
+            await api.updateProfile(player.id, { focus: value });
+            resetFocusTimer(player.id);
+            setMinutes(value);
+          }} />
+        </div>
+      </div>
+      {little && <HomeActivities />}
+    </>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { req, type GameInfo, type ManagedStudent, type SkillReport } from '../api';
 import { SkillReportView } from '../components/SkillReport';
+import { FocusSelect, HomeActivities } from '../components/HomeActivities';
 import { BirthMonth } from './BirthMonth';
 import { speak } from '../audio';
 import { art, icon } from '../stage/art';
@@ -8,7 +9,7 @@ import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './Scho
 import { feedbackTitle, ParentFeedback } from './Feedback';
 import { defaultSpokenName, spokenFirstName } from '../spokenName';
 
-type Child = {id:string; name:string; avatar:string; age:number|null; birth?:string|null; spoken?:string|null; grade:number|null; photo:string|null};
+type Child = {id:string; name:string; avatar:string; age:number|null; birth?:string|null; spoken?:string|null; focus?:number|null; grade:number|null; photo:string|null};
 type Action = 'add' | 'edit' | 'report' | 'logout' | 'feedback';
 const avatars = ['🦔','🦊','🐼','🐸','🦁','🐰','🐢','🦄','🐧','🐙','🦋','🐝'];
 
@@ -41,6 +42,8 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const [age,setAge]=useState('');
   const [birth,setBirth]=useState('');
   const [spoken,setSpoken]=useState('');
+  const [focus,setFocus]=useState<number|null>(null);
+  const [reportAge,setReportAge]=useState<number|null>(null);
   const [grade,setGrade]=useState('');
   const [confirmed,setConfirmed]=useState(false);
   const [photo,setPhoto]=useState<string|null>(null);
@@ -52,7 +55,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
   const load=async()=>{setKids(await req<Child[]>('GET','/api/family/children'));setReady(true);};
   useEffect(()=>{void load().catch(e=>setError(e.message));},[]);
   function open(next:Action|null, child?:Child) {
-    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));setBirth(child?.birth??'');setSpoken(child?.spoken??'');
+    setAction(next);setId(child?.id??'');setName(child?.name??'');setAge(String(child?.age??''));setBirth(child?.birth??'');setSpoken(child?.spoken??'');setFocus(child?.focus??null);setReportAge(child?.age??null);
     setGrade(child ? String(child.grade ?? 'unspecified') : '');
     setAvatar(child?.avatar??'🦊');setPhoto(child?.photo??null);setConfirmed(false);setPin('');setError('');setReport(null);setSkills(null);
   }
@@ -66,7 +69,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
         const [games,lines]=await Promise.all([req<GameInfo[]>('POST','/api/family/children/'+id+'/progress',{pin}),req<SkillReport>('POST','/api/family/children/'+id+'/skill-report',{pin})]);
         setReport(games);setSkills(lines);setPin('');return;
       }
-      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),birth,spoken,grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
+      await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),birth,spoken,focus:focus??(Number(age)===3?5:0),grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
       await load();open(null);
     } catch(e){setError((e as Error).message);} finally{setBusy(false);}
   }
@@ -126,8 +129,10 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
         <div className="family-avatars">{avatars.map(a=><button type="button" key={a} aria-pressed={!photo&&avatar===a} onClick={()=>{setAvatar(a);setPhoto(null);}}>{a}</button>)}</div>
         <label>Photo facultative <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];if(file){setBusy(true);try{setPhoto(await portrait(file));setError('');}catch(x){setError((x as Error).message);}finally{setBusy(false);}}}}/></label>
         {photo&&<img className="family-thumb" src={photo} alt="Photo choisie"/>}
+        {/* a sun that empties in a corner while the child plays (a visual timer, as at the daycare); never a lock */}
+        <label>Minuterie visuelle <FocusSelect value={focus??(Number(age)===3?5:0)} onChange={setFocus}/></label>
       </>}
-      {report?<div className="family-report">{skills&&<SkillReportView report={skills}/>}<details><summary>Manches par jeu</summary>{report.length?report.map(g=><p key={g.id}>{g.title} · {g.roundsPlayed} {g.roundsPlayed === 1 ? 'manche' : 'manches'} · niveau de pratique {g.level}</p>):<p>Aucune manche terminée.</p>}</details></div>:<>
+      {report?<div className="family-report">{skills&&<SkillReportView report={skills}/>}{reportAge!==null&&reportAge<=5&&<HomeActivities/>}<details><summary>Manches par jeu</summary>{report.length?report.map(g=><p key={g.id}>{g.title} · {g.roundsPlayed} {g.roundsPlayed === 1 ? 'manche' : 'manches'} · niveau de pratique {g.level}</p>):<p>Aucune manche terminée.</p>}</details></div>:<>
         <label>NIP du parent <input type="password" autoComplete="off" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={e=>setPin(e.target.value)}/></label>
         <button className="garden-button garden-button-primary" disabled={busy}>{editing?'Enregistrer':action==='report'?'Afficher les progrès':'Déconnexion'}</button>
       </>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, preschoolWorldAnimals, preschoolNumberWords, preschoolQuantity, preschoolShapes, soundSources, type PreschoolSpec } from '@melina/shared';
+import { isPreschoolNumberActivity, preschoolAnimals, preschoolExtraAnimals, preschoolWorldAnimals, preschoolNumberWords, preschoolQuantity, preschoolShapes, soundSources, syllablePractice, type PreschoolSpec } from '@melina/shared';
 import { APPLAUSE_MS, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
 import { celebratePlayerChampion, DANCE_MS } from '../components/PlayerLevelDance';
 import { currentPlayer } from '../player';
@@ -8,6 +8,7 @@ import { GardenHintArt, PreschoolGarden } from './PreschoolGarden';
 import { PreschoolCelebration } from './PreschoolCelebration';
 import { NumberSample, NumberChoice } from './PreschoolNumbers';
 import { useChoices, useRounds } from './shell';
+import { Pictograms } from '../components/Pictograms';
 import './preschool.css';
 
 const appleCounts = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes', 'quatre pommes'];
@@ -38,6 +39,17 @@ function Picture({ activity, value, sample = false, level = 1 }: { activity: Pre
       ? <i key={index} />
       : <img key={index} src={icon('red_apple')} alt="" />)}
   </span>;
+}
+
+const animalArticle = new Map<string, string>([...preschoolAnimals, ...preschoolExtraAnimals, ...preschoolWorldAnimals]);
+
+/** The word of a right answer said slowly by syllables (animals, shapes, sounds); only words of two syllables or more. */
+function wordPractice(spec: PreschoolSpec) {
+  const article = spec.activity === 'animals' ? animalArticle.get(spec.sample)
+    : spec.activity === 'shapes' ? preschoolShapes[spec.sample as keyof typeof preschoolShapes]?.the
+      : spec.activity === 'sounds' ? soundSources[spec.sample]?.slice(0, -spec.sample.length) : undefined;
+  const practice = article === undefined ? null : syllablePractice(spec.sample, article);
+  return practice && practice.syllables.length > 1 ? practice : null;
 }
 
 function pictureLabel(activity: PreschoolSpec['activity'], value: string) {
@@ -90,6 +102,8 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
   const shapePraise = shape ? `C’est ${shape.article} ${shapeName}` : undefined;
   const shapeFeedback = shape ? `${shapePraise} ! Comme ${shape.example}.` : undefined;
   const answerFeedback = numberActivity ? round?.outcome?.explanation : shapeFeedback;
+  const practice = spec?.game === 'preschool' ? wordPractice(spec) : null;
+  const slowWord = practice?.slow;
   const hint = rounds.message && rounds.message !== statement && !rounds.message.endsWith(statement)
     ? rounds.message : wrong.length > 0 ? round?.exercise.hint : '';
   const select = (value: string) => {
@@ -116,7 +130,9 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
       advance();
     };
     const praiseTimer = window.setTimeout(() => {
-      speakBravo(firstName, { answer: answerFeedback ?? spokenAnswer, roundIndex: praiseRoundIndex, onDone: onSpeechDone });
+      // then the word again, slowly, syllable by syllable (pronunciation: the child can say it along)
+      const thenSlow = slowWord ? () => speak(slowWord, { rate: 0.62, onDone: onSpeechDone, completionTimeoutMs: 6500 }) : onSpeechDone;
+      speakBravo(firstName, { answer: answerFeedback ?? spokenAnswer, roundIndex: praiseRoundIndex, onDone: thenSlow });
     }, 260);
     // a level-up shows the player's dance: the next round waits until it is over
     const advanceTimer = window.setTimeout(() => {
@@ -128,7 +144,7 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
       window.clearTimeout(praiseTimer);
       window.clearTimeout(advanceTimer);
     };
-  }, [celebrating, next, firstName, spokenAnswer, answerFeedback, praiseRoundIndex, perfectRound, bigCelebration]);
+  }, [celebrating, next, firstName, spokenAnswer, answerFeedback, slowWord, praiseRoundIndex, perfectRound, bigCelebration]);
 
   // the ending, once per session: applause when every round was right the first time, then «Bravo <name>» and the end line;
   // at the top level that perfect session is a «Champion du jeu» with the player's dance
@@ -176,7 +192,7 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
     </div>
     <section className="little-board" aria-label={title} data-celebrating={celebrating} data-leaving={celebrating && leaving}>
       {isChoice && <div className="little-task" data-activity={spec.activity} data-level={level} data-guided={wrong.length > 0}>
-        <h2>{statement}</h2>
+        <h2><Pictograms text={statement} />{statement}</h2>
         {numberActivity && <NumberSample key={round?.id} activity={numberActivity} count={Number(spec.sample)} level={level} />}
         {/* a shape asked by its name shows no model; after a wrong try the model appears, to learn the word */}
         {((spec.activity === 'shapes' && (spec.variation !== 1 || wrong.length > 0)) || (spec.activity === 'baskets' && wrong.length > 0)) && <div className="little-sample" role="img" aria-label={`Modèle · ${pictureLabel(spec.activity, spec.sample)}`}>
@@ -212,6 +228,9 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
             <Picture activity={spec.activity} value={spec.sample} />
           </div>}
         {correct && answerFeedback && <p className="little-hint">{answerFeedback}</p>}
+        {correct && practice && <p className="little-syllables" data-testid="syllables" aria-label={practice.word}>
+          {practice.syllables.map((piece, index) => <span key={index} style={{ animationDelay: `${0.9 + index * 0.55}s` }}>{piece}</span>)}
+        </p>}
         {correct && !gardenScene && <img className="little-cheering-lila" src={art('lila.happy')} alt="" />}
         {!correct && <>{spec.activity !== 'hide' && <p className="little-hint">{round?.outcome?.explanation}</p>}
           <button type="button" onClick={() => next(end, endFeedback)}>Continuer <span aria-hidden="true">→</span></button></>}

@@ -138,8 +138,8 @@ def exercise(base, database):
             expect(page.get_by_role("heading", name="Le jardin de " + name)).to_be_visible()
             if name == "Léo":
                 page.set_viewport_size({"width": 390, "height": 740})
-                # 14 preschool games + 9 reasoning, puzzle, seek-and-find and motor games whose first level suits a 3-year-old
-                expect(page.locator(".card-game")).to_have_count(23)
+                # 14 preschool games + 10 reasoning, puzzle, seek-and-find, change and motor games whose first level suits a 3-year-old
+                expect(page.locator(".card-game")).to_have_count(24)
                 expect(page.locator('[data-game="game.preschool-feelings"] .card-art-lila')).to_have_attribute("data-feeling", "joie")
                 for game in ("shapes", "baskets", "animals"):
                     page.locator(f'[data-game="game.preschool-{game}"]').click()
@@ -169,7 +169,7 @@ def exercise(base, database):
                                 && new Set(art.map(tile => tile.backgroundImage + tile.backgroundPosition)).size === buttons.length;
                         }""")
                     elif game == "shapes":
-                        named = re.fullmatch(r"Touche (?:le |la |l’)(.+)\.", instruction)
+                        named = None if "même forme" in instruction else re.fullmatch(r"Touche (?:le |la |l’)(.+)\.", instruction)
                         if named:  # asked by its name: no model on the screen
                             sample = named.group(1)
                             expect(page.locator(".little-sample")).to_have_count(0)
@@ -568,9 +568,9 @@ def exercise(base, database):
                     db.commit()
                 button("Retour à l’accueil").click()
                 games = page.get_by_role("region", name="Jeux", exact=True)
-                # 39 school games + 6 of 3e–4e année (open from 2e année) + 12 reasoning, coding, puzzle, seek and motor games
-                expect(games.locator(".card-game")).to_have_count(57)
-                expect(games.locator('[data-game^="game.logic-"], [data-game^="game.motor-"]')).to_have_count(12)
+                # 39 school games + 6 of 3e–4e année (open from 2e année) + 13 reasoning, coding, puzzle, seek, change and motor games
+                expect(games.locator(".card-game")).to_have_count(58)
+                expect(games.locator('[data-game^="game.logic-"], [data-game^="game.motor-"]')).to_have_count(13)
                 expect(games.locator('[data-game^="game.math-workshop-"]')).to_have_count(23)
                 expect(games.locator('[data-game^="game.language-workshop-"]')).to_have_count(9)
                 expect(games.get_by_text("Conseillé", exact=True)).to_have_count(1)
@@ -588,13 +588,13 @@ def exercise(base, database):
                 })).size === tiles.length"""), "Each game should have a distinct illustration"
                 # the logic, coordination and 2e cycle cards use tiles of the clay atlases (no flat emoji), each one different
                 tiles = games.locator(".card-art-tile")
-                expect(tiles).to_have_count(19)
+                expect(tiles).to_have_count(20)
                 expect(games.locator(".card-art-symbol")).to_have_count(0)
                 assert tiles.evaluate_all("""tiles => new Set(tiles.map(tile => {
                     const {backgroundImage, backgroundPosition} = getComputedStyle(tile);
                     return backgroundImage + backgroundPosition;
                 })).size === tiles.length""")
-                for game_id in ("game.motor-stop-go", "game.logic-coding", "game.explore-quartier", "game.math-workshop-equivalent-fractions", "game.logic-puzzle", "game.logic-seek"):
+                for game_id in ("game.motor-stop-go", "game.logic-coding", "game.explore-quartier", "game.math-workshop-equivalent-fractions", "game.logic-puzzle", "game.logic-seek", "game.logic-change"):
                     expect(games.locator(f'[data-game="{game_id}"] .card-art-tile')).to_have_count(1)
                 for sheet in ("games", "workshops", "distinct"):
                     assert games.locator(f'.card-art-diorama[data-sheet="{sheet}"]').first.evaluate("""async tile => {
@@ -687,7 +687,13 @@ def exercise(base, database):
                 noun = re.search(r"___ (\w+) »", question.inner_text()).group(1)
                 button("des").click()
                 expect(button("des")).to_be_disabled()
-                button("une" if noun in feminine else "un").click()
+                guess = "une" if noun in feminine else "un"
+                button(guess).click()
+                # a noun missing from the list above: the other article is the right one
+                try:
+                    page.locator('.language-workshop[data-phase="result"]').wait_for(timeout=2500)
+                except Exception:
+                    button("un" if guess == "une" else "une").click()
                 expect(page.locator('.language-workshop[data-phase="result"]')).to_be_visible()
                 button("Retour à l’accueil").click()
                 games.get_by_role("button", name="Le fil de l’histoire").click()

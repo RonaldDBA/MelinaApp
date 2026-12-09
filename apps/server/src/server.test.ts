@@ -8,7 +8,7 @@ import { openDatabase } from './db';
 import { bootstrap, listGames, learnerProfile, recoverFiles, type Ctx } from './service';
 import { almostTags, climbAfter, conqueredTags, initialState as initialStateFor } from '@melina/adaptive-engine';
 import { choicesFor, evaluate, firstGamesPlay, games, isPlayGame, skills, solvePlay, soundAlikes } from '@melina/curriculum';
-import { maxLevel, type ExerciseInstance, type PlaySpec } from '@melina/shared';
+import { changeTargets, maxLevel, type ExerciseInstance, type PlaySpec } from '@melina/shared';
 
 process.env.MELINA_SKIP_ENV_FILE = '1';
 const fixtures = join(__dirname, '../../../tests/fixtures');
@@ -97,6 +97,7 @@ function wrongForAudit(exercise: ExerciseInstance): string {
   if (game?.game === 'drag') return `${game.seeds[0]!.id}:-`;
   if (game?.game === 'rhythm') return '0';
   if (game?.game === 'puzzle') return '0:-';
+  if (game?.game === 'change') return game.kind === 'remove' ? game.choices!.filter((sprite) => !changeTargets(game).includes(`c${sprite}`)).map((sprite) => `c${sprite}`).join(',') : game.after.filter((item) => !changeTargets(game).includes(item.id)).slice(0, 3).map((item) => item.id).join(',');
   if (game?.game === 'seek') return game.items.find((i) => !game.targets.some((t) => t.id === i.id))!.id;
   if (expected.type === 'sequence') return expected.values.with(0, (expected.values[0]! + 1) % 10000).join(',');
   if (expected.type === 'number') return String((expected.value + 1) % 10000);

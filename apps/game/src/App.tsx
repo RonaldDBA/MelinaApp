@@ -10,6 +10,7 @@ import { Home, type HomePosition } from './screens/Home';
 import { gameScreens } from './games';
 import { SchoolWorkshop } from './games/SchoolWorkshop';
 import { PlayerLevelDance } from './components/PlayerLevelDance';
+import { FocusTimer, resetFocusTimer } from './components/FocusTimer';
 import { preloadPlayerPraise } from './audio';
 import { currentPlayer } from './player';
 
@@ -249,8 +250,15 @@ export function App({ role, onAccountAction }: { role: 'admin' | 'student' | 'fa
 
   const closeParent = useCallback(async () => {
     setParent(null);
+    // the parents may have changed the timer's minutes: read them again and start a fresh sun
+    const before = health?.focusMinutes;
+    const h = await api.health().catch(() => null);
+    if (h) {
+      if (profileId && h.focusMinutes !== before) resetFocusTimer(profileId);
+      setHealth(h);
+    }
     await refresh().catch(() => undefined);
-  }, [refresh]);
+  }, [refresh, health, profileId]);
 
   const nextAfterFeedback = (o: Extract<Overlay, { kind: 'feedback' }>) => {
     const a = o.assignment;
@@ -361,6 +369,14 @@ export function App({ role, onAccountAction }: { role: 'admin' | 'student' | 'fa
           const next = nextAfterFeedback(overlay);
           return <FeedbackCard outcome={overlay.outcome} rewards={overlay.rewards} retryStep={Boolean(overlay.assignment.missionId) && overlay.outcome.result !== 'correct'} onClose={() => setOverlay(null)} onNext={next ? next.go : null} nextLabel={next?.label} />;
         })()}
+
+      {!parent && profileId && (health?.focusMinutes ?? 0) > 0 && (
+        <FocusTimer minutes={health!.focusMinutes!} playerId={profileId} onMove={() => {
+          setOverlay(null);
+          setGameId('game.move-break');
+          setView('game');
+        }} />
+      )}
 
       {parent && <ParentArea initialAssignmentId={parent.assignmentId} onClose={closeParent} onConfirmed={onConfirmed} />}
     </div>

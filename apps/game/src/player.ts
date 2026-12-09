@@ -33,6 +33,13 @@ export function playerGardenTitle(): string {
   return `Le jardin ${elides ? 'd’' : 'de '}${name}`;
 }
 
+/** The little ones' home is shown (a player who does not read yet): instructions then get pictograms. */
+let little = false;
+export const isLittlePlayer = () => little;
+export function setLittlePlayer(value: boolean) {
+  little = value;
+}
+
 const SESSION = 'melina.session.player';
 
 export function setPlayer(p: Player | null) {

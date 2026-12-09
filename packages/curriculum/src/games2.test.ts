@@ -26,7 +26,7 @@ const rightAnswer = (ex: ReturnType<typeof generateGameRound>): string => {
 
 describe('levels 4 and 5 (every skill goes up to 5)', () => {
   it('describes all published levels, including the extension where available', () => {
-    for (const s of skills) expect(Object.keys(s.levels).sort(), s.id).toEqual(s.id === 'logic.puzzle' || s.id === 'logic.seek' ? ['1','10','2','3','4','5','6','7','8','9'] : /^(logic|motor)\./.test(s.id) ? ['1','2','3','4','5','6','7','8'] : s.id === 'cognitive.preschool-animals' ? ['1','2','3','4'] : s.id.startsWith('cognitive.preschool-') ? ['1','2','3'] : s.id.includes('.workshop-') || s.subject === 'social-studies' ? ['1','2','3','4','5'] : ['1','2','3','4','5','6']);
+    for (const s of skills) expect(Object.keys(s.levels).sort(), s.id).toEqual(s.id === 'logic.puzzle' || s.id === 'logic.seek' || s.id === 'logic.change' ? ['1','10','2','3','4','5','6','7','8','9'] : /^(logic|motor)\./.test(s.id) ? ['1','2','3','4','5','6','7','8'] : s.id === 'cognitive.preschool-animals' ? ['1','2','3','4'] : s.id.startsWith('cognitive.preschool-') ? ['1','2','3'] : s.id.includes('.workshop-') || s.subject === 'social-studies' ? ['1','2','3','4','5'] : ['1','2','3','4','5','6']);
   });
 
   it('offers only a few large visual choices and quantities of at most three in the first games', () => {

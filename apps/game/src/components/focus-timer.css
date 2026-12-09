@@ -1,0 +1,57 @@
+/* the visual timer: bottom-left corner, never in the way of a tap (pointer-events: none) */
+.focus-timer {
+  position: fixed;
+  z-index: 70;
+  left: max(.6rem, env(safe-area-inset-left));
+  bottom: max(.6rem, env(safe-area-inset-bottom));
+  width: clamp(3.2rem, 8vmin, 5.2rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.focus-timer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.focus-sun-spent {
+  filter: grayscale(1) brightness(1.15);
+  opacity: .35;
+}
+
+.focus-sun-left {
+  -webkit-mask: conic-gradient(#000 0 var(--focus-left), transparent 0);
+  mask: conic-gradient(#000 0 var(--focus-left), transparent 0);
+  filter: drop-shadow(0 .15rem .35rem #b4760055);
+}
+
+.focus-timer[data-done='true'] .focus-sun-spent { opacity: .55; }
+
+.focus-done {
+  position: fixed;
+  z-index: 71;
+  left: calc(max(.6rem, env(safe-area-inset-left)) + clamp(3.6rem, 9vmin, 5.8rem));
+  bottom: max(.6rem, env(safe-area-inset-bottom));
+  max-width: min(26rem, calc(100vw - 8rem));
+  padding: .7rem .9rem;
+  border-radius: 1.1rem;
+  background: #fff8e1;
+  border: 2px solid #f3c35a;
+  box-shadow: 0 .3rem 1rem #6b4a0030;
+  font-size: clamp(1rem, 2.4vmin, 1.25rem);
+}
+
+.focus-done p { margin: 0 0 .5rem; }
+.focus-done div { display: flex; gap: .5rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .focus-done { animation: focus-rise .5s ease-out both; }
+}
+
+@keyframes focus-rise {
+  from { opacity: 0; transform: translateY(.6rem); }
+}
+
+@media print { .focus-timer, .focus-done { display: none; } }

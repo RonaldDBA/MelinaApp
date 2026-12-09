@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { cleanName, cleanAvatar, cleanProfileAge, profileExists, readSchoolGrade, setSchoolGrade, setBirth, HttpError, type Ctx } from './service';
+import { cleanName, cleanAvatar, cleanProfileAge, profileExists, readSchoolGrade, setSchoolGrade, setBirth, setFocus, HttpError, type Ctx } from './service';
 import { tx } from './db';
 
 export function ownsChild(c: Ctx, family: string, child: string) {
@@ -10,7 +10,7 @@ export function children(c: Ctx, family: string) {
   const rows = c.db.prepare('SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id').all(family);
   return rows.map(row => {
     const prefs = JSON.parse(String(row.prefs_json));
-    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? '🦔', age: prefs.age ?? null, birth: prefs.birth ?? null, spoken: typeof prefs.spoken === 'string' ? prefs.spoken : null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
+    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? '🦔', age: prefs.age ?? null, birth: prefs.birth ?? null, spoken: typeof prefs.spoken === 'string' ? prefs.spoken : null, focus: typeof prefs.focus === 'number' ? prefs.focus : null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
   });
 }
 
@@ -39,6 +39,7 @@ export function saveChild(c: Ctx, family: string, body: Record<string,unknown>, 
     setSchoolGrade(c, id, body.grade);
     setBirth(c, id, body.birth);
     setSpoken(c, id, body.spoken);
+    setFocus(c, id, body.focus);
     if (body.photo !== undefined) {
       const photo = body.photo;
       if (photo !== null && (typeof photo !== 'string' || photo.length>120000 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) throw new HttpError(400,'invalid-photo','Choisis une photo valide.');

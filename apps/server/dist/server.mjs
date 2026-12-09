@@ -32,8 +32,8 @@ var __commonJS = (cb, mod) => function __require2() {
   }
 };
 var __export = (target, all3) => {
-  for (var name in all3)
-    __defProp(target, name, { get: all3[name], enumerable: true });
+  for (var name2 in all3)
+    __defProp(target, name2, { get: all3[name2], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -781,20 +781,20 @@ var require_plugin = __commonJS({
       debug("exec", this.name);
       this.server = server;
       const func = this.func;
-      const name = this.name;
+      const name2 = this.name;
       let completed = false;
       this.options = typeof this.options === "function" ? this.options(this.server) : this.options;
       let timer = null;
       const done = (execErr) => {
         if (completed) {
-          debug("loading complete", name);
+          debug("loading complete", name2);
           return;
         }
         this._error = execErr;
         if (execErr) {
-          debug("exec errored", name);
+          debug("exec errored", name2);
         } else {
-          debug("exec completed", name);
+          debug("exec completed", name2);
         }
         completed = true;
         if (timer) {
@@ -803,11 +803,11 @@ var require_plugin = __commonJS({
         callback(execErr);
       };
       if (this.timeout > 0) {
-        debug("setting up timeout", name, this.timeout);
+        debug("setting up timeout", name2, this.timeout);
         timer = setTimeout(function() {
-          debug("timed out", name);
+          debug("timed out", name2);
           timer = null;
-          const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name);
+          const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name2);
           readyTimeoutErr.fn = func;
           done(readyTimeoutErr);
         }, this.timeout);
@@ -817,7 +817,7 @@ var require_plugin = __commonJS({
       this.emit("start", this.server ? this.server.name : null, this.name, Date.now());
       const maybePromiseLike = func(this.server, this.options, done);
       if (isPromiseLike(maybePromiseLike)) {
-        debug("exec: resolving promise", name);
+        debug("exec: resolving promise", name2);
         maybePromiseLike.then(
           () => process.nextTick(done),
           (e) => process.nextTick(done, e)
@@ -1392,12 +1392,12 @@ var require_avvio = __commonJS({
       }
     }
     function timeoutCall(func, rootErr, context, cb) {
-      const name = func.unwrappedName ?? func.name;
-      debug("setting up ready timeout", name, this._opts.timeout);
+      const name2 = func.unwrappedName ?? func.name;
+      debug("setting up ready timeout", name2, this._opts.timeout);
       let timer = setTimeout(() => {
-        debug("timed out", name);
+        debug("timed out", name2);
         timer = null;
-        const toutErr = new AVV_ERR_READY_TIMEOUT(name);
+        const toutErr = new AVV_ERR_READY_TIMEOUT(name2);
         toutErr.fn = func;
         this._error = toutErr;
         cb(toutErr);
@@ -1637,8 +1637,8 @@ var require_process_warning = __commonJS({
     function createDeprecation(params) {
       return createWarning({ ...params, name: "DeprecationWarning" });
     }
-    function createWarning({ name, code, message, unlimited = false } = {}) {
-      if (!name) throw new Error("Warning name must not be empty");
+    function createWarning({ name: name2, code, message, unlimited = false } = {}) {
+      if (!name2) throw new Error("Warning name must not be empty");
       if (!code) throw new Error("Warning code must not be empty");
       if (!message) throw new Error("Warning message must not be empty");
       if (typeof unlimited !== "boolean") throw new Error("Warning opts.unlimited must be a boolean");
@@ -1656,11 +1656,11 @@ var require_process_warning = __commonJS({
         return true;
       };
       const warningContainer = {
-        [name]: function(a, b, c) {
+        [name2]: function(a, b, c) {
           return warning[kWarningFn](a, b, c);
         }
       };
-      const warning = warningContainer[name];
+      const warning = warningContainer[name2];
       warning.emitted = false;
       warning.message = message;
       warning.unlimited = unlimited;
@@ -3196,7 +3196,7 @@ var require_validation = __commonJS({
             break;
           }
           case "required":
-            result.required = Array.isArray(value) ? value.map((name) => name.toLowerCase()) : value;
+            result.required = Array.isArray(value) ? value.map((name2) => name2.toLowerCase()) : value;
             break;
           case "dependencies": {
             if (value === null || typeof value !== "object") {
@@ -3207,7 +3207,7 @@ var require_validation = __commonJS({
             for (const dep of Object.keys(value)) {
               const depValue = value[dep];
               if (Array.isArray(depValue)) {
-                normalized[dep.toLowerCase()] = depValue.map((name) => name.toLowerCase());
+                normalized[dep.toLowerCase()] = depValue.map((name2) => name2.toLowerCase());
               } else {
                 normalized[dep.toLowerCase()] = lowerCaseHeadersSchema(depValue, insidePropertyNames);
               }
@@ -3234,7 +3234,7 @@ var require_validation = __commonJS({
             }
             const normalized = {};
             for (const dep of Object.keys(value)) {
-              normalized[dep.toLowerCase()] = value[dep].map((name) => name.toLowerCase());
+              normalized[dep.toLowerCase()] = value[dep].map((name2) => name2.toLowerCase());
             }
             result.dependentRequired = normalized;
             break;
@@ -5898,12 +5898,12 @@ var require_initial_config_validation = __commonJS({
     }
     function deepFreezeObject(object) {
       const properties = Object.getOwnPropertyNames(object);
-      for (const name of properties) {
-        const value = object[name];
+      for (const name2 of properties) {
+        const value = object[name2];
         if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
           continue;
         }
-        object[name] = value && typeof value === "object" ? deepFreezeObject(value) : value;
+        object[name2] = value && typeof value === "object" ? deepFreezeObject(value) : value;
       }
       return Object.freeze(object);
     }
@@ -7492,8 +7492,8 @@ var require_sonic_boom = __commonJS({
           }
         }
       };
-      this.on("newListener", function(name) {
-        if (name === "drain") {
+      this.on("newListener", function(name2) {
+        if (name2 === "drain") {
           this._asyncDrainScheduled = false;
         }
       });
@@ -8756,7 +8756,7 @@ var require_transport = __commonJS({
       }
       return value;
     }
-    function buildStream(filename, workerData, workerOpts, sync, name) {
+    function buildStream(filename, workerData, workerOpts, sync, name2) {
       if (!workerOpts.execArgv && hasPreloadFlags() && __require.main === void 0) {
         workerOpts = {
           ...workerOpts,
@@ -8775,7 +8775,7 @@ var require_transport = __commonJS({
           };
         }
       }
-      workerOpts = { ...workerOpts, name };
+      workerOpts = { ...workerOpts, name: name2 };
       const stream = new ThreadStream({
         filename,
         workerData,
@@ -8864,8 +8864,8 @@ var require_transport = __commonJS({
         options2.dedupe = dedupe;
       }
       options2.pinoWillSendConfig = true;
-      const name = targets || pipeline ? "pino.transport" : target;
-      const stream = buildStream(fixTarget(target), options2, worker, sync, name);
+      const name2 = targets || pipeline ? "pino.transport" : target;
+      const stream = buildStream(fixTarget(target), options2, worker, sync, name2);
       if (usesMultistream) {
         stream[transportUsesMultistreamSym] = true;
       }
@@ -10547,7 +10547,7 @@ var require_pino = __commonJS({
         errorKey,
         nestedKey,
         base: base2,
-        name,
+        name: name2,
         level,
         customLevels,
         levelComparison,
@@ -10586,10 +10586,10 @@ var require_pino = __commonJS({
       });
       let chindings = "";
       if (base2 !== null) {
-        if (name === void 0) {
+        if (name2 === void 0) {
           chindings = coreChindings(base2);
         } else {
-          chindings = coreChindings(Object.assign({}, base2, { name }));
+          chindings = coreChindings(Object.assign({}, base2, { name: name2 }));
         }
       }
       const time3 = timestamp instanceof Function ? timestamp : timestamp ? epochTime : nullTime;
@@ -11468,91 +11468,91 @@ var require_decorate = __commonJS({
       FST_ERR_DEC_DEPENDENCY_INVALID_TYPE,
       FST_ERR_DEC_UNDECLARED
     } = require_errors2();
-    function decorate(instance, name, fn, dependencies) {
-      if (Object.hasOwn(instance, name)) {
-        throw new FST_ERR_DEC_ALREADY_PRESENT(name);
+    function decorate(instance, name2, fn, dependencies) {
+      if (Object.hasOwn(instance, name2)) {
+        throw new FST_ERR_DEC_ALREADY_PRESENT(name2);
       }
-      checkDependencies(instance, name, dependencies);
+      checkDependencies(instance, name2, dependencies);
       if (fn && (typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        Object.defineProperty(instance, name, {
+        Object.defineProperty(instance, name2, {
           get: fn.getter,
           set: fn.setter
         });
       } else {
-        instance[name] = fn;
+        instance[name2] = fn;
       }
     }
-    function getInstanceDecorator(name) {
-      if (!checkExistence(this, name)) {
-        throw new FST_ERR_DEC_UNDECLARED(name, "instance");
+    function getInstanceDecorator(name2) {
+      if (!checkExistence(this, name2)) {
+        throw new FST_ERR_DEC_UNDECLARED(name2, "instance");
       }
-      const decorator = this[name];
+      const decorator = this[name2];
       if (typeof decorator === "function") {
         return decorator.bind(this);
       }
       return decorator;
     }
-    function decorateConstructor(konstructor, name, fn, dependencies) {
+    function decorateConstructor(konstructor, name2, fn, dependencies) {
       const instance = konstructor.prototype;
-      if (Object.hasOwn(instance, name) || hasKey(konstructor, name) || hasInstanceProperty(konstructor, name)) {
-        throw new FST_ERR_DEC_ALREADY_PRESENT(name);
+      if (Object.hasOwn(instance, name2) || hasKey(konstructor, name2) || hasInstanceProperty(konstructor, name2)) {
+        throw new FST_ERR_DEC_ALREADY_PRESENT(name2);
       }
       konstructor[kHasBeenDecorated] = true;
-      checkDependencies(konstructor, name, dependencies);
+      checkDependencies(konstructor, name2, dependencies);
       if (fn && (typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        Object.defineProperty(instance, name, {
+        Object.defineProperty(instance, name2, {
           get: fn.getter,
           set: fn.setter
         });
       } else if (typeof fn === "function") {
-        instance[name] = fn;
+        instance[name2] = fn;
       } else {
-        konstructor.props.push({ key: name, value: fn });
+        konstructor.props.push({ key: name2, value: fn });
       }
     }
-    function checkReferenceType(name, fn) {
+    function checkReferenceType(name2, fn) {
       if (typeof fn === "object" && fn && !(typeof fn.getter === "function" || typeof fn.setter === "function")) {
-        throw new FST_ERR_DEC_REFERENCE_TYPE(name, typeof fn);
+        throw new FST_ERR_DEC_REFERENCE_TYPE(name2, typeof fn);
       }
     }
-    function decorateFastify(name, fn, dependencies) {
-      assertNotStarted(this, name);
-      decorate(this, name, fn, dependencies);
+    function decorateFastify(name2, fn, dependencies) {
+      assertNotStarted(this, name2);
+      decorate(this, name2, fn, dependencies);
       return this;
     }
-    function checkExistence(instance, name) {
-      if (name) {
-        return name in instance || instance.prototype && name in instance.prototype || hasKey(instance, name);
+    function checkExistence(instance, name2) {
+      if (name2) {
+        return name2 in instance || instance.prototype && name2 in instance.prototype || hasKey(instance, name2);
       }
       return instance in this;
     }
-    function hasKey(fn, name) {
-      return fn.props ? fn.props.some((p) => p.key === name) : false;
+    function hasKey(fn, name2) {
+      return fn.props ? fn.props.some((p) => p.key === name2) : false;
     }
-    function hasInstanceProperty(konstructor, name) {
+    function hasInstanceProperty(konstructor, name2) {
       let k = konstructor;
       while (k) {
-        if (k.instanceProperties && k.instanceProperties.has(name)) return true;
+        if (k.instanceProperties && k.instanceProperties.has(name2)) return true;
         k = k.parent;
       }
       return false;
     }
-    function checkRequestExistence(name) {
-      if (name && hasKey(this[kRequest], name)) return true;
-      if (name && hasInstanceProperty(this[kRequest], name)) return true;
-      return checkExistence(this[kRequest].prototype, name);
+    function checkRequestExistence(name2) {
+      if (name2 && hasKey(this[kRequest], name2)) return true;
+      if (name2 && hasInstanceProperty(this[kRequest], name2)) return true;
+      return checkExistence(this[kRequest].prototype, name2);
     }
-    function checkReplyExistence(name) {
-      if (name && hasKey(this[kReply], name)) return true;
-      if (name && hasInstanceProperty(this[kReply], name)) return true;
-      return checkExistence(this[kReply].prototype, name);
+    function checkReplyExistence(name2) {
+      if (name2 && hasKey(this[kReply], name2)) return true;
+      if (name2 && hasInstanceProperty(this[kReply], name2)) return true;
+      return checkExistence(this[kReply].prototype, name2);
     }
-    function checkDependencies(instance, name, deps) {
+    function checkDependencies(instance, name2, deps) {
       if (deps === void 0 || deps === null) {
         return;
       }
       if (!Array.isArray(deps)) {
-        throw new FST_ERR_DEC_DEPENDENCY_INVALID_TYPE(name);
+        throw new FST_ERR_DEC_DEPENDENCY_INVALID_TYPE(name2);
       }
       for (let i = 0; i !== deps.length; ++i) {
         if (!checkExistence(instance, deps[i]) && !hasInstanceProperty(instance, deps[i])) {
@@ -11560,21 +11560,21 @@ var require_decorate = __commonJS({
         }
       }
     }
-    function decorateReply(name, fn, dependencies) {
-      assertNotStarted(this, name);
-      checkReferenceType(name, fn);
-      decorateConstructor(this[kReply], name, fn, dependencies);
+    function decorateReply(name2, fn, dependencies) {
+      assertNotStarted(this, name2);
+      checkReferenceType(name2, fn);
+      decorateConstructor(this[kReply], name2, fn, dependencies);
       return this;
     }
-    function decorateRequest(name, fn, dependencies) {
-      assertNotStarted(this, name);
-      checkReferenceType(name, fn);
-      decorateConstructor(this[kRequest], name, fn, dependencies);
+    function decorateRequest(name2, fn, dependencies) {
+      assertNotStarted(this, name2);
+      checkReferenceType(name2, fn);
+      decorateConstructor(this[kRequest], name2, fn, dependencies);
       return this;
     }
-    function assertNotStarted(instance, name) {
+    function assertNotStarted(instance, name2) {
       if (instance[kState].started) {
-        throw new FST_ERR_DEC_AFTER_START(name);
+        throw new FST_ERR_DEC_AFTER_START(name2);
       }
     }
     module.exports = {
@@ -11996,11 +11996,11 @@ var require_reply = __commonJS({
         }
       });
     };
-    Reply.prototype.getDecorator = function(name) {
-      if (!decorators.hasKey(this, name) && !decorators.exist(this, name)) {
-        throw new FST_ERR_DEC_UNDECLARED(name, "reply");
+    Reply.prototype.getDecorator = function(name2) {
+      if (!decorators.hasKey(this, name2) && !decorators.exist(this, name2)) {
+        throw new FST_ERR_DEC_UNDECLARED(name2, "reply");
       }
-      const decorator = this[name];
+      const decorator = this[name2];
       if (typeof decorator === "function") {
         return decorator.bind(this);
       }
@@ -13623,9 +13623,9 @@ var require_request = __commonJS({
       });
       return _Request;
     }
-    function assertsRequestDecoration(request, name) {
-      if (!decorators.hasKey(request, name) && !decorators.exist(request, name)) {
-        throw new FST_ERR_DEC_UNDECLARED(name, "request");
+    function assertsRequestDecoration(request, name2) {
+      if (!decorators.hasKey(request, name2) && !decorators.exist(request, name2)) {
+        throw new FST_ERR_DEC_UNDECLARED(name2, "request");
       }
     }
     Object.defineProperties(Request.prototype, {
@@ -13808,9 +13808,9 @@ var require_request = __commonJS({
         }
       },
       getDecorator: {
-        value: function(name) {
-          assertsRequestDecoration(this, name);
-          const decorator = this[name];
+        value: function(name2) {
+          assertsRequestDecoration(this, name2);
+          const decorator = this[name2];
           if (typeof decorator === "function") {
             return decorator.bind(this);
           }
@@ -13818,9 +13818,9 @@ var require_request = __commonJS({
         }
       },
       setDecorator: {
-        value: function(name, value) {
-          assertsRequestDecoration(this, name);
-          this[name] = value;
+        value: function(name2, value) {
+          assertsRequestDecoration(this, name2);
+          this[name2] = value;
         }
       }
     });
@@ -14549,9 +14549,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
-      constructor(name) {
-        super(`CodeGen: "code" for ${name} not defined`);
-        this.value = name.value;
+      constructor(name2) {
+        super(`CodeGen: "code" for ${name2} not defined`);
+        this.value = name2.value;
       }
     };
     var UsedValueState;
@@ -14618,8 +14618,8 @@ var require_scope = __commonJS({
         var _a;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name = this.toName(nameOrPrefix);
-        const { prefix } = name;
+        const name2 = this.toName(nameOrPrefix);
+        const { prefix } = name2;
         const valueKey = (_a = value.key) !== null && _a !== void 0 ? _a : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -14629,12 +14629,12 @@ var require_scope = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name);
+        vs.set(valueKey, name2);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name.setValue(value, { property: prefix, itemIndex });
-        return name;
+        name2.setValue(value, { property: prefix, itemIndex });
+        return name2;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -14643,17 +14643,17 @@ var require_scope = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name) => {
-          if (name.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name}" has no value`);
-          return (0, code_1._)`${scopeName}${name.scopePath}`;
+        return this._reduceValues(values, (name2) => {
+          if (name2.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name2}" has no value`);
+          return (0, code_1._)`${scopeName}${name2.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name) => {
-          if (name.value === void 0)
-            throw new Error(`CodeGen: name "${name}" has no value`);
-          return name.value.code;
+        return this._reduceValues(values, (name2) => {
+          if (name2.value === void 0)
+            throw new Error(`CodeGen: name "${name2}" has no value`);
+          return name2.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -14663,20 +14663,20 @@ var require_scope = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name) => {
-            if (nameSet.has(name))
+          vs.forEach((name2) => {
+            if (nameSet.has(name2))
               return;
-            nameSet.set(name, UsedValueState.Started);
-            let c = valueCode(name);
+            nameSet.set(name2, UsedValueState.Started);
+            let c = valueCode(name2);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name)) {
+              code = (0, code_1._)`${code}${def} ${name2} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name2)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name);
+              throw new ValueError(name2);
             }
-            nameSet.set(name, UsedValueState.Completed);
+            nameSet.set(name2, UsedValueState.Completed);
           });
         }
         return code;
@@ -14753,10 +14753,10 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node {
-      constructor(varKind, name, rhs) {
+      constructor(varKind, name2, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -14976,17 +14976,17 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name, from, to) {
+      constructor(varKind, name2, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name, from, to } = this;
-        return `for(${varKind} ${name}=${from}; ${name}<${to}; ${name}++)` + super.render(opts);
+        const { name: name2, from, to } = this;
+        return `for(${varKind} ${name2}=${from}; ${name2}<${to}; ${name2}++)` + super.render(opts);
       }
       get names() {
         const names2 = addExprNames(super.names, this.from);
@@ -14994,11 +14994,11 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name, iterable) {
+      constructor(loop, varKind, name2, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.iterable = iterable;
       }
       render(opts) {
@@ -15015,9 +15015,9 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name, args, async) {
+      constructor(name2, args, async) {
         super();
-        this.name = name;
+        this.name = name2;
         this.args = args;
         this.async = async;
       }
@@ -15104,10 +15104,10 @@ var require_codegen = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name.prefix] || (this._values[name.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name);
-        return name;
+        const name2 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name2.prefix] || (this._values[name2.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name2);
+        return name2;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -15121,11 +15121,11 @@ var require_codegen = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name = this._scope.toName(nameOrPrefix);
+        const name2 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name.str] = rhs;
-        this._leafNode(new Def(varKind, name, rhs));
-        return name;
+          this._constants[name2.str] = rhs;
+        this._leafNode(new Def(varKind, name2, rhs));
+        return name2;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -15206,20 +15206,20 @@ var require_codegen = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name, from, to), () => forBody(name));
+        const name2 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name2, from, to), () => forBody(name2));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name = this._scope.toName(nameOrPrefix);
+        const name2 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name, (0, code_1._)`${arr}[${i}]`);
-            forBody(name);
+            this.var(name2, (0, code_1._)`${arr}[${i}]`);
+            forBody(name2);
           });
         }
-        return this._for(new ForIter("of", varKind, name, iterable), () => forBody(name));
+        return this._for(new ForIter("of", varKind, name2, iterable), () => forBody(name2));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -15227,8 +15227,8 @@ var require_codegen = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name, obj), () => forBody(name));
+        const name2 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name2, obj), () => forBody(name2));
       }
       // end `for` loop
       endFor() {
@@ -15293,8 +15293,8 @@ var require_codegen = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name, args, async));
+      func(name2, args = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name2, args, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -18008,10 +18008,10 @@ var require_schemes = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name) {
+    function isValidSchemeName(name2) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name
+        name2
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -19026,10 +19026,10 @@ var require_core = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name, format2) {
+      addFormat(name2, format2) {
         if (typeof format2 == "string")
           format2 = new RegExp(format2);
-        this.formats[name] = format2;
+        this.formats[name2] = format2;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -19146,10 +19146,10 @@ var require_core = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name in this.opts.formats) {
-        const format2 = this.opts.formats[name];
+      for (const name2 in this.opts.formats) {
+        const format2 = this.opts.formats[name2];
         if (format2)
-          this.addFormat(name, format2);
+          this.addFormat(name2, format2);
       }
     }
     function addInitialKeywords(defs) {
@@ -23586,10 +23586,10 @@ var require_schemes2 = __commonJS({
         "mailto"
       ]
     );
-    function isValidSchemeName(name) {
+    function isValidSchemeName(name2) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name
+        name2
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -23884,8 +23884,8 @@ var require_schemes2 = __commonJS({
             mailtoComponent.error = mailtoComponent.error || "URI mailto has malformed header fields.";
             continue;
           }
-          const name = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
-          const normalizedName = name.toLowerCase();
+          const name2 = decodeHex(eqIdx === -1 ? token : token.slice(0, eqIdx));
+          const normalizedName = name2.toLowerCase();
           const value = eqIdx === -1 ? "" : token.slice(eqIdx + 1);
           if (normalizedName === "to") {
             const addrs = value.split(",");
@@ -23902,7 +23902,7 @@ var require_schemes2 = __commonJS({
           }
           if (headers === null) headers = /** @type {Record<string,string>} */
           /* @__PURE__ */ Object.create(null);
-          headers[name] = decodeHex(value);
+          headers[name2] = decodeHex(value);
         }
         if (headers !== null) mailtoComponent.headers = headers;
       }
@@ -23928,23 +23928,23 @@ var require_schemes2 = __commonJS({
       if (to.length) mailtoComponent.to = to;
       return mailtoComponent;
     }
-    function mailtoEncodeHeaderName(name) {
-      return encodeWithAllow(name.replace(/%/gu, "%25"), HFNAME);
+    function mailtoEncodeHeaderName(name2) {
+      return encodeWithAllow(name2.replace(/%/gu, "%25"), HFNAME);
     }
     function mailtoSerialize(component, options2) {
       const mailtoComponent = component;
       const to = Array.isArray(mailtoComponent.to) ? mailtoComponent.to.slice() : [];
       const sourceHeaders = mailtoComponent.headers && typeof mailtoComponent.headers === "object" ? Object.assign(/* @__PURE__ */ Object.create(null), mailtoComponent.headers) : /* @__PURE__ */ Object.create(null);
       const headers = /* @__PURE__ */ Object.create(null);
-      for (const name in sourceHeaders) {
-        const normalizedName = name.toLowerCase();
+      for (const name2 in sourceHeaders) {
+        const normalizedName = name2.toLowerCase();
         if (normalizedName === "to") {
-          const addrs = String(sourceHeaders[name]).split(",");
+          const addrs = String(sourceHeaders[name2]).split(",");
           for (let i = 0; i < addrs.length; i++) to.push(addrs[i]);
         } else if (normalizedName === "subject" || normalizedName === "body") {
-          headers[normalizedName] = sourceHeaders[name];
+          headers[normalizedName] = sourceHeaders[name2];
         } else {
-          headers[name] = sourceHeaders[name];
+          headers[name2] = sourceHeaders[name2];
         }
       }
       if (mailtoComponent.subject !== void 0) headers.subject = mailtoComponent.subject;
@@ -23971,9 +23971,9 @@ var require_schemes2 = __commonJS({
       }
       let query = "";
       let count = 0;
-      for (const name in headers) {
+      for (const name2 in headers) {
         if (count++ !== 0) query += "&";
-        query += mailtoEncodeHeaderName(name) + "=" + encodeWithAllow(String(headers[name]), HFNAME);
+        query += mailtoEncodeHeaderName(name2) + "=" + encodeWithAllow(String(headers[name2]), HFNAME);
       }
       if (count !== 0) {
         mailtoComponent.query = query;
@@ -24811,11 +24811,11 @@ var require_dist = __commonJS({
         (0, limit_1.default)(ajv);
       return ajv;
     };
-    formatsPlugin.get = (name, mode = "full") => {
+    formatsPlugin.get = (name2, mode = "full") => {
       const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
-      const f = formats[name];
+      const f = formats[name2];
       if (!f)
-        throw new Error(`Unknown format "${name}"`);
+        throw new Error(`Unknown format "${name2}"`);
       return f;
     };
     function addFormats(ajv, list, fs, exportName) {
@@ -24936,11 +24936,11 @@ var require_standalone = __commonJS({
         var _a;
         const usedValues = {};
         let code = (0, code_1._)`"use strict";`;
-        for (const name in schemas) {
-          const v = getValidateFunc(schemas[name]);
+        for (const name2 in schemas) {
+          const v = getValidateFunc(schemas[name2]);
           if (v) {
             const vCode = validateCode(usedValues, v.source);
-            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name)}`;
+            const exportSyntax = ajv.opts.code.esm ? (0, code_1._)`export const ${(0, code_1.getEsmExportName)(name2)}` : (0, code_1._)`exports${(0, code_1.getProperty)(name2)}`;
             code = (0, code_1._)`${code}${_n}${exportSyntax} = ${(_a = v.source) === null || _a === void 0 ? void 0 : _a.validateName};${_n}${vCode}`;
           }
         }
@@ -24974,14 +24974,14 @@ var require_standalone = __commonJS({
           }
           return void 0;
         }
-        function usedState(name) {
+        function usedState(name2) {
           var _a;
-          return (_a = usedValues[name.prefix]) === null || _a === void 0 ? void 0 : _a.get(name);
+          return (_a = usedValues[name2.prefix]) === null || _a === void 0 ? void 0 : _a.get(name2);
         }
-        function setUsedState(name, state) {
-          const { prefix } = name;
+        function setUsedState(name2, state) {
+          const { prefix } = name2;
           const names2 = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          names2.set(name, state);
+          names2.set(name2, state);
         }
       }
     }
@@ -26110,9 +26110,9 @@ var require_projection = __commonJS({
       // the current slot holder; `slotFields` collects the holder's fields.
       allocScratch(schema, holder, slotFields) {
         if (holder === null) {
-          const name = this.id("scratch");
-          this.decls.push(`const ${name} = ${this.scratchLiteral(schema)}`);
-          return name;
+          const name2 = this.id("scratch");
+          this.decls.push(`const ${name2} = ${this.scratchLiteral(schema)}`);
+          return name2;
         }
         const field = this.id("s");
         slotFields.push([field, this.scratchLiteral(schema)]);
@@ -26120,9 +26120,9 @@ var require_projection = __commonJS({
       }
       allocArray(holder, slotFields) {
         if (holder === null) {
-          const name = this.id("arr");
-          this.decls.push(`const ${name} = []`);
-          return name;
+          const name2 = this.id("arr");
+          this.decls.push(`const ${name2} = []`);
+          return name2;
         }
         const field = this.id("a");
         slotFields.push([field, "[]"]);
@@ -26277,8 +26277,8 @@ var require_location = __commonJS({
         this.jsonPointer = jsonPointer;
       }
       getPropertyLocation(propertyName) {
-        const name = String(propertyName);
-        const segment = /[~/]/.test(name) ? name.replace(/~/g, "~0").replace(/\//g, "~1") : name;
+        const name2 = String(propertyName);
+        const segment = /[~/]/.test(name2) ? name2.replace(/~/g, "~0").replace(/\//g, "~1") : name2;
         const propertyLocation = new _Location(
           this.schema[propertyName],
           this.schemaId,
@@ -27501,11 +27501,11 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return maxDepth;
     }
-    function schemaDepthError(maxDepth, name) {
-      const prefix = name ? `"${name}" ` : "";
+    function schemaDepthError(maxDepth, name2) {
+      const prefix = name2 ? `"${name2}" ` : "";
       return new Error(`${prefix}schema exceeds maximum depth of ${maxDepth}`);
     }
-    function assertObjectDepth(schema, maxDepth, name) {
+    function assertObjectDepth(schema, maxDepth, name2) {
       const stack = [{ value: schema, depth: 0, exit: false }];
       const path = /* @__PURE__ */ new WeakSet();
       let hasRef = false;
@@ -27514,7 +27514,7 @@ const asInteger = serializer.asInteger.bind(serializer)
         const value = entry.value;
         if (typeof value !== "object" || value === null) continue;
         if (entry.depth > maxDepth * 2) {
-          throw schemaDepthError(maxDepth, name);
+          throw schemaDepthError(maxDepth, name2);
         }
         if (entry.exit) {
           path.delete(value);
@@ -27537,13 +27537,13 @@ const asInteger = serializer.asInteger.bind(serializer)
       }
       return hasRef;
     }
-    function assertSchemaDepth(schema, maxDepth, name) {
+    function assertSchemaDepth(schema, maxDepth, name2) {
       const stack = [{ schema, depth: 0 }];
       while (stack.length > 0) {
         const entry = stack.pop();
         const currentSchema = entry.schema;
         if (entry.depth > maxDepth) {
-          throw schemaDepthError(maxDepth, name);
+          throw schemaDepthError(maxDepth, name2);
         }
         if (typeof currentSchema !== "object" || currentSchema === null) continue;
         const nestedDepth = entry.depth + 1;
@@ -27587,15 +27587,15 @@ const asInteger = serializer.asInteger.bind(serializer)
         }
       }
     }
-    function isValidSchema(schema, name) {
+    function isValidSchema(schema, name2) {
       if (!validate(schema)) {
-        if (name) {
-          name = `"${name}" `;
+        if (name2) {
+          name2 = `"${name2}" `;
         } else {
-          name = "";
+          name2 = "";
         }
         const first = validate.errors[0];
-        const err = new Error(`${name}schema is invalid: data${first.instancePath} ${first.message}`);
+        const err = new Error(`${name2}schema is invalid: data${first.instancePath} ${first.message}`);
         err.errors = isValidSchema.errors;
         throw err;
       }
@@ -27699,12 +27699,12 @@ const asInteger = serializer.asInteger.bind(serializer)
       return escapeRefForAjv(resolveValidatorSchemaRef(context, location));
     }
     function buildValidation(context, schemaRef, input) {
-      let name = context.validatorFunctions.get(schemaRef);
-      if (name === void 0) {
-        name = `validate_${context.validatorFunctions.size}`;
-        context.validatorFunctions.set(schemaRef, name);
+      let name2 = context.validatorFunctions.get(schemaRef);
+      if (name2 === void 0) {
+        name2 = `validate_${context.validatorFunctions.size}`;
+        context.validatorFunctions.set(schemaRef, name2);
       }
-      return `(${name} || (${name} = validator.getSchemaValidator(${JSON.stringify(schemaRef)})))(${input})`;
+      return `(${name2} || (${name2} = validator.getSchemaValidator(${JSON.stringify(schemaRef)})))(${input})`;
     }
     function resolveValidatorSchemaRef(context, location) {
       let schemaRef = location.getSchemaRef();
@@ -27831,7 +27831,7 @@ const asInteger = serializer.asInteger.bind(serializer)
     const JSON_STR_EMPTY_ARRAY = JSON_STR_BEGIN_ARRAY + JSON_STR_END_ARRAY
     const JSON_STR_EMPTY_STRING = JSON_STR_QUOTE + JSON_STR_QUOTE
     const JSON_STR_NULL = 'null'
-    ${[...context.validatorFunctions.values()].map((name) => `let ${name}`).join("\n    ")}
+    ${[...context.validatorFunctions.values()].map((name2) => `let ${name2}`).join("\n    ")}
   `;
       if (projection !== null) {
         contextFunctionCode += projection;
@@ -29220,11 +29220,11 @@ var require_re = __commonJS({
       }
       return value;
     };
-    var createToken = (name, value, isGlobal) => {
+    var createToken = (name2, value, isGlobal) => {
       const safe = makeSafeRegex(value);
       const index2 = R++;
-      debug(name, index2, value);
-      t[name] = index2;
+      debug(name2, index2, value);
+      t[name2] = index2;
       src[index2] = value;
       safeSrc[index2] = safe;
       re[index2] = new RegExp(value, isGlobal ? "g" : void 0);
@@ -31399,21 +31399,21 @@ var require_plugin_utils = __commonJS({
     function checkDecorators(fn) {
       const meta = getMeta(fn);
       if (!meta) return;
-      const { decorators, name } = meta;
+      const { decorators, name: name2 } = meta;
       if (!decorators) return;
-      if (decorators.fastify) _checkDecorators(this, "Fastify", decorators.fastify, name);
-      if (decorators.reply) _checkDecorators(this, "Reply", decorators.reply, name);
-      if (decorators.request) _checkDecorators(this, "Request", decorators.request, name);
+      if (decorators.fastify) _checkDecorators(this, "Fastify", decorators.fastify, name2);
+      if (decorators.reply) _checkDecorators(this, "Reply", decorators.reply, name2);
+      if (decorators.request) _checkDecorators(this, "Request", decorators.request, name2);
     }
     var checks = {
       Fastify: exist,
       Request: existRequest,
       Reply: existReply
     };
-    function _checkDecorators(that, instance, decorators, name) {
+    function _checkDecorators(that, instance, decorators, name2) {
       assert(Array.isArray(decorators), "The decorators should be an array of strings");
       decorators.forEach((decorator) => {
-        const withPluginName = typeof name === "string" ? ` required by '${name}'` : "";
+        const withPluginName = typeof name2 === "string" ? ` required by '${name2}'` : "";
         if (!checks[instance].call(that, decorator)) {
           throw new FST_ERR_PLUGIN_NOT_PRESENT_IN_INSTANCE(decorator, withPluginName, instance);
         }
@@ -31434,10 +31434,10 @@ var require_plugin_utils = __commonJS({
     function registerPluginName(fn) {
       const meta = getMeta(fn);
       if (!meta) return;
-      const name = meta.name;
-      if (!name) return;
-      this[kRegisteredPlugins].push(name);
-      return name;
+      const name2 = meta.name;
+      if (!name2) return;
+      this[kRegisteredPlugins].push(name2);
+      return name2;
     }
     function checkPluginHealthiness(fn, pluginName) {
       if (fn.constructor.name === "AsyncFunction" && fn.length === 3) {
@@ -32671,21 +32671,21 @@ var require_tokenizer = __commonJS({
                 group2.notFollowedBy = true;
                 group2.remember = false;
               } else if (c === "<") {
-                let name = "";
+                let name2 = "";
                 if (captureGroupFirstChar.test(str[i])) {
-                  name += str[i];
+                  name2 += str[i];
                   i++;
                 } else {
                   throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Invalid capture group name, character '${str[i]}' after '<' at column ${i + 1}`);
                 }
                 while (i < str.length && captureGroupChars.test(str[i])) {
-                  name += str[i];
+                  name2 += str[i];
                   i++;
                 }
                 if (str[i] !== ">") {
                   throw new SyntaxError(`Invalid regular expression: /${regexpStr}/: Unclosed capture group name, expected '>', found '${str[i]}' at column ${i + 1}`);
                 }
-                group2.name = name;
+                group2.name = name2;
                 i++;
               } else if (c === ":") {
                 group2.remember = false;
@@ -33879,10 +33879,10 @@ var require_compiler = __commonJS({
         this.routerConst = this.addConst(router, "router");
       }
       addConst(value, hint) {
-        const name = `${hint}_${this.constNames.length}`;
-        this.constNames.push(name);
+        const name2 = `${hint}_${this.constNames.length}`;
+        this.constNames.push(name2);
         this.constValues.push(value);
-        return name;
+        return name2;
       }
       emit(line) {
         this.lines.push("  ".repeat(this.indent) + line);
@@ -33987,23 +33987,23 @@ var require_compiler = __commonJS({
       // bounded loop and hands anything longer over to the regex. A wildcard
       // consumes the rest of the path, so its scanner knows the length up front
       // and can pick the strategy before looping.
-      scanFunction(name, stops, knowsLength) {
+      scanFunction(name2, stops, knowsLength) {
         const checks = stops.concat(37).map((code) => `c === ${code}`).join(" || ");
         const charClass = stops.concat(37).map((code) => "\\x" + code.toString(16).padStart(2, "0")).join("");
         const lines2 = [
           // A global regex with lastIndex finds the first stop char in one
           // native call, without allocating a match result.
-          `const ${name}Regex = /[${charClass}]/g`,
-          `function ${name}Long (path, i, len) {`,
-          `  ${name}Regex.lastIndex = i`,
-          `  if (!${name}Regex.test(path)) return len`,
-          `  i = ${name}Regex.lastIndex - 1`,
+          `const ${name2}Regex = /[${charClass}]/g`,
+          `function ${name2}Long (path, i, len) {`,
+          `  ${name2}Regex.lastIndex = i`,
+          `  if (!${name2}Regex.test(path)) return len`,
+          `  i = ${name2}Regex.lastIndex - 1`,
           "  return path.charCodeAt(i) === 37 ? -1 : i",
           "}",
-          `function ${name} (path, i, len) {`
+          `function ${name2} (path, i, len) {`
         ];
         if (knowsLength) {
-          lines2.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name}Long(path, i, len)`);
+          lines2.push(`  if (len - i > ${SCAN_LOOP_MAX_LENGTH}) return ${name2}Long(path, i, len)`);
           lines2.push("  for (; i < len; i++) {");
         } else {
           lines2.push(`  const limit = len - i > ${SCAN_LOOP_MAX_LENGTH} ? i + ${SCAN_LOOP_MAX_LENGTH} : len`);
@@ -34017,7 +34017,7 @@ var require_compiler = __commonJS({
         if (knowsLength) {
           lines2.push("  return len");
         } else {
-          lines2.push(`  return i === len ? len : ${name}Long(path, i, len)`);
+          lines2.push(`  return i === len ? len : ${name2}Long(path, i, len)`);
         }
         lines2.push("}");
         return lines2.join("\n");
@@ -34090,14 +34090,14 @@ var require_compiler = __commonJS({
           }
           return;
         }
-        const name = `subtree_${this.functions.length}`;
+        const name2 = `subtree_${this.functions.length}`;
         this.functions.push({
-          name,
+          name: name2,
           paramsCount,
           lines: bodyLines.map((line) => "  " + substitutePosition(line, "i").replaceAll(RETRY_PLACEHOLDER, "return FLAG"))
         });
         const result = `r${this.uid++}`;
-        this.emit(`const ${result} = ${name}(${this.subtreeArguments(paramsCount, this.position(base2, offset))})`);
+        this.emit(`const ${result} = ${name2}(${this.subtreeArguments(paramsCount, this.position(base2, offset))})`);
         this.emit(`if (${result} !== NO_MATCH) {`);
         this.emit(`  if (${result} !== FLAG) return ${result}`);
         if (this.raw) {
@@ -36486,12 +36486,12 @@ function stringifyCookie(cookie, options2) {
   const keys = Object.keys(cookie);
   let str = "";
   for (let i = 0; i < keys.length; i++) {
-    const name = keys[i];
-    const val = cookie[name];
+    const name2 = keys[i];
+    const val = cookie[name2];
     if (val === void 0)
       continue;
-    if (!cookieNameRegExp.test(name)) {
-      throw new TypeError(`cookie name is invalid: ${name}`);
+    if (!cookieNameRegExp.test(name2)) {
+      throw new TypeError(`cookie name is invalid: ${name2}`);
     }
     const value = enc(val);
     if (enc !== defaultEncode && !cookieValueRegExp.test(value)) {
@@ -36499,7 +36499,7 @@ function stringifyCookie(cookie, options2) {
     }
     if (str)
       str += "; ";
-    str += name + "=" + value;
+    str += name2 + "=" + value;
   }
   return str;
 }
@@ -36721,16 +36721,16 @@ var require_cookies = __commonJS({
       if (Array.isArray(cookies)) {
         return cookies;
       }
-      return Object.keys(cookies).map((name) => {
-        const item2 = cookies[name];
+      return Object.keys(cookies).map((name2) => {
+        const item2 = cookies[name2];
         if (item2 !== null && typeof item2 === "object") {
           return {
-            name: item2.name || name,
+            name: item2.name || name2,
             value: item2.value,
             path: item2.path
           };
         }
-        return { name, value: item2 };
+        return { name: name2, value: item2 };
       });
     }
     function encodeCookies(cookies, requestPath) {
@@ -36801,15 +36801,15 @@ Content-Disposition: form-data`;
       const normalizeLinefeeds = (value) => value.replace(/\r?\n|\r/g, "\r\n");
       const linebreak = new Uint8Array([13, 10]);
       async function* asyncIterator() {
-        for (const [name, value] of formdata) {
+        for (const [name2, value] of formdata) {
           if (typeof value === "string") {
-            yield textEncoder.encode(`${prefix}; name="${escape2(normalizeLinefeeds(name))}"\r
+            yield textEncoder.encode(`${prefix}; name="${escape2(normalizeLinefeeds(name2))}"\r
 \r
 `);
             yield textEncoder.encode(`${normalizeLinefeeds(value)}\r
 `);
           } else {
-            let header = `${prefix}; name="${escape2(normalizeLinefeeds(name))}"`;
+            let header = `${prefix}; name="${escape2(normalizeLinefeeds(name2))}"`;
             value.name && (header += `; filename="${escape2(value.name)}"`);
             header += `\r
 Content-Type: ${value.type || "application/octet-stream"}\r
@@ -37108,15 +37108,15 @@ var require_set_cookie = __commonJS({
         return null;
       }
       var parsed = parseNameValuePair(nameValuePairStr);
-      var name = parsed.name;
+      var name2 = parsed.name;
       var value = parsed.value;
-      if (!name && !value) {
+      if (!name2 && !value) {
         return null;
       }
       options2 = options2 ? Object.assign({}, defaultParseOptions, options2) : defaultParseOptions;
-      if (isForbiddenKey(name)) {
+      if (isForbiddenKey(name2)) {
         if (!options2.silent) {
-          console.warn("set-cookie-parser: dropping cookie due to name:", name);
+          console.warn("set-cookie-parser: dropping cookie due to name:", name2);
         }
         return null;
       }
@@ -37131,7 +37131,7 @@ var require_set_cookie = __commonJS({
         }
       }
       var cookie = createNullObj();
-      cookie.name = name;
+      cookie.name = name2;
       cookie.value = value;
       parts.forEach(function(part) {
         var sides = part.split("=");
@@ -37176,16 +37176,16 @@ var require_set_cookie = __commonJS({
       return cookie;
     }
     function parseNameValuePair(nameValuePairStr) {
-      var name = "";
+      var name2 = "";
       var value = "";
       var nameValueArr = nameValuePairStr.split("=");
       if (nameValueArr.length > 1) {
-        name = nameValueArr.shift();
+        name2 = nameValueArr.shift();
         value = nameValueArr.join("=");
       } else {
         value = nameValuePairStr;
       }
-      return { name: trimWsp(name), value: trimWsp(value) };
+      return { name: trimWsp(name2), value: trimWsp(value) };
     }
     function trimWsp(str) {
       var start = 0;
@@ -37510,11 +37510,11 @@ var require_response = __commonJS({
     }
     function copyHeaders(response) {
       response._lightMyRequest.headers = Object.assign({}, response.getHeaders());
-      ["Date", "Connection", "Transfer-Encoding"].forEach((name) => {
-        const regex = new RegExp("\\r\\n" + name + ": ([^\\r]*)\\r\\n");
+      ["Date", "Connection", "Transfer-Encoding"].forEach((name2) => {
+        const regex = new RegExp("\\r\\n" + name2 + ": ([^\\r]*)\\r\\n");
         const field = response._header?.match(regex);
         if (field) {
-          response._lightMyRequest.headers[name.toLowerCase()] = field[1];
+          response._lightMyRequest.headers[name2.toLowerCase()] = field[1];
         }
       });
     }
@@ -38915,8 +38915,8 @@ var require_fastify = __commonJS({
         onClose: null,
         close: null,
         printPlugins: null,
-        hasPlugin: function(name) {
-          return this[pluginUtils.kRegisteredPlugins].includes(name) || this[kPluginNameChain].includes(name);
+        hasPlugin: function(name2) {
+          return this[pluginUtils.kRegisteredPlugins].includes(name2) || this[kPluginNameChain].includes(name2);
         },
         // http server
         listen,
@@ -39177,20 +39177,20 @@ var require_fastify = __commonJS({
       function withTypeProvider() {
         return this;
       }
-      function addHook(name, fn) {
+      function addHook(name2, fn) {
         throwIfAlreadyStarted('Cannot call "addHook"!');
         if (fn == null) {
-          throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name, fn);
+          throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name2, fn);
         }
-        if (name === "onSend" || name === "preSerialization" || name === "onError" || name === "preParsing") {
+        if (name2 === "onSend" || name2 === "preSerialization" || name2 === "onError" || name2 === "preParsing") {
           if (fn.constructor.name === "AsyncFunction" && fn.length === 4) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
-        } else if (name === "onReady" || name === "onListen") {
+        } else if (name2 === "onReady" || name2 === "onListen") {
           if (fn.constructor.name === "AsyncFunction" && fn.length !== 0) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
-        } else if (name === "onRequestAbort") {
+        } else if (name2 === "onRequestAbort") {
           if (fn.constructor.name === "AsyncFunction" && fn.length !== 1) {
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
@@ -39199,23 +39199,23 @@ var require_fastify = __commonJS({
             throw new errorCodes.FST_ERR_HOOK_INVALID_ASYNC_HANDLER();
           }
         }
-        if (name === "onClose" && typeof fn !== "function") {
+        if (name2 === "onClose" && typeof fn !== "function") {
           if (typeof fn[Symbol.asyncDispose] === "function") {
             fn = asyncDisposableHook(fn);
           } else if (typeof fn[Symbol.dispose] === "function") {
             fn = disposableHook(fn);
           } else {
-            throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name, Object.prototype.toString.call(fn));
+            throw new errorCodes.FST_ERR_HOOK_INVALID_HANDLER(name2, Object.prototype.toString.call(fn));
           }
         }
-        if (name === "onClose") {
+        if (name2 === "onClose") {
           this.onClose(fn.bind(this));
-        } else if (name === "onReady" || name === "onListen" || name === "onRoute" || name === "preClose") {
-          this[kHooks].add(name, fn);
+        } else if (name2 === "onReady" || name2 === "onListen" || name2 === "onRoute" || name2 === "preClose") {
+          this[kHooks].add(name2, fn);
         } else {
           this.after((err, done) => {
             try {
-              _addHook.call(this, name, fn);
+              _addHook.call(this, name2, fn);
               done(err);
             } catch (err2) {
               done(err2);
@@ -39223,9 +39223,9 @@ var require_fastify = __commonJS({
           });
         }
         return this;
-        function _addHook(name2, fn2) {
-          this[kHooks].add(name2, fn2);
-          this[kChildren].forEach((child2) => _addHook.call(child2, name2, fn2));
+        function _addHook(name3, fn2) {
+          this[kHooks].add(name3, fn2);
+          this[kChildren].forEach((child2) => _addHook.call(child2, name3, fn2));
         }
       }
       function addSchema(schema) {
@@ -39683,14 +39683,14 @@ var require_PartStream = __commonJS({
 var require_getLimit = __commonJS({
   "node_modules/.pnpm/@fastify+busboy@3.2.6/node_modules/@fastify/busboy/lib/utils/getLimit.js"(exports, module) {
     "use strict";
-    module.exports = function getLimit(limits, name, defaultLimit) {
-      if (!limits || limits[name] === void 0 || limits[name] === null) {
+    module.exports = function getLimit(limits, name2, defaultLimit) {
+      if (!limits || limits[name2] === void 0 || limits[name2] === null) {
         return defaultLimit;
       }
-      if (typeof limits[name] !== "number" || isNaN(limits[name])) {
-        throw new TypeError("Limit " + name + " is not a valid number");
+      if (typeof limits[name2] !== "number" || isNaN(limits[name2])) {
+        throw new TypeError("Limit " + name2 + " is not a valid number");
       }
-      return limits[name];
+      return limits[name2];
     };
   }
 });
@@ -41713,11 +41713,11 @@ var require_toCamelCase = __commonJS({
     function upperFirst(_match, char) {
       return char.toUpperCase();
     }
-    module.exports = function toCamelCase(name) {
-      if (name[0] === "@") {
-        name = name.slice(1).replace("/", "-");
+    module.exports = function toCamelCase(name2) {
+      if (name2[0] === "@") {
+        name2 = name2.slice(1).replace("/", "-");
       }
-      return name.replace(KEBAB_REG, upperFirst);
+      return name2.replace(KEBAB_REG, upperFirst);
     };
   }
 });
@@ -42346,8 +42346,8 @@ var require_multipart2 = __commonJS({
             cleanup(err);
           }
         }
-        function onField(name, fieldValue, fieldnameTruncated, valueTruncated, encoding, contentType) {
-          if (name in Object.prototype) {
+        function onField(name2, fieldValue, fieldnameTruncated, valueTruncated, encoding, contentType) {
+          if (name2 in Object.prototype) {
             onError(new PrototypeViolationError());
             return;
           }
@@ -42366,7 +42366,7 @@ var require_multipart2 = __commonJS({
           }
           const value = {
             type: "field",
-            fieldname: name,
+            fieldname: name2,
             mimetype: contentType,
             encoding,
             value: fieldValue,
@@ -42374,17 +42374,17 @@ var require_multipart2 = __commonJS({
             valueTruncated,
             fields: body
           };
-          if (body[name] === void 0) {
-            body[name] = value;
-          } else if (Array.isArray(body[name])) {
-            body[name].push(value);
+          if (body[name2] === void 0) {
+            body[name2] = value;
+          } else if (Array.isArray(body[name2])) {
+            body[name2].push(value);
           } else {
-            body[name] = [body[name], value];
+            body[name2] = [body[name2], value];
           }
           ch(value);
         }
-        function onFile(name, file, filename, encoding, mimetype) {
-          if (name in Object.prototype) {
+        function onFile(name2, file, filename, encoding, mimetype) {
+          if (name2 in Object.prototype) {
             streamToNull(file).catch(() => {
             });
             onError(new PrototypeViolationError());
@@ -42393,7 +42393,7 @@ var require_multipart2 = __commonJS({
           const throwFileSizeLimit = typeof opts.throwFileSizeLimit === "boolean" ? opts.throwFileSizeLimit : defaultThrowFileSizeLimit;
           const value = {
             type: "file",
-            fieldname: name,
+            fieldname: name2,
             filename,
             encoding,
             mimetype,
@@ -42440,12 +42440,12 @@ var require_multipart2 = __commonJS({
               onError(err);
             });
           }
-          if (body[name] === void 0) {
-            body[name] = value;
-          } else if (Array.isArray(body[name])) {
-            body[name].push(value);
+          if (body[name2] === void 0) {
+            body[name2] = value;
+          } else if (Array.isArray(body[name2])) {
+            body[name2].push(value);
           } else {
-            body[name] = [body[name], value];
+            body[name2] = [body[name2], value];
           }
           currentFile = file;
           ch(value);
@@ -46435,7 +46435,7 @@ var require_createHtmlDocument = __commonJS({
 var require_normalizeList = __commonJS({
   "node_modules/.pnpm/@fastify+send@4.2.1/node_modules/@fastify/send/lib/normalizeList.js"(exports, module) {
     "use strict";
-    function normalizeList(val, name) {
+    function normalizeList(val, name2) {
       if (typeof val === "string") {
         return [val];
       } else if (val === false) {
@@ -46443,12 +46443,12 @@ var require_normalizeList = __commonJS({
       } else if (Array.isArray(val)) {
         for (let i = 0, il = val.length; i < il; ++i) {
           if (typeof val[i] !== "string") {
-            throw new TypeError(name + " must be array of strings or false");
+            throw new TypeError(name2 + " must be array of strings or false");
           }
         }
         return val;
       } else {
-        throw new TypeError(name + " must be array of strings or false");
+        throw new TypeError(name2 + " must be array of strings or false");
       }
     }
     module.exports.normalizeList = normalizeList;
@@ -47165,8 +47165,8 @@ var require_http_errors = __commonJS({
       inherits(HttpError2, Error);
       return HttpError2;
     }
-    function createClientErrorConstructor(HttpError2, name, code) {
-      var className = toClassName(name);
+    function createClientErrorConstructor(HttpError2, name2, code) {
+      var className = toClassName(name2);
       function ClientError(message) {
         var msg = message != null ? message : statuses.message[code];
         var err = new Error(msg);
@@ -47204,8 +47204,8 @@ var require_http_errors = __commonJS({
         return val instanceof Error && typeof val.expose === "boolean" && typeof val.statusCode === "number" && val.status === val.statusCode;
       };
     }
-    function createServerErrorConstructor(HttpError2, name, code) {
-      var className = toClassName(name);
+    function createServerErrorConstructor(HttpError2, name2, code) {
+      var className = toClassName(name2);
       function ServerError(message) {
         var msg = message != null ? message : statuses.message[code];
         var err = new Error(msg);
@@ -47232,33 +47232,33 @@ var require_http_errors = __commonJS({
       ServerError.prototype.expose = false;
       return ServerError;
     }
-    function nameFunc(func, name) {
+    function nameFunc(func, name2) {
       var desc = Object.getOwnPropertyDescriptor(func, "name");
       if (desc && desc.configurable) {
-        desc.value = name;
+        desc.value = name2;
         Object.defineProperty(func, "name", desc);
       }
     }
     function populateConstructorExports(exports2, codes, HttpError2) {
       codes.forEach(function forEachCode(code) {
         var CodeError;
-        var name = toIdentifier(statuses.message[code]);
+        var name2 = toIdentifier(statuses.message[code]);
         switch (codeClass(code)) {
           case 400:
-            CodeError = createClientErrorConstructor(HttpError2, name, code);
+            CodeError = createClientErrorConstructor(HttpError2, name2, code);
             break;
           case 500:
-            CodeError = createServerErrorConstructor(HttpError2, name, code);
+            CodeError = createServerErrorConstructor(HttpError2, name2, code);
             break;
         }
         if (CodeError) {
           exports2[code] = CodeError;
-          exports2[name] = CodeError;
+          exports2[name2] = CodeError;
         }
       });
     }
-    function toClassName(name) {
-      return name.slice(-5) === "Error" ? name : name + "Error";
+    function toClassName(name2) {
+      return name2.slice(-5) === "Error" ? name2 : name2 + "Error";
     }
   }
 });
@@ -49548,6 +49548,18 @@ function sizedToy(size, toy, withArticle = true) {
 
 // packages/shared/src/play.ts
 var PUZZLE_FRAME = { x: 30, y: 100, w: 600, h: 400 };
+function changeTargets(spec2) {
+  if (spec2.kind === "remove") {
+    const left = new Set(spec2.after.map((item2) => item2.id));
+    const gone = spec2.before.find((item2) => !left.has(item2.id));
+    return [`c${gone.sprite}`];
+  }
+  const before = new Map(spec2.before.map((item2) => [item2.id, item2]));
+  return spec2.after.filter((item2) => {
+    const old = before.get(item2.id);
+    return !old || old.sprite !== item2.sprite || old.x !== item2.x || old.y !== item2.y || Boolean(old.flip) !== Boolean(item2.flip);
+  }).map((item2) => item2.id);
+}
 
 // apps/server/src/app.ts
 var import_fastify = __toESM(require_fastify(), 1);
@@ -50019,7 +50031,7 @@ var operationsAndParts = (rng, level) => {
 var mentalMath = (rng, level) => {
   const n = rng.int(2, level < 3 ? 9 : 39);
   const forms = ["double", "near-double", "make-ten", "jump", "compensate", "ten-plus", "small-move", "ten-pair"];
-  const form = pick(rng, level === 1 ? ["double", "small-move", "ten-pair"] : level === 2 ? forms.filter((name) => name !== "compensate") : forms);
+  const form = pick(rng, level === 1 ? ["double", "small-move", "ten-pair"] : level === 2 ? forms.filter((name2) => name2 !== "compensate") : forms);
   const move = (start2, jump, op, exercise2, findJump = false) => ({ ...exercise2, movement: { start: start2, jump, op, ...findJump ? { findJump } : {} } });
   if (form === "ten-pair") {
     const first = rng.int(1, 9);
@@ -50280,16 +50292,16 @@ var solidShapes = (rng, level) => {
     const base2 = pick(rng, ["carr\xE9e", "rectangulaire", "triangulaire"]);
     const sides = base2 === "triangulaire" ? 3 : 4;
     const prism = rng.int(0, 1) === 0;
-    const name = prism ? `Le prisme \xE0 base ${base2}` : `La pyramide \xE0 base ${base2}`;
+    const name2 = prism ? `Le prisme \xE0 base ${base2}` : `La pyramide \xE0 base ${base2}`;
     const faces = sides + (prism ? 2 : 1);
     const sidesDescription = prism ? `${sides} rectangles sur les c\xF4t\xE9s` : `${sides} triangles qui se rejoignent en une pointe`;
     const bases = prism ? "deux bases identiques" : "une seule base";
     if (level >= 4 && rng.int(0, 1) === 0) {
-      return item("solid", `Combien de faces compte ${name.toLowerCase()} ?`, faces, [3, 4, 5, 6, 7], "Compte les bases, puis une face lat\xE9rale pour chaque c\xF4t\xE9 de la base.", `${name} a ${bases} et ${sidesDescription}. Cela fait ${faces} faces.`);
+      return item("solid", `Combien de faces compte ${name2.toLowerCase()} ?`, faces, [3, 4, 5, 6, 7], "Compte les bases, puis une face lat\xE9rale pour chaque c\xF4t\xE9 de la base.", `${name2} a ${bases} et ${sidesDescription}. Cela fait ${faces} faces.`);
     }
     const options2 = ["carr\xE9e", "rectangulaire", "triangulaire"].flatMap((shape) => [`Le prisme \xE0 base ${shape}`, `La pyramide \xE0 base ${shape}`]);
     const baseDescription = prism ? `deux bases de forme ${base2}` : `une base de forme ${base2}`;
-    return item("solid", `Quel solide poss\xE8de ${baseDescription} et ${sidesDescription} ?`, name, options2, "Observe la forme de la base et v\xE9rifie si les faces lat\xE9rales se rejoignent en une pointe.", `${name} a ${bases} et ${sidesDescription}.`);
+    return item("solid", `Quel solide poss\xE8de ${baseDescription} et ${sidesDescription} ?`, name2, options2, "Observe la forme de la base et v\xE9rifie si les faces lat\xE9rales se rejoignent en une pointe.", `${name2} a ${bases} et ${sidesDescription}.`);
   }
   if (level >= 2 && rng.int(0, 2) === 0) {
     const faces = pick(rng, [
@@ -51610,11 +51622,11 @@ var places = [
 var cells = [0, 1, 2, 3, 5, 6, 7, 8];
 var directionText = (distance, negative, positive) => `${Math.abs(distance)} ${Math.abs(distance) === 1 ? "case" : "cases"} ${distance < 0 ? negative : positive}`;
 function neighbourhood(rng, grade, difficulty) {
-  const landmarks = rng.shuffle(places).map(([name, icon], index2) => ({ name, icon, cell: cells[index2] }));
+  const landmarks = rng.shuffle(places).map(([name2, icon], index2) => ({ name: name2, icon, cell: cells[index2] }));
   const route = grade === 1 || difficulty >= 2 ? rng.int(0, difficulty === 1 ? 1 : 2) : 0;
   const possible = route === 2 && difficulty >= 3 ? landmarks.filter((place) => place.cell % 2 === 0) : landmarks.filter((place) => place.cell % 2 === 1);
   const destination = rng.pick(grade === 1 && difficulty >= 2 || route !== 0 ? possible : landmarks);
-  const activity = places.find(([name]) => name === destination.name)[2];
+  const activity = places.find(([name2]) => name2 === destination.name)[2];
   const board = { kind: "neighbourhood", start: 4, places: landmarks };
   const choices = landmarks.map((place) => place.name);
   if (route === 0 || grade === 1 && difficulty === 1 && route === 1) {
@@ -51993,7 +52005,7 @@ function playRound(activity, difficulty, rng, recent) {
 var activities = {
   shapes: { title: "Les formes du jardin", description: "Retrouve la m\xEAme forme", items: preschoolShapeLevels[2], prompt: "Touche la m\xEAme forme." },
   baskets: { title: "Les petits paniers", description: "\xC9coute et trouve le bon panier", items: ["1", "2", "3", "4"], prompt: "\xC9coute et touche un panier." },
-  animals: { title: "Les amis du jardin", description: "\xC9coute et retrouve un animal", items: preschoolAnimalLevels[3].map(([name]) => name), prompt: "Retrouve cet animal." },
+  animals: { title: "Les amis du jardin", description: "\xC9coute et retrouve un animal", items: preschoolAnimalLevels[3].map(([name2]) => name2), prompt: "Retrouve cet animal." },
   "count-flowers": { ...preschoolNumberCards["count-flowers"], items: ["1", "2", "3", "4"], prompt: "Compte les fleurs. Touche le bon nombre." },
   "match-butterflies": { ...preschoolNumberCards["match-butterflies"], items: ["1", "2", "3", "4"], prompt: "Regarde les papillons en haut. Touche le groupe qui en a autant." }
 };
@@ -52002,7 +52014,7 @@ var additionalLevels = { ...gardenLevels, ...playLevels };
 var additionalHints = { ...gardenHints, ...playHints };
 var names = Object.keys(activities);
 var newNames = Object.keys(additionalCards);
-var skill = (name) => `cognitive.preschool-${name}`;
+var skill = (name2) => `cognitive.preschool-${name2}`;
 var quantities = ["aucune pomme", "une pomme", "deux pommes", "trois pommes", "quatre pommes"];
 var preschoolAnimalHint = "\xC9coute le nom de l\u2019animal, puis regarde les images.";
 var animalArticles = new Map(preschoolAnimalLevels[3]);
@@ -52010,10 +52022,10 @@ function rotatingVisualChoices(activity, rng, available, count, recentKeys) {
   const recent = recentKeys.filter((key) => key.startsWith(`preschool:${activity}:`)).map((key) => key.split(":"));
   const recentlyShown = new Set(recent.slice(0, 2).flatMap(([, , target, options2]) => [target, ...options2?.split(".") ?? []]));
   const targets = recent.map(([, , target]) => target);
-  const fresh = available.filter((name) => !targets.includes(name));
-  const unseen = fresh.filter((name) => !recentlyShown.has(name));
-  const sample = unseen.length ? rng.pick(unseen) : fresh.length ? rng.pick(fresh) : available.reduce((oldest, name) => targets.indexOf(name) > targets.indexOf(oldest) ? name : oldest);
-  const alternatives = rng.shuffle(available.filter((name) => name !== sample)).sort((a, b) => Number(recentlyShown.has(a)) - Number(recentlyShown.has(b))).slice(0, count - 1);
+  const fresh = available.filter((name2) => !targets.includes(name2));
+  const unseen = fresh.filter((name2) => !recentlyShown.has(name2));
+  const sample = unseen.length ? rng.pick(unseen) : fresh.length ? rng.pick(fresh) : available.reduce((oldest, name2) => targets.indexOf(name2) > targets.indexOf(oldest) ? name2 : oldest);
+  const alternatives = rng.shuffle(available.filter((name2) => name2 !== sample)).sort((a, b) => Number(recentlyShown.has(a)) - Number(recentlyShown.has(b))).slice(0, count - 1);
   return { sample, options: rng.shuffle([sample, ...alternatives]) };
 }
 function visualChoices(activity, rng, available, count, recentKeys) {
@@ -52041,18 +52053,18 @@ function preschoolHint(activity, sample, scene, variation) {
   }
   return additionalHints[activity];
 }
-var preschoolSkills = names.map((name) => ({
-  id: skill(name),
+var preschoolSkills = names.map((name2) => ({
+  id: skill(name2),
   version: 1,
   subject: "cognitive",
   cycle: 1,
   grade: 0,
-  title: activities[name].title,
-  titleFr: activities[name].title,
-  description: activities[name].description,
+  title: activities[name2].title,
+  titleFr: activities[name2].title,
+  description: activities[name2].description,
   prerequisites: [],
   exerciseTypes: [],
-  levels: name === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Jusqu\u2019\xE0 quatre pommes, dispos\xE9es autrement" } : name === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec", 4: "40 animaux : la faune du Qu\xE9bec, l\u2019\xE9l\xE9phant, la girafe et le lion" } : isPreschoolNumberActivity(name) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
+  levels: name2 === "baskets" ? { 1: "Une ou deux pommes", 2: "De une \xE0 trois pommes", 3: "Jusqu\u2019\xE0 quatre pommes, dispos\xE9es autrement" } : name2 === "animals" ? { 1: "12 animaux familiers", 2: "20 animaux de la ferme et du jardin", 3: "28 animaux, dont ceux des bois du Qu\xE9bec", 4: "40 animaux : la faune du Qu\xE9bec, l\u2019\xE9l\xE9phant, la girafe et le lion" } : isPreschoolNumberActivity(name2) ? { 1: "Quantit\xE9s de un \xE0 deux", 2: "Quantit\xE9s de un \xE0 trois", 3: "Quantit\xE9s de un \xE0 quatre, dispos\xE9es autrement" } : { 1: "Rond, carr\xE9 et triangle", 2: "Ajouter le rectangle et l\u2019ovale", 3: "Ajouter le losange et l\u2019\xE9toile, varier la taille et l\u2019orientation" },
   curriculumRef: "Rep\xE8res du d\xE9veloppement \xE0 3 ans \xB7 CDC et Head Start (36 \xE0 48 mois)",
   reviewStatus: "to-validate"
 }));
@@ -52070,7 +52082,7 @@ var existingGames = names.map((activity) => {
     roundsPerSession: 3,
     generate(skillId3, difficulty, rng, seed, opts) {
       const levelIndex = difficulty === 1 ? 0 : difficulty === 2 ? 1 : 2;
-      const available = activity === "animals" ? preschoolAnimalLevels[Math.min(difficulty, 4) - 1].map(([name]) => name) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) || activity === "baskets" ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
+      const available = activity === "animals" ? preschoolAnimalLevels[Math.min(difficulty, 4) - 1].map(([name2]) => name2) : activity === "shapes" ? preschoolShapeLevels[levelIndex] : isPreschoolNumberActivity(activity) || activity === "baskets" ? items.slice(0, levelIndex + 2) : difficulty === 1 ? items.slice(0, 2) : items;
       const count = difficulty === 1 ? 2 : 3;
       const { options: options2, sample } = activity === "shapes" || activity === "animals" ? rotatingVisualChoices(activity, rng, available, count, opts.recentKeys ?? []) : visualChoices(activity, rng, available, count, opts.recentKeys ?? []);
       const animalName = `${animalArticles.get(sample) ?? ""}${sample}`;
@@ -52334,7 +52346,7 @@ function buildClassifyRound(level, rng) {
     const [main2, other] = distinct(rng, CATEGORIES, 2);
     const inGroup = distinct(rng, main2.items, 3);
     const odd = rng.pick(other.items);
-    const tiles = rng.shuffle([...inGroup, odd]).map(([emoji2, name]) => ({ name, emoji: emoji2 }));
+    const tiles = rng.shuffle([...inGroup, odd]).map(([emoji2, name2]) => ({ name: name2, emoji: emoji2 }));
     return {
       spec: { game: "logic", kind: "odd", prompt: "Lequel ne va pas avec les autres?", board: [], columns: 4, options: tiles.map((t) => t.name), choices: Object.fromEntries(tiles.map((t) => [t.name, t])) },
       answer: odd[1],
@@ -52697,7 +52709,7 @@ function buildDeductionRound(level, rng) {
     }
     const board = grid.flatMap((row, y) => row.map((f, x) => x === c && y === r ? null : hidden.has(`${y}:${x}`) ? { name: "case vide" } : { name: fruits2[f][1], emoji: fruits2[f][0] }));
     const answer = fruits2[grid[r][c]];
-    const tiles = fruits2.map(([emoji2, name]) => ({ name, emoji: emoji2 }));
+    const tiles = fruits2.map(([emoji2, name2]) => ({ name: name2, emoji: emoji2 }));
     return {
       spec: { game: "logic", kind: "grid", prompt: "Un seul fruit de chaque sorte par rang\xE9e et par colonne. Lequel va dans la case \xAB ? \xBB?", board, columns: 4, options: tiles.map((t) => t.name), choices: Object.fromEntries(tiles.map((t) => [t.name, t])) },
       answer: answer[1],
@@ -52771,7 +52783,7 @@ function orderRound(level, rng) {
     if (answers.size !== 1) continue;
     if (clues.some((c) => new Set(fits(clues.filter((d) => d !== c)).map((o) => o[ask])).size === 1)) continue;
     const answer = animals[truth[ask]];
-    const tiles = rng.shuffle(animals).map(([emoji2, , name]) => ({ name, emoji: emoji2 }));
+    const tiles = rng.shuffle(animals).map(([emoji2, , name2]) => ({ name: name2, emoji: emoji2 }));
     return {
       spec: {
         game: "logic",
@@ -52884,7 +52896,7 @@ function gradePuzzle(spec2, answer) {
     detail: !complete ? "Il manque encore des pi\xE8ces." : wrong === 0 ? "Chaque pi\xE8ce pos\xE9e du premier coup!" : `Image compl\xE8te (${wrong} essai${wrong > 1 ? "s" : ""} ailleurs).`
   };
 }
-var seekNames = ["Lila", ...[...preschoolAnimals, ...preschoolExtraAnimals, ...preschoolWorldAnimals].map(([name, article]) => `${article}${name}`)];
+var seekNames = ["Lila", ...[...preschoolAnimals, ...preschoolExtraAnimals, ...preschoolWorldAnimals].map(([name2, article]) => `${article}${name2}`)];
 var HEDGEHOG = seekNames.indexOf("le h\xE9risson");
 var LEFT_OUT = /* @__PURE__ */ new Set([seekNames.indexOf("le harfang"), seekNames.indexOf("le b\xE9luga")]);
 var CROWD = seekNames.map((_, i) => i).filter((i) => i > 0 && i !== HEDGEHOG && !LEFT_OUT.has(i));
@@ -52988,6 +53000,123 @@ function gradeSeek(spec2, answer) {
     score: complete ? n / (n + wrong) : 0,
     passed: complete,
     detail: !complete ? "Il reste des amis \xE0 trouver." : wrong === 0 ? "Trouv\xE9 du premier coup!" : `Trouv\xE9 (${wrong} autre${wrong > 1 ? "s" : ""} touch\xE9${wrong > 1 ? "s" : ""}).`
+  };
+}
+
+// packages/curriculum/src/play-change.ts
+var changeAges = { ...puzzleAges };
+var changeLevels = {
+  1: "3 grands amis; l\u2019un devient un autre animal.",
+  2: "4 amis; un change ou un nouveau arrive.",
+  3: "4 amis; un arrive ou un part (choisir qui est parti).",
+  4: "5 amis; changer, arriver ou partir.",
+  5: "6 amis.",
+  6: "7 amis; deux peuvent aussi \xE9changer leur place.",
+  7: "8 amis.",
+  8: "9 amis; un ami peut aussi seulement se retourner.",
+  9: "11 amis.",
+  10: "13 petits amis; tous les changements."
+};
+var TABLE = {
+  1: [3, 170, ["swap"]],
+  2: [4, 160, ["swap", "add"]],
+  3: [4, 150, ["add", "remove"]],
+  4: [5, 140, ["swap", "add", "remove"]],
+  5: [6, 130, ["swap", "add", "remove"]],
+  6: [7, 120, ["swap", "add", "remove", "move"]],
+  7: [8, 112, ["swap", "add", "remove", "move"]],
+  8: [9, 104, ["swap", "add", "remove", "move", "flip"]],
+  9: [11, 96, ["swap", "add", "remove", "move", "flip"]],
+  10: [13, 88, ["swap", "add", "remove", "move", "flip"]]
+};
+var GROUND2 = { garden: 290, beach: 170, snow: 180 };
+var BOTTOM2 = 588;
+var FRIENDS = seekNames.map((_, i) => i).filter((i) => i > 0 && !["le h\xE9risson", "le harfang", "le b\xE9luga"].includes(seekNames[i]));
+function spots(n, base2, top, rng) {
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    let ok = false;
+    for (let t = 0; t < 400 && !ok; t++) {
+      const y = rng.int(Math.round(top + base2 * 0.9), BOTTOM2);
+      const size = Math.round(base2 * (0.85 + 0.25 * (y - top) / (BOTTOM2 - top)));
+      const x = rng.int(Math.round(size / 2 + 12), Math.round(1e3 - size / 2 - 12));
+      ok = out.every((p) => Math.abs(p.x - x) > (p.size + size) * 0.52 || Math.abs(p.y - y) > Math.max(p.size, size) * 1.02);
+      if (ok) out.push({ x, y, size });
+    }
+    if (!ok) return null;
+  }
+  return out;
+}
+var name = (sprite) => seekNames[sprite];
+var capital = (text) => text.charAt(0).toLocaleUpperCase("fr-CA") + text.slice(1);
+function changeRound(level, rng) {
+  const [count, base2, kinds] = TABLE[level] ?? TABLE[10];
+  const kind = rng.pick(kinds);
+  for (let guard = 0; guard < 200; guard++) {
+    const place = rng.pick(["garden", "beach", "snow"]);
+    const free = spots(count + 1, base2, GROUND2[place], rng);
+    if (!free) continue;
+    const cast = rng.shuffle(FRIENDS).slice(0, count + 4);
+    const ids = rng.shuffle(Array.from({ length: count + 1 }, (_, i) => `f${i}`));
+    const before = free.slice(0, count).map((p, i) => ({ id: ids[i], sprite: cast[i], ...p, ...rng.next() < 0.5 ? { flip: true } : {} }));
+    const after = before.map((item2) => ({ ...item2 }));
+    const who = rng.int(0, count - 1);
+    let prompt = "Qu\u2019est-ce qui a chang\xE9? Touche-le!";
+    let explanation = "";
+    let choices;
+    if (kind === "swap") {
+      const next = cast[count];
+      after[who] = { ...after[who], id: ids[count], sprite: next };
+      explanation = `\xC0 la place de ${name(before[who].sprite)}, il y a ${name(next)}!`;
+    } else if (kind === "add") {
+      const spot = free[count];
+      after.push({ id: ids[count], sprite: cast[count], ...spot });
+      explanation = `Un nouvel ami est arriv\xE9 : ${name(cast[count])}!`;
+    } else if (kind === "remove") {
+      const gone = before[who].sprite;
+      after.splice(who, 1);
+      prompt = "Qui est parti? Touche son image!";
+      const present2 = rng.shuffle(after.map((item2) => item2.sprite)).slice(0, level >= 6 ? 2 : 1);
+      choices = rng.shuffle([gone, ...present2, cast[count]]);
+      explanation = `${capital(name(gone))} n\u2019est plus l\xE0!`;
+    } else if (kind === "move") {
+      const other = (who + 1 + rng.int(0, count - 2)) % count;
+      const a = after[who];
+      const b = after[other];
+      after[who] = { ...a, x: b.x, y: b.y, size: b.size };
+      after[other] = { ...b, x: a.x, y: a.y, size: a.size };
+      explanation = `${capital(name(a.sprite))} et ${name(b.sprite)} ont \xE9chang\xE9 leur place!`;
+    } else {
+      const turned = { ...after[who] };
+      if (turned.flip) delete turned.flip;
+      else turned.flip = true;
+      after[who] = turned;
+      explanation = `${capital(name(before[who].sprite))} regarde maintenant de l\u2019autre c\xF4t\xE9!`;
+    }
+    const byDepth = (list) => [...list].sort((p, q) => p.y - q.y);
+    return {
+      spec: { game: "change", prompt, place, kind, before: byDepth(before), after: byDepth(after), ...choices ? { choices } : {} },
+      pass: 0.3,
+      key: `change-${level}-${kind}-${place}-${before.map((item2) => item2.sprite).join(".")}-${who}`,
+      explanation,
+      hint: kind === "remove" ? "Compte les amis : il en manque un. Lequel ne vois-tu plus?" : kind === "flip" ? "Regarde de quel c\xF4t\xE9 chacun regarde." : kind === "move" ? "Deux amis ont boug\xE9. Regarde o\xF9 chacun \xE9tait." : "Regarde chaque ami, un \xE0 la fois. Lequel n\u2019\xE9tait pas l\xE0?"
+    };
+  }
+  throw new Error("change: no valid round");
+}
+function gradeChange(spec2, answer) {
+  const pattern = spec2.kind === "remove" ? /^c\d+(,c\d+)*$/ : /^f\d+(,f\d+)*$/;
+  if (!pattern.test(answer)) return null;
+  const known = new Set(spec2.kind === "remove" ? (spec2.choices ?? []).map((sprite) => `c${sprite}`) : spec2.after.map((item2) => item2.id));
+  const right = new Set(changeTargets(spec2));
+  const taps = answer.split(",");
+  if (taps.some((tap) => !known.has(tap))) return null;
+  const found = taps.some((tap) => right.has(tap));
+  const wrong = taps.filter((tap) => !right.has(tap)).length;
+  return {
+    score: found ? 1 / (1 + wrong) : 0,
+    passed: found,
+    detail: !found ? "Le changement est encore cach\xE9." : wrong === 0 ? "Trouv\xE9 du premier coup!" : `Trouv\xE9 apr\xE8s ${wrong} essai${wrong > 1 ? "s" : ""}.`
   };
 }
 
@@ -53527,7 +53656,8 @@ var playBuilders = {
   drag: dragRound,
   rhythm: rhythmRound,
   puzzle: puzzleRound,
-  seek: seekRound
+  seek: seekRound,
+  change: changeRound
 };
 function gradePlay(spec2, answer) {
   if (answer.length > 6e4) return null;
@@ -53548,6 +53678,8 @@ function gradePlay(spec2, answer) {
       return gradePuzzle(spec2, answer);
     case "seek":
       return gradeSeek(spec2, answer);
+    case "change":
+      return gradeChange(spec2, answer);
   }
 }
 function playDisplay(spec2) {
@@ -53564,6 +53696,8 @@ function playDisplay(spec2) {
       return "Taper en m\xEAme temps que le tambour.";
     case "puzzle":
       return "Chaque pi\xE8ce \xE0 sa place dans le cadre.";
+    case "change":
+      return spec2.kind === "remove" ? "Un ami \xE9tait parti." : "Regarde l\u2019ami qui a chang\xE9.";
     case "seek":
       return spec2.targets.length === 1 ? "Lila \xE9tait dans la foule." : `\xC0 trouver : ${spec2.targets.map((t) => t.name).join(", ")}.`;
   }
@@ -53686,7 +53820,7 @@ var logicGameDefinitions = logicGames.map((g) => ({
   }
 }));
 var isPlayGame = (gameId2) => /^game\.(logic|motor)-/.test(gameId2);
-var firstGamesPlay = /* @__PURE__ */ new Set(["game.logic-patterns", "game.logic-sorting", "game.logic-rotate", "game.motor-stop-go", "game.motor-trace", "game.motor-drag", "game.motor-rhythm", "game.logic-puzzle", "game.logic-seek"]);
+var firstGamesPlay = /* @__PURE__ */ new Set(["game.logic-patterns", "game.logic-sorting", "game.logic-rotate", "game.motor-stop-go", "game.motor-trace", "game.motor-drag", "game.motor-rhythm", "game.logic-puzzle", "game.logic-seek", "game.logic-change"]);
 var playStartLevel = (grade) => grade === null ? 1 : Math.max(1, Math.min(5, grade + 1));
 var playGames = [
   {
@@ -53772,6 +53906,18 @@ var playGames = [
     levels: seekLevels,
     ages: seekAges,
     instruction: "Regarde bien la foule et touche les animaux demand\xE9s."
+  },
+  {
+    id: "game.logic-change",
+    skill: "logic.change",
+    kind: "change",
+    title: "Qu\u2019est-ce qui a chang\xE9?",
+    description: "Lila ferme les yeux : trouve ce qui a chang\xE9",
+    skillTitle: "Remarquer un changement",
+    skillDescription: "Regarde une image, la garde en t\xEAte, puis trouve ce qui a chang\xE9 : un ami remplac\xE9, arriv\xE9, parti, d\xE9plac\xE9 ou retourn\xE9.",
+    levels: changeLevels,
+    ages: changeAges,
+    instruction: "Regarde bien, puis trouve ce qui a chang\xE9."
   }
 ];
 var playSkills = playGames.map((g) => ({
@@ -53786,7 +53932,7 @@ var playSkills = playGames.map((g) => ({
   prerequisites: [],
   exerciseTypes: ["play"],
   levels: g.levels,
-  curriculumRef: g.kind === "coding" ? REF : g.kind === "puzzle" || g.kind === "seek" ? "Perception visuelle et organisation spatiale pratiqu\xE9es dans le jeu; aucune limite de temps. Les \xE2ges sont des rep\xE8res approximatifs \xE0 ajuster." : "Coordination pratiqu\xE9e dans le jeu; pr\xE9cision et contr\xF4le seulement, jamais la vitesse. Les r\xE9glages sont des estimations \xE0 ajuster.",
+  curriculumRef: g.kind === "coding" ? REF : g.kind === "puzzle" || g.kind === "seek" || g.kind === "change" ? "Perception visuelle et organisation spatiale pratiqu\xE9es dans le jeu; aucune limite de temps. Les \xE2ges sont des rep\xE8res approximatifs \xE0 ajuster." : "Coordination pratiqu\xE9e dans le jeu; pr\xE9cision et contr\xF4le seulement, jamais la vitesse. Les r\xE9glages sont des estimations \xE0 ajuster.",
   reviewStatus: "to-validate"
 }));
 for (const g of playGames) logicAgeBands[g.skill] = g.ages;
@@ -53795,7 +53941,7 @@ var playGameDefinitions = playGames.map((g) => ({
   version: 1,
   title: g.title,
   description: g.description,
-  collection: ["coding", "puzzle", "seek"].includes(g.kind) ? "Logique" : "Coordination",
+  collection: ["coding", "puzzle", "seek", "change"].includes(g.kind) ? "Logique" : "Coordination",
   skills: [g.skill],
   subject: "cognitive",
   responseType: "short-text",
@@ -53821,7 +53967,7 @@ var playGameDefinitions = playGames.map((g) => ({
       expected: { type: "play", pass: round2.pass },
       explanation: round2.explanation,
       commonErrors: [],
-      origin: g.kind === "seek" ? "Original \u2014 jeu de cherche-et-trouve \xE9crit pour l\u2019application." : g.kind === "puzzle" ? "Original \u2014 casse-t\xEAte \xE9crit pour l\u2019application." : "Original \u2014 jeu de coordination \xE9crit pour l\u2019application.",
+      origin: g.kind === "change" ? "Original \u2014 jeu d\u2019observation \xE9crit pour l\u2019application." : g.kind === "seek" ? "Original \u2014 jeu de cherche-et-trouve \xE9crit pour l\u2019application." : g.kind === "puzzle" ? "Original \u2014 casse-t\xEAte \xE9crit pour l\u2019application." : "Original \u2014 jeu de coordination \xE9crit pour l\u2019application.",
       retryMessage: "On r\xE9essaie? Prends ton temps."
     };
   }
@@ -60293,7 +60439,7 @@ function evaluate(instance, confirmedText) {
       break;
     }
     case "play": {
-      const spec2 = instance.game && ["coding", "stop-go", "trace", "drag", "rhythm", "puzzle", "seek"].includes(instance.game.game) ? instance.game : null;
+      const spec2 = instance.game && ["coding", "stop-go", "trace", "drag", "rhythm", "puzzle", "seek", "change"].includes(instance.game.game) ? instance.game : null;
       const grade = spec2 ? gradePlay(spec2, raw) : null;
       normalized = grade ? `play-score:${grade.score.toFixed(2)}` : "play-invalid";
       correct = !!grade && grade.passed && grade.score >= exp.pass;
@@ -63128,7 +63274,7 @@ function sessionLevel(answers, start, floor, maxLevel2, up = CLIMB_AFTER, down =
 }
 function planRound(profile, skillId3, officialLevel, maxLevel2, roll, labels = {}, opts = {}) {
   const m = profile[skillId3];
-  const name = (t) => labels[t] ?? t;
+  const name2 = (t) => labels[t] ?? t;
   const climbed = opts.allowExplore !== false && (opts.sessionLevel ?? 0) > officialLevel ? Math.min(maxLevel2, opts.sessionLevel) : null;
   const base2 = climbed ?? officialLevel;
   const standard = climbed ? {
@@ -63157,7 +63303,7 @@ function planRound(profile, skillId3, officialLevel, maxLevel2, roll, labels = {
       focus,
       prefer: (tags) => tags.filter((t) => focus.includes(t)).length * 2 + tags.filter((t) => weak.includes(t)).length * 0.5,
       reasonCode: "learner-reinforce",
-      reason: `Renforcement cibl\xE9 : ${focus.map(name).join(", ")}${level < base2 ? ` (niveau ${level}, pour reprendre confiance)` : ""}.`,
+      reason: `Renforcement cibl\xE9 : ${focus.map(name2).join(", ")}${level < base2 ? ` (niveau ${level}, pour reprendre confiance)` : ""}.`,
       predicted: predict(m, level, focus)
     };
   };
@@ -63182,7 +63328,7 @@ function planRound(profile, skillId3, officialLevel, maxLevel2, roll, labels = {
       focus: strong.slice(0, 2),
       prefer: (tags) => tags.filter((t) => strong.includes(t)).length * 0.5 - tags.filter((t) => weak.includes(t)).length,
       reasonCode: "learner-explore",
-      reason: `Exploration d\u2019un point fort : essai au niveau ${above} (r\xE9ussite pr\xE9vue ${Math.round(pAbove * 100)} %)${strong.length ? ` \u2014 points forts : ${strong.slice(0, 2).map(name).join(", ")}` : ""}.`,
+      reason: `Exploration d\u2019un point fort : essai au niveau ${above} (r\xE9ussite pr\xE9vue ${Math.round(pAbove * 100)} %)${strong.length ? ` \u2014 points forts : ${strong.slice(0, 2).map(name2).join(", ")}` : ""}.`,
       predicted: pAbove
     };
   }
@@ -63693,15 +63839,15 @@ function setSchoolGrade(c, profileId, value) {
 }
 function profileView(r) {
   const prefs = json(String(r.prefs_json ?? "{}"), {});
-  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? "\u{1F994}" : "\u{1F98A}"), age: Number.isInteger(prefs.age) ? prefs.age : null, grade: readSchoolGrade(r.prefs_json), createdAt: String(r.created_at) };
+  return { id: String(r.id), name: String(r.display_name), avatar: prefs.avatar ?? (r.id === PROFILE_ID ? "\u{1F994}" : "\u{1F98A}"), age: Number.isInteger(prefs.age) ? prefs.age : null, grade: readSchoolGrade(r.prefs_json), focus: typeof prefs.focus === "number" ? prefs.focus : null, createdAt: String(r.created_at) };
 }
 function listProfiles(c) {
   return all(c, "SELECT id, display_name, prefs_json, created_at FROM profiles ORDER BY created_at, id").map(profileView);
 }
 var cleanName = (v) => {
-  const name = typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim() : "";
-  if (!/^[\p{L}][\p{L}' -]{0,19}$/u.test(name)) throw new HttpError(400, "invalid-name", "\xC9cris un pr\xE9nom de 1 \xE0 20 lettres.");
-  return name;
+  const name2 = typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim() : "";
+  if (!/^[\p{L}][\p{L}' -]{0,19}$/u.test(name2)) throw new HttpError(400, "invalid-name", "\xC9cris un pr\xE9nom de 1 \xE0 20 lettres.");
+  return name2;
 };
 var cleanAvatar = (v) => {
   if (typeof v !== "string" || !AVATARS.includes(v)) throw new HttpError(400, "invalid-avatar", "Choisis un des animaux.");
@@ -63712,16 +63858,16 @@ var cleanProfileAge = (v) => {
   return v;
 };
 function createProfile(c, body) {
-  const name = cleanName(body.name);
+  const name2 = cleanName(body.name);
   const avatar = cleanAvatar(body.avatar ?? "\u{1F98A}");
   const age = cleanProfileAge(body.age);
   if (body.ageConfirmed !== true) throw new HttpError(400, "age-confirmation-required", "Un parent ou tuteur doit confirmer l\u2019\xE2ge de l\u2019enfant.");
   const n = Number(one(c, "SELECT COUNT(*) AS n FROM profiles").n);
   if (n >= 8) throw new HttpError(409, "too-many-profiles", "Maximum 8 joueurs.");
-  if (listProfiles(c).some((p) => p.name.toLocaleLowerCase("fr-CA") === name.toLocaleLowerCase("fr-CA"))) throw new HttpError(409, "name-taken", "Ce pr\xE9nom existe d\xE9j\xE0.");
+  if (listProfiles(c).some((p) => p.name.toLocaleLowerCase("fr-CA") === name2.toLocaleLowerCase("fr-CA"))) throw new HttpError(409, "name-taken", "Ce pr\xE9nom existe d\xE9j\xE0.");
   const id = `p-${randomUUID()}`;
   const grade = cleanSchoolGrade(body.grade);
-  run(c, "INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, ?, ?, ?)", id, name, grade ?? 2, JSON.stringify({ avatar, age, schoolGrade: grade }), iso(c));
+  run(c, "INSERT INTO profiles (id, display_name, grade, prefs_json, created_at) VALUES (?, ?, ?, ?, ?)", id, name2, grade ?? 2, JSON.stringify({ avatar, age, schoolGrade: grade }), iso(c));
   return profileView(one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id));
 }
 function cleanBirth(c, v) {
@@ -63743,17 +63889,30 @@ function setBirth(c, profileId, value) {
     ...birth ? [birth, profileId] : [profileId]
   );
 }
+var FOCUS_CHOICES = [0, 5, 8, 10, 12, 15, 20];
+function setFocus(c, profileId, value) {
+  if (value === void 0) return;
+  if (!FOCUS_CHOICES.includes(value)) throw new HttpError(400, "invalid-focus", "Choisissez une dur\xE9e de minuterie propos\xE9e.");
+  run(c, "UPDATE profiles SET prefs_json = json_set(prefs_json, '$.focus', ?) WHERE id = ?", value, profileId);
+}
+function focusMinutes(c) {
+  const raw = one(c, "SELECT prefs_json FROM profiles WHERE id = ?", pid(c))?.prefs_json;
+  const focus = json(String(raw ?? "{}"), {}).focus;
+  if (FOCUS_CHOICES.includes(focus)) return focus;
+  return schoolScope(c).firstGames ? 5 : 0;
+}
 function updateProfile(c, id, body) {
   const row = one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id);
   if (!row) throw new HttpError(404, "unknown-profile", "Joueur inconnu.");
   const prefs = json(String(row.prefs_json ?? "{}"), {});
   if (body.avatar !== void 0) prefs.avatar = cleanAvatar(body.avatar);
-  const name = body.name !== void 0 ? cleanName(body.name) : String(row.display_name);
-  if (name !== row.display_name && listProfiles(c).some((p) => p.id !== id && p.name.toLocaleLowerCase("fr-CA") === name.toLocaleLowerCase("fr-CA"))) throw new HttpError(409, "name-taken", "Ce pr\xE9nom existe d\xE9j\xE0.");
+  const name2 = body.name !== void 0 ? cleanName(body.name) : String(row.display_name);
+  if (name2 !== row.display_name && listProfiles(c).some((p) => p.id !== id && p.name.toLocaleLowerCase("fr-CA") === name2.toLocaleLowerCase("fr-CA"))) throw new HttpError(409, "name-taken", "Ce pr\xE9nom existe d\xE9j\xE0.");
   tx(c.db, () => {
-    run(c, "UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?", name, JSON.stringify(prefs), id);
+    run(c, "UPDATE profiles SET display_name = ?, prefs_json = ? WHERE id = ?", name2, JSON.stringify(prefs), id);
     setSchoolGrade(c, id, body.grade);
     setBirth(c, id, body.birth);
+    setFocus(c, id, body.focus);
   });
   return profileView(one(c, "SELECT id, display_name, prefs_json, created_at FROM profiles WHERE id = ?", id));
 }
@@ -64966,7 +65125,7 @@ function startGameRound(c, body) {
   });
   return { ...roundView(c, id), sessionId };
 }
-var PLAY_SPECS = /* @__PURE__ */ new Set(["coding", "stop-go", "trace", "drag", "rhythm", "puzzle", "seek"]);
+var PLAY_SPECS = /* @__PURE__ */ new Set(["coding", "stop-go", "trace", "drag", "rhythm", "puzzle", "seek", "change"]);
 function answerGameRound(c, id, body) {
   const { row, ex } = loadAssignment(c, id);
   if (row.input_mode !== "screen") throw new HttpError(400, "not-a-game-round", "Cet exercice n\u2019est pas une manche de jeu.");
@@ -65409,12 +65568,12 @@ var PACK_IMAGE = /\.(png|webp|jpe?g)$/i;
 var PACK_VIDEO = /\.(mp4|webm)$/i;
 function walk(dir, base2, out, depth2 = 0) {
   if (depth2 > 5 || out.length >= 600) return;
-  for (const name of readdirSync2(dir).sort()) {
-    if (name.startsWith(".")) continue;
-    const path = join2(dir, name);
+  for (const name2 of readdirSync2(dir).sort()) {
+    if (name2.startsWith(".")) continue;
+    const path = join2(dir, name2);
     const st = statSync(path);
     if (st.isDirectory()) walk(path, base2, out, depth2 + 1);
-    else if (st.isFile() && out.length < 600 && (PACK_IMAGE.test(name) && st.size <= imageLimits.maxBytes || PACK_VIDEO.test(name) && st.size <= videoLimits.maxBytes)) out.push(relative(base2, path).split(sep).join("/"));
+    else if (st.isFile() && out.length < 600 && (PACK_IMAGE.test(name2) && st.size <= imageLimits.maxBytes || PACK_VIDEO.test(name2) && st.size <= videoLimits.maxBytes)) out.push(relative(base2, path).split(sep).join("/"));
   }
 }
 function scanArtPacks(c) {
@@ -65546,8 +65705,8 @@ function periodBounds(kind, now, offset) {
   }
   const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
   const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
-  const name = MONTHS[start.getMonth()];
-  return { start, end, label: `Mois de ${name} ${start.getFullYear()}` };
+  const name2 = MONTHS[start.getMonth()];
+  return { start, end, label: `Mois de ${name2} ${start.getFullYear()}` };
 }
 var parse3 = (s, fb) => {
   try {
@@ -65852,7 +66011,7 @@ function children(c, family) {
   const rows = c.db.prepare("SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id").all(family);
   return rows.map((row) => {
     const prefs = JSON.parse(String(row.prefs_json));
-    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, birth: prefs.birth ?? null, spoken: typeof prefs.spoken === "string" ? prefs.spoken : null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
+    return { id: String(row.id), name: String(row.display_name), avatar: prefs.avatar ?? "\u{1F994}", age: prefs.age ?? null, birth: prefs.birth ?? null, spoken: typeof prefs.spoken === "string" ? prefs.spoken : null, focus: typeof prefs.focus === "number" ? prefs.focus : null, grade: readSchoolGrade(row.prefs_json), photo: row.photo };
   });
 }
 function attachChild(c, family, child2) {
@@ -65867,18 +66026,19 @@ function saveChild(c, family, body, existing) {
     if (existing && !ownsChild(c, family, existing)) throw new HttpError(403, "profile-forbidden", "Profil inaccessible.");
     const age = cleanProfileAge(body.age);
     if (body.ageConfirmed !== true) throw new HttpError(400, "confirm-age", "Confirme l\u2019\xE2ge de l\u2019enfant.");
-    const name = cleanName(body.name);
+    const name2 = cleanName(body.name);
     const avatar = cleanAvatar(body.avatar);
     const id = existing ?? randomUUID3();
     if (!existing) {
-      c.db.prepare("INSERT INTO profiles(id,display_name,grade,prefs_json,created_at) VALUES (?,?,2,?,?)").run(id, name, JSON.stringify({ age, avatar }), c.now().toISOString());
+      c.db.prepare("INSERT INTO profiles(id,display_name,grade,prefs_json,created_at) VALUES (?,?,2,?,?)").run(id, name2, JSON.stringify({ age, avatar }), c.now().toISOString());
       attachChild(c, family, id);
     } else {
-      c.db.prepare("UPDATE profiles SET display_name=?,prefs_json=json_set(prefs_json,'$.age',?,'$.avatar',?) WHERE id=?").run(name, age, avatar, id);
+      c.db.prepare("UPDATE profiles SET display_name=?,prefs_json=json_set(prefs_json,'$.age',?,'$.avatar',?) WHERE id=?").run(name2, age, avatar, id);
     }
     setSchoolGrade(c, id, body.grade);
     setBirth(c, id, body.birth);
     setSpoken(c, id, body.spoken);
+    setFocus(c, id, body.focus);
     if (body.photo !== void 0) {
       const photo = body.photo;
       if (photo !== null && (typeof photo !== "string" || photo.length > 12e4 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) throw new HttpError(400, "invalid-photo", "Choisis une photo valide.");
@@ -66046,8 +66206,8 @@ function issueSession(c, userId) {
 function cookieToken(header) {
   if (!header) return null;
   for (const part of header.split(";")) {
-    const [name, ...value] = part.trim().split("=");
-    if (name === SESSION_COOKIE) return value.join("=") || null;
+    const [name2, ...value] = part.trim().split("=");
+    if (name2 === SESSION_COOKIE) return value.join("=") || null;
   }
   return null;
 }
@@ -66340,6 +66500,7 @@ async function buildApp(c) {
       ok: true,
       app: "melina",
       schoolGrade: schoolGrade(profile),
+      focusMinutes: focusMinutes(profile),
       version: "0.1.0",
       database: { pendingMigrations: pendingMigrations(c.db) },
       ai: { keyConfigured: Boolean(c.cfg.apiKey), enabled: s["ai.enabled"], consent: Boolean(s["ai.consentAt"]), model: c.cfg.model }

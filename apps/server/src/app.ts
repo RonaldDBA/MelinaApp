@@ -196,6 +196,7 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
       ok: true,
       app: 'melina',
       schoolGrade: svc.schoolGrade(profile),
+      focusMinutes: svc.focusMinutes(profile),
       version: '0.1.0',
       database: { pendingMigrations: pendingMigrations(c.db) },
       ai: { keyConfigured: Boolean(c.cfg.apiKey), enabled: s['ai.enabled'], consent: Boolean(s['ai.consentAt']), model: c.cfg.model },

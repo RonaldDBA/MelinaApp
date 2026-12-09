@@ -168,7 +168,7 @@
 .garden-home .card-art-tile[data-sheet='quartier'] { background-image: url('/art/quartier-landmarks.webp'); background-size: 400% 200%; }
 /* these sheets have a cream or pale ground: «darken» keeps the card's own colour wherever it is darker than the ground */
 .garden-home .card-art-tile[data-sheet='clay'] { background-image: url('/art/home-clay-extras.webp'); background-size: 400% 300%; }
-.garden-home .card-art-tile[data-sheet='find'] { background-image: url('/art/home-find-cards.webp'); background-size: 200% 100%; }
+.garden-home .card-art-tile[data-sheet='find'] { background-image: url('/art/home-find-cards.webp'); background-size: 300% 100%; }
 .garden-home .card-art-tile:is([data-sheet='props'], [data-sheet='toys'], [data-sheet='quartier'], [data-sheet='clay'], [data-sheet='find']) { mix-blend-mode: darken; }
 .garden-home .card-art-symbol { display: grid; place-items: center; font: clamp(2.2rem, 4.2vw, 3.5rem)/1 'Segoe UI Emoji', sans-serif; }
 .garden-home .card-art-diorama {

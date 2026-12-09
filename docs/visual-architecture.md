@@ -110,9 +110,18 @@ Local data             SQLite + files in data/art, all on the PC
     generated with the app's image settings and a story-scene sheet as the style reference (prompts held only scene
     descriptions). `art/seek/sprites.webp` (8 × 6 cells of 256 px, transparent) is cut locally from the existing animal
     sheets and Lila: sprite 0 is Lila, then the 40 animals in atlas order; the snowy owl and the beluga lost part of their
-    white outline and are kept out of the crowd. The two home cards use `home-find-cards.webp` (2 × 1, cream ground,
+    white outline and are kept out of the crowd. The two home cards use `home-find-cards.webp` (then 2 × 1, cream ground,
     `darken`). The puzzle is one SVG: each piece is the picture clipped by its knob outline (`piecePath`). The crowd is
     positioned in board units (1000 × 600) and drawn back to front.
+  - **The little ones after the daycare's portrait** (09/12/2026): the visual timer is two copies of `art/sun.png`, the
+    bright one cut by a CSS `conic-gradient` mask that shrinks with the time left (`FocusTimer.tsx`, `focus-timer.css`),
+    fixed in the bottom-left corner with `pointer-events: none` so it never takes a tap; its end card sits above the
+    home and the games (z-index 71). Pictograms are four clay pictures cut to transparent (`art/picto-*.webp`,
+    192 px), shown inline at 1.45 em before an instruction (`Pictograms.tsx`, `game.css`). Syllables are chips under the
+    answer's picture that pop in one by one (`preschool.css`, reduced motion respected). «Qu’est-ce qui a changé?» reuses
+    the seek-and-find sprites and grounds; each friend is a button (no overlap, so no alpha hit-test is needed); Lila
+    covering her eyes is `art/change/lila-eyes-closed.webp`; the picture switches only behind the closed curtain. Its
+    home card is the third tile of `home-find-cards.webp` (now 3 × 1).
   - **Level-4 animals** (09/12/2026): `preschool-animals-world.webp` (4 × 3, white ground) holds the 12 new animals of
     *Les amis du jardin*. It was generated with the app's image settings and the farm sheet as a style reference, then
     each animal was cut by its own outline and centred in its cell (some crossed into the next cell). `Preschool.tsx`

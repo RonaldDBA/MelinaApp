@@ -313,6 +313,11 @@ code { background: #eef3ea; padding: 0 4px; border-radius: 4px; }
 .pa-panel { border-radius: 22px; padding: 6px 18px 16px; margin-top: 22px; }
 .pa-panel.lilac { background: #eee6ff; } .pa-panel.sun { background: #fff6cc; } .pa-panel.mint { background: #dcf7e2; } .pa-panel.sky { background: #ddefff; }
 .pa-panel .rp-h { margin-top: 14px; }
+.home-activity-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.home-activity { background: #fff; border-radius: 16px; padding: 4px 14px 10px; }
+.home-activity h4 { margin: 10px 0 4px; font-size: 1.05rem; }
+.home-activity ul { margin: 6px 0 0; padding-left: 1.1rem; }
+.home-activity li { margin: 4px 0; }
 .pa-reason { margin: 8px 0 0; font-size: 0.82rem; color: #5b6878; }
 .pa-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .pa-chip { background: #f3f5f9; border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; }

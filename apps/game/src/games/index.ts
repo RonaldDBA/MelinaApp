@@ -3,7 +3,7 @@ import { preschoolGardenCards, preschoolNumberCards, preschoolPlayCards } from '
 import { AppleCrates } from './AppleCrates';
 import { AlphabetRace } from './AlphabetRace';
 import { Dominoes } from './Dominoes';
-import { Puzzle, Seek } from './FindGames';
+import { Change, Puzzle, Seek } from './FindGames';
 import { FrogJump } from './FrogJump';
 import { ExploreQuartier } from './ExploreQuartier';
 import { GardenSays } from './GardenSays';
@@ -45,6 +45,7 @@ export const gameScreens: Record<string, ComponentType<{ onExit: () => void }>> 
   'game.motor-rhythm': Rhythm,
   'game.logic-puzzle': Puzzle,
   'game.logic-seek': Seek,
+  'game.logic-change': Change,
   ...Object.fromEntries(([
     ['game.logic-patterns', 'Les colliers du jardin'], ['game.logic-sorting', 'L’intrus du potager'], ['game.logic-matrix', 'Le carré qui manque'],
     ['game.logic-rotate', 'Les formes qui tournent'], ['game.logic-detective', 'Le détective du jardin'],

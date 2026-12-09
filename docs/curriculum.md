@@ -242,6 +242,39 @@ Two more games of the same family (`play-find.ts`), with **10 levels** each so o
 - Age bands per level (`puzzleAges`, `seekAges`) are rough estimates, shown in the report as «Repère approximatif.» and
   to be tuned on the children's own play.
 
+## The little ones after the daycare's portrait (09/12/2026, guardian's request)
+
+The daycare's development portrait of the 3-year-old (read in the session, not stored in the repository) named his
+strengths and his next steps. Each next step got the app change it can honestly support, and a note for what a screen
+cannot teach:
+
+| Portrait | In the app |
+|---|---|
+| Stays about 5 minutes at an activity; next step 10 to 15 minutes, with a visual timer at the daycare | **Visual timer**: a sun in the corner empties while the child plays (`FocusTimer.tsx`). 5 minutes by default on the first games, then 8, 10, 12, 15 or 20 chosen by the parents (`prefs.focus`, in the parents' area and in the family's child form). When it is empty: a gentle card and a spoken sentence suggest the movement break. It never locks the game. |
+| Holding back a gesture when asked; the educator uses pictograms to recall the rules | **Pictograms** before the instructions of a player who does not read yet (`pictograms.ts`): listen 👂, look 👀, touch 👆, wait ✋, chosen from the instruction's verbs («Touche les grenouilles. Ne touche pas les fleurs!» → touch, wait). **«Stop ou go!»** comes first on the little ones' home. |
+| Vocabulary and pronunciation of some sounds; the educator rephrases and stresses the harder sounds | **Syllables**: after a right answer in the animals, shapes and sounds games, the voice says the word slowly by syllables, then whole («é… lé… phant… l’éléphant!»), and the syllables pop in under the picture. Spoken syllables are written by hand (`syllables.ts`, every word covered by a test). No microphone, nothing recorded. |
+| Often the first to notice when something is different (a strength) | **New game «Qu’est-ce qui a changé?»** (below). |
+| Next step: the tripod pencil grip | Not something a touch screen teaches: **«À la maison» cards** in the parents' area (short crayons, modelling clay, kitchen tongs, stickers) and in the family's progress report, for children of 5 or younger. The cards also cover attention, waiting, words and noticing changes. |
+
+### «Qu’est-ce qui a changé?» (`game.logic-change`, skill `logic.change`)
+
+Look at a few friends (animals of *Les amis du jardin* on the lawn, beach or snowy park), press «Prêt!», Lila covers
+her eyes and a curtain closes; when it opens one thing has changed. 10 levels:
+
+| Level | Friends | Possible changes |
+|---|---|---|
+| 1 | 3, big | one friend becomes another animal |
+| 2 | 4 | + a new friend arrives |
+| 3 | 4 | a friend arrives, or one leaves («Qui est parti?»: choose among 3 pictures, one of them still in the picture) |
+| 4–5 | 5–6 | becomes another, arrives, leaves |
+| 6–7 | 7–8 | + two friends trade places (touch either); 4 pictures to choose who left |
+| 8–10 | 9, 11, 13 (smaller) | + a friend only turns around |
+
+No clock: the child decides when the looking is over. Right when the change is found with at most two taps elsewhere
+(score = 1 ÷ (1 + wrong taps) ≥ 0.3). Friends never overlap, and Lila is never one of them (she is the one who closes her
+eyes). The voice first says to look; the question comes only once the curtain opens. Age bands per level are the same
+rough estimates as the puzzle's.
+
 ## First games: changes after the audit (08/12/2026)
 
 - No prompt comes back in a 3-round session when a level has 3 or more answers (the last two are avoided; before, about half

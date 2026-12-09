@@ -713,7 +713,7 @@ def main():
             home = page.evaluate("""() => { const cards = [...document.querySelectorAll('.card-game')].map((c) => c.getBoundingClientRect());
               const paper = document.querySelector('.paper').getBoundingClientRect(); const st = document.querySelector('.garden-game-grid').getBoundingClientRect();
               return { n: cards.length, below: cards.filter((r) => r.bottom > paper.top + 1).length, out: cards.filter((r) => r.right > st.right + 1 || r.left < st.left - 1).length }; }""")
-            check(home['n'] == 47 and home['below'] == 0 and home['out'] == 0, f'home screen: the 47 game cards (30 + 12 reasoning, puzzle, seek-and-find and motor + 5 math workshops of 3e–4e année; no school year, so no language workshop) fit in one catalogue above «Sur papier» {home}')
+            check(home['n'] == 48 and home['below'] == 0 and home['out'] == 0, f'home screen: the 48 game cards (30 + 13 reasoning, puzzle, seek-and-find, change and motor + 5 math workshops of 3e–4e année; no school year, so no language workshop) fit in one catalogue above «Sur papier» {home}')
             shot('24a-home-ten-games')
             page.evaluate("window.__melinaAudioLog = []")
             page.locator('[data-game="game.listen-garden"]').click()
