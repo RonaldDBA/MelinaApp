@@ -291,7 +291,7 @@ export function Home({ onGame, onWorld, onPractice, onParents, role, onAccountAc
     onGame(game);
   };
   const accountContent = <>
-    <span aria-hidden="true">{role === 'admin' ? currentPlayer()?.avatar ?? '🦔' : '👤'}</span> {accountLabel}
+    <span className="account-glyph" aria-hidden="true">{role === 'admin' ? currentPlayer()?.avatar ?? '🦔' : '👤'}</span> {accountLabel}
   </>;
 
   return (

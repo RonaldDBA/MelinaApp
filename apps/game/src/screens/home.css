@@ -37,8 +37,6 @@
 }
 .home-action:hover { background: #e8f0e2; border-color: #8aa995; }
 .home-action img { width: 22px; height: 22px; object-fit: contain; }
-.home-action.player-switch { background: var(--home-pine); color: #fff9ed; border-color: var(--home-pine); }
-.home-action.player-switch:hover { background: #285a47; }
 
 .garden-home .home-title {
   position: relative;

@@ -67,6 +67,9 @@ Local data             SQLite + files in data/art, all on the PC
     4 per row on wide screens, 3 under 1100 px, 2 under 640 px; a speaker sits on the picture's corner («Écouter :
     <jeu>»), never on the title; one star per level up to the top level; no subject or description text. The way out («Changer de joueur») must be held 1.2 s; a keyboard press works at
     once (an adult).
+  - **Account button on every home** («Changer de joueur», «Retour à l’administration», «Déconnexion»): the same light
+    garden button for every player (`.home-action`, the picture in `.account-glyph`), as on the little ones' home; only
+    the little ones must hold it.
   - **Pictures on every home:** `.card-picture` has one column as wide as the box, and the sprite pictures (Lila,
     hiding places, butterflies, the story scene) keep their sheet's proportions with a max-width, so no picture is cropped
     at any width.

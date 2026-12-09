@@ -2024,7 +2024,8 @@
   border-color: #3ecf8e;
   background: #e5fbef;
 }
-.player-switch span {
+/* the account button's picture: the same on every player's home (Ethan's light garden button) */
+.account-glyph {
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   font-size: 1.2em;
 }
