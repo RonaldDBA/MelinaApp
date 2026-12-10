@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { cleanName, cleanAvatar, cleanProfileAge, profileExists, readSchoolGrade, setSchoolGrade, setBirth, setFocus, HttpError, type Ctx } from './service';
+import { cleanName, cleanAvatar, cleanProfileAge, profileExists, readSchoolGrade, setSchoolGrade, setBirth, setFocus, HttpError, pid, type Ctx } from './service';
 import { tx } from './db';
 
 export function ownsChild(c: Ctx, family: string, child: string) {
   return !!c.db.prepare('SELECT 1 FROM family_children WHERE family_id=? AND profile_id=?').get(family,child);
+}
+
+/** The photo the parents chose for the child playing now (stays on this computer; shown on the end screen with a trophy). */
+export function childPhoto(c: Ctx): string | null {
+  const row = c.db.prepare('SELECT photo FROM family_children WHERE profile_id=?').get(pid(c));
+  return row && typeof row.photo === 'string' ? row.photo : null;
 }
 
 export function children(c: Ctx, family: string) {

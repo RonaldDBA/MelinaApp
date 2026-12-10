@@ -1,5 +1,24 @@
 # Tests run
 
+## Photo with a trophy, Ethan's name in English, the next round by itself, slips, «le plus grand» (09/12/2026)
+
+**Tested (seen):** tsc clean; vitest with `audio-name.test.ts` (fake voices, no sound: for Ethan «Bravo» by the local
+French voice, «Ethan» by the LOCAL English voice, the rest in French, never an online voice; a pronunciation written by
+the parents stays French; other names in one French sentence), `spokenName.test.ts`, `sized-toy.test.ts` («le plus
+grand ourson», «le plus petit ballon», «l’ourson moyen»; buttons «Le plus grand», «Le plus petit», «Le moyen») and a
+server test that a change found after a wrong tap is right *with help* (2 stars) and six such rounds never climb the
+level, while a clean find is independent again (this test fails without the fix: checked). `little_daycare.py` now
+turns the auto-advance on and checks that a right answer after a wrong tap has help «hint» and that the next round
+opens by itself (no tap) after a few seconds. `family.py`: Léo, whose parents chose a photo, ends «Les amis du jardin»
+and «Les émotions» on his photo in the gold frame with the trophy (screenshot looked at). The other browser tests run
+with the auto-advance off (`_platform.py` sets `melina.autoNext` = '0' unless a test turned it on).
+
+On the final build: vitest **618/618**; `little_daycare.py`, `family.py`, `find_games.py`, `redesign.py`,
+`skill_report.py`, `reasoning_games.py` PASS; `run_e2e.py` **180/180**; `layout_check.py` **23300/23300**.
+
+**Not tested:** the English name heard aloud (the tests never make sound); the trophy end with Ethan's real photo
+(never against `data\`); whether 2.6 s is the right pause before the next round for him.
+
 ## The little ones after the daycare's portrait (09/12/2026)
 
 **Tested (seen):** tsc clean; vitest with `play-change.test.ts` (4 tests: the 10 levels and the kinds of change per level,

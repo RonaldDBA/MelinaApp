@@ -189,6 +189,8 @@ export async function buildApp(c: Ctx): Promise<FastifyInstance> {
   app.post('/api/admin/students/:id/pin', async (req) => auth.resetStudentPin(c, id(req), body(req).pin));
   app.patch('/api/admin/students/:id/enabled', async (req) => auth.setStudentEnabled(c, id(req), body(req).enabled));
 
+  app.get('/api/profile/photo', async (req) => ({ photo: family.childPhoto(cx(req)) }));
+
   app.get('/api/health', async (req) => {
     const profile = cx(req);
     const s = svc.getSettings(profile);

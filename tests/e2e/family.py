@@ -230,6 +230,14 @@ def exercise(base, database):
                             page.wait_for_function("text => window.__melinaTestVoiceCalls.some(call => call.text === text && call.local)", arg=spoken)
                             expect(page.locator(".little-game")).to_have_attribute("data-phase", "result")
                         expect(button("Rejouer")).to_be_visible()
+                        # the end: Léo's own photo (chosen by the parents above) with a clay trophy held up
+                        trophy = page.get_by_test_id("trophy-photo")
+                        expect(trophy).to_be_visible()
+                        assert trophy.locator(".trophy-photo-face").evaluate("async image => { await image.decode(); return image.src.startsWith('data:image/jpeg') && image.naturalWidth > 0; }")
+                        assert trophy.locator(".trophy-photo-cup").evaluate("async image => { await image.decode(); return image.naturalWidth >= 256; }")
+                        if os.environ.get("MELINA_E2E_SHOTS"):  # optional screenshot for review
+                            page.wait_for_timeout(1500)
+                            page.screenshot(path=os.path.join(os.environ["MELINA_E2E_SHOTS"], "trophy-photo.png"))
                     button("Retour à l’accueil").click()
                 for game in ("colors", "hide", "stories", "feelings"):
                     started = lambda response: response.url == base + "/api/game-rounds" and response.request.method == "POST"
@@ -336,7 +344,9 @@ def exercise(base, database):
                         if round_number == 3:
                             with page.expect_response(started):
                                 if game == "feelings":
-                                    expect(page.locator(".garden-feelings-finale")).to_have_attribute("data-feeling", "joie")
+                                    # Léo has a photo: his own end with the trophy, in place of Lila's joyful face
+                                    expect(page.get_by_test_id("trophy-photo")).to_be_visible()
+                                    expect(page.locator(".garden-feelings-finale")).to_have_count(0)
                                 button("Rejouer").click()
                             round_number = 1
                         else:

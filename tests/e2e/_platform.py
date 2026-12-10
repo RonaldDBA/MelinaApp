@@ -45,8 +45,11 @@ def stop_process(p):
 # The tests NEVER make noise: the app speaks with the Windows voice (speechSynthesis), which plays on the
 # speakers even with the browser hidden. On every page: the app starts with sound off
 # (same key as the speaker button), speech becomes a no-op and the browser starts with --mute-audio.
+# The round after a right answer does not move on by itself (the tests press «Continuer» when they are ready), unless a
+# test turned it back on ('melina.autoNext' = '1', kept across reloads).
 SILENCE_SCRIPT = """
 try { localStorage.setItem('melina.muted', '1'); } catch (e) {}
+try { if (localStorage.getItem('melina.autoNext') === null) localStorage.setItem('melina.autoNext', '0'); } catch (e) {}
 try {
   if (window.speechSynthesis) {
     window.speechSynthesis.speak = function () {};

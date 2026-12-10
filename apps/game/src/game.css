@@ -2173,3 +2173,17 @@
   object-fit: contain;
   filter: drop-shadow(0 .06em .08em #5a3a1a40);
 }
+
+/* after a right answer the round moves on by itself: the button fills up while Lila speaks (a tap goes on at once) */
+.big-btn[data-auto] {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.32) 0 100%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: auto-next-fill var(--auto-ms, 2600ms) linear forwards;
+}
+@keyframes auto-next-fill {
+  to { background-size: 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .big-btn[data-auto] { animation: none; background-size: 100% 100%; }
+}

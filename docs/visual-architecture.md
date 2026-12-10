@@ -127,10 +127,21 @@ Local data             SQLite + files in data/art, all on the PC
     each animal was cut by its own outline and centred in its cell (some crossed into the next cell). `Preschool.tsx`
     picks the sheet with `data-sheet` (farm, extra, world).
   - **How the voice says a name** (`spokenName.ts`, 09/12/2026): the parents can write the first name as it sounds
-    («Prononciation (facultatif)» in the profile form, with an «Écouter» button; stored as `prefs.spoken`). Ethan is
-    said «Étan» by default (à la française, guardian's choice). When the spoken name differs from the written one, the
-    recorded praise clip (which says the written name) is skipped and the local French voice says it. The screen still
-    writes the real name; only the local voice ever says a name.
+    («Prononciation (facultatif)» in the profile form, with an «Écouter» button; stored as `prefs.spoken`). Since the
+    second request of 09/12/2026 Ethan is said **the English way** by default: «Bravo» by the local French voice, the
+    name by a LOCAL English voice of the computer (en-CA first; never an online voice), the rest of the sentence in
+    French again (`speakParts` in `audio.ts`). A pronunciation written by the parents is French and wins (e.g. «Étan»).
+    When the spoken name differs from the written one, or is said in English, the recorded praise clip (which says the
+    written name the French way) is skipped. The screen still writes the real name; only a local voice says a name.
+  - **The end of a game with the child's photo** (`components/TrophyPhoto.tsx`, `trophy-photo.css`, 09/12/2026): when
+    the parents chose a photo in the family account, the end screen (the little ones' end and `EndPanel`) shows it in
+    a gold round frame with a clay trophy (`art/trophy.webp`, transparent) lifted up beside it, then gently waved, and
+    a few sparkles. The photo comes from the local server (`GET /api/profile/photo`, the playing child only) and
+    never leaves the computer; without a photo the usual picture stays. Reduced motion: no lift, no wave.
+  - **The next round comes by itself after a right answer** (`ResultPanel` in `shell.tsx`, 09/12/2026, guardian:
+    too many taps for a 3-year-old): once Lila has finished speaking and at least 2.6 s have passed (4.4 s after a
+    level-up), at most 10 s; the «Continuer» button fills up meanwhile and a tap still goes on at once. After a mistake,
+    or a right answer with «Comment calculer», it waits for the child. The little ones' games already did this.
   - **The player's dance** (`components/PlayerLevelDance.tsx`, `DANCE_MS`) lasts 2.93 s (1.95 s before, +50 % at the
     guardian's request); a preschool round that levels up waits for the dance to end before the next round.
 - **Home screen with 9 or more games:** the cards go to 5 per row (class `lots`); with 10 games, two full rows still fit above «Sur papier».

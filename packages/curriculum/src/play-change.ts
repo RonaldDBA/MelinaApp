@@ -122,7 +122,7 @@ export function gradeChange(spec: ChangeSpec, answer: string): PlayGrade | null 
   const found = taps.some((tap) => right.has(tap));
   const wrong = taps.filter((tap) => !right.has(tap)).length;
   return {
-    score: found ? 1 / (1 + wrong) : 0, passed: found,
+    score: found ? 1 / (1 + wrong) : 0, passed: found, clean: wrong === 0,
     detail: !found ? 'Le changement est encore caché.' : wrong === 0 ? 'Trouvé du premier coup!' : `Trouvé après ${wrong} essai${wrong > 1 ? 's' : ''}.`,
   };
 }

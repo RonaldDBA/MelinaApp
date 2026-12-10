@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { i18n, type Rect } from '@melina/shared';
 import { api, type GameRound } from '../api';
-import { cheerAfter, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking } from '../audio';
+import { cheerAfter, isMuted, setMuted, sfx, speak, speakBravo, stopSpeaking, voiceBusy } from '../audio';
 import { currentPlayer } from '../player';
 import { conquestPhrase, endPhrase, milestonePhrase, successPhrase, wrongOpener, almostPhrase } from '../praise';
 import { approvedClip, art, icon } from '../stage/art';
 import { at } from '../stage/Stage';
 import { useRoundDraft } from './roundDraft';
 import { celebratePlayerLevel } from '../components/PlayerLevelDance';
+import { TrophyPhoto } from '../components/TrophyPhoto';
 
 /** Parts shared by all the stage mini-games: rounds, bar, guide, keypad and panels. */
 
@@ -514,6 +515,22 @@ function useFitToPanel() {
   return { box, inner, innerStyle: scale < 1 ? ({ transform: `scale(${scale})` } as CSSProperties) : undefined };
 }
 
+/**
+ * After a right answer the game moves on by itself (guardian, 09/12/2026: too many taps on «Continuer» for a
+ * 3-year-old): once Lila has finished speaking and at least AUTO_NEXT_MS have passed. A tap still goes on at once.
+ * After a mistake, or a right answer with «Comment calculer», the button waits for the child (there is something to read).
+ * The browser tests turn it off (`melina.autoNext` = '0') except where they check it.
+ */
+const AUTO_NEXT_MS = 2600;
+const AUTO_NEXT_MAX_MS = 10000;
+function autoNextOn() {
+  try {
+    return localStorage.getItem('melina.autoNext') !== '0';
+  } catch {
+    return true;
+  }
+}
+
 /** Panels shorter than this use the compact layout (smaller stars, title and text). */
 const COMPACT_PANEL_H = 600;
 
@@ -524,6 +541,22 @@ export function ResultPanel({ rect, rounds, endMessage, children }: { rect: Rect
     rounds.next(endMessage);
   }, [rounds, endMessage]);
   useEnter(go);
+  const goRef = useRef(go);
+  goRef.current = go;
+  const auto = outcome?.result === 'correct' && !outcome.worked && autoNextOn();
+  const minimum = rounds.milestone != null ? AUTO_NEXT_MS + 1800 : AUTO_NEXT_MS;
+  useEffect(() => {
+    if (!auto) return;
+    const start = Date.now();
+    const timer = window.setInterval(() => {
+      const elapsed = Date.now() - start;
+      if ((elapsed >= minimum && !voiceBusy()) || elapsed >= AUTO_NEXT_MAX_MS) {
+        window.clearInterval(timer);
+        goRef.current();
+      }
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [auto, minimum, rounds.roundIndex]);
   const fit = useFitToPanel();
   if (!outcome) return null;
   return (
@@ -540,7 +573,7 @@ export function ResultPanel({ rect, rounds, endMessage, children }: { rect: Rect
       )}
       {children ?? <p className="big-number">{outcome.correctAnswerDisplay}</p>}
       {outcome.worked ? <WorkedSteps w={outcome.worked} /> : <p className="q-text small">{outcome.explanation}</p>}
-      <button className="big-btn" onClick={go} data-next>
+      <button className="big-btn" onClick={go} data-next data-auto={auto || undefined} style={auto ? ({ '--auto-ms': `${minimum}ms` } as CSSProperties) : undefined}>
         {rounds.roundIndex + 1 >= rounds.total ? 'Terminer' : 'Continuer'} ➜
       </button>
       </div>
@@ -570,7 +603,7 @@ export function EndPanel({ rect, rounds, image, title, text, onExit }: { rect: R
   return (
     <div ref={fit.box} className="panel end" style={at(rect)} role="status">
       <div ref={fit.inner} className="fit" style={fit.innerStyle}>
-      <img className="end-art" src={image} alt="" />
+      <TrophyPhoto className="compact" fallback={<img className="end-art" src={image} alt="" />} />
       <h2>{title}</h2>
       <p className="q-text small">{text}</p>
       <p className="end-stars">

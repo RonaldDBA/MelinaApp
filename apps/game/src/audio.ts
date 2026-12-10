@@ -10,7 +10,7 @@
 
 import { preschoolBurstCount, preschoolBursts, preschoolCelebration } from './preschoolCelebration';
 import { currentPlayer } from './player';
-import { spokenFirstName } from './spokenName';
+import { nameSaidInEnglish, spokenFirstName } from './spokenName';
 
 const KEY = 'melina.muted';
 let muted = false;
@@ -461,6 +461,8 @@ export async function measureSound(name: keyof typeof SOUNDS): Promise<{ seconds
 
 let voice: SpeechSynthesisVoice | null = null;
 let localFrenchVoice: SpeechSynthesisVoice | null = null;
+/** A local English voice of this computer, only to say a name the English way (never an online voice: rule 4). */
+let localEnglishVoice: SpeechSynthesisVoice | null = null;
 let praiseRecording: { profileId: string; takes: Map<number, AudioBuffer> } | undefined;
 let stopPraiseRecording: (() => void) | undefined;
 const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -485,6 +487,12 @@ function pickVoice() {
     .sort((a, b) => b.r - a.r);
   voice = best[0]?.v ?? null;
   localFrenchVoice = best.find(({ v }) => v.localService)?.v ?? null;
+  localEnglishVoice = window.speechSynthesis
+    .getVoices()
+    .filter((v) => v.localService)
+    .map((v) => ({ v, r: rankEnglish(v) + (/linda/i.test(v.name) ? 1 : 0) }))
+    .filter((x) => x.r > 0)
+    .sort((a, b) => b.r - a.r)[0]?.v ?? null;
 }
 if (hasSpeech) {
   pickVoice();
@@ -604,8 +612,11 @@ export function speakBravo(name: string, { answer, onDone = () => {}, roundIndex
   // a name said another way than it is written (Ethan → «Étan»): the recorded clip says the written name, so the local
   // voice says the right one instead
   const player = currentPlayer();
-  const spoken = name ? spokenFirstName(name, player?.id && player.name.trim() === name ? player.spoken : null) : '';
-  const clip = spoken === name && praiseRecording?.profileId === player?.id ? praiseRecording?.takes.get(take) : undefined;
+  const own = player?.id && player.name.trim() === name ? player.spoken : null;
+  const spoken = name ? spokenFirstName(name, own) : '';
+  const english = Boolean(name) && nameSaidInEnglish(name, own);
+  // the recorded clip says the name the French way: not for a name said in English
+  const clip = !english && spoken === name && praiseRecording?.profileId === player?.id ? praiseRecording?.takes.get(take) : undefined;
   const followUp = answer ? `${answer}${/[.!?…]$/.test(answer) ? '' : ' !'}` : '';
   if (clip && playPraiseClip(clip, () => {
     if (followUp) speak(followUp, { onDone, completionTimeoutMs: 4500 });
@@ -620,8 +631,62 @@ export function speakBravo(name: string, { answer, onDone = () => {}, roundIndex
     { text: 'Super', rate: 1.03, pitch: 1.13 },
   ] as const;
   const { text, rate, pitch } = phrases[take] ?? phrases[0];
+  if (localOnly && english && (localEnglishVoice || (pickVoice(), localEnglishVoice))) {
+    // «Bravo» in French, the name by the local English voice, then the rest in French again
+    audioLog('praise', `${text} [en]${spoken}`);
+    speakParts([
+      { text, voice: localFrenchVoice!, rate, pitch },
+      { text: spoken, voice: localEnglishVoice!, rate: 0.95, pitch: 1.05 },
+      ...(followUp ? [{ text: followUp, voice: localFrenchVoice!, rate, pitch }] : []),
+    ], onDone, 6500);
+    return;
+  }
   const praise = localOnly ? `${text} ${spoken} !` : 'Bravo !';
   speak(followUp ? `${praise} ${followUp}` : praise, { localOnly, onDone, rate, pitch, completionTimeoutMs: 5200 });
+}
+
+/** Says a few pieces one after the other, each with its own voice (a name in English inside a French sentence). */
+function speakParts(parts: Array<{ text: string; voice: SpeechSynthesisVoice; rate: number; pitch: number }>, onDone: () => void, completionTimeoutMs: number) {
+  stopPraiseRecording?.();
+  cancelPendingCheer();
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(timeout);
+    onDone();
+  };
+  const timeout = window.setTimeout(finish, completionTimeoutMs);
+  try {
+    window.speechSynthesis.cancel();
+    parts.forEach((part, index) => {
+      const u = utter(part.text, part.rate, part.pitch, part.voice);
+      if (!u) return;
+      if (index === parts.length - 1) {
+        u.addEventListener('end', finish, { once: true });
+        u.addEventListener('error', finish, { once: true });
+      }
+      window.speechSynthesis.speak(u);
+    });
+  } catch {
+    finish();
+  }
+}
+
+/** For the parents' profile form: hear how the voice says the name (same voices as the praise). */
+export function previewName(name: string, spoken?: string | null) {
+  if (muted || !hasSpeech) return;
+  if (!localFrenchVoice) pickVoice();
+  if (!localFrenchVoice) return;
+  const said = spokenFirstName(name, spoken);
+  if (nameSaidInEnglish(name, spoken) && localEnglishVoice) {
+    speakParts([
+      { text: 'Bravo', voice: localFrenchVoice, rate: 1.01, pitch: 1.12 },
+      { text: said, voice: localEnglishVoice, rate: 0.95, pitch: 1.05 },
+    ], () => {}, 5000);
+    return;
+  }
+  speak(`Bravo ${said} !`, { localOnly: true });
 }
 
 function playPraiseClip(clip: AudioBuffer, onEnd: () => void, onCancel: () => void): boolean {
@@ -666,6 +731,16 @@ export function cheer(shout: string, then = '') {
     if (b) window.speechSynthesis.speak(b);
   } catch {
     /* ignore */
+  }
+}
+
+/** Lila is still speaking (or a sentence waits for the applause): a round does not move on under her voice. */
+export function voiceBusy(): boolean {
+  if (pendingCheer || stopPraiseRecording) return true;
+  try {
+    return !muted && hasSpeech && window.speechSynthesis.speaking;
+  } catch {
+    return false;
   }
 }
 

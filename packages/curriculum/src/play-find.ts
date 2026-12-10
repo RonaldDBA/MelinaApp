@@ -74,7 +74,8 @@ export function gradePuzzle(spec: PuzzleSpec, answer: string): PlayGrade | null 
   const complete = placed.size === count;
   const score = complete ? count / (count + wrong) : 0;
   return {
-    score, passed: complete,
+    // a piece dropped in the wrong place now and then is how a puzzle is done: up to one per four pieces
+    score, passed: complete, clean: wrong <= Math.floor(count / 4),
     detail: !complete ? 'Il manque encore des pièces.' : wrong === 0 ? 'Chaque pièce posée du premier coup!' : `Image complète (${wrong} essai${wrong > 1 ? 's' : ''} ailleurs).`,
   };
 }
@@ -180,7 +181,8 @@ export function gradeSeek(spec: SeekSpec, answer: string): PlayGrade | null {
   const n = wanted.size;
   const complete = found.size === n;
   return {
-    score: complete ? n / (n + wrong) : 0, passed: complete,
+    // one stray tap per four friends to find is a slip of the finger, more is guessing
+    score: complete ? n / (n + wrong) : 0, passed: complete, clean: wrong <= Math.floor(n / 4),
     detail: !complete ? 'Il reste des amis à trouver.' : wrong === 0 ? 'Trouvé du premier coup!' : `Trouvé (${wrong} autre${wrong > 1 ? 's' : ''} touché${wrong > 1 ? 's' : ''}).`,
   };
 }

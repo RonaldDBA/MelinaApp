@@ -178,6 +178,8 @@ def main():
             assert syllables_seen, 'no word of two syllables or more in four sessions'
 
             # ── «Qu'est-ce qui a changé?»: look, «Prêt!», Lila closes her eyes, one wrong tap, then the change ──
+            # (a wrong tap first: still right, but with help, so no level-up; the next round comes by itself)
+            page.evaluate("localStorage.setItem('melina.autoNext', '1')")
             kinds = []
             for level in (1, 3, 6, 10):
                 spec = open_game('game.logic-change', 'logic.change', level)['exercise']['game']
@@ -208,8 +210,17 @@ def main():
                         page.locator(f'.change-item[data-item="{right[0]}"]').click()
                 outcome = answered.value.json()['round']['outcome']
                 assert outcome['result'] == 'correct', (level, spec['kind'], outcome)
+                assert outcome['help'] == 'hint' and outcome['stars'] == 2, ('a wrong tap is not a first try', outcome)
                 page.locator('.panel.result.correct').wait_for()
+                assert page.locator('.panel.result [data-next][data-auto]').count() == 1, 'no auto-advance after a right answer'
                 kinds.append(spec['kind'])
+                if level == 10:
+                    # nobody presses «Continuer»: the next round opens by itself after a few seconds
+                    started = time.monotonic()
+                    page.wait_for_selector('[data-testid="change-board"][data-phase="look"]', timeout=12000)
+                    waited = time.monotonic() - started
+                    assert 1.5 < waited < 11, waited
+                    assert page.locator('.panel.result').count() == 0
                 home()
 
             # ── the parents' area: the timer's minutes and the «À la maison» cards for a little one ──
@@ -236,7 +247,7 @@ def main():
 
             assert not errors, errors
             browser.close()
-        print(f"PASS: the little ones' home (Stop ou go! first, a 5-minute sun timer that ends on a movement break), pictograms, syllables ({', '.join(syllables_seen)}), Qu'est-ce qui a changé? at levels 1, 3, 6 and 10 ({', '.join(kinds)}) graded right by the server, the parents' timer and «À la maison» cards")
+        print(f"PASS: the little ones' home (Stop ou go! first, a 5-minute sun timer that ends on a movement break), pictograms, syllables ({', '.join(syllables_seen)}), Qu'est-ce qui a changé? at levels 1, 3, 6 and 10 ({', '.join(kinds)}) graded right with help after a wrong tap, the next round opening by itself, the parents' timer and «À la maison» cards")
     finally:
         server.terminate()
         try:

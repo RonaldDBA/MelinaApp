@@ -3,11 +3,12 @@ import { req, type GameInfo, type ManagedStudent, type SkillReport } from '../ap
 import { SkillReportView } from '../components/SkillReport';
 import { FocusSelect, HomeActivities } from '../components/HomeActivities';
 import { BirthMonth } from './BirthMonth';
-import { speak } from '../audio';
+import { previewName, speak } from '../audio';
+import { forgetPlayerPhoto } from '../components/TrophyPhoto';
 import { art, icon } from '../stage/art';
 import { SchoolGradeSelect, schoolGradeLabel, selectedSchoolGrade } from './SchoolGrade';
 import { feedbackTitle, ParentFeedback } from './Feedback';
-import { defaultSpokenName, spokenFirstName } from '../spokenName';
+import { defaultSpokenName, nameSaidInEnglish } from '../spokenName';
 
 type Child = {id:string; name:string; avatar:string; age:number|null; birth?:string|null; spoken?:string|null; focus?:number|null; grade:number|null; photo:string|null};
 type Action = 'add' | 'edit' | 'report' | 'logout' | 'feedback';
@@ -70,6 +71,7 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
         setReport(games);setSkills(lines);setPin('');return;
       }
       await req(action==='edit'?'PATCH':'POST','/api/family/children'+(action==='edit'?'/'+id:''),{name,avatar,age:Number(age),birth,spoken,focus:focus??(Number(age)===3?5:0),grade:selectedSchoolGrade(grade),ageConfirmed:confirmed,photo,pin});
+      forgetPlayerPhoto(action==='edit'?id:undefined);
       await load();open(null);
     } catch(e){setError((e as Error).message);} finally{setBusy(false);}
   }
@@ -116,8 +118,8 @@ export function FamilyPicker({onPlay,onLogout}:{onPlay:(child:Child)=>void;onLog
         <label>Prénom <input required maxLength={20} value={name} onChange={e=>setName(e.target.value)}/></label>
         {/* how Lila's voice says the name (Ethan → «Étan»); empty = the usual way, or the app's suggestion */}
         <div className="family-spoken">
-          <label>Prononciation (facultatif) <input maxLength={30} value={spoken} placeholder={defaultSpokenName(name) ?? 'Comme il s’écrit'} onChange={e=>setSpoken(e.target.value)}/></label>
-          <button type="button" className="garden-button garden-button-outline" disabled={!name.trim()} onClick={()=>speak(`Bravo ${spokenFirstName(name, spoken)} !`, {localOnly:true})}>
+          <label>Prononciation (facultatif) <input maxLength={30} value={spoken} placeholder={defaultSpokenName(name) ?? (nameSaidInEnglish(name) ? 'Dit en anglais' : 'Comme il s’écrit')} onChange={e=>setSpoken(e.target.value)}/></label>
+          <button type="button" className="garden-button garden-button-outline" disabled={!name.trim()} onClick={()=>previewName(name, spoken)}>
             <img src={icon('speaker_high_volume')} alt=""/> Écouter
           </button>
           <small>Écris le prénom comme il se dit, par exemple « Étan » pour Ethan.</small>

@@ -23,6 +23,12 @@ export interface PlayGrade {
   passed: boolean;
   /** a short French sentence for the result panel */
   detail: string;
+  /**
+   * false = right, but after slips inside the one answer (wrong taps before the right one): the round counts as
+   * right with help, so it does not climb the level nor trigger the level-up dance (a 3-year-old tapping every
+   * friend in turn must not move up). Absent = the score alone says it.
+   */
+  clean?: boolean;
 }
 
 type Cell = [number, number];

@@ -24,9 +24,13 @@ export const movementLabels: Record<string, string> = {
 };
 export const sizeLabels: Record<string, string> = { petit: 'Petit', moyen: 'Moyen', grand: 'Grand' };
 
-/** «le petit bateau», «le bateau moyen», «l’ourson moyen»: «moyen» goes after the noun in French. */
+/**
+ * «le plus grand ourson», «le plus petit bateau», «le ballon moyen» (guardian, 09/12/2026: «grand ourson» alone sounded
+ * English in the voice; «le plus…» also says what to compare). «moyen» goes after the noun in French.
+ * Without the article (the choice buttons and the caption): «Le plus grand», «Le plus petit», «Le moyen».
+ */
 export function sizedToy(size: string, toy: string, withArticle = true): string {
-  const words = size === 'moyen' ? `${toy} moyen` : `${size} ${toy}`;
-  if (!withArticle) return words[0]!.toUpperCase() + words.slice(1);
-  return /^[aeiouéèhy]/i.test(words) ? `l’${words}` : `le ${words}`;
+  if (!withArticle) return size === 'moyen' ? 'Le moyen' : `Le plus ${size}`;
+  if (size === 'moyen') return /^[aeiouéèhy]/i.test(toy) ? `l’${toy} moyen` : `le ${toy} moyen`;
+  return `le plus ${size} ${toy}`;
 }

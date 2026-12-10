@@ -49541,9 +49541,9 @@ var movementLabels = {
   vite: "Bouger vite"
 };
 function sizedToy(size, toy, withArticle = true) {
-  const words = size === "moyen" ? `${toy} moyen` : `${size} ${toy}`;
-  if (!withArticle) return words[0].toUpperCase() + words.slice(1);
-  return /^[aeiouéèhy]/i.test(words) ? `l\u2019${words}` : `le ${words}`;
+  if (!withArticle) return size === "moyen" ? "Le moyen" : `Le plus ${size}`;
+  if (size === "moyen") return /^[aeiouéèhy]/i.test(toy) ? `l\u2019${toy} moyen` : `le ${toy} moyen`;
+  return `le plus ${size} ${toy}`;
 }
 
 // packages/shared/src/play.ts
@@ -52891,8 +52891,10 @@ function gradePuzzle(spec2, answer) {
   const complete = placed.size === count;
   const score = complete ? count / (count + wrong) : 0;
   return {
+    // a piece dropped in the wrong place now and then is how a puzzle is done: up to one per four pieces
     score,
     passed: complete,
+    clean: wrong <= Math.floor(count / 4),
     detail: !complete ? "Il manque encore des pi\xE8ces." : wrong === 0 ? "Chaque pi\xE8ce pos\xE9e du premier coup!" : `Image compl\xE8te (${wrong} essai${wrong > 1 ? "s" : ""} ailleurs).`
   };
 }
@@ -52997,8 +52999,10 @@ function gradeSeek(spec2, answer) {
   const n = wanted.size;
   const complete = found.size === n;
   return {
+    // one stray tap per four friends to find is a slip of the finger, more is guessing
     score: complete ? n / (n + wrong) : 0,
     passed: complete,
+    clean: wrong <= Math.floor(n / 4),
     detail: !complete ? "Il reste des amis \xE0 trouver." : wrong === 0 ? "Trouv\xE9 du premier coup!" : `Trouv\xE9 (${wrong} autre${wrong > 1 ? "s" : ""} touch\xE9${wrong > 1 ? "s" : ""}).`
   };
 }
@@ -53116,6 +53120,7 @@ function gradeChange(spec2, answer) {
   return {
     score: found ? 1 / (1 + wrong) : 0,
     passed: found,
+    clean: wrong === 0,
     detail: !found ? "Le changement est encore cach\xE9." : wrong === 0 ? "Trouv\xE9 du premier coup!" : `Trouv\xE9 apr\xE8s ${wrong} essai${wrong > 1 ? "s" : ""}.`
   };
 }
@@ -65179,7 +65184,8 @@ function answerGameRound(c, id, body) {
     };
   }
   const raceSlip = alphabetRaceGrade ? alphabetRaceGrade.mistakes > (ex.difficulty <= 2 ? 0 : 1) : false;
-  const help = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false && !raceSlip ? "none" : "hint";
+  const playSlips = exp.type === "play" && ex.game && PLAY_SPECS.has(ex.game.game) ? gradePlay(ex.game, answer)?.clean === false : false;
+  const help = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false && !raceSlip && !playSlips ? "none" : "hint";
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
   const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty, at: c.now(), choices: roundChoices(ex.game) }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c);
@@ -66007,6 +66013,10 @@ import { randomUUID as randomUUID3 } from "node:crypto";
 function ownsChild(c, family, child2) {
   return !!c.db.prepare("SELECT 1 FROM family_children WHERE family_id=? AND profile_id=?").get(family, child2);
 }
+function childPhoto(c) {
+  const row = c.db.prepare("SELECT photo FROM family_children WHERE profile_id=?").get(pid(c));
+  return row && typeof row.photo === "string" ? row.photo : null;
+}
 function children(c, family) {
   const rows = c.db.prepare("SELECT p.id,p.display_name,p.prefs_json,f.photo FROM family_children f JOIN profiles p ON p.id=f.profile_id WHERE family_id=? ORDER BY p.created_at,p.id").all(family);
   return rows.map((row) => {
@@ -66493,6 +66503,7 @@ async function buildApp(c) {
   app.post("/api/admin/students", async (req) => createStudentAccess(c, body(req)));
   app.post("/api/admin/students/:id/pin", async (req) => resetStudentPin(c, id(req), body(req).pin));
   app.patch("/api/admin/students/:id/enabled", async (req) => setStudentEnabled(c, id(req), body(req).enabled));
+  app.get("/api/profile/photo", async (req) => ({ photo: childPhoto(cx(req)) }));
   app.get("/api/health", async (req) => {
     const profile = cx(req);
     const s = getSettings(profile);

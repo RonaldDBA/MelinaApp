@@ -395,6 +395,8 @@ export const api = {
   startRound: (gameId: string, sessionId?: string, challenge = false) => req<GameRound>('POST', '/api/game-rounds', { gameId, sessionId, ...(challenge ? { challenge: true } : {}) }),
   answerRound: (id: string, answer: string) =>
     req<{ state: 'retry' | 'done'; duplicate: boolean; round: GameRound; feedback: { message: string; showCounting: boolean; slots?: boolean[] } | null }>('POST', `/api/game-rounds/${id}/answer`, { answer }),
+  /** The photo the parents chose for the child playing now (a data URL kept on this computer), or null. */
+  profilePhoto: () => req<{ photo: string | null }>('GET', '/api/profile/photo'),
   health: () => req<{ ok: boolean; schoolGrade: number | null; focusMinutes?: number; ai: { keyConfigured: boolean; enabled: boolean; consent: boolean; model: string } }>('GET', '/api/health'),
   settings: () => req<Settings>('GET', '/api/settings'),
   patchSettings: (b: Record<string, unknown>) => req<Settings>('PATCH', '/api/settings', b),

@@ -271,7 +271,11 @@ her eyes and a curtain closes; when it opens one thing has changed. 10 levels:
 | 8–10 | 9, 11, 13 (smaller) | + a friend only turns around |
 
 No clock: the child decides when the looking is over. Right when the change is found with at most two taps elsewhere
-(score = 1 ÷ (1 + wrong taps) ≥ 0.3). Friends never overlap, and Lila is never one of them (she is the one who closes her
+(score = 1 ÷ (1 + wrong taps) ≥ 0.3), but only a find **without a wrong tap** counts as a first try: after a wrong
+tap the round is right *with help* (2 stars), so it does not climb the level nor start the level-up dance (seen by the
+guardian on 09/12/2026: tapping every friend in turn climbed to level 2 with the dance). The same rule now holds for
+the other tap games that send all their taps in one answer (`PlayGrade.clean`): Cherche et trouve and the puzzle
+allow one stray tap or misplaced piece per four to find before the round counts as helped. Friends never overlap, and Lila is never one of them (she is the one who closes her
 eyes). The voice first says to look; the question comes only once the curtain opens. Age bands per level are the same
 rough estimates as the puzzle's.
 

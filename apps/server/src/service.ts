@@ -1785,7 +1785,9 @@ export function answerGameRound(c: Ctx, id: string, body: { answer?: unknown }) 
   // The alphabet race finishes despite a wrong lane, but at levels 1–2 (2 or 3 lanes) a wrong lane means she did not
   // know it first try; from level 3 one slip is allowed (3 lanes, 5 letters or more: luck cannot get through).
   const raceSlip = alphabetRaceGrade ? alphabetRaceGrade.mistakes > (ex.difficulty <= 2 ? 0 : 1) : false;
-  const help: HelpLevel = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false && !raceSlip ? 'none' : 'hint';
+  // the tap games send all their taps in one answer: slips inside it mean «right with help» (no level-up)
+  const playSlips = exp.type === 'play' && ex.game && PLAY_SPECS.has(ex.game.game) ? gradePlay(ex.game as PlaySpec, answer)?.clean === false : false;
+  const help: HelpLevel = correct && tries === 1 && memoryGrade?.withinMistakeBudget !== false && !raceSlip && !playSlips ? 'none' : 'hint';
   const before = getMastery(c, ex.skillId) ?? initialState(ex.skillId);
   const after = applyEvidence(before, { correct, help, difficulty: ex.difficulty as Difficulty, at: c.now(), choices: roundChoices(ex.game) }, engineParams(c), evidenceLimit(c, before, ex));
   const prevProfile = learnerProfile(c); // to know whether a weak point stopped being weak

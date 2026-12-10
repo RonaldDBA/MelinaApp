@@ -10,6 +10,7 @@ import { NumberSample, NumberChoice } from './PreschoolNumbers';
 import { useChoices, useRounds } from './shell';
 import { Pictograms } from '../components/Pictograms';
 import './preschool.css';
+import { TrophyPhoto } from '../components/TrophyPhoto';
 
 const appleCounts = ['aucune pomme', 'une pomme', 'deux pommes', 'trois pommes', 'quatre pommes'];
 const end = 'Tu as fini! On rejoue?';
@@ -236,9 +237,9 @@ export function Preschool({ gameId, title, onExit }: { gameId: string; title: st
           <button type="button" onClick={() => next(end, endFeedback)}>Continuer <span aria-hidden="true">→</span></button></>}
       </div>}
       {status === 'end' && <div className="little-result little-end" data-testid="little-end" data-champion={champion}>
-        {spec?.game === 'preschool' && spec.activity === 'feelings'
+        <TrophyPhoto fallback={spec?.game === 'preschool' && spec.activity === 'feelings'
           ? <span className="garden-lila-portrait garden-feelings-finale" data-feeling="joie" aria-hidden="true" />
-          : <img className="little-animal" src={art('lila.happy')} alt="" />}
+          : <img className="little-animal" src={art('lila.happy')} alt="" />} />
         <h2 data-testid="little-end-title">{firstName ? `Bravo, ${firstName} !` : 'Bravo !'}</h2>
         <p className="little-end-line">Tu as fini les {total} manches.</p>
         <p className="little-end-stars" role="img" aria-label={`${firstTries} sur ${total} du premier coup`}>

@@ -305,6 +305,32 @@ describe('photos', () => {
   });
 });
 
+describe('tap games: slips inside the one answer', () => {
+  it('«Qu’est-ce qui a changé?» found after a wrong tap is right with help: no level-up, no dance', async () => {
+    const app = await makeApp();
+    const levels: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const r = (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.logic-change' } })).json();
+      levels.push(r.exercise.difficulty);
+      const spec = snapshotOf(r.id).game as Extract<PlaySpec, { game: 'change' }>;
+      const right = changeTargets(spec)[0]!;
+      const wrong = spec.kind === 'remove'
+        ? spec.choices!.map((sprite) => `c${sprite}`).find((tap) => tap !== right)!
+        : spec.after.find((item) => !changeTargets(spec).includes(item.id))!.id;
+      const res = (await app.inject({ method: 'POST', url: `/api/game-rounds/${r.id}/answer`, headers: H, payload: { answer: `${wrong},${right}` } })).json();
+      expect(res.round.outcome.result).toBe('correct');
+      expect(res.round.outcome.help).toBe('hint');
+      expect(res.round.outcome.stars).toBe(2);
+    }
+    expect(Math.max(...levels), 'guessing never climbs').toBe(levels[0]);
+    // found first: independent, and the climb is possible again
+    const r = (await app.inject({ method: 'POST', url: '/api/game-rounds', headers: H, payload: { gameId: 'game.logic-change' } })).json();
+    const res = (await app.inject({ method: 'POST', url: `/api/game-rounds/${r.id}/answer`, headers: H, payload: { answer: expectedOf(r.id) } })).json();
+    expect(res.round.outcome.help).toBe('none');
+    expect(res.round.outcome.stars).toBe(3);
+  });
+});
+
 describe('paper: bugs found in the deep review', () => {
   it('paper routes reject on-screen game rounds (before: the round was left orphaned)', async () => {
     const app = await makeApp();
